@@ -1,0 +1,10 @@
+{
+  "files.exclude": {
+    "**/.git": true,
+    "**/.godot": true,
+    "**/*.import": true,
+    "**/.editorconfig": true,
+    "**/.gitattributes": true,
+    "**/.gitignore": true
+  }
+}
