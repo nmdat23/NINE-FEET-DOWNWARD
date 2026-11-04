@@ -26,7 +26,7 @@ Open your terminal or command prompt and run:
 
 ```bash
 # Clone the repository
-git clone https://github.com/YOUR_ORGANIZATION/NINE-FEET-DOWNWARD.git
+git clone https://github.com/nmdat23/NINE-FEET-DOWNWARD.git
 cd NINE-FEET-DOWNWARD
 
 # Initialize Git LFS (CRITICAL for art & audio assets)
