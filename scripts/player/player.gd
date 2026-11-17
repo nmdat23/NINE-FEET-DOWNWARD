@@ -12,11 +12,11 @@ func _physics_process(delta: float) -> void:
 		velocity.y += gravity * delta
 
 	# Nhảy
-	if Input.is_action_just_pressed("ui_accept") and is_on_floor():
+	if Input.is_action_just_pressed("jump") and is_on_floor():
 		velocity.y = JUMP_VELOCITY
 
 	# Di chuyển trái/phải
-	var direction: float = Input.get_axis("ui_left", "ui_right")
+	var direction: float = Input.get_axis("move_left", "move_right")
 	velocity.x = direction * SPEED
 
 	move_and_slide()

@@ -81,7 +81,7 @@ To make Godot open files directly in VS Code when you double-click a script:
    * The top-right corner of the editor must show **Compatibility**.
 2. Open the project folder in **VS Code**. The status bar should show that Godot Tools is connected.
    * Code completion and error checking in VS Code **only work while the Godot editor is open** — VS Code asks Godot about your code through port `6005`.
-3. Press **F5** in VS Code (or in Godot). A test level opens: use the **arrow keys** to move and **Space** to jump.
+3. Press **F5** in VS Code (or in Godot). A test level opens: use **A/D** or the **arrow keys** to move and **Space** to jump.
 
 ---
 
@@ -98,6 +98,45 @@ These are already configured in `project.godot`. Changing them affects everyone'
 | Texture filter | **Nearest** | Pixel art stays sharp. No need to change the filter on each texture. |
 | Pixel snap | On | Prevents sprites from jittering between pixels when moving. |
 | Main scene | `scenes/levels/test_level.tscn` | Scene that runs when pressing F5. |
+
+### Input actions
+
+Always use these action names in code (`Input.is_action_pressed("jump")`), never raw keys or `ui_*` actions.
+
+| Action | Keyboard / Mouse | Gamepad |
+|---|---|---|
+| `move_left` | A, ← | D-pad left, left stick |
+| `move_right` | D, → | D-pad right, left stick |
+| `jump` | Space | A |
+| `fire` | J, left mouse button *(temporary — GDD 8.3 not final)* | X |
+| `pause` | Esc | Start |
+
+### Physics layers
+
+| # | Name | Used by |
+|---|---|---|
+| 1 | `world` | Ground, walls, platforms |
+| 2 | `player` | The cat |
+| 3 | `enemy` | Enemies and the boss |
+| 4 | `player_projectile` | Player bullets |
+| 5 | `enemy_projectile` | Enemy bullets, lasers |
+| 6 | `hazard` | Spikes and other static dangers |
+| 7 | `pickup` | Gems, weapon modules |
+| 8 | `breakable` | Breakable blocks, gem veins |
+
+### Autoloads (global singletons)
+
+| Name | Purpose |
+|---|---|
+| `Events` | Global signal bus, e.g. `Events.gem_collected.emit(1)` |
+| `RunState` | Data of the **current run** only — cleared on death (GDD 3.6) |
+| `SaveData` | **Persistent** data saved to disk: gem tally, unlocks, settings (GDD 3.11) |
+
+Never store persistent data in `RunState` or run data in `SaveData`.
+
+### Audio buses
+
+`Master` → `Music`, `SFX`. Set the `bus` property of every `AudioStreamPlayer` to `Music` or `SFX` so volume settings work.
 
 ---
 
@@ -125,18 +164,28 @@ These are already configured in `project.godot`. Changing them affects everyone'
 
 ```text
 res://
-├── assets/          <-- Raw sprites, background art, audio (.wav, .ogg), fonts
-│   ├── audio/
-│   └── sprites/
-├── scenes/          <-- Godot scenes (.tscn)
-│   ├── player/      <-- player.tscn
+├── assets/                  <-- Raw art & audio (tracked by Git LFS)
+│   ├── sprites/             <-- player/ enemies/ biomes/ ui/ fx/
+│   ├── audio/               <-- music/ sfx/
+│   └── fonts/
+├── scenes/                  <-- Godot scenes (.tscn)
+│   ├── player/              <-- player.tscn
 │   ├── enemies/
-│   └── levels/      <-- test_level.tscn (main scene)
-├── scripts/         <-- GDScript files (.gd)
-│   ├── player/      <-- player.gd (movement & jump)
-│   └── singletons/  <-- Autoloads (global managers)
-├── .vscode/         <-- Shared VS Code settings, F5 launch config, recommended extensions
-└── project.godot    <-- Main project configuration
+│   ├── bosses/
+│   ├── projectiles/
+│   ├── pickups/             <-- gems, weapon modules...
+│   ├── ui/                  <-- menus, HUD
+│   └── levels/              <-- test_level.tscn (main scene)
+│       └── upper_caverns/ occupied_depth/ core/ nest/   <-- one folder per biome
+├── scripts/                 <-- GDScript files (.gd)
+│   ├── autoloads/           <-- Global singletons (see below)
+│   ├── components/          <-- Reusable nodes: health, hitbox, hurtbox...
+│   └── player/              <-- player.gd (movement & jump)
+├── resources/               <-- Data files (.tres): weapons/, upgrades/
+├── docs/                    <-- Game Design Document and other docs
+├── .vscode/                 <-- Shared VS Code settings, F5 launch config, recommended extensions
+├── default_bus_layout.tres  <-- Audio buses: Master, Music, SFX
+└── project.godot            <-- Main project configuration
 ```
 
 ---
