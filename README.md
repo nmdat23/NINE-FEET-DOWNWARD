@@ -4,17 +4,30 @@ Welcome to the **Nine Feet Downward** development repository! This project is a 
 
 Follow this setup guide to get your local environment properly configured for coding, art, and audio collaboration.
 
+## 📚 Documentation
+
+| Document | What it covers |
+|---|---|
+| [Game Design Document](docs/Nine_Feet_Downward_GDD_v1.0.md) | **What** the game is: rules, enemies, biomes, UI, scope |
+| [Technical Design Document](docs/technical_design.md) | **How** it is built: settings, architecture, components, roadmap, open technical decisions |
+
+Read the GDD first, then the TDD before writing code.
+
 ---
 
 ## 📋 Prerequisites
 
 Before starting, make sure you have the following installed on your machine:
 
-1. **Godot Engine 4.x** (Download from [godotengine.org](https://godotengine.org/))
+1. **Godot Engine 4.7.2 — standard version** (Download from [godotengine.org](https://godotengine.org/download/archive/))
+   * Everyone must use **exactly 4.7.2**. Opening the project with a different version can silently rewrite scene files and create merge conflicts for the whole team.
+   * Use the **standard** build, **not** the `.NET`/`mono` build — we only use GDScript.
 2. **Visual Studio Code** (Download from [code.visualstudio.com](https://code.visualstudio.com/))
 3. **Git** & **Git LFS** (Download from [git-scm.com](https://git-scm.com/) and [git-lfs.github.com](https://git-lfs.github.com/))
+   * Linux: `sudo apt install git-lfs`
 4. **VS Code Extensions**:
    * [Godot Tools](https://marketplace.visualstudio.com/items?itemName=geequlim.godot-tools) (by *geequlim*)
+   * VS Code will suggest it automatically when you open the project (see the **Recommended** section in the Extensions tab), or run: `code --install-extension geequlim.godot-tools`
 
 ---
 
@@ -71,21 +84,121 @@ To make Godot open files directly in VS Code when you double-click a script:
 
 ---
 
+### 4. Verify Everything Works
+
+1. Open the project in the **Godot editor** and keep it open.
+   * The top-right corner of the editor must show **Compatibility**.
+2. Open the project folder in **VS Code**. The status bar should show that Godot Tools is connected.
+   * Code completion and error checking in VS Code **only work while the Godot editor is open** — VS Code asks Godot about your code through port `6005`.
+3. Press **F5** in VS Code (or in Godot). A test level opens: use **A/D** or the **arrow keys** to move and **Space** to jump.
+
+---
+
+## ⚙️ Project Settings (Do Not Change Without Asking the Team)
+
+These are already configured in `project.godot`. Changing them affects everyone's work, so discuss in the group first.
+
+| Setting | Value | Why |
+|---|---|---|
+| Renderer | **Compatibility** (OpenGL) | Lightweight, runs on weak laptops, can export to Web. Effects/shaders may look different on other renderers. |
+| Base resolution | **320 × 180** *(under review — [TDD 11.1](docs/technical_design.md#111-base-resolution--tbd))* | The game is drawn at this size, then scaled up. |
+| Window size | 1280 × 720 (4×) | Default window size when running. |
+| Stretch | `viewport` + `integer` scale | Pixels always stay square and crisp — no blurry or uneven pixels. |
+| Texture filter | **Nearest** | Pixel art stays sharp. No need to change the filter on each texture. |
+| Pixel snap | On | Prevents sprites from jittering between pixels when moving. |
+| Main scene | `scenes/levels/test_level.tscn` | Scene that runs when pressing F5. |
+
+### Input actions
+
+Always use these action names in code (`Input.is_action_pressed("jump")`), never raw keys or `ui_*` actions.
+
+| Action | Keyboard / Mouse | Gamepad |
+|---|---|---|
+| `move_left` | A, ← | D-pad left, left stick |
+| `move_right` | D, → | D-pad right, left stick |
+| `jump` | Space | A |
+| `fire` | J, left mouse button *(temporary — GDD 8.3 not final)* | X |
+| `pause` | Esc | Start |
+
+### Physics layers
+
+| # | Name | Used by |
+|---|---|---|
+| 1 | `world` | Ground, walls, platforms |
+| 2 | `player` | The cat |
+| 3 | `enemy` | Enemies and the boss |
+| 4 | `player_projectile` | Player bullets |
+| 5 | `enemy_projectile` | Enemy bullets, lasers |
+| 6 | `hazard` | Spikes and other static dangers |
+| 7 | `pickup` | Gems, weapon modules |
+| 8 | `breakable` | Breakable blocks, gem veins |
+
+### Autoloads (global singletons)
+
+| Name | Purpose |
+|---|---|
+| `Events` | Global signal bus, e.g. `Events.gem_collected.emit(1)` |
+| `RunState` | Data of the **current run** only — cleared on death (GDD 3.6) |
+| `SaveData` | **Persistent** data saved to disk: gem tally, unlocks, settings (GDD 3.11) |
+
+Never store persistent data in `RunState` or run data in `SaveData`.
+
+### Audio buses
+
+`Master` → `Music`, `SFX`. Set the `bus` property of every `AudioStreamPlayer` to `Music` or `SFX` so volume settings work.
+
+---
+
+## 🎨 Art Guidelines
+
+* Draw everything at **1× size** (native pixel size). Do **not** upscale sprites before exporting — Godot scales the whole game for us.
+* The whole screen is **320 × 180 pixels**. As a reference, the placeholder player is **10 × 16 px**.
+* ⚠️ The base resolution and tile size are **not final yet** ([TDD 11.1–11.2](docs/technical_design.md#11-open-technical-decisions)). Wait for the team decision before producing final sprites; concept sketches are fine.
+* Export as `.png`. Source files (`.aseprite`, `.psd`) can also be committed.
+* All image, audio and font files go through **Git LFS** automatically — just make sure you ran `git lfs install` once.
+
+---
+
+## 💻 Coding Guidelines
+
+* **Indent GDScript with tabs**, not spaces (Godot's standard). The VS Code workspace settings already enforce this for `.gd` files.
+* **Use static types**: `var speed: float = 100.0`, `func jump() -> void:`. The project shows a warning for untyped declarations.
+* Use `_physics_process(delta)` for movement and collisions, `_process(delta)` for visuals/UI.
+* **Call down, signal up:** a node may call methods on its children, but never reaches up or sideways (no `get_node("../../HUD")`). Emit a signal instead, or use `Events` for game-wide events.
+* **Build enemies from components** (`HealthComponent`, `Hitbox`, `Hurtbox`, `StompBox`…) instead of deep inheritance. See [TDD section 5](docs/technical_design.md#5-combat-components-proposed).
+* **Tunable numbers go in Resources** (`resources/*.tres`) or `@export` variables, not hard-coded in scripts.
+* Node names in scenes use `PascalCase` (e.g. `Player`, `CollisionShape2D`); files and folders use `snake_case`.
+* **Commit `.uid` files** (e.g. `player.gd.uid`) together with their scripts — Godot uses them to keep references between files. They are hidden in VS Code's Explorer, but `git add` still picks them up.
+* Never commit the `.godot/` folder (already in `.gitignore`).
+
+---
+
 ## 📂 Project Structure
 
 ```text
 res://
-├── assets/          <-- Raw sprites, background art, audio (.wav, .ogg), fonts
-│   ├── audio/
-│   └── sprites/
-├── scenes/          <-- Godot scenes (.tscn)
-│   ├── player/
+├── assets/                  <-- Raw art & audio (tracked by Git LFS)
+│   ├── sprites/             <-- player/ enemies/ biomes/ ui/ fx/
+│   ├── audio/               <-- music/ sfx/
+│   └── fonts/
+├── scenes/                  <-- Godot scenes (.tscn)
+│   ├── player/              <-- player.tscn
 │   ├── enemies/
-│   └── levels/
-├── scripts/         <-- GDScript files (.gd)
-│   ├── player/
-│   └── singletons/
-└── project.godot    <-- Main project configuration
+│   ├── bosses/
+│   ├── projectiles/
+│   ├── pickups/             <-- gems, weapon modules...
+│   ├── ui/                  <-- menus, HUD
+│   └── levels/              <-- test_level.tscn (main scene)
+│       └── upper_caverns/ occupied_depth/ core/ nest/   <-- one folder per biome
+├── scripts/                 <-- GDScript files (.gd)
+│   ├── autoloads/           <-- Global singletons (see below)
+│   ├── components/          <-- Reusable nodes: health, hitbox, hurtbox...
+│   └── player/              <-- player.gd (movement & jump)
+├── resources/               <-- Data files (.tres): weapons/, upgrades/
+├── docs/                    <-- GDD and Technical Design Document
+├── .vscode/                 <-- Shared VS Code settings, F5 launch config, recommended extensions
+├── default_bus_layout.tres  <-- Audio buses: Master, Music, SFX
+└── project.godot            <-- Main project configuration
 ```
 
 ---
@@ -93,5 +206,6 @@ res://
 ## 🛠️ Collaboration Guidelines & Workflow
 
 * **Always Pull Before Working:** Run `git pull` before starting a work session to avoid merge conflicts with team members.
+* **Work on a Branch:** Create a branch for each task (e.g. `git switch -c feature/enemy-slime`), then open a Pull Request into `main` so others can review.
 * **Avoid Editing the Same Scene File Simultaneously:** Godot `.tscn` files are text-based scene graphs. If two people modify the same level/scene at the same time, resolving git merge conflicts can be difficult. Keep scenes small and modular.
 * **Naming Conventions:** Use lowercase `snake_case` for all folder and file names (e.g., `player_movement.gd`, `coin_pickup.wav`).

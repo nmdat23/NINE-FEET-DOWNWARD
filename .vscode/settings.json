@@ -3,8 +3,17 @@
     "**/.git": true,
     "**/.godot": true,
     "**/*.import": true,
+    "**/*.uid": true,
     "**/.editorconfig": true,
     "**/.gitattributes": true,
     "**/.gitignore": true
-  }
+  },
+  "[gdscript]": {
+    "editor.insertSpaces": false,
+    "editor.tabSize": 4,
+    "editor.detectIndentation": false
+  },
+  "files.eol": "\n",
+  "files.trimTrailingWhitespace": true,
+  "files.insertFinalNewline": true
 }
