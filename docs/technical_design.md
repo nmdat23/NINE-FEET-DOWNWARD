@@ -1,0 +1,287 @@
+# Nine Feet Downward — Technical Design Document
+
+Document version: v0.1 — Draft
+Last updated: 17-11-2026
+Companion to: [Game Design Document v1.0](Nine_Feet_Downward_GDD_v1.0.md)
+
+This document describes **how** the game is built: engine setup, project conventions and the planned code architecture. **What** the game is (rules, content, story) lives in the GDD. Section numbers like "GDD 3.6" refer to the GDD.
+
+Status conventions follow the GDD:
+
+* **Established** — already set up in the project.
+* **Proposed** — the planned approach; build it when the milestone needs it.
+* **To be determined (TBD)** — needs a team decision.
+
+---
+
+## 1. Technology Stack (Established)
+
+| Item | Choice | Notes |
+|---|---|---|
+| Engine | **Godot 4.7.2** (standard build, not .NET) | Everyone must use the exact same version. |
+| Language | **GDScript** with static typing | Untyped declarations show a warning. |
+| Renderer | **Compatibility** (OpenGL 3.3) | Lightweight and runs on low-end laptops. Enough for 2D bullet-hell. |
+| Code editor | VS Code + Godot Tools | LSP on port 6005, debugger on port 6007. |
+| Version control | Git + Git LFS | Images, audio, fonts and art source files go through LFS. |
+| Target platform | Windows PC, keyboard (gamepad if time permits) | GDD 1.6 |
+
+---
+
+## 2. Project Settings (Established)
+
+### 2.1 Display
+
+| Setting | Value |
+|---|---|
+| Base resolution | 320 × 180 — **TBD, see 11.1** |
+| Default window | 1280 × 720 |
+| Stretch | `viewport` mode, `integer` scale |
+| Texture filter | Nearest |
+| Pixel snap | `snap_2d_transforms_to_pixel = true` |
+
+### 2.2 Input actions
+
+Code must only use these action names — never raw key codes or `ui_*` actions (those are for menu navigation).
+
+| Action | Keyboard / Mouse | Gamepad |
+|---|---|---|
+| `move_left` | A, ← | D-pad left, left stick |
+| `move_right` | D, → | D-pad right, left stick |
+| `jump` | Space | A |
+| `fire` | J, left mouse button — **TBD (GDD 8.3)** | X |
+| `pause` | Esc | Start |
+
+### 2.3 Physics layers
+
+| # | Name | Used by |
+|---|---|---|
+| 1 | `world` | Ground, walls, platforms |
+| 2 | `player` | The cat |
+| 3 | `enemy` | Enemies and the boss |
+| 4 | `player_projectile` | Player bullets |
+| 5 | `enemy_projectile` | Enemy bullets, lasers |
+| 6 | `hazard` | Spikes and other static dangers |
+| 7 | `pickup` | Gems, weapon modules |
+| 8 | `breakable` | Breakable blocks, gem veins |
+
+### 2.4 Autoloads
+
+| Name | File | Purpose |
+|---|---|---|
+| `Events` | `scripts/autoloads/events.gd` | Global signal bus |
+| `RunState` | `scripts/autoloads/run_state.gd` | Data of the current run only. Cleared on death (GDD 3.6). |
+| `SaveData` | `scripts/autoloads/save_data.gd` | Persistent data on disk: gem tally, unlocks, settings (GDD 3.11) |
+
+`Events` is loaded first so the others can use it.
+
+### 2.5 Audio buses
+
+`Master` → `Music`, `SFX`, defined in `default_bus_layout.tres`. Every `AudioStreamPlayer` must set its `bus` to `Music` or `SFX` so the volume settings (GDD 8.6) work.
+
+---
+
+## 3. Architecture Principles (Proposed)
+
+1. **Composition over inheritance.** The enemy roster (GDD 6.3) is a mix of traits: shootable, stompable, spiked, flying, tracking. Building enemies from small component nodes avoids a deep, fragile class tree.
+2. **Call down, signal up.** A parent may call methods on its children. A child never reaches up or sideways (`get_node("../../HUD")`). It emits a signal instead. This keeps every scene runnable on its own, so team members can work on scenes in parallel.
+3. **Data in Resources, not in code.** Weapons, upgrades and biomes are `.tres` files. Designers tune numbers in the inspector without touching scripts, which fits the many "to be tuned in playtesting" values in the GDD.
+4. **Run data and persistent data never mix.** `RunState` is wiped on death and `SaveData` is never wiped (GDD 3.11).
+5. **Build only what the current milestone needs.** Many GDD values are still TBD. Do not build systems ahead of time.
+
+---
+
+## 4. Runtime Scene Tree (Proposed)
+
+```
+root
+├── Events / RunState / SaveData          (autoloads; later: MusicPlayer)
+└── Main (main.tscn)                      ← screen state machine (GDD 2.5)
+    └── [MainMenu | Game | RunResults | Ending]   ← only one screen at a time
+
+Game (game.tscn)
+├── World (Node2D)
+│   ├── LevelChunks      ← level chunks stacked vertically (see 7)
+│   ├── Player
+│   ├── Enemies          ← spawned enemies go here
+│   ├── Projectiles      ← bullets go here, so they are not freed with their shooter
+│   └── Pickups
+├── DescentCamera (Camera2D)
+├── HUD (CanvasLayer)
+└── PauseMenu (CanvasLayer, process_mode = Always)
+```
+
+`main.tscn` replaces `test_level.tscn` as the main scene once the menu exists. `test_level.tscn` stays as a quick test sandbox.
+
+---
+
+## 5. Combat Components (Proposed)
+
+### 5.1 Components
+
+| Component | Node type | Role |
+|---|---|---|
+| `HealthComponent` | Node | Holds HP. Emits `damaged(amount)` and `died`. |
+| `Hitbox` | Area2D | **Deals** damage (bullets, spikes, enemy bodies). |
+| `Hurtbox` | Area2D | **Receives** damage and forwards it to `HealthComponent`. |
+| `StompBox` | Area2D on top of an enemy | Detects the player landing on it from above. |
+| `GemDropper` | Node | Spawns gems when its `HealthComponent` emits `died`. |
+
+These live in `scripts/components/`. Each one is a small script with `class_name` so it can be added as a node in any scene.
+
+### 5.2 Building the GDD enemies from components
+
+| Enemy (GDD 6.3) | Hurtbox takes bullets? | StompBox? | Hitbox on top? |
+|---|---|---|---|
+| Bat, Alien Jelly, Flying Eyeball, UFO, Mini UFO, Robot Soldier | ✅ | ✅ | ❌ |
+| Turtle (stomp only) | ❌ | ✅ | ❌ |
+| Crawler, Giant Spiked Snail (shoot only) | ✅ | ❌ | ✅ — stomping hurts the player |
+| Spiked Platform | ❌ | ❌ | ✅ |
+| Turret | TBD (GDD 6.3) | TBD | TBD |
+
+Movement behaviour (tracking, horizontal patrol, wall crawling) is a separate script or component per movement type, reused across enemies.
+
+### 5.3 Collision matrix
+
+`layer` = what the object is. `mask` = what it detects.
+
+| Object | Layer | Mask |
+|---|---|---|
+| Player body | `player` | `world`, `breakable` |
+| Player bullet | `player_projectile` | `enemy`, `breakable`, `world` |
+| Enemy hurtbox | `enemy` | — (detected by bullets) |
+| Enemy bullet | `enemy_projectile` | `player`, `world` |
+| Hazard | `hazard` | `player` |
+| Pickup | `pickup` | `player` |
+| Breakable | `breakable` | — |
+
+---
+
+## 6. Player (Proposed)
+
+### 6.1 State machine
+
+```
+Idle ⇄ Run → Jump → Fall → Land ─┬→ Idle
+                                  ├→ Hurt   (high-speed landing)
+                                  └→ Dead   (critical landing)
+Any state → Hurt → Dead
+Jetpack                            ← escape sequence only (GDD 4.4)
+```
+
+* **Landing evaluation (GDD 3.7, MEC-06):** store `velocity.y` **before** `move_and_slide()`. That call resets it to 0 on landing. When `is_on_floor()` changes from false to true, compare the stored speed with the safe and critical thresholds.
+* **Maximum fall speed:** clamp `velocity.y` to a terminal velocity. Besides game feel, this prevents tunnelling: at 60 physics ticks per second, a 16 px tall body moving faster than ~960 px/s can pass through thin platforms.
+* **Escape sequence (GDD 4.4)** inverts the rules (thrust up, camera scrolls up). It is a separate `Jetpack` state, not `if is_escaping` checks scattered through the code.
+
+### 6.2 Weapon
+
+A `WeaponMount` child node fires downward using a `WeaponData` resource (see 8). Weapon modules (GDD 3.9) swap or modify that resource.
+
+---
+
+## 7. Level Structure (Proposed)
+
+The GDD requires a **fixed biome order** but **safe randomness** (GDD 3.10: randomness must never create unwinnable situations). Levels are therefore built from **hand-made chunks** stacked vertically:
+
+```
+Biome = [intro chunk] + N × [random chunk from pool] + [special chunk?] + [transition chunk]
+                                                        (shop / huge gem vein / weapon module)
+```
+
+* A **chunk** is a scene the width of the playfield and a few screens tall. It contains a `TileMapLayer` plus `Marker2D` spawn points for enemies, gems and breakables.
+* Every chunk is designed and tested by hand, so any combination is beatable.
+* One chunk = one file. Level designers can work in parallel without merge conflicts on a single huge level scene.
+* Chunks live in `scenes/levels/<biome>/`.
+
+---
+
+## 8. Data Resources (Proposed)
+
+Custom `Resource` classes, saved as `.tres` files in `resources/`:
+
+```gdscript
+class_name WeaponData extends Resource
+
+@export var damage: int = 1
+@export var fire_rate: float = 4.0         # shots per second
+@export var projectile_count: int = 1
+@export var spread_degrees: float = 0.0
+@export var projectile_speed: float = 300.0
+@export var projectile_scene: PackedScene
+```
+
+| Resource | Contents |
+|---|---|
+| `WeaponData` | Damage, fire rate, projectile count, spread, speed (GDD 3.3) |
+| `UpgradeData` | Category (offensive / projectile / defensive / mobility, GDD 3.9), and an `apply(run_state)` method |
+| `BiomeData` | Palette, music, enemy pool, chunk list. Adding a biome means adding a file. |
+
+---
+
+## 9. Run Flow and Saving (Proposed)
+
+```
+MainMenu ─Start─► RunState.reset() ─► Game
+Game:  gem collected ─► Events.gem_collected ─► RunState gems += n ─► HUD updates
+Death: Events.run_ended("health" | "critical_landing")
+       ─► SaveData gem tally += RunState gems ─► SaveData.save_data()
+       ─► RunResults screen (shows cause of death, GDD 8.2)
+```
+
+* Gems are added to `SaveData` and written to disk **before** showing the results screen, so quitting at that moment never loses progress (QA-RESET-01).
+* The save file lives in `user://save.cfg` and includes a `version` field so future format changes can migrate old saves.
+* Settings (volumes, screen-shake toggle) are a separate section of the same save file.
+
+---
+
+## 10. Future Systems (Proposed)
+
+| System | When | Notes |
+|---|---|---|
+| `MusicPlayer` autoload | Vertical slice | Crossfades between music states (GDD 9.2). |
+| `DescentCamera` | First playable | Look-ahead below the player grows with fall speed (GDD 5.3, H-05). Shake can be disabled (GDD 8.6). |
+| Projectile pooling | Only if profiling shows lag | Do not build early. |
+| Windows export preset | Before first playable build | Needs export templates for 4.7.2. |
+
+---
+
+## 11. Open Technical Decisions
+
+### 11.1 Base resolution — TBD
+
+320 × 180 shows only ~11 player-heights vertically. That may be too little to react while falling fast (GDD 5.3, risk "camera reveals hazards too late").
+
+| Option | Pros | Cons |
+|---|---|---|
+| 320 × 180 | Fast to draw, chunky pixels | Very limited view downward |
+| 480 × 270 | 50% more view; exact 4× at 1080p | Letterboxed in a 1280 × 720 window |
+| 640 × 360 | Widest view; 3× at 1080p, 2× at 720p | Sprites look smaller, need more detail |
+
+Suggested: **640 × 360 with a narrow playfield (well) in the centre** and the HUD on the sides. **Must be decided before art production starts.**
+
+### 11.2 Tile and sprite size — TBD
+
+Suggested: 16 × 16 tiles. The cat sprite is around 16 × 16 or 16 × 24. Record the final value in the README for artists.
+
+### 11.3 Fire input — TBD (GDD 8.3)
+
+Currently J / left mouse button / gamepad X as a placeholder.
+
+---
+
+## 12. Roadmap by Milestone (GDD 12.4)
+
+| Milestone | Architecture work |
+|---|---|
+| **Mechanics prototype** | Player state machine, landing evaluation, `HealthComponent`, `Hitbox` / `Hurtbox`, downward shooting with one `WeaponData` |
+| **First playable** | `game.tscn`, one enemy, gems and a breakable, HUD, game over and restart, `DescentCamera` |
+| **Vertical slice** | Chunk system, `BiomeData`, shop and `UpgradeData`, `Main` with menus, real save file, `MusicPlayer` |
+| **Content production** | More chunks, enemies and biomes — mostly new scenes and `.tres` files, little new code |
+| **Alpha** | Multi-phase boss, `Jetpack` state and escape sequence, ending |
+
+---
+
+## 13. Change History
+
+| Version | Date | Changes |
+|---|---|---|
+| v0.1 | 17-11-2026 | Initial draft: project setup and proposed architecture. |

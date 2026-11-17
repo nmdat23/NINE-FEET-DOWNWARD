@@ -4,6 +4,15 @@ Welcome to the **Nine Feet Downward** development repository! This project is a 
 
 Follow this setup guide to get your local environment properly configured for coding, art, and audio collaboration.
 
+## 📚 Documentation
+
+| Document | What it covers |
+|---|---|
+| [Game Design Document](docs/Nine_Feet_Downward_GDD_v1.0.md) | **What** the game is: rules, enemies, biomes, UI, scope |
+| [Technical Design Document](docs/technical_design.md) | **How** it is built: settings, architecture, components, roadmap, open technical decisions |
+
+Read the GDD first, then the TDD before writing code.
+
 ---
 
 ## 📋 Prerequisites
@@ -92,7 +101,7 @@ These are already configured in `project.godot`. Changing them affects everyone'
 | Setting | Value | Why |
 |---|---|---|
 | Renderer | **Compatibility** (OpenGL) | Lightweight, runs on weak laptops, can export to Web. Effects/shaders may look different on other renderers. |
-| Base resolution | **320 × 180** | The game is drawn at this size, then scaled up. |
+| Base resolution | **320 × 180** *(under review — [TDD 11.1](docs/technical_design.md#111-base-resolution--tbd))* | The game is drawn at this size, then scaled up. |
 | Window size | 1280 × 720 (4×) | Default window size when running. |
 | Stretch | `viewport` + `integer` scale | Pixels always stay square and crisp — no blurry or uneven pixels. |
 | Texture filter | **Nearest** | Pixel art stays sharp. No need to change the filter on each texture. |
@@ -144,6 +153,7 @@ Never store persistent data in `RunState` or run data in `SaveData`.
 
 * Draw everything at **1× size** (native pixel size). Do **not** upscale sprites before exporting — Godot scales the whole game for us.
 * The whole screen is **320 × 180 pixels**. As a reference, the placeholder player is **10 × 16 px**.
+* ⚠️ The base resolution and tile size are **not final yet** ([TDD 11.1–11.2](docs/technical_design.md#11-open-technical-decisions)). Wait for the team decision before producing final sprites; concept sketches are fine.
 * Export as `.png`. Source files (`.aseprite`, `.psd`) can also be committed.
 * All image, audio and font files go through **Git LFS** automatically — just make sure you ran `git lfs install` once.
 
@@ -154,6 +164,9 @@ Never store persistent data in `RunState` or run data in `SaveData`.
 * **Indent GDScript with tabs**, not spaces (Godot's standard). The VS Code workspace settings already enforce this for `.gd` files.
 * **Use static types**: `var speed: float = 100.0`, `func jump() -> void:`. The project shows a warning for untyped declarations.
 * Use `_physics_process(delta)` for movement and collisions, `_process(delta)` for visuals/UI.
+* **Call down, signal up:** a node may call methods on its children, but never reaches up or sideways (no `get_node("../../HUD")`). Emit a signal instead, or use `Events` for game-wide events.
+* **Build enemies from components** (`HealthComponent`, `Hitbox`, `Hurtbox`, `StompBox`…) instead of deep inheritance. See [TDD section 5](docs/technical_design.md#5-combat-components-proposed).
+* **Tunable numbers go in Resources** (`resources/*.tres`) or `@export` variables, not hard-coded in scripts.
 * Node names in scenes use `PascalCase` (e.g. `Player`, `CollisionShape2D`); files and folders use `snake_case`.
 * **Commit `.uid` files** (e.g. `player.gd.uid`) together with their scripts — Godot uses them to keep references between files. They are hidden in VS Code's Explorer, but `git add` still picks them up.
 * Never commit the `.godot/` folder (already in `.gitignore`).
@@ -182,7 +195,7 @@ res://
 │   ├── components/          <-- Reusable nodes: health, hitbox, hurtbox...
 │   └── player/              <-- player.gd (movement & jump)
 ├── resources/               <-- Data files (.tres): weapons/, upgrades/
-├── docs/                    <-- Game Design Document and other docs
+├── docs/                    <-- GDD and Technical Design Document
 ├── .vscode/                 <-- Shared VS Code settings, F5 launch config, recommended extensions
 ├── default_bus_layout.tres  <-- Audio buses: Master, Music, SFX
 └── project.godot            <-- Main project configuration
