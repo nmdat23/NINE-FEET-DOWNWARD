@@ -10,11 +10,15 @@ Follow this setup guide to get your local environment properly configured for co
 
 Before starting, make sure you have the following installed on your machine:
 
-1. **Godot Engine 4.x** (Download from [godotengine.org](https://godotengine.org/))
+1. **Godot Engine 4.7.2 — standard version** (Download from [godotengine.org](https://godotengine.org/download/archive/))
+   * Everyone must use **exactly 4.7.2**. Opening the project with a different version can silently rewrite scene files and create merge conflicts for the whole team.
+   * Use the **standard** build, **not** the `.NET`/`mono` build — we only use GDScript.
 2. **Visual Studio Code** (Download from [code.visualstudio.com](https://code.visualstudio.com/))
 3. **Git** & **Git LFS** (Download from [git-scm.com](https://git-scm.com/) and [git-lfs.github.com](https://git-lfs.github.com/))
+   * Linux: `sudo apt install git-lfs`
 4. **VS Code Extensions**:
    * [Godot Tools](https://marketplace.visualstudio.com/items?itemName=geequlim.godot-tools) (by *geequlim*)
+   * VS Code will suggest it automatically when you open the project (see the **Recommended** section in the Extensions tab), or run: `code --install-extension geequlim.godot-tools`
 
 ---
 
@@ -71,6 +75,52 @@ To make Godot open files directly in VS Code when you double-click a script:
 
 ---
 
+### 4. Verify Everything Works
+
+1. Open the project in the **Godot editor** and keep it open.
+   * The top-right corner of the editor must show **Compatibility**.
+2. Open the project folder in **VS Code**. The status bar should show that Godot Tools is connected.
+   * Code completion and error checking in VS Code **only work while the Godot editor is open** — VS Code asks Godot about your code through port `6005`.
+3. Press **F5** in VS Code (or in Godot). A test level opens: use the **arrow keys** to move and **Space** to jump.
+
+---
+
+## ⚙️ Project Settings (Do Not Change Without Asking the Team)
+
+These are already configured in `project.godot`. Changing them affects everyone's work, so discuss in the group first.
+
+| Setting | Value | Why |
+|---|---|---|
+| Renderer | **Compatibility** (OpenGL) | Lightweight, runs on weak laptops, can export to Web. Effects/shaders may look different on other renderers. |
+| Base resolution | **320 × 180** | The game is drawn at this size, then scaled up. |
+| Window size | 1280 × 720 (4×) | Default window size when running. |
+| Stretch | `viewport` + `integer` scale | Pixels always stay square and crisp — no blurry or uneven pixels. |
+| Texture filter | **Nearest** | Pixel art stays sharp. No need to change the filter on each texture. |
+| Pixel snap | On | Prevents sprites from jittering between pixels when moving. |
+| Main scene | `scenes/levels/test_level.tscn` | Scene that runs when pressing F5. |
+
+---
+
+## 🎨 Art Guidelines
+
+* Draw everything at **1× size** (native pixel size). Do **not** upscale sprites before exporting — Godot scales the whole game for us.
+* The whole screen is **320 × 180 pixels**. As a reference, the placeholder player is **10 × 16 px**.
+* Export as `.png`. Source files (`.aseprite`, `.psd`) can also be committed.
+* All image, audio and font files go through **Git LFS** automatically — just make sure you ran `git lfs install` once.
+
+---
+
+## 💻 Coding Guidelines
+
+* **Indent GDScript with tabs**, not spaces (Godot's standard). The VS Code workspace settings already enforce this for `.gd` files.
+* **Use static types**: `var speed: float = 100.0`, `func jump() -> void:`. The project shows a warning for untyped declarations.
+* Use `_physics_process(delta)` for movement and collisions, `_process(delta)` for visuals/UI.
+* Node names in scenes use `PascalCase` (e.g. `Player`, `CollisionShape2D`); files and folders use `snake_case`.
+* **Commit `.uid` files** (e.g. `player.gd.uid`) together with their scripts — Godot uses them to keep references between files. They are hidden in VS Code's Explorer, but `git add` still picks them up.
+* Never commit the `.godot/` folder (already in `.gitignore`).
+
+---
+
 ## 📂 Project Structure
 
 ```text
@@ -79,12 +129,13 @@ res://
 │   ├── audio/
 │   └── sprites/
 ├── scenes/          <-- Godot scenes (.tscn)
-│   ├── player/
+│   ├── player/      <-- player.tscn
 │   ├── enemies/
-│   └── levels/
+│   └── levels/      <-- test_level.tscn (main scene)
 ├── scripts/         <-- GDScript files (.gd)
-│   ├── player/
-│   └── singletons/
+│   ├── player/      <-- player.gd (movement & jump)
+│   └── singletons/  <-- Autoloads (global managers)
+├── .vscode/         <-- Shared VS Code settings, F5 launch config, recommended extensions
 └── project.godot    <-- Main project configuration
 ```
 
@@ -93,5 +144,6 @@ res://
 ## 🛠️ Collaboration Guidelines & Workflow
 
 * **Always Pull Before Working:** Run `git pull` before starting a work session to avoid merge conflicts with team members.
+* **Work on a Branch:** Create a branch for each task (e.g. `git switch -c feature/enemy-slime`), then open a Pull Request into `main` so others can review.
 * **Avoid Editing the Same Scene File Simultaneously:** Godot `.tscn` files are text-based scene graphs. If two people modify the same level/scene at the same time, resolving git merge conflicts can be difficult. Keep scenes small and modular.
 * **Naming Conventions:** Use lowercase `snake_case` for all folder and file names (e.g., `player_movement.gd`, `coin_pickup.wav`).
