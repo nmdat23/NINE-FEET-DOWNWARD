@@ -1,0 +1,21 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1_player"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
+size = Vector2(320, 20)
+
+[node name="TestLevel" type="Node2D"]
+
+[node name="Floor" type="StaticBody2D" parent="."]
+position = Vector2(160, 170)
+
+[node name="Placeholder" type="Polygon2D" parent="Floor"]
+color = Color(0.3, 0.3, 0.35, 1)
+polygon = PackedVector2Array(-160, -10, 160, -10, 160, 10, -160, 10)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor"]
+shape = SubResource("RectangleShape2D_floor")
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+position = Vector2(160, 100)
