@@ -90,7 +90,7 @@ To make Godot open files directly in VS Code when you double-click a script:
    * The top-right corner of the editor must show **Compatibility**.
 2. Open the project folder in **VS Code**. The status bar should show that Godot Tools is connected.
    * Code completion and error checking in VS Code **only work while the Godot editor is open** — VS Code asks Godot about your code through port `6005`.
-3. Press **F5** in VS Code (or in Godot). A test level opens: use **A/D** or the **arrow keys** to move and **Space** to jump.
+3. Press **F5** in VS Code (or in Godot). A test shaft opens: use **A/D** or the **arrow keys** to move, **Space** to jump, **J** to shoot downward while airborne and **R** to restart.
 
 ---
 
@@ -101,8 +101,8 @@ These are already configured in `project.godot`. Changing them affects everyone'
 | Setting | Value | Why |
 |---|---|---|
 | Renderer | **Compatibility** (OpenGL) | Lightweight, runs on weak laptops, can export to Web. Effects/shaders may look different on other renderers. |
-| Base resolution | **320 × 180** *(under review — [TDD 11.1](docs/technical_design.md#111-base-resolution--tbd))* | The game is drawn at this size, then scaled up. |
-| Window size | 1280 × 720 (4×) | Default window size when running. |
+| Base resolution | **640 × 360** *(prototype value — [TDD 11.1](docs/technical_design.md#111-base-resolution--tbd))* | The game is drawn at this size, then scaled up. |
+| Window size | 1280 × 720 (2×) | Default window size when running. |
 | Stretch | `viewport` + `integer` scale | Pixels always stay square and crisp — no blurry or uneven pixels. |
 | Texture filter | **Nearest** | Pixel art stays sharp. No need to change the filter on each texture. |
 | Pixel snap | On | Prevents sprites from jittering between pixels when moving. |
@@ -119,6 +119,7 @@ Always use these action names in code (`Input.is_action_pressed("jump")`), never
 | `jump` | Space | A |
 | `fire` | J, left mouse button *(temporary — GDD 8.3 not final)* | X |
 | `pause` | Esc | Start |
+| `restart` | R *(prototype only)* | — |
 
 ### Physics layers
 
@@ -152,7 +153,7 @@ Never store persistent data in `RunState` or run data in `SaveData`.
 ## 🎨 Art Guidelines
 
 * Draw everything at **1× size** (native pixel size). Do **not** upscale sprites before exporting — Godot scales the whole game for us.
-* The whole screen is **320 × 180 pixels**. As a reference, the placeholder player is **10 × 16 px**.
+* The whole screen is **640 × 360 pixels** (prototype value). Tiles are **16 × 16 px**. As a reference, the placeholder player is **10 × 16 px**.
 * ⚠️ The base resolution and tile size are **not final yet** ([TDD 11.1–11.2](docs/technical_design.md#11-open-technical-decisions)). Wait for the team decision before producing final sprites; concept sketches are fine.
 * Export as `.png`. Source files (`.aseprite`, `.psd`) can also be committed.
 * All image, audio and font files go through **Git LFS** automatically — just make sure you ran `git lfs install` once.

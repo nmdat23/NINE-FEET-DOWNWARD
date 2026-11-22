@@ -36,12 +36,13 @@ Tài liệu tham chiếu: `Nine_Feet_Downward_GDD_v1.0.md`, `Design_Decisions_v1
 
 **Input map:** A/D và mũi tên để di chuyển, Space để nhảy, J để bắn, R để chơi lại, Esc để tạm dừng.
 
-**Collision layers:** player, terrain, enemy, projectile, hazard.
+**Collision layers:** dùng các layer đã có trong project: `world`, `player`, `enemy`, `player_projectile`, `enemy_projectile`, `hazard`, `pickup`, `breakable`.
 
 **Điểm nối phải có sẵn trong khung:**
 
 - Signal: `landed(impact_speed)`, `shot_fired`, `ammo_changed`, `died`.
-- Hàm công khai: `apply_recoil(force)`, `bounce(force)`, `refill_ammo()`, `get_velocity()`.
+- Hàm công khai: `apply_recoil(force, max_rise)`, `bounce(force)`, `refill_ammo()`, `die(cause)`. Vận tốc đọc trực tiếp qua property `velocity` có sẵn của engine.
+- Hợp đồng cho quái và vật phá được: có hàm `take_hit(damage: int)` thì bị đạn bắn trúng.
 - Node con để trống: `Health`, `LandingCheck`.
 - Chỗ để `evaluate_impact(speed)`: hàm luật tiếp đất dùng chung. B viết, C gọi khi xử lý stomp.
 

@@ -33,7 +33,7 @@ Status conventions follow the GDD:
 
 | Setting | Value |
 |---|---|
-| Base resolution | 320 × 180 — **TBD, see 11.1** |
+| Base resolution | 640 × 360 — prototype value, final decision in 11.1 |
 | Default window | 1280 × 720 |
 | Stretch | `viewport` mode, `integer` scale |
 | Texture filter | Nearest |
@@ -50,6 +50,7 @@ Code must only use these action names — never raw key codes or `ui_*` actions 
 | `jump` | Space | A |
 | `fire` | J, left mouse button — **TBD (GDD 8.3)** | X |
 | `pause` | Esc | Start |
+| `restart` | R (prototype only) | — |
 
 ### 2.3 Physics layers
 
@@ -176,6 +177,8 @@ Jetpack                            ← escape sequence only (GDD 4.4)
 
 A `WeaponMount` child node fires downward using a `WeaponData` resource (see 8). Weapon modules (GDD 3.9) swap or modify that resource.
 
+Implemented in the core skeleton: `scripts/weapons/weapon_mount.gd`. The player calls `try_fire(shooter_vy)` and `refill()`; the mount reports recoil through its `fired(recoil, max_rise)` signal. See `docs/skeleton_notes.md`.
+
 ---
 
 ## 7. Level Structure (Proposed)
@@ -202,16 +205,17 @@ Custom `Resource` classes, saved as `.tres` files in `resources/`:
 class_name WeaponData extends Resource
 
 @export var damage: int = 1
-@export var fire_rate: float = 4.0         # shots per second
-@export var projectile_count: int = 1
-@export var spread_degrees: float = 0.0
-@export var projectile_speed: float = 300.0
+@export var fire_rate: float = 8.0         # shots per second
+@export var projectile_speed: float = 600.0
 @export var projectile_scene: PackedScene
+@export var recoil: float = 160.0          # upward push per shot (D-03)
+@export var max_recoil_rise: float = 60.0  # recoil never rises faster than this
+@export var max_ammo: int = 8              # refilled on landing or stomp (D-04)
 ```
 
 | Resource | Contents |
 |---|---|
-| `WeaponData` | Damage, fire rate, projectile count, spread, speed (GDD 3.3) |
+| `WeaponData` | Damage, fire rate, speed, recoil, ammo (GDD 3.3, D-03, D-04). Projectile count and spread are added when a weapon needs them. |
 | `UpgradeData` | Category (offensive / projectile / defensive / mobility, GDD 3.9), and an `apply(run_state)` method |
 | `BiomeData` | Palette, music, enemy pool, chunk list. Adding a biome means adding a file. |
 
@@ -257,6 +261,8 @@ Death: Events.run_ended("health" | "critical_landing")
 | 640 × 360 | Widest view; 3× at 1080p, 2× at 720p | Sprites look smaller, need more detail |
 
 Suggested: **640 × 360 with a narrow playfield (well) in the centre** and the HUD on the sides. **Must be decided before art production starts.**
+
+Prototype decision (21-11-2026): the mechanics prototype uses **640 × 360** with a full-width test room. The final value and the playfield layout (Q-04) are decided with the artist after the core skeleton.
 
 ### 11.2 Tile and sprite size — TBD
 
