@@ -3,9 +3,11 @@ extends CharacterBody2D
 ## The cat in its mech suit (owner: A). Public API: see docs/skeleton_notes.md.
 ##
 ## Only this script writes `velocity`. Other nodes change it through the
-## public methods below (bounce, die).
+## public methods below (apply_recoil, bounce, die).
 
 signal landed(impact_speed: float)
+signal shot_fired
+signal ammo_changed(current: int, maximum: int)
 signal died(cause: StringName)
 
 const DEAD_COLOR: Color = Color(0.45, 0.45, 0.45, 1.0)
@@ -15,6 +17,12 @@ const DEAD_COLOR: Color = Color(0.45, 0.45, 0.45, 1.0)
 var is_dead: bool = false
 
 @onready var _placeholder: Polygon2D = $Placeholder
+@onready var _weapon: WeaponMount = $WeaponMount
+
+
+func _ready() -> void:
+	_weapon.fired.connect(_on_weapon_fired)
+	_weapon.ammo_changed.connect(_on_weapon_ammo_changed)
 
 
 func _physics_process(delta: float) -> void:
@@ -30,6 +38,10 @@ func _physics_process(delta: float) -> void:
 	if was_on_floor and Input.is_action_just_pressed("jump"):
 		velocity.y = -tuning.jump_velocity
 
+	if Input.is_action_just_pressed("fire") and (not was_on_floor or tuning.can_fire_on_ground):
+		# On success the weapon emits `fired`, which applies recoil right away.
+		_weapon.try_fire(velocity.y)
+
 	velocity.y = minf(velocity.y, tuning.max_fall_speed)
 
 	# Must be read BEFORE move_and_slide(): it zeroes velocity.y on landing (TDD 6.1).
@@ -38,11 +50,21 @@ func _physics_process(delta: float) -> void:
 
 	if not was_on_floor and is_on_floor():
 		landed.emit(pre_landing_vy)
+		_weapon.refill()
+
+
+## Pushes the player up by `force` px/s without ever rising faster than `max_rise`.
+func apply_recoil(force: float, max_rise: float) -> void:
+	velocity.y = recoil_velocity(velocity.y, force, max_rise)
 
 
 ## Sets an upward speed, e.g. after stomping an enemy. Not limited by the recoil cap.
 func bounce(force: float) -> void:
 	velocity.y = -force
+
+
+func refill_ammo() -> void:
+	_weapon.refill()
 
 
 ## Ends the run for this player. Safe to call more than once.
@@ -56,6 +78,12 @@ func die(cause: StringName) -> void:
 	Events.run_ended.emit(cause)
 
 
+## Vertical speed after one shot of recoil. Positive y is down.
+## Never rises faster than max_rise, and never cancels an existing faster rise (e.g. a jump).
+static func recoil_velocity(vy: float, recoil: float, max_rise: float) -> float:
+	return maxf(vy - recoil, minf(vy, -max_rise))
+
+
 func _apply_horizontal(delta: float, on_floor: bool) -> void:
 	var direction: float = Input.get_axis("move_left", "move_right")
 	var target_speed: float = direction * tuning.run_speed
@@ -63,3 +91,12 @@ func _apply_horizontal(delta: float, on_floor: bool) -> void:
 	if on_floor:
 		accel = tuning.ground_accel if direction != 0.0 else tuning.ground_decel
 	velocity.x = move_toward(velocity.x, target_speed, accel * delta)
+
+
+func _on_weapon_fired(recoil: float, max_rise: float) -> void:
+	apply_recoil(recoil, max_rise)
+	shot_fired.emit()
+
+
+func _on_weapon_ammo_changed(current: int, maximum: int) -> void:
+	ammo_changed.emit(current, maximum)
