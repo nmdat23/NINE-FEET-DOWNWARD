@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/camera/descent_camera.gd" id="1_camera"]
+
+[node name="DescentCamera" type="Camera2D"]
+process_callback = 0
+limit_left = 0
+limit_top = 0
+limit_right = 640
+limit_bottom = 1080
+position_smoothing_enabled = true
+position_smoothing_speed = 8.0
+script = ExtResource("1_camera")
