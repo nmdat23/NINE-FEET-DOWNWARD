@@ -29,7 +29,7 @@ script = ExtResource("1_level")
 position = Vector2(8, 540)
 
 [node name="Placeholder" type="Polygon2D" parent="Geometry/WallLeft" unique_id=715795088]
-color = Color(0.3, 0.3, 0.35, 1)
+color = Color(0.78, 0.74, 0.66, 1)
 polygon = PackedVector2Array(-8, -540, 8, -540, 8, 540, -8, 540)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/WallLeft" unique_id=452279639]
@@ -39,7 +39,7 @@ shape = SubResource("RectangleShape2D_wall")
 position = Vector2(632, 540)
 
 [node name="Placeholder" type="Polygon2D" parent="Geometry/WallRight" unique_id=1015029781]
-color = Color(0.3, 0.3, 0.35, 1)
+color = Color(0.78, 0.74, 0.66, 1)
 polygon = PackedVector2Array(-8, -540, 8, -540, 8, 540, -8, 540)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/WallRight" unique_id=941382920]
@@ -49,7 +49,7 @@ shape = SubResource("RectangleShape2D_wall")
 position = Vector2(88, 104)
 
 [node name="Placeholder" type="Polygon2D" parent="Geometry/StartLedge" unique_id=1245226412]
-color = Color(0.3, 0.3, 0.35, 1)
+color = Color(0.78, 0.74, 0.66, 1)
 polygon = PackedVector2Array(-72, -8, 72, -8, 72, 8, -72, 8)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/StartLedge" unique_id=1950331280]
@@ -59,7 +59,7 @@ shape = SubResource("RectangleShape2D_start")
 position = Vector2(256, 168)
 
 [node name="Placeholder" type="Polygon2D" parent="Geometry/Platform1" unique_id=1008153582]
-color = Color(0.3, 0.3, 0.35, 1)
+color = Color(0.78, 0.74, 0.66, 1)
 polygon = PackedVector2Array(-32, -8, 32, -8, 32, 8, -32, 8)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/Platform1" unique_id=157448314]
@@ -69,7 +69,7 @@ shape = SubResource("RectangleShape2D_platform")
 position = Vector2(384, 136)
 
 [node name="Placeholder" type="Polygon2D" parent="Geometry/Platform2" unique_id=1685075430]
-color = Color(0.3, 0.3, 0.35, 1)
+color = Color(0.78, 0.74, 0.66, 1)
 polygon = PackedVector2Array(-32, -8, 32, -8, 32, 8, -32, 8)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/Platform2" unique_id=734250870]
@@ -79,7 +79,7 @@ shape = SubResource("RectangleShape2D_platform")
 position = Vector2(128, 232)
 
 [node name="Placeholder" type="Polygon2D" parent="Geometry/Platform3" unique_id=278900048]
-color = Color(0.3, 0.3, 0.35, 1)
+color = Color(0.78, 0.74, 0.66, 1)
 polygon = PackedVector2Array(-32, -8, 32, -8, 32, 8, -32, 8)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/Platform3" unique_id=469754110]
@@ -89,7 +89,7 @@ shape = SubResource("RectangleShape2D_platform")
 position = Vector2(536, 296)
 
 [node name="Placeholder" type="Polygon2D" parent="Geometry/LongDropLedge" unique_id=1004901578]
-color = Color(0.3, 0.3, 0.35, 1)
+color = Color(0.78, 0.74, 0.66, 1)
 polygon = PackedVector2Array(-88, -8, 88, -8, 88, 8, -88, 8)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/LongDropLedge" unique_id=1650607652]
@@ -99,7 +99,7 @@ shape = SubResource("RectangleShape2D_drop_ledge")
 position = Vector2(320, 1072)
 
 [node name="Placeholder" type="Polygon2D" parent="Geometry/Floor" unique_id=964159745]
-color = Color(0.3, 0.3, 0.35, 1)
+color = Color(0.78, 0.74, 0.66, 1)
 polygon = PackedVector2Array(-304, -8, 304, -8, 304, 8, -304, 8)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/Floor" unique_id=93789634]
