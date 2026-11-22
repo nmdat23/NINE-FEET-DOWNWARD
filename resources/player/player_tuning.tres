@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PlayerTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/player/player_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+run_speed = 150.0
+ground_accel = 1200.0
+ground_decel = 1600.0
+air_accel = 900.0
+gravity = 980.0
+jump_velocity = 330.0
+max_fall_speed = 480.0
+can_fire_on_ground = false

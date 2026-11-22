@@ -1,13 +1,16 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
+[ext_resource type="Resource" path="res://resources/player/player_tuning.tres" id="2_tuning"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(10, 16)
 
 [node name="Player" type="CharacterBody2D"]
 collision_layer = 2
+collision_mask = 129
 script = ExtResource("1_player")
+tuning = ExtResource("2_tuning")
 
 [node name="Placeholder" type="Polygon2D" parent="."]
 color = Color(0.36, 0.75, 0.95, 1)
@@ -15,3 +18,7 @@ polygon = PackedVector2Array(-5, -8, 5, -8, 5, 8, -5, 8)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_body")
+
+[node name="Health" type="Node" parent="."]
+
+[node name="LandingCheck" type="Node" parent="."]
