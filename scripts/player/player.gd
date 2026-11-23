@@ -33,6 +33,7 @@ var _impact_result: LandingCheck.Result = LandingCheck.Result.SAFE
 @onready var _placeholder: Polygon2D = $Placeholder
 @onready var _weapon: WeaponMount = $WeaponMount
 @onready var _landing: LandingCheck = $LandingCheck
+@onready var _danger: DangerIndicator = $DangerIndicator
 
 
 func _ready() -> void:
@@ -76,6 +77,8 @@ func _physics_process(delta: float) -> void:
 		resolve_impact(last_fall_speed)
 		if not is_dead:
 			_weapon.refill()
+
+	_update_danger_indicator()
 
 
 ## Pushes the player up by `force` px/s without ever rising faster than `max_rise`.
@@ -140,6 +143,7 @@ func die(cause: StringName) -> void:
 	velocity = Vector2.ZERO
 	_placeholder.color = DEAD_COLOR
 	_placeholder.visible = true
+	_danger.set_level(LandingCheck.Result.SAFE)
 	died.emit(cause)
 	Events.run_ended.emit(cause)
 
@@ -165,6 +169,13 @@ func _update_hurt_blink() -> void:
 		return
 	var phase: float = fmod(Time.get_ticks_msec() / 1000.0 * HURT_BLINK_HZ, 1.0)
 	_placeholder.visible = phase < 0.5
+
+
+func _update_danger_indicator() -> void:
+	if is_dead or is_on_floor():
+		_danger.set_level(LandingCheck.Result.SAFE)
+	else:
+		_danger.set_level(_landing.evaluate_impact(velocity.y))
 
 
 func _on_weapon_fired(recoil: float, max_rise: float) -> void:
