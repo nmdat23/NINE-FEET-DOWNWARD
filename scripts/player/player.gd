@@ -21,6 +21,10 @@ const IMPACT_MERGE_FRAMES: int = 1
 @export var tuning: PlayerTuning
 
 var is_dead: bool = false
+## Vertical speed just before the latest move_and_slide(). Read only from outside.
+var last_fall_speed: float = 0.0
+var _last_landing_speed: float = 0.0
+var _last_landing_frame: int = -100
 var _impact_frame: int = -100
 var _impact_result: LandingCheck.Result = LandingCheck.Result.SAFE
 
@@ -62,12 +66,14 @@ func _physics_process(delta: float) -> void:
 	velocity.y = minf(velocity.y, tuning.max_fall_speed)
 
 	# Must be read BEFORE move_and_slide(): it zeroes velocity.y on landing (TDD 6.1).
-	var pre_landing_vy: float = velocity.y
+	last_fall_speed = velocity.y
 	move_and_slide()
 
 	if not was_on_floor and is_on_floor():
-		landed.emit(pre_landing_vy)
-		resolve_impact(pre_landing_vy)
+		_last_landing_speed = last_fall_speed
+		_last_landing_frame = Engine.get_physics_frames()
+		landed.emit(last_fall_speed)
+		resolve_impact(last_fall_speed)
 		if not is_dead:
 			_weapon.refill()
 
@@ -79,6 +85,8 @@ func apply_recoil(force: float, max_rise: float) -> void:
 
 ## Sets an upward speed, e.g. after stomping an enemy. Not limited by the recoil cap.
 func bounce(force: float) -> void:
+	if is_dead:
+		return
 	velocity.y = -force
 
 
@@ -106,6 +114,15 @@ func resolve_impact(speed: float) -> LandingCheck.Result:
 	elif applied == LandingCheck.Result.SAFE:
 		health.take_damage(_landing.rules.hurt_damage)
 	return result
+
+
+## Downward speed to judge a stomp with. A floor landing in this frame or the
+## previous one has already zeroed velocity.y, so its touchdown speed is used
+## instead (stomp and landing in the same moment, docs/prototype_status.md 4.7).
+func stomp_speed() -> float:
+	if Engine.get_physics_frames() - _last_landing_frame <= IMPACT_MERGE_FRAMES:
+		return maxf(_last_landing_speed, last_fall_speed)
+	return last_fall_speed
 
 
 ## Deals damage through Health. Returns false if the player is dead or invulnerable.

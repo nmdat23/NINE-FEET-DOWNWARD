@@ -1,7 +1,7 @@
 class_name PatrolEnemy
 extends Node2D
 ## Prototype enemy (docs/prototype_status.md 4.5): walks back and forth around
-## where it was placed. One bullet kills it. Touching it hurts the player.
+## where it was placed. One bullet or a stomp kills it. Touching it otherwise hurts the player.
 ##
 ## It does not collide with the world: place it on a platform by hand, with its
 ## centre 8 px above the platform top, and keep patrol_distance inside the platform.
@@ -16,6 +16,7 @@ var _dead: bool = false
 
 @onready var _health: HealthComponent = $Health
 @onready var _hitbox: Hitbox = $Hitbox
+@onready var _stomp_box: StompBox = $StompBox
 
 
 func _ready() -> void:
@@ -25,6 +26,10 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	if _dead:
+		return
+	# Stomp first, so a player landing on top is never hurt by the body.
+	if _stomp_box.try_stomp():
+		die()
 		return
 	_hitbox.hit_overlapping()
 	_patrol(delta)

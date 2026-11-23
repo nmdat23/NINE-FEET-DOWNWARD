@@ -54,3 +54,22 @@ func test_contact_damages_player_once() -> void:
 	for i: int in 6:
 		await get_tree().physics_frame
 	check_eq(player.health.current, 2, "one hit, then invulnerable")
+
+
+func test_stomp_from_above_kills_and_bounces() -> void:
+	var enemy: PatrolEnemy = _spawn_enemy()
+	enemy.speed = 0.0
+	var player: Player = PLAYER_SCENE.instantiate() as Player
+	player.position = Vector2(100, 60)
+	add_child(player)
+	var lowest_vy: float = 0.0
+	for i: int in 60:
+		await get_tree().physics_frame
+		lowest_vy = minf(lowest_vy, player.velocity.y)
+		if not is_instance_valid(enemy):
+			break
+	await get_tree().physics_frame
+	lowest_vy = minf(lowest_vy, player.velocity.y)
+	check(not is_instance_valid(enemy), "stomped enemy is removed")
+	check_eq(player.health.current, 3, "a slow stomp does not hurt")
+	check(lowest_vy < -100.0, "player bounced up")
