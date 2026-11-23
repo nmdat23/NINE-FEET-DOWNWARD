@@ -5,6 +5,8 @@
 [ext_resource type="PackedScene" path="res://scenes/camera/descent_camera.tscn" id="3_camera"]
 [ext_resource type="PackedScene" path="res://scenes/ui/debug_overlay.tscn" id="4_overlay"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/patrol_enemy.tscn" id="5_enemy"]
+[ext_resource type="Resource" path="res://resources/player/landing_rules.tres" id="6_landing_rules"]
+[ext_resource type="Resource" path="res://resources/enemies/stomp_rules.tres" id="7_stomp_rules"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall"]
 size = Vector2(16, 1080)
@@ -124,3 +126,5 @@ target = NodePath("../Player")
 
 [node name="DebugOverlay" parent="." unique_id=2006689366 node_paths=PackedStringArray("player") instance=ExtResource("4_overlay")]
 player = NodePath("../Player")
+landing_rules = ExtResource("6_landing_rules")
+stomp_rules = ExtResource("7_stomp_rules")

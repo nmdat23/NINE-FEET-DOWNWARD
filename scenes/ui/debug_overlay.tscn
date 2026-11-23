@@ -8,7 +8,8 @@ script = ExtResource("1_overlay")
 
 [node name="Label" type="Label" parent="."]
 offset_left = 8.0
-offset_top = 8.0
-offset_right = 400.0
-offset_bottom = 80.0
+offset_top = 4.0
+offset_right = 632.0
+offset_bottom = 64.0
 text = "vy: 0"
+theme_override_font_sizes/font_size = 10
