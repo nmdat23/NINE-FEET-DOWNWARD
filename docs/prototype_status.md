@@ -4,103 +4,196 @@ Cập nhật: 23-11-2026. Tài liệu thiết kế: `Nine_Feet_Downward_GDD_v1.0
 
 **Câu hỏi prototype cần trả lời:** vòng lặp "rơi → bắn xuống để diệt quái và hãm tốc → canh để không đáp đất quá nhanh" có vui không? (giả thuyết H-01, H-02)
 
-**Phạm vi:** Design Decisions mục 4. **Ngoài phạm vi:** gem, đồ phá được, shop, Frenzy, điểm, unlock, nhiều vũ khí, nhiều loại quái, ghép chunk, art thật, âm thanh, menu.
+**Phạm vi:** Design Decisions mục 4. **Ngoài phạm vi:** gem, đồ phá được, shop, Frenzy, điểm, unlock, nhiều vũ khí, nhiều loại quái, ghép chunk ngẫu nhiên, art thật, âm thanh, menu.
+
+**Trạng thái:** đã xây xong toàn bộ phạm vi (mục 4 bản trước, nhánh `feature/mechanics-prototype`). Bước tiếp theo là feel session và playtest (mục 8).
 
 ---
 
 ## 1. Chạy thử
 
-Nhấn F5. Phím: A/D hoặc mũi tên để chạy, Space để nhảy, J để bắn xuống (chỉ khi đang ở trên không), R để chơi lại. Góc trên bên trái là debug overlay.
+- **F5** mở `scenes/levels/prototype_level.tscn`, màn grey-box gồm 3 đoạn (mục 3).
+- **F6** trên `scenes/levels/test_level.tscn` mở phòng thử nhanh. Phòng này chỉ để thử cơ chế, không dùng để playtest: đi bộ khỏi gờ xuất phát là rơi thẳng xuống đáy và chết.
+- Phím: A/D hoặc mũi tên để chạy, Space để nhảy, J để bắn xuống (chỉ khi đang ở trên không), R để chơi lại.
+- **Debug overlay** ở góc trên bên trái hiện: tốc độ rơi, ammo, máu, có đang đứng trên đất không, tốc độ lần chạm đất gần nhất, luật tiếp đất và các toggle đang dùng.
+- **Test tự động:** xem README, mục "Running Tests". Nên chạy trước khi tạo PR.
+
+> **Sau khi pull code có `class_name` mới, hãy chọn Project → Reload Current Project.** Nếu không, editor có thể ghi đè file cache danh sách class bằng bản cũ, và game sẽ báo `Could not find type ...` rồi không chạy, dù code không có lỗi gì.
 
 ---
 
-## 2. Những gì đang có
+## 2. Luật chơi hiện có
 
 ### 2.1. Di chuyển và rơi
 
 `scripts/player/player.gd`, thông số trong `resources/player/player_tuning.tres`.
 
 - Chạy tối đa 150 px/s. Tăng tốc 1200 px/s², buông phím thì giảm tốc 1600 px/s². Air control 900 px/s².
-- Nhảy cao khoảng 58 px (khoảng 3,5 tile).
-- Trọng lực 980 px/s², tốc độ rơi tối đa 480 px/s (D-01), đạt sau khoảng 0,5 s rơi.
-- Khi chạm đất, player phát signal `landed(impact_speed)` với vận tốc dọc ngay trước va chạm. Signal phát đúng một lần mỗi lần tiếp đất. Hiện **chưa có luật nào xử lý** giá trị này.
+- Nhảy cao khoảng 58 px (khoảng 3,5 tile). Nhảy tại chỗ rồi rơi về chạm đất ở khoảng 337 px/s.
+- Trọng lực 980 px/s², tốc độ rơi tối đa 480 px/s (D-01), đạt được sau khoảng 118 px rơi tự do.
 
 ### 2.2. Bắn xuống, recoil và ammo
 
 `scripts/weapons/weapon_mount.gd`, `scripts/projectiles/player_bullet.gd`, thông số trong `resources/weapons/basic_blaster.tres`.
 
-- J bắn một viên đạn thẳng xuống, chỉ khi đang ở trên không. Giữ J chỉ ra một phát. Cooldown 0,125 s.
-- Mỗi phát trừ 160 px/s vào tốc độ rơi (D-03). Bắn liên tục khi gần đứng yên chỉ nhích lên được, tối đa 60 px/s, không leo ngược màn chơi được.
-- 8 viên ammo (D-04). Hết ammo thì không bắn. Đáp đất thì nạp đầy.
-- Tốc độ đạn là 600 px/s cộng với tốc độ rơi của player lúc bắn, nên đạn luôn bay trước player.
-- Đạn tự xoá khi chạm tường hoặc sàn, hoặc khi ra khỏi màn hình. Đạn chạm vật thể nào có hàm `take_hit(damage)` thì gọi hàm đó.
+- J bắn một viên đạn thẳng xuống, chỉ khi đang ở trên không. Mặc định mỗi lần nhấn ra một phát. Bật `hold_to_fire` (mục 4) thì giữ J để bắn liên tục, tối đa 8 phát mỗi giây.
+- Mỗi phát hãm 160 px/s tốc độ rơi (D-03). Bắn khi gần đứng yên chỉ làm player lơ lửng hoặc nhích lên, tối đa 60 px/s.
+- 8 viên ammo (D-04), nạp đầy khi đáp đất hoặc khi dẫm quái.
+- Tốc độ đạn là 600 px/s cộng với tốc độ rơi lúc bắn. Đạn gọi `take_hit(damage)` lên vật thể nó chạm vào.
 
-### 2.3. Chết và chơi lại
+### 2.3. Máu
 
-- `player.die(cause)`: player chuyển màu xám, đứng yên, phát `died(cause)` và `Events.run_ended(cause)`. Gọi nhiều lần vẫn chỉ phát một lần.
-- Hiện **chưa có gì gọi `die()`**: chưa có máu, chưa có luật tiếp đất.
-- R tải lại màn từ đầu, bấm lúc nào cũng được, kể cả khi đã chết.
+`scripts/components/health_component.gd`, gắn vào node `Health` của player.
 
-### 2.4. Camera
+- **3 máu.** Sau mỗi lần mất máu, player **bất tử 1 giây** và nhấp nháy 10 lần mỗi giây.
+- Máu về 0 thì chết với lý do `health`.
 
-`scenes/camera/descent_camera.tscn`.
+### 2.4. Luật tiếp đất
 
-- Camera đứng cố định theo trục ngang ở giữa phòng, bám theo player theo trục dọc, lệch xuống 40 px để nhìn thấy phía dưới nhiều hơn. Có làm mượt (smoothing).
-- **Vấn đề đã biết:** khi rơi ở 480 px/s, smoothing làm camera trễ sau player khoảng 50 px. Phần nhìn thấy bên dưới player còn khoảng 170 px thay vì khoảng 220 px. Lúc rơi nhanh nhất lại nhìn thấy phía dưới ít nhất.
+`scripts/player/landing_check.gd`, thông số trong `resources/player/landing_rules.tres`.
 
-### 2.5. Debug overlay
+| Mode | `≤ 400` | `401–460` | `> 460` |
+| :-- | :-- | :-- | :-- |
+| `DAMAGE` | an toàn | mất 1 máu | mất 1 máu |
+| `DEATH` | an toàn | chết | chết |
+| **`TIERED`** (mặc định) | an toàn | mất 1 máu | chết |
 
-`scenes/ui/debug_overlay.tscn`. Hiện vận tốc dọc, ammo, có đang đứng trên đất không, tốc độ lúc tiếp đất gần nhất, và dòng `DEAD (<cause>) - press R` khi player chết.
+- Đơn vị là px/s, tốc độ đo ngay trước khi chạm đất. "Vượt ngưỡng" nghĩa là lớn hơn hẳn.
+- Chết vì tiếp đất có lý do `critical_landing`. Mức chết bỏ qua cả máu lẫn khoảng bất tử.
+- Đổi ra độ cao rơi tự do: **dưới 81 px là an toàn, 82–108 px là mất máu, trên 108 px là chết** nếu không bắn hãm.
+- Đang rơi ở 480 mà bắn một phát thì còn 320, tức là an toàn, nhưng tốc độ sẽ tăng lại trên quãng rơi còn lại.
+- **Ràng buộc:** hai ngưỡng phải nằm trong khoảng **337 đến 480**. Thấp hơn 337 thì nhảy thường cũng bị phạt. Cao hơn 480 thì không bao giờ bị phạt. Nếu đổi `gravity` hoặc `jump_velocity` thì tính lại mốc 337 theo công thức v = √(2·g·h).
 
-### 2.6. Phòng test
+### 2.5. Báo hiệu tốc độ nguy hiểm
 
-`scenes/levels/test_level.tscn`. Giếng 640×1080 (3 màn hình):
+`scripts/player/danger_indicator.gd`, node `DangerIndicator` trên đầu player.
 
-- Gờ xuất phát → Platform1 → Platform2 → gờ trước cú rơi dài. Đi hết được bằng cách nhảy ở mép từng platform.
-- Từ mép trái gờ cuối, rơi khoảng 776 px xuống sàn đáy, đủ để chạm tốc độ tối đa.
-- Platform3 ở bên trái để thử rơi ngắn.
-- Chưa có quái, chưa có hazard.
+- Khi đang ở trên không, báo hiệu cho biết điều gì sẽ xảy ra nếu chạm đất ngay lúc đó.
+- Mức mất máu: **1 tam giác vàng**, nhấp nháy chậm (4 Hz). Mức chết: **2 tam giác đỏ**, nhấp nháy nhanh (10 Hz). Ý nghĩa nằm ở số lượng và tốc độ nhấp nháy, không chỉ ở màu (GDD 7.3).
+- Báo hiệu tắt khi đứng trên đất hoặc đã chết.
 
-### 2.7. Cấu hình project
+### 2.6. Quái đi qua lại
 
-- Resolution 640×360, phóng 2× trong cửa sổ 1280×720, tile 16×16.
-- Input: `move_left`, `move_right`, `jump`, `fire` (J), `pause`, `restart` (R).
+`scenes/enemies/patrol_enemy.tscn`.
+
+- Đi qua lại quanh vị trí được đặt, 40 px/s, quay đầu sau `patrol_distance` px mỗi bên.
+- **1 viên đạn** là chết.
+- Chạm vào thân quái thì player mất 1 máu. Đứng chồng lên quái thì cứ khoảng 1 giây lại mất thêm 1 máu (do khoảng bất tử).
+- Placeholder là hình mái vòm màu đỏ, khác cả màu lẫn hình dạng so với player.
+
+### 2.7. Dẫm quái và nảy
+
+`scripts/components/stomp_box.gd`, thông số trong `resources/enemies/stomp_rules.tres`.
+
+- Rơi xuống đầu quái (đang đi xuống, không phải nhảy lên xuyên qua thân) thì tính là dẫm. Thứ tự xử lý:
+  1. quái chết;
+  2. cú dẫm được xét như một lần tiếp đất (D-06), nên **dẫm khi đang rơi quá nhanh vẫn mất máu hoặc chết**;
+  3. nếu còn sống thì ammo được nạp đầy;
+  4. nếu toggle nảy đang bật thì player nảy lên với lực 165 (cao khoảng 14 px).
+- Dẫm quái và chạm sàn trong cùng một lúc chỉ bị xét **một lần**. Các va chạm cách nhau không quá 1 physics frame được gộp lại và lấy mức nặng nhất.
+
+### 2.8. Camera
+
+`scripts/camera/descent_camera.gd`.
+
+- Camera đứng cố định theo trục ngang, bám theo player theo trục dọc.
+- Độ lệch xuống là `40 + tốc độ rơi × 0,25` px. Khi rơi ở 480 px/s, player nằm cao hơn tâm màn hình khoảng 100 px và **nhìn thấy khoảng 272 px phía dưới chân** (trước đây khoảng 170 px).
+- Khi bắn hãm, camera chậm lại rồi tăng tốc dần, không bị giật ngược lên.
+
+### 2.9. Chết và chơi lại
+
+- Player chết thì chuyển màu xám, đứng yên, overlay hiện `DEAD (<lý do>) - press R`. Lý do là `health` hoặc `critical_landing`.
+- R tải lại màn từ đầu, bấm lúc nào cũng được.
 
 ---
 
-## 3. Cấu trúc hiện có
+## 3. Màn chơi grey-box
 
-### 3.1. Cây scene của player
+`scenes/levels/prototype_level.tscn` ghép 3 đoạn trong `scenes/levels/sections/`, xếp chồng từ trên xuống. Các đoạn được dời xuống 96 px để player không bị overlay che lúc xuất phát.
+
+| Đoạn | Dạy gì | Nội dung |
+| :-- | :-- | :-- |
+| **Drops** | Rơi ngắn, rơi dài, bắn hãm | Các bậc rơi 48, 64, 80 px (an toàn), rồi 96 px (mất máu nếu không bắn), rồi một cú rơi 352 px bắt buộc phải bắn hãm |
+| **Enemies** | Bắn và dẫm | 5 quái. P1 và P2 cách nhau 80 px, mỗi platform có một quái. Rơi 224 px xuống P3 có 2 quái: dẫm khi chưa hãm tốc thì vẫn chết |
+| **Finale** | Kết hợp | 3 gờ có quái, rơi 144–208 px, kết thúc bằng sàn có chữ `END - press R to play again` |
+
+Đã chơi thử bằng script qua cả màn: đi bộ trúng từng bậc ở đoạn Drops, mất máu đúng ở bậc 96 px, chết ở cú rơi dài nếu không bắn, sống nếu bắn hãm, và đi qua lỗ sang đoạn sau thì luôn an toàn.
+
+---
+
+## 4. Toggle cần thử trước playtest
+
+| Câu hỏi | Toggle | File | Mặc định |
+| :-- | :-- | :-- | :-- |
+| Q-01: tiếp đất mạnh thì mất máu hay chết? | `mode` = DAMAGE / DEATH / TIERED | `resources/player/landing_rules.tres` | TIERED |
+| Q-05: giữ J để bắn liên tục, hay nhấn từng phát? | `hold_to_fire` | `resources/player/player_tuning.tres` | tắt |
+| Q-08: có nảy lên sau khi dẫm không, nảy cao bao nhiêu? | `bounce_enabled`, `bounce_force` | `resources/enemies/stomp_rules.tres` | bật, 165 |
+| Q-06: số ammo, lực hãm, trần vận tốc đi lên | `max_ammo`, `recoil`, `max_recoil_rise` | `resources/weapons/basic_blaster.tres` | 8, 160, 60 |
+
+**Cách đổi:** chọn file `.tres` trong FileSystem, sửa trong Inspector, lưu rồi chạy lại game. Overlay luôn hiện cấu hình đang dùng, nên khi ghi chép playtest hãy chụp hoặc ghi lại hai dòng cuối của overlay.
+
+---
+
+## 5. Cấu trúc code
+
+### 5.1. Cây scene
 
 ```
-Player (CharacterBody2D)       player.gd — script duy nhất ghi `velocity`
+Player (CharacterBody2D)        player.gd: script duy nhất ghi velocity và gọi die()
 ├── Placeholder (Polygon2D)
 ├── CollisionShape2D
-├── WeaponMount (Node2D)       weapon_mount.gd — bắn, ammo, cooldown
-├── Health (Node)              trống, chưa có script
-└── LandingCheck (Node)        trống, chưa có script
+├── WeaponMount (Node2D)        weapon_mount.gd: bắn, ammo, cooldown
+├── Health (Node)               health_component.gd: 3 máu, bất tử 1 s
+├── LandingCheck (Node)         landing_check.gd: chỉ tính SAFE / HURT / LETHAL
+└── DangerIndicator (Node2D)    danger_indicator.gd: 1 hoặc 2 tam giác
+
+PatrolEnemy (Node2D)            patrol_enemy.gd: đi qua lại, xét stomp trước khi gây sát thương
+├── Placeholder (Polygon2D)
+├── Health (Node)               health_component.gd: 1 máu, không bất tử
+├── Hurtbox (Area2D)            nhận đạn, chuyển sát thương sang Health
+├── Hitbox (Area2D)             gây sát thương cho player khi chạm
+└── StompBox (Area2D)           phát hiện và xử lý cú dẫm
+
+PrototypeLevel (Node2D)         test_level.gd: R để chơi lại
+├── Headroom                    hai đoạn tường ngắn phía trên đoạn đầu
+├── Sections                    Drops, Enemies, Finale (dời xuống 96 px)
+├── Player
+├── DescentCamera               limit_bottom = 2240
+└── DebugOverlay
 ```
 
-Camera và overlay là scene riêng, gắn vào màn chơi, không nằm trong player.
-
-### 3.2. API của Player
+### 5.2. API của Player
 
 | Thành phần | Ý nghĩa |
 | :-- | :-- |
 | `signal landed(impact_speed: float)` | Vận tốc dọc ngay trước khi chạm đất (px/s, dương là đi xuống) |
 | `signal shot_fired` | Mỗi lần bắn thành công |
 | `signal ammo_changed(current: int, maximum: int)` | Mỗi lần ammo thay đổi |
-| `signal died(cause: StringName)` | Khi player chết |
-| `apply_recoil(force: float, max_rise: float)` | Đẩy lên nhưng không bao giờ lên nhanh hơn `max_rise` |
-| `bounce(force: float)` | Đặt `velocity.y = -force`, không bị kẹp bởi trần recoil |
+| `signal died(cause: StringName)` | Khi player chết: `health` hoặc `critical_landing` |
+| `take_damage(amount: int) -> bool` | Trừ máu qua `Health`. Trả về `false` nếu đã chết hoặc đang bất tử |
+| `resolve_impact(speed: float) -> LandingCheck.Result` | Xét một lần chạm (đáp đất hoặc dẫm) và áp dụng kết quả. Các lần chạm cách nhau không quá 1 frame được tính một lần |
+| `stomp_speed() -> float` | Tốc độ dùng để xét stomp. Nhớ tốc độ chạm đất trong 1 frame, vì lúc chạm đất `velocity.y` đã về 0 |
+| `apply_recoil(force: float, max_rise: float)` | Đẩy lên nhưng không bao giờ đi lên nhanh hơn `max_rise` |
+| `bounce(force: float)` | Đặt `velocity.y = -force`. Không làm gì khi đã chết |
 | `refill_ammo()` | Nạp đầy ammo |
-| `die(cause: StringName)` | Kết thúc run |
-| `velocity` | Property có sẵn của engine. Chỉ đọc từ bên ngoài, không ghi |
-| `is_dead: bool` | Đã chết hay chưa |
+| `die(cause: StringName)` | Kết thúc run. Gọi nhiều lần vẫn chỉ có tác dụng một lần |
+| `health: HealthComponent` | Chỉ đọc: `current`, `max_health`, `is_invulnerable()` |
+| `last_fall_speed: float` | Chỉ đọc. `velocity.y` ngay trước lần `move_and_slide()` gần nhất |
+| `velocity`, `is_dead` | Chỉ đọc từ bên ngoài |
+| `IMPACT_MERGE_FRAMES = 1` | Va chạm cách nhau không quá 1 frame tính là một |
 
-**Quy ước bị bắn:** vật thể nào có hàm `take_hit(damage: int)` trên body hoặc hurtbox `Area2D` thì bị đạn của player bắn trúng.
+Player phát `Events.player_health_changed(current, maximum)` mỗi khi máu thay đổi.
 
-### 3.3. Thông số
+### 5.3. Component dùng chung (`scripts/components/`)
+
+| Component | Vai trò | Cách dùng |
+| :-- | :-- | :-- |
+| `HealthComponent` | Giữ máu và khoảng bất tử | `max_health`, `invulnerable_time`. `take_damage(n) -> bool`. Signal `health_changed`, `damaged`, `died` (phát một lần) |
+| `Hurtbox` | Nhận đạn của player | Layer `enemy`. Gán `health`. Đạn gọi `take_hit(damage)` |
+| `Hitbox` | Gây sát thương khi chạm | Mask `player`. Chủ sở hữu gọi `hit_overlapping()` mỗi physics frame |
+| `StompBox` | Cho phép dẫm | Mask `player`. Gán `rules` (`StompRules`). Chủ sở hữu gọi `try_stomp()` **trước** `hit_overlapping()`, trả về `true` thì chủ sở hữu chết |
+
+### 5.4. Thông số
 
 `PlayerTuning` (`resources/player/player_tuning.tres`):
 
@@ -113,6 +206,7 @@ Camera và overlay là scene riêng, gắn vào màn chơi, không nằm trong p
 | `jump_velocity` | 330 | Vận tốc nhảy |
 | `max_fall_speed` | 480 | Tốc độ rơi tối đa (px/s). Không đặt quá khoảng 900 vì dễ xuyên qua platform mỏng |
 | `can_fire_on_ground` | false | Cho phép bắn khi đứng trên đất |
+| `hold_to_fire` | false | Q-05: giữ J để bắn liên tục |
 
 `WeaponData` (`resources/weapons/basic_blaster.tres`):
 
@@ -121,127 +215,85 @@ Camera và overlay là scene riêng, gắn vào màn chơi, không nằm trong p
 | `damage` | 1 | Sát thương mỗi viên |
 | `fire_rate` | 8 | Phát mỗi giây |
 | `projectile_speed` | 600 | Tốc độ đạn cơ bản (px/s) |
-| `recoil` | 160 | Lực đẩy lên mỗi phát (px/s) |
+| `recoil` | 160 | Lực hãm mỗi phát (px/s) |
 | `max_recoil_rise` | 60 | Trần vận tốc đi lên khi bắn (px/s) |
 | `max_ammo` | 8 | Số đạn |
 
-### 3.4. Physics layers đang dùng
+`LandingRules` (`resources/player/landing_rules.tres`):
+
+| Thông số | Giá trị | Ý nghĩa |
+| :-- | :-- | :-- |
+| `mode` | TIERED | DAMAGE / DEATH / TIERED (Q-01) |
+| `safe_speed` | 400 | Chạm đất nhanh hơn mức này thì bị phạt |
+| `critical_speed` | 460 | Chỉ dùng ở TIERED: nhanh hơn mức này thì chết |
+| `hurt_damage` | 1 | Số máu mất khi tiếp đất mạnh |
+
+`StompRules` (`resources/enemies/stomp_rules.tres`):
+
+| Thông số | Giá trị | Ý nghĩa |
+| :-- | :-- | :-- |
+| `bounce_enabled` | true | Q-08: có nảy lên sau khi dẫm không |
+| `bounce_force` | 165 | Vận tốc nảy lên (px/s), khoảng 1/2 lực nhảy |
+
+Các thông số khác:
+
+| Ở đâu | Thông số | Giá trị |
+| :-- | :-- | :-- |
+| `Health` trong `player.tscn` | `max_health`, `invulnerable_time` | 3, 1,0 s |
+| `PatrolEnemy` | `speed`, `patrol_distance` | 40 px/s, chỉnh theo từng quái |
+| `Hitbox` của quái | `damage` | 1 |
+| `DescentCamera` | `look_down_offset`, `look_ahead_time` | 40 px, 0,25 s |
+
+### 5.5. Physics layers đang dùng
 
 | Đối tượng | Layer | Mask |
 | :-- | :-- | :-- |
 | Player | `player` | `world`, `breakable` |
 | Đạn của player | `player_projectile` | `world`, `enemy`, `breakable` |
-| Tường, sàn, platform | `world` | — |
+| Tường, sàn, platform (`Block`) | `world` | — |
+| `Hurtbox` của quái | `enemy` | — |
+| `Hitbox`, `StompBox` của quái | — | `player` |
 
 ---
 
-## 4. Những gì cần xây dựng thêm
+## 6. Hướng dẫn làm tiếp
 
-Các mục dưới đây là phần còn thiếu của Mechanics Prototype (Design Decisions mục 4). Làm xong thì chơi thử theo phần 5. Mỗi mục ghi rõ gắn vào chỗ nào trong cấu trúc hiện có.
+### 6.1. Viết code
 
-**Thứ tự làm** (theo phụ thuộc): 4.1 Máu → 4.2 Luật tiếp đất → 4.5 Quái → 4.6 Va chạm gây sát thương (cần 4.1) → 4.7 Stomp (cần 4.2) → 4.3, 4.4, 4.8, 4.9 → 4.10 Màn chơi.
+- **Chỉ `player.gd` được ghi `velocity` và gọi `die()`.** Muốn gây sát thương cho player thì gọi `player.take_damage(n)`. Muốn xét một cú chạm thì gọi `player.resolve_impact(speed)`.
+- **Làm quái mới bằng cách ghép component** ở mục 5.3. Trong `_physics_process` của quái, gọi `try_stomp()` trước `hit_overlapping()`.
+- **Thông số mới đặt trong Resource riêng**, không đặt vào `PlayerTuning` (trừ thông số về cách điều khiển).
+- **Viết test** trong `tests/unit/test_<tên>.gd`, kế thừa `TestCase`.
 
-**Đã chốt trước khi viết code** (23-11-2026). Đây là giá trị khởi đầu, sẽ chỉnh qua chơi thử. Đổi thông số nào thì ghi vào nhật ký ở mục 8.
+### 6.2. Dựng màn
 
-| Câu hỏi | Mục | Đã chốt |
-| :-- | :-- | :-- |
-| Máu tối đa | 4.1 | **3**, bắt đầu run với 3 máu. Quái chạm vào mất 1 máu, tiếp đất ở mức HURT mất 1 máu. |
-| API nhận sát thương, khoảng bất tử nằm ở đâu | 4.1, 4.6 | `HealthComponent.take_damage(amount: int) -> bool`, trả về `false` nếu đang bất tử. Khoảng bất tử nằm **trong `Health`** (`invulnerable_time`: player 1,0 s, quái 0), áp dụng cho mọi sát thương đi qua `take_damage`, kể cả tiếp đất mức HURT. |
-| Chữ ký `evaluate_impact`, ai gọi `player.die()` | 4.2, 4.7 | `LandingCheck.evaluate_impact(speed: float) -> Result` với `Result { SAFE, HURT, LETHAL }`. Hàm chỉ tính toán, không có tác dụng phụ. **Player điều phối:** hàm public `resolve_impact(speed)` áp dụng kết quả, signal `landed` và `StompBox` đều gọi hàm này. Chỉ `player.gd` gọi `die()`. |
-| Ngưỡng tiếp đất, sát thương khi vượt ngưỡng | 4.2 | `safe_speed = 400`, tương đương rơi tự do khoảng 5 tile. `critical_speed = 460`, khoảng 6,7 tile. `hurt_damage = 1`. Có 3 mode `DAMAGE` / `DEATH` / `TIERED`, mặc định `TIERED`. Bảng luật ở 4.2. |
-| Vừa dẫm quái vừa chạm đất trong cùng một frame | 4.7 | **Stomp thắng, chỉ xét một lần.** Mỗi physics frame chỉ xét tiếp đất một lần, lấy tốc độ lớn nhất trong frame đó. Stomp vẫn có đủ hiệu ứng: quái chết, nạp ammo, nảy nếu toggle bật. Cách này không phụ thuộc vào thứ tự Godot phát signal. |
-
-### 4.1. Máu
-
-- **Tạo mới:** `scripts/components/health_component.gd` (`class_name HealthComponent`). Player và quái dùng chung (TDD 5.1).
-  - `@export var max_health: int = 3`: máu tối đa, máu lúc bắt đầu bằng giá trị này.
-  - `@export var invulnerable_time: float = 1.0`: số giây bất tử sau mỗi lần mất máu. Quái đặt 0.
-  - `take_damage(amount: int) -> bool`: trừ máu và trả về `true`. Đang bất tử hoặc đã chết thì không trừ, trả về `false`.
-  - Signal: `health_changed(current: int, maximum: int)`, `damaged(amount: int)`, `died`. `died` phát đúng một lần.
-- **Gắn vào:** gắn script vào node `Health` có sẵn trong player.
-- **Nối trong `player.gd`:** `health.died` gọi `die(&"health")`. `health.health_changed` phát lại thành `Events.player_health_changed` (đã khai báo sẵn trong `Events`) để overlay hiển thị.
-- Mức LETHAL ở 4.2 **không đi qua `Health`**: gọi thẳng `die()`, bỏ qua cả máu lẫn khoảng bất tử.
-
-### 4.2. Luật tiếp đất
-
-- **Resource mới:** `scripts/player/landing_rules.gd` (`class_name LandingRules`), file dữ liệu `resources/player/landing_rules.tres`. Không nhét vào `PlayerTuning`.
-  - `@export var mode: LandingMode = TIERED`, với `enum LandingMode { DAMAGE, DEATH, TIERED }` (D-02, Q-01).
-  - `@export var safe_speed: float = 400.0`
-  - `@export var critical_speed: float = 460.0`: chỉ dùng ở mode `TIERED`.
-  - `@export var hurt_damage: int = 1`
-- **Gắn vào:** node `LandingCheck` trong player, `@export var rules: LandingRules`. Hàm `evaluate_impact(speed: float) -> Result` chỉ tính toán, không có tác dụng phụ. "Vượt ngưỡng" nghĩa là lớn hơn hẳn (`>`).
-
-| Mode | `speed ≤ 400` | `400 < speed ≤ 460` | `speed > 460` |
-| :-- | :-- | :-- | :-- |
-| `DAMAGE` | SAFE | HURT | HURT |
-| `DEATH` | SAFE | LETHAL | LETHAL |
-| `TIERED` (mặc định) | SAFE | HURT | LETHAL |
-
-- **Áp dụng kết quả:** hàm public `Player.resolve_impact(speed: float)`. Kết quả HURT thì gọi `health.take_damage(rules.hurt_damage)`, LETHAL thì gọi `die(&"critical_landing")`. Signal `landed` nối vào hàm này. Stomp gọi cùng hàm này (D-06).
-- **Mỗi frame chỉ xét một lần:** `resolve_impact` ghi nhớ frame vật lý (`Engine.get_physics_frames()`) và tốc độ đã xét. Nếu trong cùng frame lại được gọi với tốc độ lớn hơn thì chỉ xét phần nâng mức (ví dụ SAFE lên HURT), không trừ máu lần thứ hai.
-- **Ràng buộc:** cả hai ngưỡng phải nằm trong khoảng **337 đến 480**.
-  - Thấp hơn 480 (D-01), để rơi tự do đủ lâu là chắc chắn vượt ngưỡng.
-  - Cao hơn khoảng 337, là tốc độ chạm đất khi nhảy tại chỗ với thông số hiện tại. Thấp hơn mức này thì nhảy thường cũng bị phạt.
-  - Đổi `jump_velocity` hoặc `gravity` thì tính lại mốc 337 theo công thức v = √(2·g·h).
-- **Tham khảo:** một phát bắn hãm được 160 px/s, nên đang rơi ở 480 mà bắn một phát thì còn 320, tức là an toàn.
-
-### 4.3. Báo hiệu tốc độ nguy hiểm
-
-- **Gắn vào:** một node hiển thị riêng (ví dụ một node con của player, hoặc một phần của overlay). Đọc `player.velocity.y` và so với ngưỡng ở 4.2.
-- **Lưu ý:** `player.gd` đang tự đổi màu `Placeholder` khi chết. Nếu báo hiệu cũng đổi màu nhân vật, dùng `modulate` của một node riêng để hai việc không ghi đè lên nhau.
-- Không chỉ dựa vào màu sắc (GDD 7.3, 8.6).
-
-### 4.4. Camera nhìn trước theo tốc độ rơi
-
-- **Gắn vào:** `scripts/camera/descent_camera.gd`.
-- Độ lệch xuống tăng theo tốc độ rơi (TDD 10, GDD 5.3), đồng thời bù phần trễ do smoothing ở 2.4.
-- **Kiểm tra bằng:** khi rơi ở 480 px/s, player phải nằm ở phía trên giữa màn hình.
-
-### 4.5. Quái đi qua lại
-
-- **Tạo mới:** scene trong `scenes/enemies/`. Body hoặc hurtbox đặt ở layer `enemy` và có hàm `take_hit(damage: int)`, như vậy là đạn hiện có bắn trúng được ngay.
-- Đi qua lại trên một platform, bị bắn hoặc bị dẫm đều chết (Design Decisions mục 4).
-- Dựng theo các component ở TDD 5.1: `HealthComponent`, `Hurtbox`, `StompBox`.
-
-### 4.6. Quái chạm vào player gây sát thương
-
-- `Hitbox` (`Area2D`, mask `player`) trên thân quái phát hiện body của player và gọi `take_damage(1)` trên body đó. Player chuyển lời gọi sang `Health`.
-- Khoảng bất tử dùng `invulnerable_time` của `Health` (4.1), `Hitbox` không giữ thời gian chờ riêng.
-- Đây là nguồn sát thương thứ hai ngoài tiếp đất. Tài liệu thiết kế không ghi rõ, nhưng cần có thì máu mới có ý nghĩa.
-
-### 4.7. Stomp và nảy
-
-- **Gắn vào:** `StompBox` trên đầu quái, phát hiện player đang rơi xuống từ trên (`velocity.y > 0`).
-- **Khi dẫm, làm theo thứ tự:**
-  1. Quái chết.
-  2. Gọi `player.resolve_impact(player.velocity.y)` (4.2, D-06).
-  3. Nếu player chưa chết thì gọi `player.refill_ammo()`.
-  4. Nếu toggle nảy đang bật thì gọi `player.bounce(force)`.
-- **Thông số:** Resource riêng `StompRules` gồm `bounce_enabled = true` (Q-08) và `bounce_force = 165`, tức khoảng 1/2 lực nhảy.
-- **Cùng frame với chạm đất (đã chốt):** stomp thắng. Tiếp đất chỉ được xét một lần, theo quy tắc mỗi frame một lần ở 4.2. Signal `landed` đã ghi tốc độ trước va chạm, nên dù `velocity.y` đã về 0 thì stomp vẫn không làm mất mức phạt. Quái vẫn chết, ammo vẫn được nạp, cú nảy vẫn xảy ra và đưa player rời khỏi mặt đất.
-- **Cần thử:** combo dẫm → nảy → bắn → dẫm.
-
-### 4.8. Chế độ bắn và tinh chỉnh vũ khí
-
-- Toggle giữ J để bắn liên tục, thay vì nhấn từng phát (Q-05). Gắn vào chỗ đọc input `fire` trong `player.gd`, thêm một trường bật tắt trong `PlayerTuning` hoặc `WeaponData`.
-- Chỉnh số ammo, lực hãm, trần vận tốc đi lên (Q-06) trực tiếp trong `basic_blaster.tres`.
-
-### 4.9. Mở rộng debug overlay
-
-- **Gắn vào:** `scripts/ui/debug_overlay.gd`.
-- Thêm máu, ngưỡng tiếp đất, trạng thái các toggle (Q-01, Q-05, Q-08).
-
-### 4.10. Màn chơi thử nghiệm
-
-- Các đoạn rơi ngắn và rơi dài để thử ngưỡng tiếp đất.
-- Các đoạn có quái để thử bắn và dẫm.
-- Mỗi đoạn là một scene riêng trong `scenes/levels/`, để dễ thay và ghép lại. `test_level.tscn` giữ làm phòng thử nhanh.
+- **Dùng node `Block`** (`scripts/levels/block.gd`): thêm một `StaticBody2D`, gắn script này, chỉnh `size` trong Inspector. Khối hiện đúng hình ngay trong editor. Hình và collision được tạo bằng code nên file màn chỉ lưu vị trí và kích thước.
+- **Mỗi đoạn màn rộng 640, cao 720:**
+  - platform vào ở `x 16..160`, mặt trên tại `y = 16`;
+  - sàn ra (trừ đoạn cuối) ở `x 96..624`, mặt trên tại `y = 656`, chừa lỗ ra ở `x 16..96` bên trái;
+  - theo quy ước này, rơi từ đoạn trước sang đoạn sau là 80 px, luôn an toàn.
+- **Tâm khối** = (mép trái + rộng/2, mặt trên + 8).
+- **Quái không va chạm với tường hay sàn.** Đặt quái bằng tay, tâm cao hơn mặt platform 8 px, và chọn `patrol_distance` sao cho quái không đi ra khỏi platform.
 
 ---
 
-## 5. Chơi thử và chốt
+## 7. Quyết định đã chốt trước khi viết code
 
-**Feel session** sau mỗi đợt tính năng lớn: cả nhóm chơi bản trên main, mỗi người nói một điều thấy "sai" và một điều thấy "đã". Trước playtest, cả nhóm đã thử đủ các toggle (Q-01, Q-05, Q-08).
+Chốt ngày 23-11-2026. Đây là giá trị khởi đầu, sẽ chỉnh qua chơi thử. Thông số nào đổi thì ghi vào nhật ký ở mục 10.
+
+| Câu hỏi | Đã chốt |
+| :-- | :-- |
+| Máu tối đa | **3**. Quái chạm vào mất 1 máu, tiếp đất mạnh mất 1 máu |
+| API nhận sát thương, khoảng bất tử nằm ở đâu | `HealthComponent.take_damage(amount) -> bool`. Khoảng bất tử nằm **trong `Health`** (player 1,0 s, quái 0) và áp dụng cho mọi sát thương đi qua `take_damage` |
+| Chữ ký `evaluate_impact`, ai gọi `die()` | `LandingCheck.evaluate_impact(speed) -> Result { SAFE, HURT, LETHAL }`, chỉ tính toán. **Player điều phối** qua `resolve_impact(speed)`. Chỉ `player.gd` gọi `die()` |
+| Ngưỡng tiếp đất | `safe_speed = 400`, `critical_speed = 460`, `hurt_damage = 1`. 3 mode, mặc định TIERED |
+| Vừa dẫm quái vừa chạm đất cùng lúc | **Stomp thắng, chỉ xét một lần.** Các lần chạm cách nhau không quá 1 frame được gộp, lấy mức nặng nhất. Quái vẫn chết, ammo vẫn được nạp, cú nảy vẫn xảy ra |
+
+---
+
+## 8. Chơi thử và chốt
+
+**Feel session:** cả nhóm chơi bản mới nhất, thử đủ các toggle ở mục 4, mỗi người nói một điều thấy "sai" và một điều thấy "đã".
 
 **Playtest:** cho 3–5 người chưa từng chơi, **không giải thích gì**, rồi quan sát xem họ có:
 
@@ -252,6 +304,12 @@ Các mục dưới đây là phần còn thiếu của Mechanics Prototype (Desi
 
 Ghi thêm: thời gian tới phát bắn trúng đầu tiên, số lần chết do tiếp đất và người chơi có hiểu vì sao không, sát thương đã nhận (GDD 13.3).
 
+**Những điểm cần quan sát thêm.** Đây là các điều ghi nhận được lúc kiểm tra. Chúng không phải lỗi, nhưng có thể ảnh hưởng tới cảm giác chơi:
+
+1. **Tam giác báo hiệu khá nhỏ** (6×5 px). Khi rơi nhanh, người chơi có để ý tới nó không?
+2. **Bắn hãm ngay trên đầu quái thì đạn giết quái trước khi kịp dẫm.** Muốn hãm rồi dẫm thì phải lệch sang ngang 10–14 px so với quái. Người chơi có dùng được combo "dẫm để nạp ammo" không, hay hầu như chỉ bắn?
+3. **Rất dễ đáp ngay cạnh quái và bị đụng.** Nhảy tại chỗ cũng bị đụng tiếp, vì lúc nhảy lên xuyên qua thân quái thì không tính là dẫm. Người chơi mới có thấy bất công không?
+
 **Đầu ra:**
 
 - Câu trả lời cho Q-01, Q-05, Q-06, Q-08 và bộ thông số đã chốt.
@@ -260,27 +318,27 @@ Ghi thêm: thời gian tới phát bắn trúng đầu tiên, số lần chết 
 
 ---
 
-## 6. Cách làm việc
+## 9. Cách làm việc
 
-- **Main luôn chạy được.** Mỗi tính năng làm trên một nhánh, chơi thử rồi mới merge.
-- **Mỗi lần chỉ đổi một thông số** rồi chơi thử. Thông số quan trọng nào đổi cũng ghi vào nhật ký ở mục 8, commit ghi rõ đổi gì và vì sao, ví dụ `tuning: recoil 120→150, hãm chưa đủ khi rơi dài`.
-- **Thông số mới** (luật tiếp đất, quái và stomp) đặt trong Resource riêng, không nhét vào `PlayerTuning`.
+- **Main luôn chạy được.** Mỗi tính năng làm trên một nhánh, chạy test và chơi thử rồi mới merge.
+- **Mỗi lần chỉ đổi một thông số** rồi chơi thử. Thông số quan trọng nào đổi cũng ghi vào nhật ký ở mục 10, commit ghi rõ đổi gì và vì sao, ví dụ `tuning: recoil 120→150, hãm chưa đủ khi rơi dài`.
 - **Kết luận dựa vào playtest**, không dựa vào cảm nhận của người làm ra phần đó.
-- **Artist** làm song song: phác silhouette mèo + mech ở 16 / 24 / 32 px để chốt Q-04 cùng resolution, bảng màu và hình dạng placeholder (không chỉ dựa vào màu, GDD 7.3), đề xuất hình ảnh báo hiệu tốc độ nguy hiểm (4.3), thử đưa sprite vào Godot ở nhánh riêng, quan sát playtest.
+- **Artist** làm song song: phác silhouette mèo + mech ở 16 / 24 / 32 px để chốt Q-04 cùng resolution, bảng màu và hình dạng placeholder (không chỉ dựa vào màu, GDD 7.3), đề xuất hình ảnh báo hiệu tốc độ nguy hiểm thay cho các tam giác (mục 2.5), thử đưa sprite vào Godot ở nhánh riêng, quan sát playtest.
 
 ---
 
-## 7. Vấn đề đã biết
+## 10. Vấn đề đã biết
 
-| Vấn đề | Ảnh hưởng | Xử lý ở |
+| Vấn đề | Ảnh hưởng | Xử lý |
 | :-- | :-- | :-- |
-| Camera trễ khoảng 50 px khi rơi nhanh | Nhìn thấy phía dưới ít hơn thiết kế đúng lúc cần nhất | 4.4 |
-| Đạn sinh ra ngoài màn hình mà không chạm gì thì không tự xoá | Chỉ xảy ra khi đặt player ra ngoài vùng camera. Chơi bình thường không gặp | Theo dõi, chưa cần sửa |
-| Các thông số chưa qua chơi thử | Mới kiểm tra bằng số đo, chưa có đánh giá về cảm giác | Phần 5 |
+| Editor không tự cập nhật danh sách class sau khi pull hoặc thêm `class_name` | Game không chạy, báo `Could not find type ...` | Project → Reload Current Project |
+| Quái không có va chạm vật lý | Đặt sai vị trí hoặc `patrol_distance` quá lớn thì quái đi ra khỏi platform | Kiểm tra khi dựng màn |
+| Đạn bắn ra ngoài màn hình mà không chạm gì thì không tự xoá | Chỉ xảy ra khi đặt player ra ngoài vùng camera. Chơi bình thường không gặp | Theo dõi, chưa cần sửa |
+| Các thông số chưa qua chơi thử thật | Mới kiểm tra bằng số đo, chưa có đánh giá về cảm giác | Mục 8 |
 
 ---
 
-## 8. Nhật ký tuning
+## 11. Nhật ký tuning
 
 | Ngày | Thông số | Cũ → mới | Lý do / cảm nhận |
 | :-- | :-- | :-- | :-- |

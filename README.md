@@ -11,7 +11,7 @@ Follow this setup guide to get your local environment properly configured for co
 | [Game Design Document](docs/Nine_Feet_Downward_GDD_v1.0.md) | **What** the game is: rules, enemies, biomes, UI, scope |
 | [Technical Design Document](docs/technical_design.md) | **How** it is built: settings, architecture, components, roadmap, open technical decisions |
 | [Design Decisions v1.1](docs/Design_Decisions_v1.1.md) | Decisions made after GDD v1.0 (D-xx), open questions (Q-xx), prototype scope |
-| [Prototype Status](docs/prototype_status.md) | What the mechanics prototype has now, its API, what is left to build, playtest plan, tuning log |
+| [Prototype Status](docs/prototype_status.md) | What the mechanics prototype has now (rules, level, toggles), its API and conventions, playtest plan, tuning log |
 
 Read the GDD first, then the TDD before writing code.
 
