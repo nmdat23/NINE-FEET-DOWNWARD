@@ -1,13 +1,22 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
+[ext_resource type="Resource" path="res://resources/player/player_tuning.tres" id="2_tuning"]
+[ext_resource type="Script" path="res://scripts/weapons/weapon_mount.gd" id="3_weapon_mount"]
+[ext_resource type="Resource" path="res://resources/weapons/basic_blaster.tres" id="4_blaster"]
+[ext_resource type="Script" path="res://scripts/components/health_component.gd" id="5_health"]
+[ext_resource type="Script" path="res://scripts/player/landing_check.gd" id="6_landing_check"]
+[ext_resource type="Resource" path="res://resources/player/landing_rules.tres" id="7_landing_rules"]
+[ext_resource type="Script" path="res://scripts/player/danger_indicator.gd" id="8_danger"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(10, 16)
 
 [node name="Player" type="CharacterBody2D"]
 collision_layer = 2
+collision_mask = 129
 script = ExtResource("1_player")
+tuning = ExtResource("2_tuning")
 
 [node name="Placeholder" type="Polygon2D" parent="."]
 color = Color(0.36, 0.75, 0.95, 1)
@@ -15,3 +24,21 @@ polygon = PackedVector2Array(-5, -8, 5, -8, 5, 8, -5, 8)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_body")
+
+[node name="WeaponMount" type="Node2D" parent="."]
+position = Vector2(0, 12)
+script = ExtResource("3_weapon_mount")
+data = ExtResource("4_blaster")
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("5_health")
+max_health = 3
+invulnerable_time = 1.0
+
+[node name="LandingCheck" type="Node" parent="."]
+script = ExtResource("6_landing_check")
+rules = ExtResource("7_landing_rules")
+
+[node name="DangerIndicator" type="Node2D" parent="."]
+position = Vector2(0, -16)
+script = ExtResource("8_danger")

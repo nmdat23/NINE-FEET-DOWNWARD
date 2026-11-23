@@ -1,0 +1,48 @@
+class_name HealthComponent
+extends Node
+## Holds hit points (TDD 5.1). Used by the player and by enemies.
+##
+## After each hit the owner is invulnerable for `invulnerable_time` seconds,
+## so contact damage cannot drain several points in a few frames.
+
+signal health_changed(current: int, maximum: int)
+signal damaged(amount: int)
+signal died
+
+@export var max_health: int = 3
+## Seconds of invulnerability after taking damage. Enemies use 0.
+@export var invulnerable_time: float = 1.0
+
+var current: int = 0
+var _invulnerable_left: float = 0.0
+
+
+func _ready() -> void:
+	current = max_health
+	# Deferred so listeners that connect in their own _ready() get the first value.
+	health_changed.emit.call_deferred(current, max_health)
+
+
+func _physics_process(delta: float) -> void:
+	_invulnerable_left = maxf(_invulnerable_left - delta, 0.0)
+
+
+## Returns true if the damage was applied. Ignored while invulnerable or dead.
+func take_damage(amount: int) -> bool:
+	if amount <= 0 or is_dead() or is_invulnerable():
+		return false
+	current = maxi(current - amount, 0)
+	_invulnerable_left = invulnerable_time
+	damaged.emit(amount)
+	health_changed.emit(current, max_health)
+	if current == 0:
+		died.emit()
+	return true
+
+
+func is_invulnerable() -> bool:
+	return _invulnerable_left > 0.0
+
+
+func is_dead() -> bool:
+	return current <= 0

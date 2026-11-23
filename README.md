@@ -10,6 +10,8 @@ Follow this setup guide to get your local environment properly configured for co
 |---|---|
 | [Game Design Document](docs/Nine_Feet_Downward_GDD_v1.0.md) | **What** the game is: rules, enemies, biomes, UI, scope |
 | [Technical Design Document](docs/technical_design.md) | **How** it is built: settings, architecture, components, roadmap, open technical decisions |
+| [Design Decisions v1.1](docs/Design_Decisions_v1.1.md) | Decisions made after GDD v1.0 (D-xx), open questions (Q-xx), prototype scope |
+| [Prototype Status](docs/prototype_status.md) | What the mechanics prototype has now (rules, level, toggles), its API and conventions, playtest plan, tuning log |
 
 Read the GDD first, then the TDD before writing code.
 
@@ -90,7 +92,7 @@ To make Godot open files directly in VS Code when you double-click a script:
    * The top-right corner of the editor must show **Compatibility**.
 2. Open the project folder in **VS Code**. The status bar should show that Godot Tools is connected.
    * Code completion and error checking in VS Code **only work while the Godot editor is open** — VS Code asks Godot about your code through port `6005`.
-3. Press **F5** in VS Code (or in Godot). A test level opens: use **A/D** or the **arrow keys** to move and **Space** to jump.
+3. Press **F5** in VS Code (or in Godot). The grey-box prototype level opens: use **A/D** or the **arrow keys** to move, **Space** to jump, **J** to shoot downward while airborne and **R** to restart. Land too fast and you get hurt or die; shoot to brake, stomp enemies to refill ammo.
 
 ---
 
@@ -101,12 +103,12 @@ These are already configured in `project.godot`. Changing them affects everyone'
 | Setting | Value | Why |
 |---|---|---|
 | Renderer | **Compatibility** (OpenGL) | Lightweight, runs on weak laptops, can export to Web. Effects/shaders may look different on other renderers. |
-| Base resolution | **320 × 180** *(under review — [TDD 11.1](docs/technical_design.md#111-base-resolution--tbd))* | The game is drawn at this size, then scaled up. |
-| Window size | 1280 × 720 (4×) | Default window size when running. |
+| Base resolution | **640 × 360** *(prototype value — [TDD 11.1](docs/technical_design.md#111-base-resolution--tbd))* | The game is drawn at this size, then scaled up. |
+| Window size | 1280 × 720 (2×) | Default window size when running. |
 | Stretch | `viewport` + `integer` scale | Pixels always stay square and crisp — no blurry or uneven pixels. |
 | Texture filter | **Nearest** | Pixel art stays sharp. No need to change the filter on each texture. |
 | Pixel snap | On | Prevents sprites from jittering between pixels when moving. |
-| Main scene | `scenes/levels/test_level.tscn` | Scene that runs when pressing F5. |
+| Main scene | `scenes/levels/prototype_level.tscn` | Scene that runs when pressing F5. `test_level.tscn` is the quick sandbox (open it and press F6). |
 
 ### Input actions
 
@@ -119,6 +121,7 @@ Always use these action names in code (`Input.is_action_pressed("jump")`), never
 | `jump` | Space | A |
 | `fire` | J, left mouse button *(temporary — GDD 8.3 not final)* | X |
 | `pause` | Esc | Start |
+| `restart` | R *(prototype only)* | — |
 
 ### Physics layers
 
@@ -152,7 +155,7 @@ Never store persistent data in `RunState` or run data in `SaveData`.
 ## 🎨 Art Guidelines
 
 * Draw everything at **1× size** (native pixel size). Do **not** upscale sprites before exporting — Godot scales the whole game for us.
-* The whole screen is **320 × 180 pixels**. As a reference, the placeholder player is **10 × 16 px**.
+* The whole screen is **640 × 360 pixels** (prototype value). Tiles are **16 × 16 px**. As a reference, the placeholder player is **10 × 16 px**.
 * ⚠️ The base resolution and tile size are **not final yet** ([TDD 11.1–11.2](docs/technical_design.md#11-open-technical-decisions)). Wait for the team decision before producing final sprites; concept sketches are fine.
 * Export as `.png`. Source files (`.aseprite`, `.psd`) can also be committed.
 * All image, audio and font files go through **Git LFS** automatically — just make sure you ran `git lfs install` once.
@@ -170,6 +173,21 @@ Never store persistent data in `RunState` or run data in `SaveData`.
 * Node names in scenes use `PascalCase` (e.g. `Player`, `CollisionShape2D`); files and folders use `snake_case`.
 * **Commit `.uid` files** (e.g. `player.gd.uid`) together with their scripts — Godot uses them to keep references between files. They are hidden in VS Code's Explorer, but `git add` still picks them up.
 * Never commit the `.godot/` folder (already in `.gitignore`).
+
+---
+
+## 🧪 Running Tests
+
+Game logic is checked by small headless tests in `tests/unit/` (plain GDScript, no add-on). From the project folder:
+
+```bash
+godot --headless --path . --import
+godot --headless --path . res://tests/run_tests.tscn
+```
+
+Replace `godot` with the path to your Godot 4.7.2 executable. The first line refreshes the class list (needed after adding a new `class_name`). The second prints `PASS`/`FAIL` per test and `N/M passed`; its exit code is 1 if any test failed.
+
+To add tests, create `tests/unit/test_<thing>.gd` that `extends TestCase`, write methods named `test_...` and call `check(condition, message)` or `check_eq(actual, expected)`. Each test runs on a fresh node inside the scene tree and may `await get_tree().physics_frame`.
 
 ---
 

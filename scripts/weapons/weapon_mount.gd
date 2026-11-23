@@ -1,0 +1,53 @@
+class_name WeaponMount
+extends Node2D
+## Fires the current weapon downward and tracks ammo (D-03, D-04).
+##
+## The player calls try_fire() and refill(). This node never touches the
+## player's velocity: it reports recoil through the `fired` signal.
+
+signal fired(recoil: float, max_rise: float)
+signal ammo_changed(current: int, maximum: int)
+
+@export var data: WeaponData
+
+var ammo: int = 0
+var _cooldown: float = 0.0
+
+
+func _ready() -> void:
+	ammo = data.max_ammo
+	# Deferred so listeners that connect in their own _ready() get the first value.
+	ammo_changed.emit.call_deferred(ammo, data.max_ammo)
+
+
+func _physics_process(delta: float) -> void:
+	_cooldown = maxf(_cooldown - delta, 0.0)
+
+
+## Returns true if a shot was fired. shooter_vy is the shooter's vertical speed.
+func try_fire(shooter_vy: float) -> bool:
+	if _cooldown > 0.0 or ammo <= 0:
+		return false
+	ammo -= 1
+	_cooldown = 1.0 / data.fire_rate
+	_spawn_bullet(shooter_vy)
+	ammo_changed.emit(ammo, data.max_ammo)
+	fired.emit(data.recoil, data.max_recoil_rise)
+	return true
+
+
+func refill() -> void:
+	if ammo == data.max_ammo:
+		return
+	ammo = data.max_ammo
+	ammo_changed.emit(ammo, data.max_ammo)
+
+
+func _spawn_bullet(shooter_vy: float) -> void:
+	var bullet: PlayerBullet = data.projectile_scene.instantiate() as PlayerBullet
+	# Inherit the fall speed so bullets stay ahead of a fast-falling player.
+	bullet.speed = data.projectile_speed + maxf(shooter_vy, 0.0)
+	bullet.damage = data.damage
+	# Bullets live in the level, not under the player (TDD 4).
+	get_tree().current_scene.add_child(bullet)
+	bullet.global_position = global_position

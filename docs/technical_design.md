@@ -33,7 +33,7 @@ Status conventions follow the GDD:
 
 | Setting | Value |
 |---|---|
-| Base resolution | 320 × 180 — **TBD, see 11.1** |
+| Base resolution | 640 × 360 — prototype value, final decision in 11.1 |
 | Default window | 1280 × 720 |
 | Stretch | `viewport` mode, `integer` scale |
 | Texture filter | Nearest |
@@ -50,6 +50,7 @@ Code must only use these action names — never raw key codes or `ui_*` actions 
 | `jump` | Space | A |
 | `fire` | J, left mouse button — **TBD (GDD 8.3)** | X |
 | `pause` | Esc | Start |
+| `restart` | R (prototype only) | — |
 
 ### 2.3 Physics layers
 
@@ -169,12 +170,15 @@ Jetpack                            ← escape sequence only (GDD 4.4)
 ```
 
 * **Landing evaluation (GDD 3.7, MEC-06):** store `velocity.y` **before** `move_and_slide()`. That call resets it to 0 on landing. When `is_on_floor()` changes from false to true, compare the stored speed with the safe and critical thresholds.
+  Implemented: `LandingCheck.evaluate_impact()` returns `SAFE / HURT / LETHAL` from `LandingRules` (modes `DAMAGE`, `DEATH`, `TIERED`); `Player.resolve_impact()` applies it and is shared with stomps. Impacts at most one physics frame apart are judged once. See `docs/prototype_status.md`.
 * **Maximum fall speed:** clamp `velocity.y` to a terminal velocity. Besides game feel, this prevents tunnelling: at 60 physics ticks per second, a 16 px tall body moving faster than ~960 px/s can pass through thin platforms.
 * **Escape sequence (GDD 4.4)** inverts the rules (thrust up, camera scrolls up). It is a separate `Jetpack` state, not `if is_escaping` checks scattered through the code.
 
 ### 6.2 Weapon
 
 A `WeaponMount` child node fires downward using a `WeaponData` resource (see 8). Weapon modules (GDD 3.9) swap or modify that resource.
+
+Implemented in `scripts/weapons/weapon_mount.gd`. The player calls `try_fire(shooter_vy)` and `refill()`; the mount reports recoil through its `fired(recoil, max_rise)` signal. See `docs/prototype_status.md`.
 
 ---
 
@@ -202,16 +206,17 @@ Custom `Resource` classes, saved as `.tres` files in `resources/`:
 class_name WeaponData extends Resource
 
 @export var damage: int = 1
-@export var fire_rate: float = 4.0         # shots per second
-@export var projectile_count: int = 1
-@export var spread_degrees: float = 0.0
-@export var projectile_speed: float = 300.0
+@export var fire_rate: float = 8.0         # shots per second
+@export var projectile_speed: float = 600.0
 @export var projectile_scene: PackedScene
+@export var recoil: float = 160.0          # upward push per shot (D-03)
+@export var max_recoil_rise: float = 60.0  # recoil never rises faster than this
+@export var max_ammo: int = 8              # refilled on landing or stomp (D-04)
 ```
 
 | Resource | Contents |
 |---|---|
-| `WeaponData` | Damage, fire rate, projectile count, spread, speed (GDD 3.3) |
+| `WeaponData` | Damage, fire rate, speed, recoil, ammo (GDD 3.3, D-03, D-04). Projectile count and spread are added when a weapon needs them. |
 | `UpgradeData` | Category (offensive / projectile / defensive / mobility, GDD 3.9), and an `apply(run_state)` method |
 | `BiomeData` | Palette, music, enemy pool, chunk list. Adding a biome means adding a file. |
 
@@ -257,6 +262,8 @@ Death: Events.run_ended("health" | "critical_landing")
 | 640 × 360 | Widest view; 3× at 1080p, 2× at 720p | Sprites look smaller, need more detail |
 
 Suggested: **640 × 360 with a narrow playfield (well) in the centre** and the HUD on the sides. **Must be decided before art production starts.**
+
+Prototype decision (21-11-2026): the mechanics prototype uses **640 × 360** with a full-width test room. The final value and the playfield layout (Q-04) are decided with the artist after the first mechanics are playable.
 
 ### 11.2 Tile and sprite size — TBD
 

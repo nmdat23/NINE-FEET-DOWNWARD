@@ -1,21 +1,130 @@
 [gd_scene format=3 uid="uid://tejp7mpetdvx"]
 
-[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1_player"]
+[ext_resource type="Script" uid="uid://cm4tayf77l0jf" path="res://scripts/levels/test_level.gd" id="1_level"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/camera/descent_camera.tscn" id="3_camera"]
+[ext_resource type="PackedScene" path="res://scenes/ui/debug_overlay.tscn" id="4_overlay"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/patrol_enemy.tscn" id="5_enemy"]
+[ext_resource type="Resource" path="res://resources/player/landing_rules.tres" id="6_landing_rules"]
+[ext_resource type="Resource" path="res://resources/enemies/stomp_rules.tres" id="7_stomp_rules"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall"]
+size = Vector2(16, 1080)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_start"]
+size = Vector2(144, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_platform"]
+size = Vector2(64, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_drop_ledge"]
+size = Vector2(176, 16)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
-size = Vector2(320, 20)
+size = Vector2(608, 16)
 
-[node name="TestLevel" type="Node2D" unique_id=578569092]
+[node name="TestLevel" type="Node2D" unique_id=1972281888]
+script = ExtResource("1_level")
 
-[node name="Floor" type="StaticBody2D" parent="." unique_id=1152303939]
-position = Vector2(160, 170)
+[node name="Geometry" type="Node2D" parent="." unique_id=807755506]
 
-[node name="Placeholder" type="Polygon2D" parent="Floor" unique_id=1547583000]
-color = Color(0.3, 0.3, 0.35, 1)
-polygon = PackedVector2Array(-160, -10, 160, -10, 160, 10, -160, 10)
+[node name="WallLeft" type="StaticBody2D" parent="Geometry" unique_id=564419189]
+position = Vector2(8, 540)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor" unique_id=1978839179]
+[node name="Placeholder" type="Polygon2D" parent="Geometry/WallLeft" unique_id=715795088]
+color = Color(0.78, 0.74, 0.66, 1)
+polygon = PackedVector2Array(-8, -540, 8, -540, 8, 540, -8, 540)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/WallLeft" unique_id=452279639]
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="WallRight" type="StaticBody2D" parent="Geometry" unique_id=1428756065]
+position = Vector2(632, 540)
+
+[node name="Placeholder" type="Polygon2D" parent="Geometry/WallRight" unique_id=1015029781]
+color = Color(0.78, 0.74, 0.66, 1)
+polygon = PackedVector2Array(-8, -540, 8, -540, 8, 540, -8, 540)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/WallRight" unique_id=941382920]
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="StartLedge" type="StaticBody2D" parent="Geometry" unique_id=856735382]
+position = Vector2(88, 104)
+
+[node name="Placeholder" type="Polygon2D" parent="Geometry/StartLedge" unique_id=1245226412]
+color = Color(0.78, 0.74, 0.66, 1)
+polygon = PackedVector2Array(-72, -8, 72, -8, 72, 8, -72, 8)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/StartLedge" unique_id=1950331280]
+shape = SubResource("RectangleShape2D_start")
+
+[node name="Platform1" type="StaticBody2D" parent="Geometry" unique_id=49077345]
+position = Vector2(256, 168)
+
+[node name="Placeholder" type="Polygon2D" parent="Geometry/Platform1" unique_id=1008153582]
+color = Color(0.78, 0.74, 0.66, 1)
+polygon = PackedVector2Array(-32, -8, 32, -8, 32, 8, -32, 8)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/Platform1" unique_id=157448314]
+shape = SubResource("RectangleShape2D_platform")
+
+[node name="Platform2" type="StaticBody2D" parent="Geometry" unique_id=1480935959]
+position = Vector2(384, 136)
+
+[node name="Placeholder" type="Polygon2D" parent="Geometry/Platform2" unique_id=1685075430]
+color = Color(0.78, 0.74, 0.66, 1)
+polygon = PackedVector2Array(-32, -8, 32, -8, 32, 8, -32, 8)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/Platform2" unique_id=734250870]
+shape = SubResource("RectangleShape2D_platform")
+
+[node name="Platform3" type="StaticBody2D" parent="Geometry" unique_id=1403898630]
+position = Vector2(128, 232)
+
+[node name="Placeholder" type="Polygon2D" parent="Geometry/Platform3" unique_id=278900048]
+color = Color(0.78, 0.74, 0.66, 1)
+polygon = PackedVector2Array(-32, -8, 32, -8, 32, 8, -32, 8)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/Platform3" unique_id=469754110]
+shape = SubResource("RectangleShape2D_platform")
+
+[node name="LongDropLedge" type="StaticBody2D" parent="Geometry" unique_id=1912133685]
+position = Vector2(536, 296)
+
+[node name="Placeholder" type="Polygon2D" parent="Geometry/LongDropLedge" unique_id=1004901578]
+color = Color(0.78, 0.74, 0.66, 1)
+polygon = PackedVector2Array(-88, -8, 88, -8, 88, 8, -88, 8)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/LongDropLedge" unique_id=1650607652]
+shape = SubResource("RectangleShape2D_drop_ledge")
+
+[node name="Floor" type="StaticBody2D" parent="Geometry" unique_id=2068429418]
+position = Vector2(320, 1072)
+
+[node name="Placeholder" type="Polygon2D" parent="Geometry/Floor" unique_id=964159745]
+color = Color(0.78, 0.74, 0.66, 1)
+polygon = PackedVector2Array(-304, -8, 304, -8, 304, 8, -304, 8)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/Floor" unique_id=93789634]
 shape = SubResource("RectangleShape2D_floor")
 
-[node name="Player" parent="." unique_id=181875152 instance=ExtResource("1_player")]
-position = Vector2(160, 100)
+[node name="Enemies" type="Node2D" parent="."]
+
+[node name="EnemyPlatform3" parent="Enemies" instance=ExtResource("5_enemy")]
+position = Vector2(128, 216)
+patrol_distance = 20.0
+
+[node name="EnemyFloor" parent="Enemies" instance=ExtResource("5_enemy")]
+position = Vector2(320, 1056)
+patrol_distance = 120.0
+
+[node name="Player" parent="." unique_id=91082713 instance=ExtResource("2_player")]
+position = Vector2(64, 80)
+
+[node name="DescentCamera" parent="." unique_id=691756186 node_paths=PackedStringArray("target") instance=ExtResource("3_camera")]
+target = NodePath("../Player")
+
+[node name="DebugOverlay" parent="." unique_id=2006689366 node_paths=PackedStringArray("player") instance=ExtResource("4_overlay")]
+player = NodePath("../Player")
+landing_rules = ExtResource("6_landing_rules")
+stomp_rules = ExtResource("7_stomp_rules")
