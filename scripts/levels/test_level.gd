@@ -1,5 +1,5 @@
 extends Node2D
-## Sandbox room for the core skeleton. Press R (action `restart`) to reload at any time.
+## Sandbox room for the mechanics prototype. Press R (action `restart`) to reload at any time.
 
 
 func _unhandled_input(event: InputEvent) -> void:

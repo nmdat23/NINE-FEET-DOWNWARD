@@ -2,7 +2,7 @@ class_name DebugOverlay
 extends CanvasLayer
 ## Prototype debug readout: vertical speed, ammo, floor state, last impact speed.
 ##
-## Owner after handoff: B (adds thresholds, health and toggle states in B-06).
+## Health, landing thresholds and toggle states are not shown yet (docs/prototype_status.md, 4.9).
 
 @export var player: Player
 

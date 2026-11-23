@@ -2,7 +2,7 @@ class_name DescentCamera
 extends Camera2D
 ## Follows the target vertically; x stays fixed at the centre of the room.
 ##
-## Owner after handoff: B (look-ahead by falling speed is task B-03).
+## Look-ahead by falling speed is not built yet (docs/prototype_status.md, 4.4).
 
 @export var target: Node2D
 @export var fixed_x: float = 320.0

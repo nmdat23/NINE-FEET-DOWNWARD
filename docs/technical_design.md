@@ -177,7 +177,7 @@ Jetpack                            ← escape sequence only (GDD 4.4)
 
 A `WeaponMount` child node fires downward using a `WeaponData` resource (see 8). Weapon modules (GDD 3.9) swap or modify that resource.
 
-Implemented in the core skeleton: `scripts/weapons/weapon_mount.gd`. The player calls `try_fire(shooter_vy)` and `refill()`; the mount reports recoil through its `fired(recoil, max_rise)` signal. See `docs/skeleton_notes.md`.
+Implemented in `scripts/weapons/weapon_mount.gd`. The player calls `try_fire(shooter_vy)` and `refill()`; the mount reports recoil through its `fired(recoil, max_rise)` signal. See `docs/prototype_status.md`.
 
 ---
 
@@ -262,7 +262,7 @@ Death: Events.run_ended("health" | "critical_landing")
 
 Suggested: **640 × 360 with a narrow playfield (well) in the centre** and the HUD on the sides. **Must be decided before art production starts.**
 
-Prototype decision (21-11-2026): the mechanics prototype uses **640 × 360** with a full-width test room. The final value and the playfield layout (Q-04) are decided with the artist after the core skeleton.
+Prototype decision (21-11-2026): the mechanics prototype uses **640 × 360** with a full-width test room. The final value and the playfield layout (Q-04) are decided with the artist after the first mechanics are playable.
 
 ### 11.2 Tile and sprite size — TBD
 

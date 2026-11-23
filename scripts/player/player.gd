@@ -1,6 +1,6 @@
 class_name Player
 extends CharacterBody2D
-## The cat in its mech suit (owner: A). Public API: see docs/skeleton_notes.md.
+## The cat in its mech suit. Public API: see docs/prototype_status.md.
 ##
 ## Only this script writes `velocity`. Other nodes change it through the
 ## public methods below (apply_recoil, bounce, die).
