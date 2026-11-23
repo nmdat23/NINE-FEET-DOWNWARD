@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://scenes/camera/descent_camera.tscn" id="3_camera"]
 [ext_resource type="PackedScene" path="res://scenes/ui/debug_overlay.tscn" id="4_overlay"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/patrol_enemy.tscn" id="5_enemy"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall"]
 size = Vector2(16, 1080)
@@ -104,6 +105,16 @@ polygon = PackedVector2Array(-304, -8, 304, -8, 304, 8, -304, 8)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/Floor" unique_id=93789634]
 shape = SubResource("RectangleShape2D_floor")
+
+[node name="Enemies" type="Node2D" parent="."]
+
+[node name="EnemyPlatform3" parent="Enemies" instance=ExtResource("5_enemy")]
+position = Vector2(128, 216)
+patrol_distance = 20.0
+
+[node name="EnemyFloor" parent="Enemies" instance=ExtResource("5_enemy")]
+position = Vector2(320, 1056)
+patrol_distance = 120.0
 
 [node name="Player" parent="." unique_id=91082713 instance=ExtResource("2_player")]
 position = Vector2(64, 80)
