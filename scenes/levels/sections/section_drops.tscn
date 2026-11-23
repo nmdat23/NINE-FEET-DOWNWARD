@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/block.gd" id="1_block"]
+
+[node name="SectionDrops" type="Node2D"]
+
+[node name="WallLeft" type="StaticBody2D" parent="."]
+position = Vector2(8, 360)
+script = ExtResource("1_block")
+size = Vector2(16, 720)
+
+[node name="WallRight" type="StaticBody2D" parent="."]
+position = Vector2(632, 360)
+script = ExtResource("1_block")
+size = Vector2(16, 720)
+
+[node name="Entry" type="StaticBody2D" parent="."]
+position = Vector2(88, 24)
+script = ExtResource("1_block")
+size = Vector2(144, 16)
+
+[node name="Step1" type="StaticBody2D" parent="."]
+position = Vector2(224, 72)
+script = ExtResource("1_block")
+size = Vector2(96, 16)
+
+[node name="Step2" type="StaticBody2D" parent="."]
+position = Vector2(336, 136)
+script = ExtResource("1_block")
+size = Vector2(96, 16)
+
+[node name="Step3" type="StaticBody2D" parent="."]
+position = Vector2(448, 216)
+script = ExtResource("1_block")
+size = Vector2(96, 16)
+
+[node name="Step4" type="StaticBody2D" parent="."]
+position = Vector2(568, 312)
+script = ExtResource("1_block")
+size = Vector2(112, 16)
+
+[node name="Exit" type="StaticBody2D" parent="."]
+position = Vector2(360, 664)
+script = ExtResource("1_block")
+size = Vector2(528, 16)

@@ -92,7 +92,7 @@ To make Godot open files directly in VS Code when you double-click a script:
    * The top-right corner of the editor must show **Compatibility**.
 2. Open the project folder in **VS Code**. The status bar should show that Godot Tools is connected.
    * Code completion and error checking in VS Code **only work while the Godot editor is open** — VS Code asks Godot about your code through port `6005`.
-3. Press **F5** in VS Code (or in Godot). A test shaft opens: use **A/D** or the **arrow keys** to move, **Space** to jump, **J** to shoot downward while airborne and **R** to restart.
+3. Press **F5** in VS Code (or in Godot). The grey-box prototype level opens: use **A/D** or the **arrow keys** to move, **Space** to jump, **J** to shoot downward while airborne and **R** to restart. Land too fast and you get hurt or die; shoot to brake, stomp enemies to refill ammo.
 
 ---
 
@@ -108,7 +108,7 @@ These are already configured in `project.godot`. Changing them affects everyone'
 | Stretch | `viewport` + `integer` scale | Pixels always stay square and crisp — no blurry or uneven pixels. |
 | Texture filter | **Nearest** | Pixel art stays sharp. No need to change the filter on each texture. |
 | Pixel snap | On | Prevents sprites from jittering between pixels when moving. |
-| Main scene | `scenes/levels/test_level.tscn` | Scene that runs when pressing F5. |
+| Main scene | `scenes/levels/prototype_level.tscn` | Scene that runs when pressing F5. `test_level.tscn` is the quick sandbox (open it and press F6). |
 
 ### Input actions
 
