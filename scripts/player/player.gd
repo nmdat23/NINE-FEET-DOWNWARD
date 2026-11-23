@@ -60,7 +60,11 @@ func _physics_process(delta: float) -> void:
 	if was_on_floor and Input.is_action_just_pressed("jump"):
 		velocity.y = -tuning.jump_velocity
 
-	if Input.is_action_just_pressed("fire") and (not was_on_floor or tuning.can_fire_on_ground):
+	var fire_input: bool = (
+		Input.is_action_pressed("fire") if tuning.hold_to_fire
+		else Input.is_action_just_pressed("fire")
+	)
+	if fire_input and (not was_on_floor or tuning.can_fire_on_ground):
 		# On success the weapon emits `fired`, which applies recoil right away.
 		_weapon.try_fire(velocity.y)
 

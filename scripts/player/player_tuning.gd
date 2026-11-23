@@ -19,3 +19,6 @@ extends Resource
 
 @export_group("Weapon")
 @export var can_fire_on_ground: bool = false
+## Q-05: true = hold fire to keep shooting (limited by WeaponData.fire_rate),
+## false = one shot per press.
+@export var hold_to_fire: bool = false
