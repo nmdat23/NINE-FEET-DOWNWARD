@@ -13,15 +13,22 @@ signal died(cause: StringName)
 const DEAD_COLOR: Color = Color(0.45, 0.45, 0.45, 1.0)
 ## Blinks per second while invulnerable after a hit (readable damage reaction, GDD 3.6).
 const HURT_BLINK_HZ: float = 10.0
+## Impacts at most this many physics frames apart count as one: a stomp and a
+## floor landing in the same moment are judged once (docs/prototype_status.md 4.7).
+## One frame of slack because Area2D overlaps update one frame late.
+const IMPACT_MERGE_FRAMES: int = 1
 
 @export var tuning: PlayerTuning
 
 var is_dead: bool = false
+var _impact_frame: int = -100
+var _impact_result: LandingCheck.Result = LandingCheck.Result.SAFE
 
 ## Read only from outside. Deal damage through take_damage().
 @onready var health: HealthComponent = $Health
 @onready var _placeholder: Polygon2D = $Placeholder
 @onready var _weapon: WeaponMount = $WeaponMount
+@onready var _landing: LandingCheck = $LandingCheck
 
 
 func _ready() -> void:
@@ -60,7 +67,9 @@ func _physics_process(delta: float) -> void:
 
 	if not was_on_floor and is_on_floor():
 		landed.emit(pre_landing_vy)
-		_weapon.refill()
+		resolve_impact(pre_landing_vy)
+		if not is_dead:
+			_weapon.refill()
 
 
 ## Pushes the player up by `force` px/s without ever rising faster than `max_rise`.
@@ -75,6 +84,28 @@ func bounce(force: float) -> void:
 
 func refill_ammo() -> void:
 	_weapon.refill()
+
+
+## Judges a touchdown (floor landing or stomp, D-06) and applies the result:
+## HURT costs health, LETHAL ends the run. Impacts within IMPACT_MERGE_FRAMES
+## of the first one only apply the part that is worse than what was applied.
+func resolve_impact(speed: float) -> LandingCheck.Result:
+	var result: LandingCheck.Result = _landing.evaluate_impact(speed)
+	var frame: int = Engine.get_physics_frames()
+	var applied: LandingCheck.Result = LandingCheck.Result.SAFE
+	if frame - _impact_frame <= IMPACT_MERGE_FRAMES:
+		applied = _impact_result
+	if result <= applied:
+		return applied
+	_impact_frame = frame
+	_impact_result = result
+	if is_dead:
+		return result
+	if result == LandingCheck.Result.LETHAL:
+		die(&"critical_landing")
+	elif applied == LandingCheck.Result.SAFE:
+		health.take_damage(_landing.rules.hurt_damage)
+	return result
 
 
 ## Deals damage through Health. Returns false if the player is dead or invulnerable.
