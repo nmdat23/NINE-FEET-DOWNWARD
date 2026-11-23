@@ -176,6 +176,21 @@ Never store persistent data in `RunState` or run data in `SaveData`.
 
 ---
 
+## 🧪 Running Tests
+
+Game logic is checked by small headless tests in `tests/unit/` (plain GDScript, no add-on). From the project folder:
+
+```bash
+godot --headless --path . --import
+godot --headless --path . res://tests/run_tests.tscn
+```
+
+Replace `godot` with the path to your Godot 4.7.2 executable. The first line refreshes the class list (needed after adding a new `class_name`). The second prints `PASS`/`FAIL` per test and `N/M passed`; its exit code is 1 if any test failed.
+
+To add tests, create `tests/unit/test_<thing>.gd` that `extends TestCase`, write methods named `test_...` and call `check(condition, message)` or `check_eq(actual, expected)`. Each test runs on a fresh node inside the scene tree and may `await get_tree().physics_frame`.
+
+---
+
 ## 📂 Project Structure
 
 ```text
