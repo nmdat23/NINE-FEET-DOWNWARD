@@ -4,6 +4,7 @@
 [ext_resource type="Resource" path="res://resources/player/player_tuning.tres" id="2_tuning"]
 [ext_resource type="Script" path="res://scripts/weapons/weapon_mount.gd" id="3_weapon_mount"]
 [ext_resource type="Resource" path="res://resources/weapons/basic_blaster.tres" id="4_blaster"]
+[ext_resource type="Script" path="res://scripts/components/health_component.gd" id="5_health"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(10, 16)
@@ -27,5 +28,8 @@ script = ExtResource("3_weapon_mount")
 data = ExtResource("4_blaster")
 
 [node name="Health" type="Node" parent="."]
+script = ExtResource("5_health")
+max_health = 3
+invulnerable_time = 1.0
 
 [node name="LandingCheck" type="Node" parent="."]

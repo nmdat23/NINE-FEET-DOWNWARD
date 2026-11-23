@@ -3,7 +3,7 @@ extends CharacterBody2D
 ## The cat in its mech suit. Public API: see docs/prototype_status.md.
 ##
 ## Only this script writes `velocity`. Other nodes change it through the
-## public methods below (apply_recoil, bounce, die).
+## public methods below (apply_recoil, bounce, take_damage, die).
 
 signal landed(impact_speed: float)
 signal shot_fired
@@ -11,11 +11,15 @@ signal ammo_changed(current: int, maximum: int)
 signal died(cause: StringName)
 
 const DEAD_COLOR: Color = Color(0.45, 0.45, 0.45, 1.0)
+## Blinks per second while invulnerable after a hit (readable damage reaction, GDD 3.6).
+const HURT_BLINK_HZ: float = 10.0
 
 @export var tuning: PlayerTuning
 
 var is_dead: bool = false
 
+## Read only from outside. Deal damage through take_damage().
+@onready var health: HealthComponent = $Health
 @onready var _placeholder: Polygon2D = $Placeholder
 @onready var _weapon: WeaponMount = $WeaponMount
 
@@ -23,6 +27,12 @@ var is_dead: bool = false
 func _ready() -> void:
 	_weapon.fired.connect(_on_weapon_fired)
 	_weapon.ammo_changed.connect(_on_weapon_ammo_changed)
+	health.health_changed.connect(_on_health_changed)
+	health.died.connect(_on_health_died)
+
+
+func _process(_delta: float) -> void:
+	_update_hurt_blink()
 
 
 func _physics_process(delta: float) -> void:
@@ -67,6 +77,13 @@ func refill_ammo() -> void:
 	_weapon.refill()
 
 
+## Deals damage through Health. Returns false if the player is dead or invulnerable.
+func take_damage(amount: int) -> bool:
+	if is_dead:
+		return false
+	return health.take_damage(amount)
+
+
 ## Ends the run for this player. Safe to call more than once.
 func die(cause: StringName) -> void:
 	if is_dead:
@@ -74,6 +91,7 @@ func die(cause: StringName) -> void:
 	is_dead = true
 	velocity = Vector2.ZERO
 	_placeholder.color = DEAD_COLOR
+	_placeholder.visible = true
 	died.emit(cause)
 	Events.run_ended.emit(cause)
 
@@ -93,6 +111,14 @@ func _apply_horizontal(delta: float, on_floor: bool) -> void:
 	velocity.x = move_toward(velocity.x, target_speed, accel * delta)
 
 
+func _update_hurt_blink() -> void:
+	if is_dead or not health.is_invulnerable():
+		_placeholder.visible = true
+		return
+	var phase: float = fmod(Time.get_ticks_msec() / 1000.0 * HURT_BLINK_HZ, 1.0)
+	_placeholder.visible = phase < 0.5
+
+
 func _on_weapon_fired(recoil: float, max_rise: float) -> void:
 	apply_recoil(recoil, max_rise)
 	shot_fired.emit()
@@ -100,3 +126,11 @@ func _on_weapon_fired(recoil: float, max_rise: float) -> void:
 
 func _on_weapon_ammo_changed(current: int, maximum: int) -> void:
 	ammo_changed.emit(current, maximum)
+
+
+func _on_health_changed(current: int, maximum: int) -> void:
+	Events.player_health_changed.emit(current, maximum)
+
+
+func _on_health_died() -> void:
+	die(&"health")
