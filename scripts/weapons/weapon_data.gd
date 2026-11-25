@@ -11,9 +11,9 @@ extends Resource
 
 @export_group("Recoil")
 ## Upward push per shot, in px/s, subtracted from the falling speed.
-@export var recoil: float = 160.0
+@export var recoil: float = 1000.0
 ## Recoil can never push the player upward faster than this (px/s).
-@export var max_recoil_rise: float = 60.0
+@export var max_recoil_rise: float = 40.0
 
 @export_group("Ammo")
 @export var max_ammo: int = 8

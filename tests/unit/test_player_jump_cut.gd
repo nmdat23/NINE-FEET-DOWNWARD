@@ -1,5 +1,5 @@
 extends TestCase
-## Spec 3.2: letting go of the button cuts a jump or a bounce, never a recoil lift.
+## D-14: letting go of the button cuts a jump or a bounce, never a recoil lift.
 ## Expected values assume jump_velocity 330, jump_cut 0.5, max_recoil_rise 40.
 
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
@@ -95,10 +95,10 @@ func test_holding_keeps_a_bounce_and_does_not_fire() -> void:
 func test_releasing_after_recoil_does_not_cut() -> void:
 	_spawn(false)
 	await _frames(1)
-	Input.action_press("jump")
-	# The injected press registers one tick late and fires on the second tick.
-	await _frames(2)
-	Input.action_release("jump")
+	# A bounce is cuttable; a recoil on top of it must clear that, so the
+	# released button leaves the rise alone.
+	player.bounce(330.0)
+	player.apply_recoil(1000.0, 40.0)
 	await _frames(1)
 	var vy: float = player.velocity.y
-	check(vy < -18.0, "recoil lift is not cut, vy = %f (about -24 expected)" % vy)
+	check(vy < -280.0, "recoil clears the cut, vy = %f (a cut would give about -165)" % vy)

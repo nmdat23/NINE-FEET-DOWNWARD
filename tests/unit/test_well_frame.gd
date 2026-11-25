@@ -1,5 +1,5 @@
 extends TestCase
-## Spec 3.6: dark strips outside the well, health on the left, ammo on the right.
+## D-15: dark strips outside the well, health on the left, ammo on the right.
 
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
 const FRAME_PATH: String = "res://scenes/ui/well_frame.tscn"

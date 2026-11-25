@@ -1,5 +1,5 @@
 extends TestCase
-## Spec 3.1: one button (`jump`) jumps on the floor and fires in the air, but
+## D-14: one button (`jump`) jumps on the floor and fires in the air, but
 ## only after a press that started in the air.
 
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
@@ -77,6 +77,15 @@ func test_tap_released_within_one_frame_still_jumps() -> void:
 	await _frames(3)
 	# Released at once, so the jump is cut: about -157 rather than -330.
 	check(player.velocity.y < -100.0, "a tap shorter than one tick still jumps, vy = %f" % player.velocity.y)
+
+
+func test_tap_released_within_one_frame_in_air_still_fires() -> void:
+	_spawn(false)
+	await _frames(1)
+	Input.action_press("jump")
+	Input.action_release("jump")
+	await _frames(3)
+	check_eq(shots, 1, "an air tap shorter than one tick fires exactly once")
 
 
 func test_holding_after_jump_never_fires() -> void:

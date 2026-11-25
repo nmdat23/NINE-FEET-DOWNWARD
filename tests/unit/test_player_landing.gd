@@ -1,5 +1,5 @@
 extends TestCase
-## Spec 3.4: touching down at any speed is safe and refills ammo.
+## D-13: touching down at any speed is safe and refills ammo.
 
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
 
@@ -31,3 +31,22 @@ func test_player_has_no_landing_rule_nodes() -> void:
 	add_child(player)
 	check(not player.has_node("LandingCheck"), "LandingCheck removed")
 	check(not player.has_node("DangerIndicator"), "DangerIndicator removed")
+
+
+func test_stomp_speed_is_not_a_landing_speed_once_rising() -> void:
+	var ground: StaticBody2D = StaticBody2D.new()
+	var shape: CollisionShape2D = CollisionShape2D.new()
+	var rect: RectangleShape2D = RectangleShape2D.new()
+	rect.size = Vector2(200, 16)
+	shape.shape = rect
+	ground.add_child(shape)
+	ground.position = Vector2(0, 100)
+	add_child(ground)
+	var player: Player = PLAYER_SCENE.instantiate() as Player
+	player.position = Vector2(0, -100)
+	add_child(player)
+	await player.landed
+	player.bounce(330.0)
+	await get_tree().physics_frame
+	check(player.velocity.y < 0.0, "player is rising, vy = %f" % player.velocity.y)
+	check(player.stomp_speed() < 0.0, "a rising player is never stomping, got %f" % player.stomp_speed())

@@ -96,4 +96,4 @@ Cập nhật: 25-11-2026. Đây là nơi duy nhất ghi giá trị thông số c
 | 25-11-2026 | `max_recoil_rise` | 60 → 40 | Cảm giác điều khiển kiểu Downwell: recoil cắt rơi, một nút, không phạt tiếp đất |
 | 25-11-2026 | `bounce_force` | 165 → 330 | Cảm giác điều khiển kiểu Downwell: recoil cắt rơi, một nút, không phạt tiếp đất |
 | 25-11-2026 | `jump_cut` | mới, 0,5 | Cảm giác điều khiển kiểu Downwell: recoil cắt rơi, một nút, không phạt tiếp đất |
-| 25-11-2026 | (chơi thử Task 6) | không đổi giá trị nào | Nhảy −330, cắt sớm ≈ −157, bắn khi rơi −40, rơi mọi độ cao đều an toàn và nạp lại đạn |
+| 25-11-2026 | (chơi thử 25-11-2026) | không đổi giá trị nào | Nhảy −330, cắt sớm ≈ −157, bắn khi rơi −40, rơi mọi độ cao đều an toàn và nạp lại đạn |

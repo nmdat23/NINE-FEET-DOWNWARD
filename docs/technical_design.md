@@ -47,7 +47,7 @@ Code must only use these action names — never raw key codes or `ui_*` actions 
 |---|---|---|
 | `move_left` | A, ← | D-pad left, left stick |
 | `move_right` | D, → | D-pad right, left stick |
-| `jump` | Space, Shift, pad A. Jumps on the floor, fires while held in the air (GDD D-14) | A |
+| `jump` | Space, Shift (both bound by physical key). Jumps on the floor, fires while held in the air (GDD D-14) | A |
 | `pause` | Esc | Start |
 | `restart` | R (prototype only) | — |
 

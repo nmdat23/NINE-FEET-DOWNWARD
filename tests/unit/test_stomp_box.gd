@@ -1,5 +1,5 @@
 extends TestCase
-## Spec 3.5: a stomp never hurts, refills ammo and bounces like a jump.
+## D-06: a stomp never hurts, refills ammo and bounces like a jump.
 
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
 

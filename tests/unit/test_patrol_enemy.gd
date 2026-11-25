@@ -39,7 +39,7 @@ func test_patrol_stays_in_range_and_turns() -> void:
 func test_contact_damages_player_once() -> void:
 	_spawn_enemy()
 	# The player stands on ground, touching the lower part of the enemy (its
-	# Hitbox) but not the top (where Task 5 adds the StompBox).
+	# Hitbox) but not the top (where the StompBox sits).
 	var ground: StaticBody2D = StaticBody2D.new()
 	var shape: CollisionShape2D = CollisionShape2D.new()
 	var rect: RectangleShape2D = RectangleShape2D.new()

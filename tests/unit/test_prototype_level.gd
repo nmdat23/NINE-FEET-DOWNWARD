@@ -1,5 +1,5 @@
 extends TestCase
-## Spec 3.6: the level is a 224 px wide well centred on screen.
+## D-15: the level is a 224 px wide well centred on screen.
 
 const LEVEL_SCENE: PackedScene = preload("res://scenes/levels/prototype_level.tscn")
 const WELL_WIDTH: float = 224.0

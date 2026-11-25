@@ -20,7 +20,7 @@ const HURT_BLINK_HZ: float = 10.0
 ## A stomp up to this many physics frames after a floor landing still counts
 ## as coming down: move_and_slide() has already zeroed velocity.y by then.
 ## One frame of slack because Area2D overlaps update one frame late.
-const IMPACT_MERGE_FRAMES: int = 1
+const LANDING_MERGE_FRAMES: int = 1
 
 @export var tuning: PlayerTuning
 
@@ -102,7 +102,10 @@ func refill_ammo() -> void:
 ## previous one has already zeroed velocity.y, so its touchdown speed is used
 ## instead (stomp and landing in the same moment).
 func stomp_speed() -> float:
-	if Engine.get_physics_frames() - _last_landing_frame <= IMPACT_MERGE_FRAMES:
+	# Already rising (jumped or bounced since touching down): never a stomp.
+	if velocity.y < 0.0 or last_fall_speed < 0.0:
+		return minf(velocity.y, last_fall_speed)
+	if Engine.get_physics_frames() - _last_landing_frame <= LANDING_MERGE_FRAMES:
 		return maxf(_last_landing_speed, last_fall_speed)
 	return last_fall_speed
 
@@ -153,7 +156,7 @@ func _apply_action_button(on_floor: bool) -> void:
 		elif not held:
 			velocity.y *= tuning.jump_cut
 			_jump_cuttable = false
-	if _fire_armed and held:
+	if _fire_armed and (held or pressed):
 		# On success the weapon emits `fired`, which applies recoil right away.
 		_weapon.try_fire(velocity.y)
 
