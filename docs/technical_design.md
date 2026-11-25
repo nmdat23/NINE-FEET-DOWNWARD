@@ -269,6 +269,8 @@ Suggested: 16 × 16 tiles. The cat sprite is around 16 × 16 or 16 × 24. Record
 
 The `jump` action does both jobs. On the floor a press jumps. A press made in the air sets `_fire_armed`, so holding the button fires continuously; the press that started a jump never fires until it is released and pressed again. `_jump_cuttable` is set by a jump or stomp bounce, and letting go while still rising multiplies `velocity.y` by `PlayerTuning.jump_cut` once (variable jump height).
 
+With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_brake()` instead of firing (GDD D-16). It applies a small recoil through `apply_recoil` and emits `dry_braked`, at most once per `PlayerTuning.dry_brake_cooldown`; a real shot and landing manage `_dry_brake_cooldown_left`.
+
 ---
 
 ## 12. Roadmap by Milestone (GDD 12.4)

@@ -19,6 +19,9 @@ Cập nhật: 25-11-2026. Đây là nơi duy nhất ghi giá trị thông số c
 | `jump_velocity` | 330 | Vận tốc nhảy (px/s) |
 | `max_fall_speed` | 480 | Tốc độ rơi tối đa (px/s, D-01). Không đặt quá khoảng 900 vì dễ xuyên qua platform mỏng |
 | `jump_cut` | 0,5 | Nhả nút khi đang bay lên (nhảy hoặc nảy) thì vận tốc nhân hệ số này một lần |
+| `dry_brake` | 120 | Hết đạn: mỗi lần hãm trừ vào tốc độ rơi (px/s, D-16) |
+| `dry_brake_max_rise` | 20 | Hãm không đẩy lên nhanh hơn mức này (px/s) |
+| `dry_brake_cooldown` | 0,5 | Giây giữa hai lần hãm khi giữ nút; một phát bắn thật cũng khởi động nó |
 
 ### 1.2. `WeaponData` (`resources/weapons/basic_blaster.tres`)
 
@@ -67,6 +70,8 @@ Cập nhật: 25-11-2026. Đây là nơi duy nhất ghi giá trị thông số c
 | Nảy sau khi dẫm, nhả nút | khoảng 14 px |
 | Quãng rơi tự do để đạt `max_fall_speed` | khoảng 118 px |
 | Một phát bắn khi đang rơi ở tốc độ tối đa | 480 → −40 px/s (hãm hết, nhấc nhẹ lên) |
+| Hãm khi hết đạn ở tốc độ rơi tối đa | 480 → khoảng 360 (một tick trọng lực sau thì khoảng 376) |
+| Hãm khi hết đạn gần đứng yên | nhấc lên 20 px/s |
 | Tầm nhìn phía dưới chân khi rơi ở tốc độ tối đa | khoảng 272 px, player nằm cao hơn tâm màn hình khoảng 100 px |
 
 ---
@@ -97,3 +102,4 @@ Cập nhật: 25-11-2026. Đây là nơi duy nhất ghi giá trị thông số c
 | 25-11-2026 | `bounce_force` | 165 → 330 | Cảm giác điều khiển kiểu Downwell: recoil cắt rơi, một nút, không phạt tiếp đất |
 | 25-11-2026 | `jump_cut` | mới, 0,5 | Cảm giác điều khiển kiểu Downwell: recoil cắt rơi, một nút, không phạt tiếp đất |
 | 25-11-2026 | (chơi thử 25-11-2026) | không đổi giá trị nào | Nhảy −330, cắt sớm ≈ −157, bắn khi rơi −40, rơi mọi độ cao đều an toàn và nạp lại đạn |
+| 25-11-2026 | `dry_brake`, `dry_brake_max_rise`, `dry_brake_cooldown` | mới, 120, 20, 0,5 | Hết đạn thì nút cho một cú hãm nhỏ thay vì bắn, tối đa mỗi 0,5 s (D-16) |

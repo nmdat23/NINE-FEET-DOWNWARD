@@ -19,3 +19,12 @@ extends Resource
 ## Letting go of the button while rising from a jump or a stomp bounce
 ## multiplies the upward speed by this once (D-14). 1 = no cut.
 @export var jump_cut: float = 0.5
+
+@export_group("Dry brake")
+## With no ammo, an in-air press (held: repeated) brakes a little instead of firing (D-16).
+## Upward push per brake, px/s, subtracted from the falling speed.
+@export var dry_brake: float = 120.0
+## A brake never pushes the player upward faster than this (px/s).
+@export var dry_brake_max_rise: float = 20.0
+## Seconds between two brakes while the button is held. A real shot also starts it.
+@export var dry_brake_cooldown: float = 0.5

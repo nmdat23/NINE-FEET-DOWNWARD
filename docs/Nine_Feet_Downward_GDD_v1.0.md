@@ -5,7 +5,7 @@
 Prepared by: Wawa Cat  
 Document version: v1.2  
 Last updated: 25-11-2026  
-Status: Final design, with decisions D-01 to D-12 from the post-v1.0 review and D-13 to D-15 from the mechanics prototype merged in (see 15.4). Open questions are tracked in 15.1.
+Status: Final design, with decisions D-01 to D-12 from the post-v1.0 review and D-13 to D-16 from the mechanics prototype merged in (see 15.4). Open questions are tracked in 15.1.
 
 Document Control & Purpose
 
@@ -28,7 +28,7 @@ This document defines the player experience, game rules, content, presentation a
 | Topic | Current decision |
 | :---- | :---- |
 | **Camera** | Vertical scrolling; camera follows the cat downward (upward during the final escape). |
-| **Shooting** | Downward-only shooting. One button (Space or Shift, D-14): on the ground it jumps, in the air it fires downward. Each shot uses ammo and its recoil cancels the fall, which is how the player brakes (D-03, D-04). |
+| **Shooting** | Downward-only shooting. One button (Space or Shift, D-14): on the ground it jumps, in the air it fires downward. Each shot uses ammo and its recoil cancels the fall, which is how the player brakes (D-03, D-04). With no ammo, the button gives a small brake instead (D-16). |
 | **Falling speed** | Falling speed is capped (D-01). Landing is never punished (D-13). |
 | **Upgrade progression** | Gameplay upgrades are run-based and disappear on death. |
 | **Death** | Restart from the beginning; no checkpoint respawns. |
@@ -168,6 +168,12 @@ The mech suit's weapons fire downward only. The player does not freely aim in fo
 * Each shot cancels the falling speed and lifts the cat slightly (prototype: up to 40 px/s).  
 * Upward speed from recoil is capped, so the player cannot climb back up the level by firing repeatedly.  
 * Recoil is a weapon stat like damage and fire rate. For example, a spread gun brakes hard but fires slowly, while a rapid-fire gun brakes weakly but steadily. Choosing a weapon therefore affects movement as well as combat (supports H-04).
+
+**Dry brake (D-16)**
+
+* With no ammo, an in-air press brakes the cat a little instead of firing: a small push upward (prototype: 120 px/s, never lifting above 20 px/s).  
+* Holding the button repeats the brake at most once every 0.5 s. A real shot also starts that 0.5 s, so the first brake comes half a second after the last bullet.  
+* Landing resets the timer. The press that started a jump never brakes.
 
 **Ammo (D-04)**
 
@@ -636,7 +642,7 @@ Shooting downward to slow a fall is a defining mechanic of Downwell. Nine Feet D
 | **v0.1** | 1 November 2026 | Initial project document and early game-design draft. |
 | **v1.0** | 14 November 2026 | Completed Section 4 (biomes, boss, escape sequence); aligned biome names across sections; removed duplicated and low-value content. |
 | **v1.1** | 25 November 2026 | Merged decisions D-01 to D-12 (see 15.4): max fall speed, landing switch, recoil braking, ammo, fire key J, stomp rules, gems as pickups and currency, Frenzy mode, chunk-based levels, scope, mechanics prototype scope (12.6). Open questions renumbered Q-01 to Q-08 (15.1). |
-| **v1.2** | 25 November 2026 | Mechanics prototype decisions D-13 to D-15: no landing penalty, one-button jump/fire, narrow centred well; D-02 and D-05 superseded; Q-01, Q-04, Q-05, Q-08 closed. |
+| **v1.2** | 25 November 2026 | Mechanics prototype decisions D-13 to D-16: no landing penalty, one-button jump/fire, narrow centred well, dry brake; D-02 and D-05 superseded; Q-01, Q-04, Q-05, Q-08 closed. |
 
 ## **15.4 Decision log (v1.2)**
 
@@ -659,3 +665,4 @@ Code and other documents refer to these IDs.
 | **D-13** | Landing | No landing penalty at any speed. | Established | 2.1, 3.7 |
 | **D-14** | Controls | One button: jump on the ground, fire in the air (Space or Shift). | Established | 3.3, 8.3 |
 | **D-15** | Playfield | 224 px well centred in 640×360, HUD in the side strips. | Established | 3.2, 8.1 |
+| **D-16** | Dry brake | With no ammo, an in-air press (held: repeated, at most every 0.5 s) brakes slightly instead of firing. | Established | 3.3 |

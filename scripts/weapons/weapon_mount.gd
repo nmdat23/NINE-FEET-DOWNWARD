@@ -43,6 +43,11 @@ func refill() -> void:
 	ammo_changed.emit(ammo, data.max_ammo)
 
 
+## True when there is no ammo left to fire.
+func is_empty() -> bool:
+	return ammo <= 0
+
+
 func _spawn_bullet(shooter_vy: float) -> void:
 	var bullet: PlayerBullet = data.projectile_scene.instantiate() as PlayerBullet
 	# Inherit the fall speed so bullets stay ahead of a fast-falling player.

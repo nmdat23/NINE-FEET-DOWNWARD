@@ -92,7 +92,7 @@ To make Godot open files directly in VS Code when you double-click a script:
    * The top-right corner of the editor must show **Compatibility**.
 2. Open the project folder in **VS Code**. The status bar should show that Godot Tools is connected.
    * Code completion and error checking in VS Code **only work while the Godot editor is open** — VS Code asks Godot about your code through port `6005`.
-3. Press **F5** in VS Code (or in Godot). The grey-box prototype level opens: use **A/D** or the **arrow keys** to move, **Space** or **Shift** to jump on the ground (in the air, press and hold to shoot downward) and **R** to restart. Landing is always safe; stomp enemies to bounce and refill ammo.
+3. Press **F5** in VS Code (or in Godot). The grey-box prototype level opens: use **A/D** or the **arrow keys** to move, **Space** or **Shift** to jump on the ground (in the air, press and hold to shoot downward; with no ammo it gives a small brake) and **R** to restart. Landing is always safe; stomp enemies to bounce and refill ammo.
 
 ---
 

@@ -5,12 +5,15 @@ extends CharacterBody2D
 ## One button (action `jump`, D-14): on the floor it jumps, in the air it
 ## fires while held, but only after a press that started in the air.
 ## Touching down is always safe (D-13): it only refills ammo.
+## With no ammo, the held button brakes a little instead, at most once per 0.5 s (D-16).
 ##
 ## Only this script writes `velocity`. Other nodes change it through the
 ## public methods below (apply_recoil, bounce, take_damage, die).
 
 signal landed(impact_speed: float)
 signal shot_fired
+## Emitted when an in-air press with no ammo brakes instead of firing (D-16).
+signal dry_braked
 signal ammo_changed(current: int, maximum: int)
 signal died(cause: StringName)
 
@@ -33,6 +36,8 @@ var _last_landing_frame: int = -100
 var _fire_armed: bool = false
 ## True while letting go of the button still cuts the current jump or bounce (D-14).
 var _jump_cuttable: bool = false
+## Seconds until the next dry brake is allowed (D-16).
+var _dry_brake_cooldown_left: float = 0.0
 
 ## Read only from outside. Deal damage through take_damage().
 @onready var health: HealthComponent = $Health
@@ -54,6 +59,7 @@ func _process(_delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if is_dead:
 		return
+	_dry_brake_cooldown_left = maxf(_dry_brake_cooldown_left - delta, 0.0)
 
 	var was_on_floor: bool = is_on_floor()
 	_apply_horizontal(delta, was_on_floor)
@@ -74,6 +80,7 @@ func _physics_process(delta: float) -> void:
 		_last_landing_frame = Engine.get_physics_frames()
 		_fire_armed = false
 		_jump_cuttable = false
+		_dry_brake_cooldown_left = 0.0
 		landed.emit(last_fall_speed)
 		_weapon.refill()
 
@@ -157,8 +164,20 @@ func _apply_action_button(on_floor: bool) -> void:
 			velocity.y *= tuning.jump_cut
 			_jump_cuttable = false
 	if _fire_armed and (held or pressed):
-		# On success the weapon emits `fired`, which applies recoil right away.
-		_weapon.try_fire(velocity.y)
+		if _weapon.is_empty():
+			_try_dry_brake()
+		else:
+			# On success the weapon emits `fired`, which applies recoil right away.
+			_weapon.try_fire(velocity.y)
+
+
+## Out of ammo (D-16): a small recoil-like push, at most once per cooldown.
+func _try_dry_brake() -> void:
+	if _dry_brake_cooldown_left > 0.0:
+		return
+	_dry_brake_cooldown_left = tuning.dry_brake_cooldown
+	apply_recoil(tuning.dry_brake, tuning.dry_brake_max_rise)
+	dry_braked.emit()
 
 
 func _apply_horizontal(delta: float, on_floor: bool) -> void:
@@ -179,6 +198,7 @@ func _update_hurt_blink() -> void:
 
 
 func _on_weapon_fired(recoil: float, max_rise: float) -> void:
+	_dry_brake_cooldown_left = tuning.dry_brake_cooldown
 	apply_recoil(recoil, max_rise)
 	shot_fired.emit()
 
