@@ -26,7 +26,6 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	var floor_text: String = "yes" if player.is_on_floor() else "no"
 	var mode_name: String = LandingRules.LandingMode.keys()[landing_rules.mode]
-	var fire_text: String = "hold" if player.tuning.hold_to_fire else "tap"
 	var bounce_text: String = "on %d" % roundi(stomp_rules.bounce_force) if stomp_rules.bounce_enabled else "off"
 	_label.text = "\n".join([
 		"vy: %d   ammo: %s   hp: %s   floor: %s" % [
@@ -36,7 +35,7 @@ func _process(_delta: float) -> void:
 		"landing: %s (safe %d / critical %d)" % [
 			mode_name, roundi(landing_rules.safe_speed), roundi(landing_rules.critical_speed),
 		],
-		"fire: %s   bounce: %s" % [fire_text, bounce_text],
+		"jump cut: %.2f   bounce: %s" % [player.tuning.jump_cut, bounce_text],
 	]) + _death_text
 
 

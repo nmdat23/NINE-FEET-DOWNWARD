@@ -28,7 +28,7 @@ func test_shows_rules_and_toggles() -> void:
 	var text: String = _text(overlay)
 	check(text.contains("hp: 3/3"), "health shown: " + text)
 	check(text.contains("TIERED (safe 400 / critical 460)"), "landing rules shown: " + text)
-	check(text.contains("fire: tap"), "fire mode shown: " + text)
+	check(text.contains("jump cut: 0.50"), "jump cut shown: " + text)
 	check(text.contains("bounce: on 165"), "bounce shown: " + text)
 
 

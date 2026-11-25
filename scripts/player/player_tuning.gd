@@ -16,9 +16,6 @@ extends Resource
 @export var jump_velocity: float = 330.0
 ## Terminal falling speed (D-01). Keep well below ~960 px/s to avoid tunnelling (TDD 6.1).
 @export var max_fall_speed: float = 480.0
-
-@export_group("Weapon")
-@export var can_fire_on_ground: bool = false
-## Q-05: true = hold fire to keep shooting (limited by WeaponData.fire_rate),
-## false = one shot per press.
-@export var hold_to_fire: bool = false
+## Letting go of the button while rising from a jump or a stomp bounce
+## multiplies the upward speed by this once (spec 3.2). 1 = no cut.
+@export var jump_cut: float = 0.5

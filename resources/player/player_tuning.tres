@@ -11,5 +11,4 @@ air_accel = 900.0
 gravity = 980.0
 jump_velocity = 330.0
 max_fall_speed = 480.0
-can_fire_on_ground = false
-hold_to_fire = false
+jump_cut = 0.5
