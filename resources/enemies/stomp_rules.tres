@@ -4,5 +4,4 @@
 
 [resource]
 script = ExtResource("1_rules")
-bounce_enabled = true
-bounce_force = 165.0
+bounce_force = 330.0

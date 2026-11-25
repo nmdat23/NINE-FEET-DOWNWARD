@@ -9,7 +9,6 @@ func _spawn() -> Array[Node]:
 	add_child(player)
 	var overlay: DebugOverlay = OVERLAY_SCENE.instantiate() as DebugOverlay
 	overlay.player = player
-	overlay.landing_rules = load("res://resources/player/landing_rules.tres") as LandingRules
 	overlay.stomp_rules = load("res://resources/enemies/stomp_rules.tres") as StompRules
 	add_child(overlay)
 	var nodes: Array[Node] = [player, overlay]
@@ -20,16 +19,16 @@ func _text(overlay: DebugOverlay) -> String:
 	return (overlay.get_node("Label") as Label).text
 
 
-func test_shows_rules_and_toggles() -> void:
+func test_shows_tuning() -> void:
 	var nodes: Array[Node] = _spawn()
 	var overlay: DebugOverlay = nodes[1] as DebugOverlay
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var text: String = _text(overlay)
 	check(text.contains("hp: 3/3"), "health shown: " + text)
-	check(text.contains("TIERED (safe 400 / critical 460)"), "landing rules shown: " + text)
 	check(text.contains("jump cut: 0.50"), "jump cut shown: " + text)
-	check(text.contains("bounce: on 165"), "bounce shown: " + text)
+	check(text.contains("bounce: 330"), "bounce shown: " + text)
+	check(not text.contains("critical"), "no landing rules any more: " + text)
 
 
 func test_health_updates_after_damage() -> void:

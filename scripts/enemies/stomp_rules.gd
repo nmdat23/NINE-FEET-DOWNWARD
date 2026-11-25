@@ -1,8 +1,7 @@
 class_name StompRules
 extends Resource
-## Stomp tuning shared by every StompBox (D-06, Q-08).
+## Stomp tuning shared by every StompBox (spec 3.5).
 
-## Q-08: bounce up after a stomp, to have time to use the refilled ammo.
-@export var bounce_enabled: bool = true
-## Upward speed after a stomp, px/s. About half of jump_velocity (330).
-@export var bounce_force: float = 165.0
+## Upward speed after a stomp, px/s. Equal to jump_velocity: holding the button
+## keeps the full bounce, letting go cuts it like a jump (PlayerTuning.jump_cut).
+@export var bounce_force: float = 330.0

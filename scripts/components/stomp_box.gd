@@ -1,6 +1,6 @@
 class_name StompBox
 extends Area2D
-## Top of a stompable enemy (TDD 5.1, D-06).
+## Top of a stompable enemy (TDD 5.1, spec 3.5).
 ##
 ## The owner calls try_stomp() every physics frame BEFORE dealing contact
 ## damage, so a stomp always wins. On true, the owner dies.
@@ -18,11 +18,9 @@ func try_stomp() -> bool:
 	return false
 
 
-## Judges the stomp like a landing, then refills ammo and bounces if still alive.
+## A stomp never hurts the player, at any speed: it refills ammo and bounces.
 func apply_stomp(player: Player) -> void:
-	player.resolve_impact(player.stomp_speed())
 	if player.is_dead:
 		return
 	player.refill_ammo()
-	if rules.bounce_enabled:
-		player.bounce(rules.bounce_force)
+	player.bounce(rules.bounce_force)

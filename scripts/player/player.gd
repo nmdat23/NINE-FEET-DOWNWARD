@@ -4,6 +4,7 @@ extends CharacterBody2D
 ##
 ## One button (action `jump`, spec 3.1): on the floor it jumps, in the air it
 ## fires while held, but only after a press that started in the air.
+## Touching down is always safe (spec 3.4): it only refills ammo.
 ##
 ## Only this script writes `velocity`. Other nodes change it through the
 ## public methods below (apply_recoil, bounce, take_damage, die).
@@ -16,8 +17,8 @@ signal died(cause: StringName)
 const DEAD_COLOR: Color = Color(0.45, 0.45, 0.45, 1.0)
 ## Blinks per second while invulnerable after a hit (readable damage reaction, GDD 3.6).
 const HURT_BLINK_HZ: float = 10.0
-## Impacts at most this many physics frames apart count as one: a stomp and a
-## floor landing in the same moment are judged once.
+## A stomp up to this many physics frames after a floor landing still counts
+## as coming down: move_and_slide() has already zeroed velocity.y by then.
 ## One frame of slack because Area2D overlaps update one frame late.
 const IMPACT_MERGE_FRAMES: int = 1
 
@@ -28,8 +29,6 @@ var is_dead: bool = false
 var last_fall_speed: float = 0.0
 var _last_landing_speed: float = 0.0
 var _last_landing_frame: int = -100
-var _impact_frame: int = -100
-var _impact_result: LandingCheck.Result = LandingCheck.Result.SAFE
 ## True while the held button may fire: set by a press made in the air (spec 3.1).
 var _fire_armed: bool = false
 ## True while letting go of the button still cuts the current jump or bounce (spec 3.2).
@@ -39,8 +38,6 @@ var _jump_cuttable: bool = false
 @onready var health: HealthComponent = $Health
 @onready var _placeholder: Polygon2D = $Placeholder
 @onready var _weapon: WeaponMount = $WeaponMount
-@onready var _landing: LandingCheck = $LandingCheck
-@onready var _danger: DangerIndicator = $DangerIndicator
 
 
 func _ready() -> void:
@@ -78,11 +75,7 @@ func _physics_process(delta: float) -> void:
 		_fire_armed = false
 		_jump_cuttable = false
 		landed.emit(last_fall_speed)
-		resolve_impact(last_fall_speed)
-		if not is_dead:
-			_weapon.refill()
-
-	_update_danger_indicator()
+		_weapon.refill()
 
 
 ## Pushes the player up by `force` px/s without ever rising faster than `max_rise`.
@@ -103,28 +96,6 @@ func bounce(force: float) -> void:
 
 func refill_ammo() -> void:
 	_weapon.refill()
-
-
-## Judges a touchdown (floor landing or stomp, D-06) and applies the result:
-## HURT costs health, LETHAL ends the run. Impacts within IMPACT_MERGE_FRAMES
-## of the first one only apply the part that is worse than what was applied.
-func resolve_impact(speed: float) -> LandingCheck.Result:
-	var result: LandingCheck.Result = _landing.evaluate_impact(speed)
-	var frame: int = Engine.get_physics_frames()
-	var applied: LandingCheck.Result = LandingCheck.Result.SAFE
-	if frame - _impact_frame <= IMPACT_MERGE_FRAMES:
-		applied = _impact_result
-	if result <= applied:
-		return applied
-	_impact_frame = frame
-	_impact_result = result
-	if is_dead:
-		return result
-	if result == LandingCheck.Result.LETHAL:
-		die(&"critical_landing")
-	elif applied == LandingCheck.Result.SAFE:
-		health.take_damage(_landing.rules.hurt_damage)
-	return result
 
 
 ## Downward speed to judge a stomp with. A floor landing in this frame or the
@@ -151,7 +122,6 @@ func die(cause: StringName) -> void:
 	velocity = Vector2.ZERO
 	_placeholder.color = DEAD_COLOR
 	_placeholder.visible = true
-	_danger.set_level(LandingCheck.Result.SAFE)
 	died.emit(cause)
 	Events.run_ended.emit(cause)
 
@@ -165,8 +135,8 @@ static func recoil_velocity(vy: float, recoil: float, max_rise: float) -> float:
 ## The one button (spec 3.1, 3.2). Jumps on the floor. In the air: cuts a rising
 ## jump or bounce when let go, and fires while held after an in-air press.
 func _apply_action_button(on_floor: bool) -> void:
-	var held: bool = Input.is_action_pressed("jump")
 	var pressed: bool = Input.is_action_just_pressed("jump")
+	var held: bool = Input.is_action_pressed("jump")
 	if on_floor:
 		_fire_armed = false
 		if pressed:
@@ -203,13 +173,6 @@ func _update_hurt_blink() -> void:
 		return
 	var phase: float = fmod(Time.get_ticks_msec() / 1000.0 * HURT_BLINK_HZ, 1.0)
 	_placeholder.visible = phase < 0.5
-
-
-func _update_danger_indicator() -> void:
-	if is_dead or is_on_floor():
-		_danger.set_level(LandingCheck.Result.SAFE)
-	else:
-		_danger.set_level(_landing.evaluate_impact(velocity.y))
 
 
 func _on_weapon_fired(recoil: float, max_rise: float) -> void:

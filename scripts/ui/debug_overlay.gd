@@ -1,16 +1,15 @@
 class_name DebugOverlay
 extends CanvasLayer
-## Prototype debug readout: speed, ammo, health, last impact, and the rules and
-## toggles in use (Q-01, Q-05, Q-08) so playtest notes can say what was tested.
+## Prototype debug readout: speed, ammo, health, last landing speed and the
+## tuning in use, so playtest notes can say what was tested.
 
 @export var player: Player
-## Same resources the player and the enemies use.
-@export var landing_rules: LandingRules
+## Same resource the enemies use.
 @export var stomp_rules: StompRules
 
 var _ammo_text: String = "-"
 var _health_text: String = "-"
-var _last_impact: float = 0.0
+var _last_landing: float = 0.0
 var _death_text: String = ""
 
 @onready var _label: Label = $Label
@@ -25,17 +24,11 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	var floor_text: String = "yes" if player.is_on_floor() else "no"
-	var mode_name: String = LandingRules.LandingMode.keys()[landing_rules.mode]
-	var bounce_text: String = "on %d" % roundi(stomp_rules.bounce_force) if stomp_rules.bounce_enabled else "off"
 	_label.text = "\n".join([
-		"vy: %d   ammo: %s   hp: %s   floor: %s" % [
-			roundi(player.velocity.y), _ammo_text, _health_text, floor_text,
-		],
-		"last impact: %d" % roundi(_last_impact),
-		"landing: %s (safe %d / critical %d)" % [
-			mode_name, roundi(landing_rules.safe_speed), roundi(landing_rules.critical_speed),
-		],
-		"jump cut: %.2f   bounce: %s" % [player.tuning.jump_cut, bounce_text],
+		"vy: %d   floor: %s" % [roundi(player.velocity.y), floor_text],
+		"ammo: %s   hp: %s" % [_ammo_text, _health_text],
+		"last landing: %d" % roundi(_last_landing),
+		"jump cut: %.2f   bounce: %d" % [player.tuning.jump_cut, roundi(stomp_rules.bounce_force)],
 	]) + _death_text
 
 
@@ -48,8 +41,8 @@ func _on_health_changed(current: int, maximum: int) -> void:
 
 
 func _on_landed(impact_speed: float) -> void:
-	_last_impact = impact_speed
+	_last_landing = impact_speed
 
 
 func _on_died(cause: StringName) -> void:
-	_death_text = "\nDEAD (%s) - press R" % cause
+	_death_text = "\nDEAD (%s)\npress R" % cause

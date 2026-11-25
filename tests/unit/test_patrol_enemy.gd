@@ -73,4 +73,4 @@ func test_stomp_from_above_kills_and_bounces() -> void:
 	check(not is_instance_valid(enemy), "stomped enemy is removed")
 	check_eq(player.health.current, 3, "a slow stomp does not hurt")
 	# The button is not held, so the bounce (165) is cut to about half (spec 3.2).
-	check(lowest_vy < -50.0, "player bounced up, lowest vy = %f" % lowest_vy)
+	check(lowest_vy < -100.0, "player bounced up, lowest vy = %f" % lowest_vy)
