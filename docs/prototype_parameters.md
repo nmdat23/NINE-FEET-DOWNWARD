@@ -18,8 +18,7 @@ Cập nhật: 25-11-2026. Đây là nơi duy nhất ghi giá trị thông số c
 | `gravity` | 980 | px/s² |
 | `jump_velocity` | 330 | Vận tốc nhảy (px/s) |
 | `max_fall_speed` | 480 | Tốc độ rơi tối đa (px/s, D-01). Không đặt quá khoảng 900 vì dễ xuyên qua platform mỏng |
-| `can_fire_on_ground` | false | Cho phép bắn khi đứng trên đất |
-| `hold_to_fire` | false | Q-05: giữ J để bắn liên tục theo `fire_rate` |
+| `jump_cut` | 0,5 | Nhả nút khi đang bay lên (nhảy hoặc nảy) thì vận tốc nhân hệ số này một lần |
 
 ### 1.2. `WeaponData` (`resources/weapons/basic_blaster.tres`)
 
@@ -28,27 +27,17 @@ Cập nhật: 25-11-2026. Đây là nơi duy nhất ghi giá trị thông số c
 | `damage` | 1 | Sát thương mỗi viên |
 | `fire_rate` | 8 | Phát mỗi giây |
 | `projectile_speed` | 600 | Tốc độ đạn cơ bản (px/s), cộng thêm tốc độ rơi lúc bắn |
-| `recoil` | 160 | Lực hãm mỗi phát (px/s, D-03, Q-06) |
-| `max_recoil_rise` | 60 | Trần vận tốc đi lên khi bắn (px/s, Q-06) |
+| `recoil` | 1000 | Lực hãm mỗi phát (px/s, D-03, Q-06), đủ lớn để cắt hết tốc độ rơi |
+| `max_recoil_rise` | 40 | Trần vận tốc đi lên khi bắn (px/s, Q-06) |
 | `max_ammo` | 8 | Số đạn (D-04, Q-06) |
 
-### 1.3. `LandingRules` (`resources/player/landing_rules.tres`)
+### 1.3. `StompRules` (`resources/enemies/stomp_rules.tres`)
 
 | Thông số | Giá trị | Ý nghĩa |
 | :-- | :-- | :-- |
-| `mode` | TIERED | DAMAGE / DEATH / TIERED (Q-01), xem mục 2.2 |
-| `safe_speed` | 400 | Chạm đất nhanh hơn hẳn mức này thì bị phạt |
-| `critical_speed` | 460 | Chỉ dùng ở TIERED: nhanh hơn hẳn mức này thì chết |
-| `hurt_damage` | 1 | Số máu mất khi tiếp đất mạnh |
+| `bounce_force` | 330 | Vận tốc nảy lên (px/s), bằng `jump_velocity` (D-06) |
 
-### 1.4. `StompRules` (`resources/enemies/stomp_rules.tres`)
-
-| Thông số | Giá trị | Ý nghĩa |
-| :-- | :-- | :-- |
-| `bounce_enabled` | true | Q-08: có nảy lên sau khi dẫm không |
-| `bounce_force` | 165 | Vận tốc nảy lên (px/s), khoảng 1/2 lực nhảy |
-
-### 1.5. Thông số khác
+### 1.4. Thông số khác
 
 | Ở đâu | Thông số | Giá trị |
 | :-- | :-- | :-- |
@@ -57,36 +46,28 @@ Cập nhật: 25-11-2026. Đây là nơi duy nhất ghi giá trị thông số c
 | `Health` trong `patrol_enemy.tscn` | `max_health` | 1 |
 | `Hitbox` của quái | `damage` | 1 |
 | `DescentCamera` | `look_down_offset`, `look_ahead_time` | 40 px, 0,25 s |
+| `DescentCamera` (instance trong `prototype_level`) | `fixed_x` | 112 |
+| `DescentCamera` (instance trong `prototype_level`) | `limit_left` / `limit_right` | −208 / 432 |
+| Điều khiển | Nhảy và bắn | Space hoặc Shift (action `jump`), joypad A |
 | Project Settings | Resolution, tile | 640×360, 16×16 |
 
 ---
 
 ## 2. Con số suy ra từ giá trị hiện tại
 
-Đổi thông số ở mục 1 thì các con số này đổi theo. Công thức: v = √(2·g·h).
+Đổi thông số ở mục 1 thì các con số này đổi theo. Công thức: h = v²/(2·g), với g = `gravity`.
 
 ### 2.1. Di chuyển, rơi và camera
 
 | Con số | Giá trị |
 | :-- | :-- |
-| Độ cao nhảy | khoảng 58 px (khoảng 3,5 tile) |
-| Tốc độ chạm đất sau khi nhảy tại chỗ | khoảng 337 px/s |
+| Độ cao nhảy khi giữ nút | khoảng 58 px (khoảng 3,5 tile) |
+| Nhảy cụt khi nhả nút ngay | vận tốc ≈ −157, cao khoảng 14 px (h = v²/(2·g), v là vận tốc ngay sau khi cắt) |
+| Nảy sau khi dẫm, giữ nút | khoảng 58 px (như nhảy) |
+| Nảy sau khi dẫm, nhả nút | khoảng 14 px |
 | Quãng rơi tự do để đạt `max_fall_speed` | khoảng 118 px |
-| Bắn một phát khi đang rơi ở tốc độ tối đa | còn 320 px/s (an toàn), nhưng tốc độ sẽ tăng lại trên quãng rơi còn lại |
-| Độ cao nảy sau khi dẫm | khoảng 14 px |
+| Một phát bắn khi đang rơi ở tốc độ tối đa | 480 → −40 px/s (hãm hết, nhấc nhẹ lên) |
 | Tầm nhìn phía dưới chân khi rơi ở tốc độ tối đa | khoảng 272 px, player nằm cao hơn tâm màn hình khoảng 100 px |
-
-### 2.2. Luật tiếp đất
-
-| Mode | `≤ safe_speed` | đến `critical_speed` | `> critical_speed` |
-| :-- | :-- | :-- | :-- |
-| `DAMAGE` | an toàn | mất máu | mất máu |
-| `DEATH` | an toàn | chết | chết |
-| **`TIERED`** (mặc định) | an toàn | mất máu | chết |
-
-Đổi ra độ cao rơi tự do khi không bắn hãm: **dưới 81 px là an toàn, 82–108 px là mất máu, trên 108 px là chết.**
-
-**Ràng buộc:** hai ngưỡng phải nằm trong khoảng **337 đến `max_fall_speed`**. Thấp hơn 337 thì nhảy thường cũng bị phạt. Cao hơn `max_fall_speed` thì không bao giờ bị phạt. Đổi `gravity` hoặc `jump_velocity` thì phải tính lại mốc 337.
 
 ---
 
@@ -94,10 +75,14 @@ Cập nhật: 25-11-2026. Đây là nơi duy nhất ghi giá trị thông số c
 
 | Con số | Giá trị |
 | :-- | :-- |
-| Một đoạn màn (section) | rộng 640, cao 720 |
-| Platform vào | `x 16..160`, mặt trên tại `y = 16` |
-| Sàn ra (trừ đoạn cuối) | `x 96..624`, mặt trên tại `y = 656`, chừa lỗ ra ở `x 16..96` |
+| Bề rộng giếng | 224 (x 0..224) |
+| Tường | x 0..16 và x 208..224 |
+| Lòng giếng | x 16..208 (192 px, 12 tile) |
+| Một đoạn màn (section) | rộng 224, cao 720 |
+| Platform vào | `x 16..96`, mặt trên tại `y = 16` |
+| Sàn ra (trừ đoạn cuối) | `x 64..208`, mặt trên tại `y = 656`, lỗ ra ở `x 16..64` |
 | Rơi từ đoạn này sang đoạn sau | 80 px, luôn an toàn |
+| Dải tối mỗi bên | 208 px (màn hình x 0..208 và 432..640) |
 | Tâm khối `Block` | (mép trái + rộng/2, mặt trên + 8) |
 | Tâm quái | cao hơn mặt platform 8 px |
 
@@ -107,4 +92,8 @@ Cập nhật: 25-11-2026. Đây là nơi duy nhất ghi giá trị thông số c
 
 | Ngày | Thông số | Cũ → mới | Lý do / cảm nhận |
 | :-- | :-- | :-- | :-- |
-| | | | |
+| 25-11-2026 | `recoil` | 160 → 1000 | Cảm giác điều khiển kiểu Downwell: recoil cắt rơi, một nút, không phạt tiếp đất |
+| 25-11-2026 | `max_recoil_rise` | 60 → 40 | Cảm giác điều khiển kiểu Downwell: recoil cắt rơi, một nút, không phạt tiếp đất |
+| 25-11-2026 | `bounce_force` | 165 → 330 | Cảm giác điều khiển kiểu Downwell: recoil cắt rơi, một nút, không phạt tiếp đất |
+| 25-11-2026 | `jump_cut` | mới, 0,5 | Cảm giác điều khiển kiểu Downwell: recoil cắt rơi, một nút, không phạt tiếp đất |
+| 25-11-2026 | (chơi thử Task 6) | không đổi giá trị nào | Nhảy −330, cắt sớm ≈ −157, bắn khi rơi −40, rơi mọi độ cao đều an toàn và nạp lại đạn |
