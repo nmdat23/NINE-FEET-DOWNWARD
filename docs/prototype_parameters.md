@@ -21,7 +21,7 @@ Cập nhật: 25-11-2026. Đây là nơi duy nhất ghi giá trị thông số c
 | `jump_cut` | 0,5 | Nhả nút khi đang bay lên (nhảy hoặc nảy) thì vận tốc nhân hệ số này một lần |
 | `dry_brake` | 240 | Hết đạn: mỗi lần hãm trừ vào tốc độ rơi (px/s, D-16) |
 | `dry_brake_max_rise` | 60 | Hãm không đẩy lên nhanh hơn mức này (px/s) |
-| `dry_brake_cooldown` | 0,5 | Giây giữa hai lần hãm khi giữ nút; lần bấm đầu sau viên đạn cuối hãm ngay |
+| `dry_brake_cooldown` | 0,2 | Giây giữa hai lần hãm khi giữ nút; lần bấm đầu sau viên đạn cuối hãm ngay |
 
 ### 1.2. `WeaponData` (`resources/weapons/basic_blaster.tres`)
 
@@ -104,3 +104,4 @@ Cập nhật: 25-11-2026. Đây là nơi duy nhất ghi giá trị thông số c
 | 25-11-2026 | (chơi thử 25-11-2026) | không đổi giá trị nào | Nhảy −330, cắt sớm ≈ −157, bắn khi rơi −40, rơi mọi độ cao đều an toàn và nạp lại đạn |
 | 25-11-2026 | `dry_brake`, `dry_brake_max_rise`, `dry_brake_cooldown` | mới, 120, 20, 0,5 | Hết đạn thì nút cho một cú hãm nhỏ thay vì bắn, tối đa mỗi 0,5 s (D-16) |
 | 25-11-2026 | `dry_brake`, `dry_brake_max_rise` | 120 → 240, 20 → 60 | Chơi thử: 120 chỉ hãm được khoảng 6 px, không thấy. Bỏ việc phát bắn thật khởi động cooldown, để lần bấm đầu sau khi hết đạn hãm ngay |
+| 25-11-2026 | `dry_brake_cooldown` | 0,5 → 0,2 | Chơi thử: giữ nút thì hãm dày hơn, khoảng 5 lần mỗi giây |

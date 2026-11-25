@@ -14,4 +14,4 @@ max_fall_speed = 480.0
 jump_cut = 0.5
 dry_brake = 240.0
 dry_brake_max_rise = 60.0
-dry_brake_cooldown = 0.5
+dry_brake_cooldown = 0.2

@@ -28,4 +28,4 @@ extends Resource
 @export var dry_brake_max_rise: float = 60.0
 ## Seconds between two brakes while the button is held. The first press after
 ## the last bullet brakes at once.
-@export var dry_brake_cooldown: float = 0.5
+@export var dry_brake_cooldown: float = 0.2
