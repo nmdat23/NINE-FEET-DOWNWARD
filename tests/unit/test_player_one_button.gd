@@ -48,7 +48,7 @@ func _wait_for_floor(max_frames: int = 60) -> void:
 func test_space_and_shift_trigger_jump_and_fire_is_gone() -> void:
 	for key: int in [KEY_SPACE, KEY_SHIFT]:
 		var event: InputEventKey = InputEventKey.new()
-		event.keycode = key as Key
+		# Only the physical keycode is set: both keys are bound by position.
 		event.physical_keycode = key as Key
 		event.pressed = true
 		check(InputMap.event_is_action(event, "jump"), "%s triggers jump" % OS.get_keycode_string(key as Key))
