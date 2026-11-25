@@ -53,7 +53,9 @@ func test_releasing_cuts_a_jump() -> void:
 	_spawn(true)
 	await _wait_for_floor()
 	Input.action_press("jump")
-	await _frames(1)
+	# Input.action_press reports just_pressed one physics frame late: the jump
+	# happens on the second tick, so release after that.
+	await _frames(2)
 	Input.action_release("jump")
 	await _frames(1)
 	var vy: float = player.velocity.y
@@ -81,7 +83,8 @@ func test_holding_keeps_a_bounce_and_does_not_fire() -> void:
 	_spawn(false)
 	await _frames(1)
 	Input.action_press("jump")
-	await _frames(1)
+	# The injected press registers one tick late and fires once, before the bounce.
+	await _frames(2)
 	var before: int = shots
 	player.bounce(330.0)
 	await _frames(2)
@@ -93,7 +96,8 @@ func test_releasing_after_recoil_does_not_cut() -> void:
 	_spawn(false)
 	await _frames(1)
 	Input.action_press("jump")
-	await _frames(1)
+	# The injected press registers one tick late and fires on the second tick.
+	await _frames(2)
 	Input.action_release("jump")
 	await _frames(1)
 	var vy: float = player.velocity.y

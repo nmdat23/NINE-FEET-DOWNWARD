@@ -34,8 +34,6 @@ var _impact_result: LandingCheck.Result = LandingCheck.Result.SAFE
 var _fire_armed: bool = false
 ## True while letting go of the button still cuts the current jump or bounce (spec 3.2).
 var _jump_cuttable: bool = false
-## Whether the button was held on the previous physics frame (press edge detection).
-var _was_held: bool = false
 
 ## Read only from outside. Deal damage through take_damage().
 @onready var health: HealthComponent = $Health
@@ -46,8 +44,6 @@ var _was_held: bool = false
 
 
 func _ready() -> void:
-	# A button already held at spawn is not a new press.
-	_was_held = Input.is_action_pressed("jump")
 	_weapon.fired.connect(_on_weapon_fired)
 	_weapon.ammo_changed.connect(_on_weapon_ammo_changed)
 	health.health_changed.connect(_on_health_changed)
@@ -170,11 +166,7 @@ static func recoil_velocity(vy: float, recoil: float, max_rise: float) -> float:
 ## jump or bounce when let go, and fires while held after an in-air press.
 func _apply_action_button(on_floor: bool) -> void:
 	var held: bool = Input.is_action_pressed("jump")
-	# Rising edge of the held state. is_action_just_pressed reports a press injected
-	# by script (Input.action_press) one physics frame late, which would land after
-	# a bounce or recoil that the press preceded.
-	var pressed: bool = held and not _was_held
-	_was_held = held
+	var pressed: bool = Input.is_action_just_pressed("jump")
 	if on_floor:
 		_fire_armed = false
 		if pressed:
