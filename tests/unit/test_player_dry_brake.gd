@@ -59,8 +59,8 @@ func _wait_for_floor() -> void:
 
 func test_tuning_defaults() -> void:
 	_spawn(false, true)
-	check_eq(player.tuning.dry_brake, 120.0)
-	check_eq(player.tuning.dry_brake_max_rise, 20.0)
+	check_eq(player.tuning.dry_brake, 240.0)
+	check_eq(player.tuning.dry_brake_max_rise, 60.0)
 	check_eq(player.tuning.dry_brake_cooldown, 0.5)
 
 
@@ -74,9 +74,9 @@ func test_brake_at_max_fall_speed_slows_a_little() -> void:
 	await _frames(3)
 	check_eq(brakes, 1, "one brake")
 	check_eq(shots, 0, "no bullet without ammo")
-	# 480 + one tick of gravity (~16) - 120 = ~376: slower, still falling.
+	# 480 + one tick of gravity (~16) - 240 = ~256: clearly slower, still falling.
 	var vy: float = brake_vy[0] if brake_vy.size() > 0 else 0.0
-	check(vy > 340.0 and vy < 400.0, "braked a little, vy = %f" % vy)
+	check(vy > 230.0 and vy < 280.0, "braked, vy = %f" % vy)
 
 
 func test_brake_near_standstill_lifts_slightly() -> void:
@@ -128,16 +128,19 @@ func test_with_ammo_it_fires_not_brakes() -> void:
 	check_eq(brakes, 0, "no dry brake while ammo is left")
 
 
-func test_first_brake_waits_a_cooldown_after_the_last_bullet() -> void:
+func test_first_press_after_the_last_bullet_brakes_at_once() -> void:
 	_spawn(false, false)
 	weapon.ammo = 1
 	await _frames(1)
 	Input.action_press("jump")
 	await _frames(20)
 	check_eq(shots, 1, "the last bullet fired")
-	check_eq(brakes, 0, "no brake within 0.33 s of the last bullet")
-	await _frames(20)
-	check_eq(brakes, 1, "first brake about 0.5 s after the last bullet")
+	check_eq(brakes, 0, "the press that fired the last bullet does not also brake")
+	Input.action_release("jump")
+	await _frames(2)
+	Input.action_press("jump")
+	await _frames(3)
+	check_eq(brakes, 1, "the next press brakes right away, no wait after the last bullet")
 
 
 func test_landing_resets_the_cooldown() -> void:

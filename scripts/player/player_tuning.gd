@@ -23,8 +23,9 @@ extends Resource
 @export_group("Dry brake")
 ## With no ammo, an in-air press (held: repeated) brakes a little instead of firing (D-16).
 ## Upward push per brake, px/s, subtracted from the falling speed.
-@export var dry_brake: float = 120.0
+@export var dry_brake: float = 240.0
 ## A brake never pushes the player upward faster than this (px/s).
-@export var dry_brake_max_rise: float = 20.0
-## Seconds between two brakes while the button is held. A real shot also starts it.
+@export var dry_brake_max_rise: float = 60.0
+## Seconds between two brakes while the button is held. The first press after
+## the last bullet brakes at once.
 @export var dry_brake_cooldown: float = 0.5

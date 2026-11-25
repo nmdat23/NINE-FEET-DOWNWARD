@@ -171,8 +171,8 @@ The mech suit's weapons fire downward only. The player does not freely aim in fo
 
 **Dry brake (D-16)**
 
-* With no ammo, an in-air press brakes the cat a little instead of firing: a small push upward (prototype: 120 px/s, never lifting above 20 px/s).  
-* Holding the button repeats the brake at most once every 0.5 s. A real shot also starts that 0.5 s, so the first brake comes half a second after the last bullet.  
+* With no ammo, an in-air press brakes the cat a little instead of firing: a push upward (prototype: 240 px/s, never lifting above 60 px/s). At max fall speed it roughly halves the fall speed for a moment, clearly weaker than a real shot.  
+* The press that fires the last bullet never brakes. The next press brakes at once, and holding the button repeats the brake at most once every 0.5 s.  
 * Landing resets the timer. The press that started a jump never brakes.
 
 **Ammo (D-04)**

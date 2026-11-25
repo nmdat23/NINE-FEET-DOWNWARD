@@ -198,8 +198,11 @@ func _update_hurt_blink() -> void:
 
 
 func _on_weapon_fired(recoil: float, max_rise: float) -> void:
-	_dry_brake_cooldown_left = tuning.dry_brake_cooldown
 	apply_recoil(recoil, max_rise)
+	# The press that fires the last bullet never also dry-brakes (D-16):
+	# braking needs a new press once the gun is empty.
+	if _weapon.is_empty():
+		_fire_armed = false
 	shot_fired.emit()
 
 
