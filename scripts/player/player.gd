@@ -5,7 +5,7 @@ extends CharacterBody2D
 ## One button (action `jump`, D-14): on the floor it jumps, in the air it
 ## fires while held, but only after a press that started in the air.
 ## Touching down is always safe (D-13): it only refills ammo.
-## With no ammo, the held button brakes a little instead, at most once per 0.5 s (D-16).
+## With no ammo, the held button brakes a little instead, at most once per dry_brake_cooldown (D-16).
 ##
 ## Only this script writes `velocity`. Other nodes change it through the
 ## public methods below (apply_recoil, bounce, take_damage, die).

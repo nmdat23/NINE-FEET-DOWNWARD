@@ -179,7 +179,7 @@ The mech suit's weapons fire downward only. The player does not freely aim in fo
 
 * Weapons have limited ammo.  
 * Ammo refills completely when the cat lands on a standable surface or stomps an enemy.  
-* With no ammo the cat cannot fire, and therefore cannot brake.  
+* With no ammo the cat cannot fire; the button only gives a small dry brake (D-16).  
 * The HUD shows ammo (see 8.1).  
 * Design consequence: players land often to refill.
 

@@ -70,7 +70,7 @@ Cập nhật: 25-11-2026. Đây là nơi duy nhất ghi giá trị thông số c
 | Nảy sau khi dẫm, nhả nút | khoảng 14 px |
 | Quãng rơi tự do để đạt `max_fall_speed` | khoảng 118 px |
 | Một phát bắn khi đang rơi ở tốc độ tối đa | 480 → −40 px/s (hãm hết, nhấc nhẹ lên) |
-| Hãm khi hết đạn ở tốc độ rơi tối đa | 480 → khoảng 360 (một tick trọng lực sau thì khoảng 376) |
+| Hãm khi hết đạn ở tốc độ rơi tối đa | 480 → khoảng 376 (đã cộng trọng lực của tick đó; công thức thuần 480 − 120 = 360) |
 | Hãm khi hết đạn gần đứng yên | nhấc lên 20 px/s |
 | Tầm nhìn phía dưới chân khi rơi ở tốc độ tối đa | khoảng 272 px, player nằm cao hơn tâm màn hình khoảng 100 px |
 
