@@ -1,15 +1,15 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://ba8oup1bg47bv"]
 
-[ext_resource type="Script" path="res://scripts/ui/debug_overlay.gd" id="1_overlay"]
+[ext_resource type="Script" uid="uid://cumikc6kvwmtc" path="res://scripts/ui/debug_overlay.gd" id="1_overlay"]
 
-[node name="DebugOverlay" type="CanvasLayer"]
+[node name="DebugOverlay" type="CanvasLayer" unique_id=1215716734]
 layer = 10
 script = ExtResource("1_overlay")
 
-[node name="Label" type="Label" parent="."]
+[node name="Label" type="Label" parent="." unique_id=225305332]
 offset_left = 8.0
-offset_top = 4.0
-offset_right = 632.0
-offset_bottom = 64.0
-text = "vy: 0"
+offset_top = 40.0
+offset_right = 200.0
+offset_bottom = 160.0
 theme_override_font_sizes/font_size = 10
+text = "vy: 0"

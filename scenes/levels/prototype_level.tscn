@@ -6,7 +6,8 @@
 [ext_resource type="PackedScene" uid="uid://cy0g3b00vet8x" path="res://scenes/levels/sections/section_finale.tscn" id="4_finale"]
 [ext_resource type="PackedScene" uid="uid://cq6pl34c0auo3" path="res://scenes/player/player.tscn" id="5_player"]
 [ext_resource type="PackedScene" path="res://scenes/camera/descent_camera.tscn" id="6_camera"]
-[ext_resource type="PackedScene" path="res://scenes/ui/debug_overlay.tscn" id="7_overlay"]
+[ext_resource type="PackedScene" uid="uid://ba8oup1bg47bv" path="res://scenes/ui/debug_overlay.tscn" id="7_overlay"]
+[ext_resource type="PackedScene" uid="uid://bnc2fto2tc065" path="res://scenes/ui/well_frame.tscn" id="8_w2f51"]
 [ext_resource type="Resource" path="res://resources/enemies/stomp_rules.tres" id="9_stomp_rules"]
 [ext_resource type="Script" uid="uid://dfnoeckafv72j" path="res://scripts/levels/block.gd" id="10_block"]
 
@@ -45,6 +46,9 @@ limit_right = 432
 limit_bottom = 2240
 target = NodePath("../Player")
 fixed_x = 112.0
+
+[node name="WellFrame" parent="." unique_id=335540456 node_paths=PackedStringArray("player") instance=ExtResource("8_w2f51")]
+player = NodePath("../Player")
 
 [node name="DebugOverlay" parent="." unique_id=1911885968 node_paths=PackedStringArray("player") instance=ExtResource("7_overlay")]
 player = NodePath("../Player")
