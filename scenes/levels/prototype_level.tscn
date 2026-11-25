@@ -1,10 +1,10 @@
 [gd_scene format=3 uid="uid://c4a7kll2c0o0f"]
 
 [ext_resource type="Script" uid="uid://cm4tayf77l0jf" path="res://scripts/levels/test_level.gd" id="1_level"]
-[ext_resource type="PackedScene" path="res://scenes/levels/sections/section_drops.tscn" id="2_drops"]
-[ext_resource type="PackedScene" path="res://scenes/levels/sections/section_enemies.tscn" id="3_enemies"]
-[ext_resource type="PackedScene" path="res://scenes/levels/sections/section_finale.tscn" id="4_finale"]
-[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="5_player"]
+[ext_resource type="PackedScene" uid="uid://cdbnyita3bb7a" path="res://scenes/levels/sections/section_drops.tscn" id="2_drops"]
+[ext_resource type="PackedScene" uid="uid://bw5lkqt6u6wpf" path="res://scenes/levels/sections/section_enemies.tscn" id="3_enemies"]
+[ext_resource type="PackedScene" uid="uid://cy0g3b00vet8x" path="res://scenes/levels/sections/section_finale.tscn" id="4_finale"]
+[ext_resource type="PackedScene" uid="uid://cq6pl34c0auo3" path="res://scenes/player/player.tscn" id="5_player"]
 [ext_resource type="PackedScene" path="res://scenes/camera/descent_camera.tscn" id="6_camera"]
 [ext_resource type="PackedScene" path="res://scenes/ui/debug_overlay.tscn" id="7_overlay"]
 [ext_resource type="Resource" path="res://resources/enemies/stomp_rules.tres" id="9_stomp_rules"]
@@ -21,7 +21,7 @@ script = ExtResource("10_block")
 size = Vector2(16, 96)
 
 [node name="WallRight" type="StaticBody2D" parent="Headroom" unique_id=1844051469]
-position = Vector2(632, 48)
+position = Vector2(216, 48)
 script = ExtResource("10_block")
 size = Vector2(16, 96)
 
@@ -37,11 +37,14 @@ position = Vector2(0, 720)
 position = Vector2(0, 1440)
 
 [node name="Player" parent="." unique_id=549526437 instance=ExtResource("5_player")]
-position = Vector2(64, 104)
+position = Vector2(56, 104)
 
 [node name="DescentCamera" parent="." unique_id=79629611 node_paths=PackedStringArray("target") instance=ExtResource("6_camera")]
+limit_left = -208
+limit_right = 432
 limit_bottom = 2240
 target = NodePath("../Player")
+fixed_x = 112.0
 
 [node name="DebugOverlay" parent="." unique_id=1911885968 node_paths=PackedStringArray("player") instance=ExtResource("7_overlay")]
 player = NodePath("../Player")
