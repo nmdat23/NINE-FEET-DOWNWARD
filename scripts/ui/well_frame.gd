@@ -1,7 +1,7 @@
 class_name WellFrame
 extends CanvasLayer
 ## Covers the screen outside the 224 px well and shows health and ammo in the
-## side strips (spec 3.6). The well fills screen x 208..432.
+## side strips (D-15). The well fills screen x 208..432.
 
 @export var player: Player
 

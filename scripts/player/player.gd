@@ -2,9 +2,9 @@ class_name Player
 extends CharacterBody2D
 ## The cat in its mech suit. Public API: the signals and public methods below.
 ##
-## One button (action `jump`, spec 3.1): on the floor it jumps, in the air it
+## One button (action `jump`, D-14): on the floor it jumps, in the air it
 ## fires while held, but only after a press that started in the air.
-## Touching down is always safe (spec 3.4): it only refills ammo.
+## Touching down is always safe (D-13): it only refills ammo.
 ##
 ## Only this script writes `velocity`. Other nodes change it through the
 ## public methods below (apply_recoil, bounce, take_damage, die).
@@ -29,9 +29,9 @@ var is_dead: bool = false
 var last_fall_speed: float = 0.0
 var _last_landing_speed: float = 0.0
 var _last_landing_frame: int = -100
-## True while the held button may fire: set by a press made in the air (spec 3.1).
+## True while the held button may fire: set by a press made in the air (D-14).
 var _fire_armed: bool = false
-## True while letting go of the button still cuts the current jump or bounce (spec 3.2).
+## True while letting go of the button still cuts the current jump or bounce (D-14).
 var _jump_cuttable: bool = false
 
 ## Read only from outside. Deal damage through take_damage().
@@ -85,7 +85,7 @@ func apply_recoil(force: float, max_rise: float) -> void:
 
 
 ## Sets an upward speed after stomping an enemy. Not limited by the recoil cap.
-## Works like a jump (spec 3.5): letting go cuts it, and firing needs a new press.
+## Works like a jump (D-06): letting go cuts it, and firing needs a new press.
 func bounce(force: float) -> void:
 	if is_dead:
 		return
@@ -132,7 +132,7 @@ static func recoil_velocity(vy: float, recoil: float, max_rise: float) -> float:
 	return maxf(vy - recoil, minf(vy, -max_rise))
 
 
-## The one button (spec 3.1, 3.2). Jumps on the floor. In the air: cuts a rising
+## The one button (D-14). Jumps on the floor. In the air: cuts a rising
 ## jump or bounce when let go, and fires while held after an in-air press.
 func _apply_action_button(on_floor: bool) -> void:
 	var pressed: bool = Input.is_action_just_pressed("jump")

@@ -17,5 +17,5 @@ extends Resource
 ## Terminal falling speed (D-01). Keep well below ~960 px/s to avoid tunnelling (TDD 6.1).
 @export var max_fall_speed: float = 480.0
 ## Letting go of the button while rising from a jump or a stomp bounce
-## multiplies the upward speed by this once (spec 3.2). 1 = no cut.
+## multiplies the upward speed by this once (D-14). 1 = no cut.
 @export var jump_cut: float = 0.5

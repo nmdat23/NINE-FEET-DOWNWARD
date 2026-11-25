@@ -1,6 +1,6 @@
 class_name StompBox
 extends Area2D
-## Top of a stompable enemy (TDD 5.1, spec 3.5).
+## Top of a stompable enemy (TDD 5.1, D-06).
 ##
 ## The owner calls try_stomp() every physics frame BEFORE dealing contact
 ## damage, so a stomp always wins. On true, the owner dies.
