@@ -3,9 +3,9 @@
 **GAME DESIGN DOCUMENT**
 
 Prepared by: Wawa Cat  
-Document version: v1.0 — Final  
-Last updated: 14-11-2026  
-Status: Final design.
+Document version: v1.1  
+Last updated: 25-11-2026  
+Status: Final design, with decisions D-01 to D-12 from the post-v1.0 review merged in (see 15.4). Open questions are tracked as Q-01 to Q-08 in 15.1.
 
 Document Control & Purpose
 
@@ -28,12 +28,14 @@ This document defines the player experience, game rules, content, presentation a
 | Topic | Current decision |
 | :---- | :---- |
 | **Camera** | Vertical scrolling; camera follows the cat downward (upward during the final escape). |
-| **Shooting** | Downward-only shooting. |
+| **Shooting** | Downward-only shooting on the **J** key. Each shot uses ammo and pushes the cat upward (recoil), which is how the player brakes a fall (D-03, D-04, D-05). |
+| **Falling speed** | Falling speed is capped. The dangerous landing thresholds sit below that cap, so a long free fall is always dangerous unless the player brakes (D-01). |
 | **Upgrade progression** | Gameplay upgrades are run-based and disappear on death. |
 | **Death** | Restart from the beginning; no checkpoint respawns. |
-| **Run currency / meta rewards** | Collected gems contribute to unlocks, even after a failed run. |
-| **Campaign scope** | A short, complete campaign with several biomes and a final boss. |
-| **Failure** | Health reaches zero, or the player lands at critical falling speed. |
+| **Run currency / meta rewards** | Gems are the shop currency during a run (D-08). Current direction: collected gems also count toward unlocks after a failed run; to be confirmed with the unlock list (Q-03). |
+| **Level construction** | Each biome is assembled from hand-made chunks picked at random each run. Biome order and the critical path stay fixed (D-10). |
+| **Campaign scope** | A short, complete campaign with several biomes and a final boss (scope unchanged, D-11). |
+| **Failure** | Health reaches zero, or the player lands too fast. Whether a too-fast landing costs health or ends the run is decided from the prototype (D-02, Q-01). |
 
 # **1\. Game Overview & High Concept**
 
@@ -88,16 +90,16 @@ Rescue the owner and escape to the surface.
 **Failure conditions**  
 Health Depletion: health reaches zero from enemy attacks, hazards or other damage.
 
-Critical Landing: the cat lands at or above the critical falling speed, which is fatal.
+Critical Landing: the cat lands at or above the critical falling speed, which is fatal. Whether landings between the safe and critical speeds cost health or are also fatal is decided from the prototype (see 3.7, Q-01).
 
-Either condition ends the run. Run upgrades are lost, collected gems are added to unlock progress, and the player restarts from the beginning with no checkpoints.
+Either condition ends the run. Run upgrades are lost, collected gems are added to unlock progress (Q-03), and the player restarts from the beginning with no checkpoints.
 
 ## **2.2 Core gameplay loop**
 
-Descend through the environment → position above threats → shoot downward and defeat enemies → collect gems → build the Gem High meter and/or gather currency → buy items and temporary upgrades → continue descending.
+Descend through the environment → position above threats → shoot downward to defeat enemies and brake the fall → land or stomp to refill ammo → collect gems → fill the Gem High meter (Frenzy mode) and spend gems in shops on items and temporary upgrades → continue descending.
 
 **2.3 Secondary and long-term loops**  
-Gem collection: gems from breakable objects and defeated enemies fill the Gem High meter and count toward unlocks after a run.
+Gem collection: gems from breakable objects and defeated enemies fill the Gem High meter, are spent in shops and count toward unlocks after a run.
 
 Weapon and upgrade experimentation: try different weapons and temporary upgrade combinations during each attempt.
 
@@ -139,13 +141,18 @@ The opening area teaches movement, jumping, downward shooting, gems and landing 
 | :---- | :---- |
 | Run | One attempt to complete the campaign from its beginning. |
 | Descent | The player's downward progression through the underground. |
-| Gem | A collectible resource obtained from eligible enemies and breakable objects. |
-| Gem High meter | A meter filled by collecting gems. Its exact gameplay effect and activation rules are to be finalized. |
-| Run currency | A resource used to buy items or upgrades during the current run; exact relationship to gems must be confirmed. |
+| Gem | A collectible resource dropped as a pickup by eligible enemies and breakable objects. The player must collect it. Gems are also the run currency. |
+| Gem High meter | A meter filled by collecting gems. When full, the cat enters Frenzy mode. |
+| Frenzy mode | A temporary state triggered by a full Gem High meter that rewards continuous combat (see 3.8). |
+| Run currency | Gems. There is no separate currency (D-08). |
 | Run-based upgrade | A temporary improvement that is lost when the run ends. |
 | Biome | A distinct underground region with its own environment, hazards and enemy set. |
+| Chunk | A hand-made level piece. A biome is built by stacking chunks (see 3.10). |
+| Max fall speed | The highest speed the cat can fall at. Gravity stops accelerating the cat beyond it. |
+| Recoil | The upward push of each downward shot, used to brake a fall. |
+| Ammo | The limited number of shots available before the cat must land or stomp to refill. |
 | Critical landing | A landing made at or above the fatal falling-speed threshold. |
-| Stomp | Landing on top of a stompable enemy from above to damage or defeat it. |
+| Stomp | Landing on top of a stompable enemy from above to defeat it. |
 
 **3.2 Movement and traversal (MEC-01)**  
 The player moves left and right, jumps, and is pulled down by gravity whenever airborne. Horizontal air control is subject to tuning. Movement must support navigating platforms, avoiding hazards and positioning above enemies. Input bindings are listed in section 8.3; speed, acceleration, jump strength and gravity are to be determined through prototyping.
@@ -154,16 +161,44 @@ The player moves left and right, jumps, and is pulled down by gravity whenever a
 The mech suit's weapons fire downward only. The player does not freely aim in four directions. The player must use horizontal movement, jumping and falling position to align shots with enemies below.
 
 * Projectiles travel downward from the player or the suit's weapon mount.  
-* Weapons may differ in damage, fire rate, projectile count, spread, speed and special behavior.  
-* The baseline weapon and the method of firing (hold or press) are to be confirmed in the prototype.
+* The fire key is **J** (D-05). Whether holding J fires continuously or each press fires one shot is decided in the prototype (Q-05).  
+* Weapons may differ in damage, fire rate, projectile count, spread, speed, **recoil** and special behavior.  
+* The baseline weapon is to be confirmed in the prototype.
+
+**Recoil (D-03)**
+
+* Every downward shot pushes the cat upward. While falling fast, this reduces falling speed. While nearly still in the air, it lifts the cat slightly.  
+* Upward speed from recoil is capped, so the player cannot climb back up the level by firing repeatedly.  
+* Recoil is a weapon stat like damage and fire rate. For example, a spread gun brakes hard but fires slowly, while a rapid-fire gun brakes weakly but steadily. Choosing a weapon therefore affects movement as well as combat (supports H-04).
+
+**Ammo (D-04)**
+
+* Weapons have limited ammo.  
+* Ammo refills completely when the cat lands on a standable surface or stomps an enemy.  
+* With no ammo the cat cannot fire, and therefore cannot brake.  
+* The HUD shows ammo (see 8.1).  
+* Design consequence: players land often to refill, and every landing is a decision, because they must brake before touching down.
+
+Ammo count, recoil strength and the upward-speed cap are tuned in the prototype (Q-06).
 
 **3.4 Combat and enemies (MEC-03)**  
 Combat is based on positioning and projectile timing. The player attempts to remain above enemies so downward shots can hit them, while avoiding enemy contact and attacks.
 
-Enemy roster is listed in section 6.3. Enemies are defeated by shooting, stomping or both: landing on a stompable enemy from above damages or defeats it. Some enemies can only be stomped, others can only be shot, and spiked enemies and hazards cannot be stomped. How stomping affects falling speed, bounce and critical landings is to be determined. Enemy health, damage, speed, attack patterns and gem-drop rates are to be balanced in playtesting.
+Enemy roster is listed in section 6.3. Enemies are defeated by shooting, stomping or both: landing on a stompable enemy from above damages or defeats it. Some enemies can only be stomped, others can only be shot, and spiked enemies and hazards cannot be stomped.
+
+**Stomp rules (D-06)**
+
+* Stomping a stompable enemy defeats it.  
+* Below the safe landing speed, a stomp costs no health. Above it, the normal landing rules apply (3.7), so a stomp while falling too fast still hurts or kills the cat.  
+* A stomp refills ammo completely.  
+* Proposed, tested in the prototype: the cat bounces up slightly after a stomp, giving time to use the refilled ammo. Stomp, bounce, shoot and stomp again then becomes an air combo. Whether to bounce and how high is decided in the prototype (Q-08).
+
+Enemy health, damage, speed, attack patterns and gem-drop rates are to be balanced in playtesting.
 
 **3.5 Breakable objects and collectibles (MEC-04)**  
 Some environmental objects can be destroyed by the player's attacks and may release gems or other rewards. They must look clearly breakable and give clear feedback when destroyed.
+
+Gems drop from both defeated enemies and breakable objects as pickups, and the player must collect them (D-07).
 
 **3.6 Health, damage and death (MEC-05)**  
 The player has a limited health pool. Enemy attacks, contact with dangerous enemies and environmental hazards may reduce health. The maximum and starting health values are to be determined.
@@ -172,29 +207,54 @@ The player has a limited health pool. Enemy attacks, contact with dangerous enem
 * All run-based upgrades and unbanked run resources are cleared, except that collected gems are counted toward the specified unlock progression.
 
 **3.7 Falling speed and landing damage (MEC-06)**  
-The player's falling speed determines the danger of landing. Gravity increases downward velocity while the player is airborne, subject to any eventual maximum-speed rule. On contact with a valid landing surface, the game evaluates the player's impact speed.
+The player's falling speed determines the danger of landing. Gravity increases downward velocity while the player is airborne until it reaches the **max fall speed** (D-01). On contact with a valid landing surface or a stompable enemy, the game evaluates the player's impact speed.
 
-| Landing condition | Result |
+* The dangerous landing thresholds are **below** the max fall speed. Any long enough free fall is therefore dangerous, and the player must brake by shooting downward (3.3, D-03).  
+* Prototype switch (D-02): a landing above the safe speed can be set to cost health, to be fatal, or to use the tiered table below. The final rule is chosen from the prototype (Q-01).
+
+| Landing condition | Result (tiered option) |
 | :---- | :---- |
 | Safe falling speed | The player lands without impact damage. |
 | High falling speed | The player receives impact damage; exact threshold and damage are to be tuned. |
 | Critical falling speed | The landing is fatal and ends the run. |
 
-The game must communicate dangerous speed clearly enough for players to understand why a landing caused damage. Exact thresholds, damage scaling and any ability to reduce falling speed are not yet established.
+The game must communicate dangerous speed clearly enough for players to understand why a landing caused damage. Exact thresholds and damage are tuned in the prototype.
 
 **3.8 Economy, gems and purchases (MEC-07)**  
-Gems come from eligible breakable objects and defeated enemies. Each gem fills the Gem High meter and counts toward persistent unlock progress, even if the run ends. This unlock tally is separate from temporary gameplay upgrades.
+Gems come from eligible breakable objects and defeated enemies, as pickups the player must collect (D-07). Each gem:
 
-Shops may appear as random special encounters offering items, supplies or temporary upgrades; a huge gem vein is a separate reward that yields a large number of gems when broken. Inventory, purchase currency, prices and shop frequency are to be decided. Until confirmed, the gem/unlock tally and in-run purchases are treated as separate systems (see section 15.1).
+* fills the Gem High meter;  
+* is currency for shop purchases during the run (D-08);  
+* counts toward persistent unlock progress, even if the run ends (current direction, Q-03). This unlock tally is separate from temporary gameplay upgrades.
+
+Shops may appear as random special encounters offering items, supplies or temporary upgrades; a huge gem vein is a separate reward that yields a large number of gems when broken. Inventory, prices and shop frequency are to be decided.
+
+**Gem High and Frenzy mode (D-09)**
+
+* When the Gem High meter is full, the cat enters **Frenzy mode**.  
+* Purpose: keep the combat tempo up and reward continuous play.  
+* Effects in Frenzy: faster horizontal movement and more points per defeated enemy. Further effects are added later.  
+* How Frenzy is triggered (automatically or by input) and how it ends (timer, getting hit, landing) are open (Q-07).  
+* Frenzy mentions points, but the game has no score system yet (Q-02).
 
 **3.9 Player abilities and upgrades (MEC-08)**  
-Upgrades improve the cat's mech suit for the current run only. Proposed categories are offensive (damage, fire rate), projectile (extra projectiles, spread), defensive (health, damage reduction) and mobility (jump, air control). Weapon modules are special pickups that grant a new weapon or modify the current one; whether they replace, add to or modify it is to be determined.
+Upgrades improve the cat's mech suit for the current run only. Proposed categories are offensive (damage, fire rate), projectile (extra projectiles, spread), defensive (health, damage reduction) and mobility (jump, air control). Weapon modules are special pickups that grant a new weapon or modify the current one; whether they replace, add to or modify it is to be determined. Because recoil is a weapon stat (D-03), a weapon module also changes how well the cat can brake.
 
 * Upgrade combinations should create different viable playstyles.  
 * No permanent statistical upgrades are planned for the initial design. Unlockables may provide additional modes or content, but should not undermine the run-based upgrade model.
 
 **3.10 Randomness and determinism**  
 Randomized elements may include some upgrade offerings, collectible placement, encounter variations and special encounters (shops, huge gem veins, weapon modules); spawn rates are to be determined. The biome order, objective, critical path and final boss stay fixed. Randomness must never create unavoidable damage, impossible landings or unwinnable encounters.
+
+**Level construction from chunks (D-10)**
+
+* Each biome is made of many hand-made **chunks**. Each run picks some of the biome's chunks at random and stacks them in sequence.  
+* Proposed chunk standard: every chunk has the same width (the playfield width), is about 1–2 screens tall, and has its entrance on the top edge and exit on the bottom edge at agreed positions, so any chunk can connect to any other.  
+* Chunk types:  
+  * **regular chunks**: about 8–12 per biome (proposed);  
+  * **special chunks**: shop, huge gem vein, weapon module;  
+  * **fixed chunks**: the opening tutorial, biome transitions, the boss arena.  
+* Every chunk is checked to make sure it has no unavoidable damage and no impossible drop.
 
 **3.11 Saving, loading and replay**  
 Gem tallies, unlocked modes/content and settings persist between sessions; run upgrades and temporary run state do not. The save system must keep persistent unlock data separate from run data.
@@ -261,7 +321,7 @@ The critical path is a continuous descent through the required biomes. Optional 
 * Escape: the final playable section, which flips the descent into an ascent so the ending feels distinct from the rest of the campaign.
 
 **4.7 Completion and replayability**  
-The campaign ends when the final boss is defeated, the owner is rescued and the cat escapes to the surface. Replayability comes from run-based upgrade combinations, varied encounters and rewards, optional gem collection, unlockable modes and growing mastery. The initial release prioritizes a complete, balanced campaign over extensive procedural generation.
+The campaign ends when the final boss is defeated, the owner is rescued and the cat escapes to the surface. Replayability comes from run-based upgrade combinations, varied encounters and rewards, optional gem collection, unlockable modes and growing mastery. The initial release prioritizes a complete, balanced campaign over extensive procedural generation: run-to-run variety comes from shuffling hand-made chunks (3.10), not from generated terrain.
 
 # **5\. Game World, Geography & Environment**
 
@@ -354,7 +414,7 @@ The production asset list should include player sprites, enemy sprites, boss spr
 
 ## **8.1 HUD**
 
-The gameplay HUD should prioritize the player's health, current gem count, Gem High meter and any active run currency or upgrade information. A falling-speed or landing-risk indicator is recommended because critical landing is a unique failure condition. The HUD should remain compact so it does not hide upcoming platforms or enemies.
+The gameplay HUD should prioritize the player's health, ammo (D-04), current gem count, Gem High meter and any active upgrade information. A falling-speed or landing-risk indicator is recommended because critical landing is a unique failure condition. The HUD should remain compact so it does not hide upcoming platforms or enemies.
 
 ## **8.2 Menu hierarchy**
 
@@ -370,10 +430,10 @@ The gameplay HUD should prioritize the player's health, current gem count, Gem H
 | **Move left** | A / Left Arrow |
 | **Move right** | D / Right Arrow |
 | **Jump** | Space |
-| **Fire weapon** | Left mouse button or designated keyboard key — to be confirmed |
+| **Fire weapon** | J (D-05) |
 | **Pause** | Esc |
 
-The final firing input and any controller mapping must be confirmed during the prototype. Remappable controls are desirable if scope permits.
+Whether holding J fires continuously is decided in the prototype (Q-05). Controller mapping is to be confirmed. Remappable controls are desirable if scope permits.
 
 ## **8.4 Tutorials and prompts**
 
@@ -446,7 +506,7 @@ The vertical slice should contain one short, representative biome with final-tar
 ## **12.4 Milestones**
 
 * Concept lock: confirm core pillars, controls, camera and failure rules.  
-* Mechanics prototype: validate movement, downward shooting, falling speed and landing damage.  
+* Mechanics prototype: validate movement, downward shooting, falling speed and landing damage (scope in 12.6).  
 * First playable: complete the MVP feature set.  
 * Vertical slice: prove that one biome is fun, readable and visually representative.  
 * Content production: build remaining biomes, enemy roster and boss.  
@@ -462,7 +522,42 @@ The vertical slice should contain one short, representative biome with final-tar
 | **Critical landing feels unfair** | Players may die without understanding why. | Show falling-speed feedback and provide enough visibility and control before landing. |
 | **Camera reveals hazards too late** | Players may be unable to react. | Tune camera look-ahead and test reaction time with unfamiliar players. |
 | **Gem, Gem High and shop systems overlap confusingly** | Players may not understand what each resource does. | Give each system a clear purpose and distinct UI; finalize the economy before content production. |
-| **Campaign scope grows too large** | The team may not finish all biomes and boss content. | Prioritize a short complete campaign and limit optional systems. |
+| **Campaign scope grows too large** | The team may not finish all biomes and boss content. | Prioritize a short complete campaign and limit optional systems. Scope stays as in v1.0: four biomes, the full enemy roster, a three-phase boss and the escape sequence (D-11). Recommended, not yet established: finish the core enemies and biomes 1–2 first, so a complete build always exists if production runs late. |
+
+## **12.6 Mechanics prototype scope (D-12)**
+
+**Question to answer:** is the loop "fall, shoot downward to defeat enemies and brake, judge the speed so the landing is not too fast" fun? (H-01, H-02)
+
+**In the prototype:**
+
+* Placeholder character: left/right movement, jump, gravity, max fall speed.  
+* Downward shooting on J, with recoil pushing upward; ammo refills on landing or stomping.  
+* Threshold-based landing evaluation, with a switch between "costs health" and "fatal".  
+* A dangerous-speed indicator, e.g. the character changes colour or the speed is shown.  
+* Health; the run ends at zero health.  
+* One enemy type: patrols back and forth, dies to a shot or a stomp.  
+* One hand-built grey-box level with short drops, long drops, platforms and enemies.  
+* A camera that follows downward with look-ahead.  
+* R restarts from the beginning.
+
+**Not in the prototype:** gems, breakable objects, shops, Frenzy, score, unlocks, multiple weapons, multiple enemy types, chunk assembly, art, audio, menus.
+
+**Starting values** (exposed with `@export` so they can be tuned in the Inspector):
+
+| Parameter | Starting value |
+| :---- | :---- |
+| Ammo | 8 shots |
+| Recoil per shot | about 1/3 of max fall speed |
+| Upward-speed cap from recoil | low, enough to hover or rise slightly |
+| Bounce after a stomp | about 1/2 of jump strength |
+| Temporary resolution | 640×360, 16×16 tiles |
+
+**Done when:** 3–5 people who have never played it try it, and observation shows that they:
+
+* understand on their own that they can only shoot downward;  
+* understand why they died on landing;  
+* shoot to brake on purpose;  
+* want to play again.
 
 # **13\. Playtesting, QA & Evaluation**
 
@@ -527,20 +622,31 @@ After completion, compare the planned scope with the delivered game. Review whic
 
 ## **15.1 Current open questions**
 
-* What exactly does the Gem High meter do when filled? Does it trigger automatically, activate by player input, or affect another system?  
-* Are gems also the currency used to buy items, or are gems only used for the Gem High meter and persistent unlock tally?  
-* What items can be bought during a run, and where are purchases made?  
-* What are the exact starting/max health values and landing-speed thresholds?  
-* Can the player actively brake or otherwise influence falling speed, or is speed managed through gravity and level geometry alone?  
-* What is the final firing input and does the weapon fire continuously while held?  
-* How many biomes and enemy types can be completed within the production schedule?  
-* What modes and unlockables are intended to be unlocked with persistent gems?
+Answered in v1.1: the player can brake by shooting (D-03), gems are the shop currency (D-08), the fire key is J (D-05), and a full Gem High meter triggers Frenzy mode (D-09).
 
+| # | Question | Notes |
+| :---- | :---- | :---- |
+| **Q-01** | Landing above the safe speed: costs health or is fatal? Is a third tier needed? | Decided from the prototype switch (D-02) |
+| **Q-02** | Is there a score system? What is score used for? | Frenzy mentions points (D-09) |
+| **Q-03** | When the run ends, do gems count toward the unlock tally? What can be unlocked? | *Core decisions* currently says **yes** |
+| **Q-04** | Base resolution and playfield layout (full screen or a narrow central column) | Affects camera, sprite size and reaction time |
+| **Q-05** | Does holding J fire continuously, or does each press fire one shot? | Tested in the prototype |
+| **Q-06** | Ammo count, recoil strength and the upward-speed cap | Tuned in the prototype |
+| **Q-07** | How is Frenzy triggered (automatic or input) and how does it end (timer, getting hit, landing)? | |
+| **Q-08** | Does the cat bounce after a stomp? How high? | Tested in the prototype |
+
+Other open questions:
+
+* What items can be bought during a run, at what prices, and how often do shops appear?  
+* What are the exact starting/max health values and landing-speed thresholds?  
+* How many biomes and enemy types can be completed within the production schedule?  
 * How does the escape section play in detail (jetpack controls, firing direction, hazards, length)? Why is the jetpack unavailable during the descent?
 
 ## **15.2 Design references**
 
 Downwell is the primary reference for vertical descent, downward-oriented combat and compact run-based action. Spelunky can inform readable hazards and risk/reward routes. Enter the Gungeon can inform weapon variety and enemy attack readability. These are design references only; Nine Feet Downward should use its own characters, art, level layouts, enemy designs and content.
+
+Shooting downward to slow a fall is a defining mechanic of Downwell. Nine Feet Downward's own identity comes from the dangerous landing thresholds, per-weapon recoil, Frenzy mode and refilling ammo by stomping.
 
 ## **15.3 Change history**
 
@@ -548,4 +654,24 @@ Downwell is the primary reference for vertical descent, downward-oriented combat
 | :---- | :---- | :---- |
 | **v0.1** | 1 November 2026 | Initial project document and early game-design draft. |
 | **v1.0** | 14 November 2026 | Completed Section 4 (biomes, boss, escape sequence); aligned biome names across sections; removed duplicated and low-value content. |
+| **v1.1** | 25 November 2026 | Merged decisions D-01 to D-12 (see 15.4): max fall speed, landing switch, recoil braking, ammo, fire key J, stomp rules, gems as pickups and currency, Frenzy mode, chunk-based levels, scope, mechanics prototype scope (12.6). Open questions renumbered Q-01 to Q-08 (15.1). |
+
+## **15.4 Decision log (v1.1)**
+
+Code and other documents refer to these IDs.
+
+| # | Topic | Decision | Status | Sections |
+| :---- | :---- | :---- | :---- | :---- |
+| **D-01** | Falling speed | Falling speed is capped. The dangerous landing threshold is **below** the max fall speed. | Established | 3.7 |
+| **D-02** | Too-fast landing | A switch in code tests both "costs health" and "fatal". | Tested in the prototype (Q-01) | Core decisions, 2.1, 3.7 |
+| **D-03** | Braking | Shooting downward pushes the cat up (recoil) and can lift it slightly. Recoil differs per weapon. | Established | 3.3, 3.7, 3.9 |
+| **D-04** | Ammo | Weapons use ammo, refilled completely on landing or stomping. | Established | 3.3, 8.1 |
+| **D-05** | Fire key | **J** | Established | 3.3, 8.3 |
+| **D-06** | Stomp | A stomp defeats the enemy and refills ammo. No damage below the safe speed; normal landing rules above it. | Established | 3.4 |
+| **D-07** | Gem sources | Gems drop from both enemies and breakable objects as pickups the player collects. | Established | 3.5, 3.8 |
+| **D-08** | Shop currency | Gems are the currency for in-run shop purchases. | Established | 3.1, 3.8 |
+| **D-09** | Gem High | A full Gem High meter triggers Frenzy mode: faster horizontal movement and more points per kill. | Direction established (Q-02, Q-07) | 3.1, 3.8 |
+| **D-10** | Level construction | Hand-made chunks assembled at random each run. | Established | 3.10, 4.7 |
+| **D-11** | Scope | Unchanged from v1.0. | Established | 12.5 |
+| **D-12** | Prototype scope | The mechanics prototype is defined in 12.6. | Established | 12.4, 12.6 |
 

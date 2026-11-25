@@ -1,6 +1,6 @@
 class_name PatrolEnemy
 extends Node2D
-## Prototype enemy (docs/prototype_status.md 4.5): walks back and forth around
+## Prototype enemy: walks back and forth around
 ## where it was placed. One bullet or a stomp kills it. Touching it otherwise hurts the player.
 ##
 ## It does not collide with the world: place it on a platform by hand, with its

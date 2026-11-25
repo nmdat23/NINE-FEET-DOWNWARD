@@ -1,6 +1,6 @@
 class_name Player
 extends CharacterBody2D
-## The cat in its mech suit. Public API: see docs/prototype_status.md.
+## The cat in its mech suit. Public API: the signals and public methods below.
 ##
 ## Only this script writes `velocity`. Other nodes change it through the
 ## public methods below (apply_recoil, bounce, take_damage, die).
@@ -14,7 +14,7 @@ const DEAD_COLOR: Color = Color(0.45, 0.45, 0.45, 1.0)
 ## Blinks per second while invulnerable after a hit (readable damage reaction, GDD 3.6).
 const HURT_BLINK_HZ: float = 10.0
 ## Impacts at most this many physics frames apart count as one: a stomp and a
-## floor landing in the same moment are judged once (docs/prototype_status.md 4.7).
+## floor landing in the same moment are judged once.
 ## One frame of slack because Area2D overlaps update one frame late.
 const IMPACT_MERGE_FRAMES: int = 1
 
@@ -125,7 +125,7 @@ func resolve_impact(speed: float) -> LandingCheck.Result:
 
 ## Downward speed to judge a stomp with. A floor landing in this frame or the
 ## previous one has already zeroed velocity.y, so its touchdown speed is used
-## instead (stomp and landing in the same moment, docs/prototype_status.md 4.7).
+## instead (stomp and landing in the same moment).
 func stomp_speed() -> float:
 	if Engine.get_physics_frames() - _last_landing_frame <= IMPACT_MERGE_FRAMES:
 		return maxf(_last_landing_speed, last_fall_speed)

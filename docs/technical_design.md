@@ -170,7 +170,7 @@ Jetpack                            ← escape sequence only (GDD 4.4)
 ```
 
 * **Landing evaluation (GDD 3.7, MEC-06):** store `velocity.y` **before** `move_and_slide()`. That call resets it to 0 on landing. When `is_on_floor()` changes from false to true, compare the stored speed with the safe and critical thresholds.
-  Implemented: `LandingCheck.evaluate_impact()` returns `SAFE / HURT / LETHAL` from `LandingRules` (modes `DAMAGE`, `DEATH`, `TIERED`); `Player.resolve_impact()` applies it and is shared with stomps. Impacts at most one physics frame apart are judged once. See `docs/prototype_status.md`.
+  Implemented: `LandingCheck.evaluate_impact()` returns `SAFE / HURT / LETHAL` from `LandingRules` (modes `DAMAGE`, `DEATH`, `TIERED`); `Player.resolve_impact()` applies it and is shared with stomps. Impacts at most one physics frame apart are judged once. Values: `docs/prototype_parameters.md`.
 * **Maximum fall speed:** clamp `velocity.y` to a terminal velocity. Besides game feel, this prevents tunnelling: at 60 physics ticks per second, a 16 px tall body moving faster than ~960 px/s can pass through thin platforms.
 * **Escape sequence (GDD 4.4)** inverts the rules (thrust up, camera scrolls up). It is a separate `Jetpack` state, not `if is_escaping` checks scattered through the code.
 
@@ -178,7 +178,7 @@ Jetpack                            ← escape sequence only (GDD 4.4)
 
 A `WeaponMount` child node fires downward using a `WeaponData` resource (see 8). Weapon modules (GDD 3.9) swap or modify that resource.
 
-Implemented in `scripts/weapons/weapon_mount.gd`. The player calls `try_fire(shooter_vy)` and `refill()`; the mount reports recoil through its `fired(recoil, max_rise)` signal. See `docs/prototype_status.md`.
+Implemented in `scripts/weapons/weapon_mount.gd`. The player calls `try_fire(shooter_vy)` and `refill()`; the mount reports recoil through its `fired(recoil, max_rise)` signal. Values: `docs/prototype_parameters.md`.
 
 ---
 

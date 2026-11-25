@@ -2,7 +2,7 @@ class_name PlayerTuning
 extends Resource
 ## Movement tuning for the player.
 ##
-## Values are prototype placeholders (Design Decisions v1.1, section 4).
+## Values are prototype placeholders (GDD 12.6).
 ## Units: px/s for speeds, px/s² for accelerations. Positive y is down.
 
 @export_group("Run")

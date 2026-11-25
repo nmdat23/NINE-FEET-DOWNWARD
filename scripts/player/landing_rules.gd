@@ -4,7 +4,7 @@ extends Resource
 ##
 ## Speeds in px/s, positive is down. Both thresholds must stay between ~337
 ## (landing from a standing jump) and max_fall_speed (480), see
-## docs/prototype_status.md 4.2. "Above" means strictly greater than.
+## docs/prototype_parameters.md 2.2. "Above" means strictly greater than.
 
 enum LandingMode {
 	DAMAGE, # above safe_speed: lose hurt_damage health

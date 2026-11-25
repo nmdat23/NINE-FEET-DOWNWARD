@@ -8,10 +8,10 @@ Follow this setup guide to get your local environment properly configured for co
 
 | Document | What it covers |
 |---|---|
-| [Game Design Document](docs/Nine_Feet_Downward_GDD_v1.0.md) | **What** the game is: rules, enemies, biomes, UI, scope |
+| [Game Design Document](docs/Nine_Feet_Downward_GDD_v1.0.md) | **What** the game is: rules, enemies, biomes, UI, scope. v1.1 includes the decision log (D-xx, 15.4) and open questions (Q-xx, 15.1) |
 | [Technical Design Document](docs/technical_design.md) | **How** it is built: settings, architecture, components, roadmap, open technical decisions |
-| [Design Decisions v1.1](docs/Design_Decisions_v1.1.md) | Decisions made after GDD v1.0 (D-xx), open questions (Q-xx), prototype scope |
-| [Prototype Status](docs/prototype_status.md) | What the mechanics prototype has now (rules, level, toggles), its API and conventions, playtest plan, tuning log |
+| [Production Plan](docs/production_plan.md) | **Who does what, when**: roles, phases after the prototype, First Playable task list (FP-xx), file ownership |
+| [Prototype Parameters](docs/prototype_parameters.md) | Every tuning value of the mechanics prototype, derived numbers (jump height, safe drop heights), level dimensions, tuning log |
 
 Read the GDD first, then the TDD before writing code.
 

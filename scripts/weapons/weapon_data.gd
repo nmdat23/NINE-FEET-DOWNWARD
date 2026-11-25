@@ -1,6 +1,6 @@
 class_name WeaponData
 extends Resource
-## Stats of one weapon (TDD 8). Recoil and ammo follow Design Decisions D-03 and D-04.
+## Stats of one weapon (TDD 8). Recoil and ammo follow GDD decisions D-03 and D-04 (GDD 15.4).
 
 @export var damage: int = 1
 ## Shots per second. The cooldown between shots is 1 / fire_rate.
