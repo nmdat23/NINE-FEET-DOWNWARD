@@ -74,3 +74,21 @@ func test_stomp_from_above_kills_and_bounces() -> void:
 	check_eq(player.health.current, 3, "a slow stomp does not hurt")
 	# The button is not held, so the bounce (330) is cut to about half (D-14).
 	check(lowest_vy < -100.0, "player bounced up, lowest vy = %f" % lowest_vy)
+
+
+func test_stomp_kill_goes_through_health() -> void:
+	# GemDropper (FP-11) listens to HealthComponent.died, so a stomp kill must
+	# emit it too, not just free the enemy.
+	var enemy: PatrolEnemy = _spawn_enemy()
+	enemy.speed = 0.0
+	var deaths: Array[int] = [0]
+	(enemy.get_node("Health") as HealthComponent).died.connect(func() -> void: deaths[0] += 1)
+	var player: Player = PLAYER_SCENE.instantiate() as Player
+	player.position = Vector2(100, 60)
+	add_child(player)
+	for i: int in 60:
+		await get_tree().physics_frame
+		if not is_instance_valid(enemy):
+			break
+	check(not is_instance_valid(enemy), "stomped enemy is removed")
+	check_eq(deaths[0], 1, "Health.died emitted once on stomp")

@@ -31,8 +31,9 @@ func _physics_process(delta: float) -> void:
 	if _dead:
 		return
 	# Stomp first, so a player landing on top is never hurt by the body.
+	# Kill through Health so every death emits Health.died (gem drops, FP-11).
 	if _stomp_box != null and _stomp_box.try_stomp():
-		die()
+		_health.kill()
 		return
 	# Spikes next: a player landing on them gets the spike reaction instead of a plain hit.
 	if _spike_top == null or not _spike_top.try_spike():

@@ -40,6 +40,16 @@ func take_damage(amount: int) -> bool:
 	return true
 
 
+## Drops health to 0 at once, ignoring invulnerability (e.g. a stomp kill).
+## Emits `died` like any other death, so listeners such as GemDropper still run.
+func kill() -> void:
+	if is_dead():
+		return
+	current = 0
+	health_changed.emit(current, max_health)
+	died.emit()
+
+
 func is_invulnerable() -> bool:
 	return _invulnerable_left > 0.0
 

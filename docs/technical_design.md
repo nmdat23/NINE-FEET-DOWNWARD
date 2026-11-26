@@ -120,7 +120,7 @@ Game (game.tscn)
 
 | Component | Node type | Role |
 |---|---|---|
-| `HealthComponent` | Node | Holds HP. Emits `damaged(amount)` and `died`. |
+| `HealthComponent` | Node | Holds HP. Emits `damaged(amount)` and `died`. `kill()` drops HP to 0 ignoring invulnerability (stomp kills), so every death emits `died`. |
 | `Hitbox` | Area2D | **Deals** damage (bullets, spikes, enemy bodies). |
 | `Hurtbox` | Area2D | **Receives** damage and forwards it to `HealthComponent`. |
 | `StompBox` | Area2D on top of an enemy | Detects the player landing on it from above. |

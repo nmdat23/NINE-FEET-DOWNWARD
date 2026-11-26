@@ -51,3 +51,14 @@ func test_zero_damage_is_ignored() -> void:
 	var health: HealthComponent = _make(3, 0.0)
 	check(not health.take_damage(0), "zero damage should not apply")
 	check_eq(health.current, 3)
+
+
+func test_kill_ignores_invulnerability() -> void:
+	var health: HealthComponent = _make(3, 1.0)
+	var deaths: Array[int] = [0]
+	health.died.connect(func() -> void: deaths[0] += 1)
+	health.take_damage(1)
+	health.kill()
+	health.kill()
+	check_eq(health.current, 0)
+	check_eq(deaths[0], 1, "died emitted once")
