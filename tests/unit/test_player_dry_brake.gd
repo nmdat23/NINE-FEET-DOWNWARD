@@ -61,7 +61,7 @@ func test_tuning_defaults() -> void:
 	_spawn(false, true)
 	check_eq(player.tuning.dry_brake, 240.0)
 	check_eq(player.tuning.dry_brake_max_rise, 60.0)
-	check_eq(player.tuning.dry_brake_cooldown, 0.2)
+	check_eq(player.tuning.dry_brake_cooldown, 0.35)
 
 
 func test_brake_at_max_fall_speed_slows_a_little() -> void:
@@ -93,9 +93,9 @@ func test_holding_repeats_once_per_cooldown() -> void:
 	_spawn(false, true)
 	await _frames(1)
 	Input.action_press("jump")
-	# 45 ticks = 0.75 s held: brakes at about 0, 0.2, 0.4 and 0.6 s.
-	await _frames(45)
-	check_eq(brakes, 4, "holding brakes four times in 0.75 s")
+	# 50 ticks = 0.83 s held: brakes at about 0, 0.35 and 0.7 s.
+	await _frames(50)
+	check_eq(brakes, 3, "holding brakes three times in 0.83 s")
 
 
 func test_new_press_inside_cooldown_does_not_brake() -> void:
@@ -107,7 +107,7 @@ func test_new_press_inside_cooldown_does_not_brake() -> void:
 	await _frames(2)
 	Input.action_press("jump")
 	await _frames(5)
-	check_eq(brakes, 1, "a second press within 0.2 s does nothing")
+	check_eq(brakes, 1, "a second press within 0.35 s does nothing")
 
 
 func test_button_held_from_jump_does_not_brake() -> void:
