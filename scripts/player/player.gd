@@ -115,9 +115,10 @@ func refill_ammo() -> void:
 	_weapon.refill()
 
 
-## Downward speed to judge a stomp with. A floor landing in this frame or the
-## previous one has already zeroed velocity.y, so its touchdown speed is used
-## instead (stomp and landing in the same moment).
+## Downward speed to judge a stomp with. A rising player is never stomping,
+## so this is negative while going up (e.g. right after a bounce). A floor
+## landing in this frame or the previous one has already zeroed velocity.y,
+## so its touchdown speed is used instead (stomp and landing in the same moment).
 func stomp_speed() -> float:
 	# Already rising (jumped or bounced since touching down): never a stomp.
 	if velocity.y < 0.0 or last_fall_speed < 0.0:

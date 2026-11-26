@@ -83,7 +83,7 @@ Thứ tự trong bảng là thứ tự ưu tiên.
 | :-- | :-- | :-- | :-- | :-- |
 | **FP-07** | Lead | **Thiết kế economy** | Q-02 (điểm), Q-03 (mở khóa gì), Q-07 (Frenzy), shop bán gì, giá và tần suất xuất hiện. Ghi vào GDD 3.8 và 15.1 | **Phải xong trước Giai đoạn 2**, vì Systems Programmer cần nó để làm shop. GDD 12.5 yêu cầu chốt economy trước khi sản xuất nội dung |
 | **FP-30** | Artist | Style guide | Palette biome 1 và màu của các vật quan trọng với gameplay (player, quái, đạn, gem, hazard). Quy tắc viền. Quy tắc dễ đọc theo GDD 7.3: phân biệt bằng hình dạng, không chỉ bằng màu | Art là khâu dài nhất của Giai đoạn 2. Làm được ngay, không phụ thuộc gì |
-| **FP-31** | Artist | Bảng kích thước | Sprite so với hitbox của player, quái, gem, đạn, tile 16 px. Phụ thuộc Q-04 và TDD 11.2 | Tránh vẽ sai kích thước rồi phải vẽ lại |
+| **FP-31** | Artist | Bảng kích thước | Sprite so với hitbox của player, quái, gem, đạn, tile 16 px. Dựa trên D-15 (640×360, giếng 224 px) và TDD 11.2 | Tránh vẽ sai kích thước rồi phải vẽ lại |
 | **FP-32** | Artist | Thử độ dễ đọc | Vẽ mockup 640×360 cảnh đang rơi nhanh, sau đó làm sprite bản đầu cho player (idle, fall, shoot), quái tuần tra, gem, đồ vật phá được, vài tile | Phát hiện sớm nếu sprite khó đọc khi rơi nhanh |
 | **FP-04** | Lead | `game.tscn` | Dựng theo cây scene ở TDD mục 4 (World / LevelChunks / Player / Enemies / Projectiles / Pickups / Camera / HUD). `game.gd` nối `player.died` sang `Events.run_ended` | Là nơi gắn HUD, màn kết quả và chunk loader vào. Nếu chưa làm thì ghép màn vào một scene giống `prototype_level.tscn` |
 | **FP-14** | Systems Programmer | HUD (`scenes/ui/hud.tscn`) | Máu (nghe `Events.player_health_changed`), ammo (`game.gd` nối `player.ammo_changed` vào HUD), gem. Không che mất phía dưới màn hình. Debug overlay vẫn giữ, bật tắt bằng một phím | Người chơi thử không phải đọc debug overlay |
@@ -143,7 +143,7 @@ Nên có (song song, khi còn người rảnh):
 Lead:      FP-07 (phải xong trước Giai đoạn 2) ─► FP-04 ─► FP-05, FP-09
 Systems:   (sau FP-13) FP-14 ─► FP-15 ─► FP-17 ─► FP-16
 Level:     (sau FP-21) FP-22
-Artist:    FP-30 (làm ngay) ─► FP-31 (sau Q-04) ─► FP-32 ─► FP-33
+Artist:    FP-30 (làm ngay) ─► FP-31 (theo D-15) ─► FP-32 ─► FP-33
 ```
 
 Đường dài nhất là: kickoff → đồ vật phá được (FP-12) → Level Designer đặt vào màn mở đầu → playtest.

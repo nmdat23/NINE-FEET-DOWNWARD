@@ -635,7 +635,7 @@ Other open questions:
 
 Downwell is the primary reference for vertical descent, downward-oriented combat and compact run-based action. Spelunky can inform readable hazards and risk/reward routes. Enter the Gungeon can inform weapon variety and enemy attack readability. These are design references only; Nine Feet Downward should use its own characters, art, level layouts, enemy designs and content.
 
-Shooting downward to slow a fall is a defining mechanic of Downwell. Nine Feet Downward's own identity comes from the one-button jump and fire, per-weapon recoil, Frenzy mode and refilling ammo by stomping.
+Shooting downward to brake, the one-button jump and fire, and refilling ammo by landing or stomping come from Downwell. Nine Feet Downward's own identity is the cat-in-a-mech rescue story and a fixed campaign of biomes that ends in a boss fight and a playable jetpack escape, plus Frenzy mode.
 
 ## **15.3 Change history**
 
@@ -644,7 +644,7 @@ Shooting downward to slow a fall is a defining mechanic of Downwell. Nine Feet D
 | **v0.1** | 1 November 2026 | Initial project document and early game-design draft. |
 | **v1.0** | 14 November 2026 | Completed Section 4 (biomes, boss, escape sequence); aligned biome names across sections; removed duplicated and low-value content. |
 | **v1.1** | 25 November 2026 | Merged decisions D-01 to D-12 (see 15.4): max fall speed, landing switch, recoil braking, ammo, fire key J, stomp rules, gems as pickups and currency, Frenzy mode, chunk-based levels, scope, mechanics prototype scope (12.6). Open questions renumbered Q-01 to Q-08 (15.1). |
-| **v1.2** | 25 November 2026 | Mechanics prototype decisions D-13 to D-17: no landing penalty, one-button jump/fire, narrow centred well, dry brake, spiked enemy; D-02 and D-05 superseded; Q-01, Q-04, Q-05, Q-08 closed. |
+| **v1.2** | 25–26 November 2026 | Mechanics prototype decisions D-13 to D-17: no landing penalty, one-button jump/fire, narrow centred well, dry brake, spiked enemy; D-02 and D-05 superseded; Q-01, Q-04, Q-05, Q-08 closed. |
 
 ## **15.4 Decision log (v1.2)**
 

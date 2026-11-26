@@ -2,7 +2,7 @@
 
 Cập nhật: 26-11-2026. Đây là nơi duy nhất ghi giá trị thông số của prototype. Đổi giá trị nào thì sửa bảng tương ứng và ghi vào nhật ký ở mục 4.
 
-**Cách đổi:** chọn file `.tres` trong FileSystem, sửa trong Inspector, lưu rồi chạy lại game. Debug overlay luôn hiện cấu hình đang dùng.
+**Cách đổi:** chọn file `.tres` trong FileSystem, sửa trong Inspector, lưu rồi chạy lại game. Debug overlay hiện vận tốc, đạn, máu, tốc độ tiếp đất gần nhất, `jump_cut` và lực nảy đang dùng.
 
 ---
 
@@ -65,15 +65,15 @@ Cập nhật: 26-11-2026. Đây là nơi duy nhất ghi giá trị thông số c
 
 ## 2. Con số suy ra từ giá trị hiện tại
 
-Đổi thông số ở mục 1 thì các con số này đổi theo. Công thức: h = v²/(2·g), với g = `gravity`.
+Đổi thông số ở mục 1 thì các con số này đổi theo. Các độ cao dưới đây được tính theo đúng thứ tự trong code, từng tick 60 Hz (trọng lực, rồi cắt nhảy, rồi di chuyển). Vì vậy chúng lệch vài px so với công thức liên tục h = v²/(2·g), với g = `gravity`.
 
 ### 2.1. Di chuyển, rơi và camera
 
 | Con số | Giá trị |
 | :-- | :-- |
-| Độ cao nhảy khi giữ nút | khoảng 58 px (khoảng 3,5 tile) |
-| Nhảy cụt khi nhả nút ngay | vận tốc ≈ −157, cao khoảng 14 px (h = v²/(2·g), v là vận tốc ngay sau khi cắt) |
-| Nảy sau khi dẫm, giữ nút | khoảng 58 px (như nhảy) |
+| Độ cao nhảy khi giữ nút | khoảng 58 px (khoảng 3,5 tile); công thức cho 55,6 px |
+| Nhảy cụt khi nhả nút ngay | khoảng 19 px. Tick đầu bay lên 5,5 px ở −330, tick sau cắt còn (−330 + 16,3) × 0,5 ≈ −157 |
+| Nảy sau khi dẫm, giữ nút | khoảng 53 px (thấp hơn nhảy một chút vì bắt đầu giữa không trung, mất ngay một tick trọng lực) |
 | Nảy sau khi dẫm, nhả nút | khoảng 14 px |
 | Quãng rơi tự do để đạt `max_fall_speed` | khoảng 118 px |
 | Một phát bắn khi đang rơi ở tốc độ tối đa | 480 → −40 px/s (hãm hết, nhấc nhẹ lên) |
@@ -109,7 +109,7 @@ Cập nhật: 26-11-2026. Đây là nơi duy nhất ghi giá trị thông số c
 | 25-11-2026 | `max_recoil_rise` | 60 → 40 | Cảm giác điều khiển kiểu Downwell: recoil cắt rơi, một nút, không phạt tiếp đất |
 | 25-11-2026 | `bounce_force` | 165 → 330 | Cảm giác điều khiển kiểu Downwell: recoil cắt rơi, một nút, không phạt tiếp đất |
 | 25-11-2026 | `jump_cut` | mới, 0,5 | Cảm giác điều khiển kiểu Downwell: recoil cắt rơi, một nút, không phạt tiếp đất |
-| 25-11-2026 | (chơi thử 25-11-2026) | không đổi giá trị nào | Nhảy −330, cắt sớm ≈ −157, bắn khi rơi −40, rơi mọi độ cao đều an toàn và nạp lại đạn |
+| 25-11-2026 | — | không đổi giá trị nào (chơi thử) | Nhảy −330, cắt sớm ≈ −157, bắn khi rơi −40, rơi mọi độ cao đều an toàn và nạp lại đạn |
 | 25-11-2026 | `dry_brake`, `dry_brake_max_rise`, `dry_brake_cooldown` | mới, 120, 20, 0,5 | Hết đạn thì nút cho một cú hãm nhỏ thay vì bắn, tối đa mỗi 0,5 s (D-16) |
 | 25-11-2026 | `dry_brake`, `dry_brake_max_rise` | 120 → 240, 20 → 60 | Chơi thử: 120 chỉ hãm được khoảng 6 px, không thấy. Bỏ việc phát bắn thật khởi động cooldown, để lần bấm đầu sau khi hết đạn hãm ngay |
 | 25-11-2026 | `dry_brake_cooldown` | 0,5 → 0,2 | Chơi thử: giữ nút thì hãm dày hơn, khoảng 5 lần mỗi giây |
