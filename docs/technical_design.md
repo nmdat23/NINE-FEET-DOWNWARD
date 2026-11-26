@@ -124,9 +124,10 @@ Game (game.tscn)
 | `Hitbox` | Area2D | **Deals** damage (bullets, spikes, enemy bodies). |
 | `Hurtbox` | Area2D | **Receives** damage and forwards it to `HealthComponent`. |
 | `StompBox` | Area2D on top of an enemy | Detects the player landing on it from above. |
+| `SpikeTop` | Area2D on top of an enemy | Detects the player landing on it from above, then costs 1 health and knocks the cat up (`damage`, `bounce_force`). Used by the spiked enemy (D-17). |
 | `GemDropper` | Node | Spawns gems when its `HealthComponent` emits `died`. |
 
-These live in `scripts/components/`. Each one is a small script with `class_name` so it can be added as a node in any scene.
+`PatrolEnemy` takes `StompBox` or `SpikeTop` as optional children. These live in `scripts/components/`. Each one is a small script with `class_name` so it can be added as a node in any scene.
 
 ### 5.2 Building the GDD enemies from components
 

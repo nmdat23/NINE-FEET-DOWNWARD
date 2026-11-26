@@ -1,6 +1,6 @@
 # Kế hoạch sản xuất
 
-Cập nhật: 25-11-2026. Tài liệu liên quan: `Nine_Feet_Downward_GDD_v1.0.md` (GDD v1.1), `technical_design.md`, `prototype_parameters.md`.
+Cập nhật: 26-11-2026. Tài liệu liên quan: `Nine_Feet_Downward_GDD_v1.0.md` (GDD v1.2), `technical_design.md`, `prototype_parameters.md`.
 
 Dự án không có deadline cho từng mốc, nên mỗi giai đoạn chỉ kết thúc khi đạt **điều kiện qua**, không theo ngày. Mỗi giai đoạn vẫn nên tự đặt một timebox nội bộ, vì scope phình to là rủi ro lớn nhất (GDD 12.5).
 
@@ -35,7 +35,7 @@ Dự án không có deadline cho từng mốc, nên mỗi giai đoạn chỉ k�
 
 ### 3.1. Phạm vi
 
-GDD 12.2 yêu cầu: một đoạn underground grey-box, placeholder cat/mech, di chuyển, nhảy, trọng lực, camera bám theo, một vũ khí bắn xuống, một loại quái, **một đồ vật phá được**, **nhặt gem**, máu, phán định tốc độ tiếp đất, và đạt được cả hai kiểu thua.
+GDD 12.2 yêu cầu: một đoạn underground grey-box, placeholder cat/mech, di chuyển, nhảy, trọng lực, camera bám theo, một vũ khí bắn xuống, một loại quái, **một đồ vật phá được**, **nhặt gem**, máu, và đạt được kiểu thua duy nhất (hết máu).
 
 Prototype đã có gần hết. Phần còn thiếu là **đồ vật phá được, gem, và màn mở đầu** thiết kế theo GDD 4.2. Màn prototype hiện tại chỉ để thử cơ chế, chưa được thiết kế để dạy người chơi.
 
@@ -53,7 +53,7 @@ Art **không bắt buộc**, vì GDD 12.2 ghi rõ là placeholder và grey-box. 
 
 | ID | Việc | Ai cần |
 | :-- | :-- | :-- |
-| **FP-01** | **Metrics sheet:** độ cao nhảy, khoảng rơi an toàn / mất máu / chết, khoảng cách ngang nhảy tới được, tầm nhìn camera, kích thước tile và hitbox của player. Lấy từ `prototype_parameters.md` sau khi đã tuning, ghi rõ là đã chốt | Level Designer, Artist |
+| **FP-01** | **Metrics sheet:** độ cao nhảy, tốc độ rơi tối đa, lực hãm của một phát bắn và của cú hãm khi hết đạn, khoảng cách ngang nhảy tới được, tầm nhìn camera, kích thước tile và hitbox của player. Lấy từ `prototype_parameters.md` sau khi đã tuning, ghi rõ là đã chốt | Level Designer, Artist |
 | **FP-02** | **Quy chuẩn chunk** (Lead, Level Designer và Systems Programmer cùng chốt): kích thước, vị trí lối vào và lối ra, cách đặt quái và đồ vật phá được, chunk có chứa gem không | Level Designer, Systems Programmer |
 | **FP-03** | Bảng sở hữu file (mục 3.7) và danh sách signal trong `Events`. Hiện đã có `gem_collected` và `run_ended` | Cả nhóm |
 
@@ -69,7 +69,7 @@ Art **không bắt buộc**, vì GDD 12.2 ghi rõ là placeholder và grey-box. 
 | **FP-13** | Systems Programmer | Đếm gem | `RunState` giữ số gem của run hiện tại, `reset()` khi bắt đầu run. Số gem hiện trên debug overlay, như vậy là đủ cho QA-GEM-01 |
 | **FP-06** | Lead | Quái rơi gem | Gắn `GemDropper` vào `patrol_enemy.tscn` |
 | **FP-20** | Level Designer | Làm quen công cụ | Node `Block`, kích thước section ở `prototype_parameters.md` mục 3. Dựng bằng `Block`, chưa cần tileset |
-| **FP-21** | Level Designer | **Màn mở đầu** theo GDD 4.2 | Dạy theo thứ tự: di chuyển và nhảy, bắn một quái đơn giản, gem và đồ vật phá được, cuối cùng là một đoạn rơi có kiểm soát để dạy rằng rơi quá nhanh thì nguy hiểm. Bỏ qua phần upgrade và mua đồ, vì shop để sang Giai đoạn 2 |
+| **FP-21** | Level Designer | **Màn mở đầu** theo GDD 4.2 | Dạy theo thứ tự: di chuyển và nhảy, bắn một quái đơn giản, gem và đồ vật phá được, cuối cùng là một đoạn rơi dài có quái gai bên dưới, dạy bắn để hãm và chọn chỗ đáp. Bỏ qua phần upgrade và mua đồ, vì shop để sang Giai đoạn 2 |
 | **FP-23** | Level Designer | Checklist cho màn (GDD 3.10) | Không có sát thương bắt buộc, không có cú rơi bất khả thi |
 | **FP-08** | Lead | Review PR | Mỗi PR có test trong `tests/unit/` và chạy qua hết test |
 
@@ -87,8 +87,8 @@ Thứ tự trong bảng là thứ tự ưu tiên.
 | **FP-32** | Artist | Thử độ dễ đọc | Vẽ mockup 640×360 cảnh đang rơi nhanh, sau đó làm sprite bản đầu cho player (idle, fall, shoot), quái tuần tra, gem, đồ vật phá được, vài tile | Phát hiện sớm nếu sprite khó đọc khi rơi nhanh |
 | **FP-04** | Lead | `game.tscn` | Dựng theo cây scene ở TDD mục 4 (World / LevelChunks / Player / Enemies / Projectiles / Pickups / Camera / HUD). `game.gd` nối `player.died` sang `Events.run_ended` | Là nơi gắn HUD, màn kết quả và chunk loader vào. Nếu chưa làm thì ghép màn vào một scene giống `prototype_level.tscn` |
 | **FP-14** | Systems Programmer | HUD (`scenes/ui/hud.tscn`) | Máu (nghe `Events.player_health_changed`), ammo (`game.gd` nối `player.ammo_changed` vào HUD), gem. Không che mất phía dưới màn hình. Debug overlay vẫn giữ, bật tắt bằng một phím | Người chơi thử không phải đọc debug overlay |
-| **FP-15** | Systems Programmer | Màn Run Results | Lý do chết viết dễ hiểu ("Hết máu" / "Rơi quá nhanh"), gem của run này, tổng gem, nút chơi lại | Giúp người chơi hiểu vì sao mình chết (rủi ro ở GDD 12.5) |
-| **FP-05** | Lead | Phản hồi theo GDD 2.7 | Quái nháy và khựng khi trúng đạn, player phản ứng khi mất máu, hiệu ứng tiếp đất mạnh, hiệu ứng chết khi tiếp đất ở tốc độ chết. Screen shake có nút tắt (GDD 8.6) | Playtest đánh giá cảm giác chính xác hơn |
+| **FP-15** | Systems Programmer | Màn Run Results | Lý do chết viết dễ hiểu ("Hết máu"), gem của run này, tổng gem, nút chơi lại | Giúp người chơi hiểu vì sao mình chết (rủi ro ở GDD 12.5) |
+| **FP-05** | Lead | Phản hồi theo GDD 2.7 | Quái nháy và khựng khi trúng đạn, player phản ứng khi mất máu, hiệu ứng khi đáp lên gai. Screen shake có nút tắt (GDD 8.6) | Playtest đánh giá cảm giác chính xác hơn |
 | **FP-17** | Systems Programmer | `SaveData` | Đọc và ghi `user://save.cfg` có trường `version`. Cộng tổng gem **trước khi** hiện màn kết quả (TDD mục 9) | Làm được ngay phần gem của QA-RESET-01 |
 | **FP-16** | Systems Programmer | Ghép chunk theo thứ tự cố định | `LevelChunks` nhận một danh sách chunk rồi xếp chồng theo chiều dọc, đúng quy chuẩn FP-02. Tự chỉnh `limit_bottom` của camera | Sang Giai đoạn 2 chỉ cần đổi sang chọn ngẫu nhiên |
 | **FP-22** | Level Designer | 3–5 chunk thường | Theo quy chuẩn FP-02, qua checklist FP-23 | Thử quy chuẩn chunk, có sẵn vật liệu để ghép ngẫu nhiên |
@@ -107,7 +107,7 @@ Lead ghép màn mở đầu, gem và đồ vật phá được vào một scene 
 
 - [ ] Màn mở đầu dạy đủ theo thứ tự ở GDD 4.2. Systems Programmer cho 3–5 người mới chơi thử theo GDD 13.2 (các task 1, 2, 3, 6, 7): **họ làm được hết mà không cần ai giải thích**.
 - [ ] Diệt quái và phá đồ vật đều rơi ra gem, nhặt được, số gem tăng đúng (QA-GEM-01, trừ phần Gem High).
-- [ ] Đạt cả hai kiểu thua (QA-DEATH-01, QA-LAND-02). Tiếp đất ở tốc độ an toàn thì không mất máu (QA-LAND-01).
+- [ ] Hết máu thì thua (QA-DEATH-01). Tiếp đất ở tốc độ tối đa không mất máu (QA-LAND-01).
 - [ ] Camera cho thấy đủ phía dưới trong màn mở đầu (QA-CAM-01). R chơi lại được.
 - [ ] Test tự động chạy qua hết.
 

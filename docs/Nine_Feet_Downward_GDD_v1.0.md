@@ -4,8 +4,8 @@
 
 Prepared by: Wawa Cat  
 Document version: v1.2  
-Last updated: 25-11-2026  
-Status: Final design, with decisions D-01 to D-12 from the post-v1.0 review and D-13 to D-16 from the mechanics prototype merged in (see 15.4). Open questions are tracked in 15.1.
+Last updated: 26-11-2026  
+Status: Final design, with decisions D-01 to D-12 from the post-v1.0 review and D-13 to D-17 from the mechanics prototype merged in (see 15.4). Open questions are tracked in 15.1.
 
 Document Control & Purpose
 
@@ -172,7 +172,7 @@ The mech suit's weapons fire downward only. The player does not freely aim in fo
 **Dry brake (D-16)**
 
 * With no ammo, an in-air press brakes the cat a little instead of firing: a push upward (prototype: 240 px/s, never lifting above 60 px/s). At max fall speed it roughly halves the fall speed for a moment, clearly weaker than a real shot.  
-* The press that fires the last bullet never brakes. The next press brakes at once, and holding the button repeats the brake at most once every 0.2 s.  
+* The press that fires the last bullet never brakes. The next press brakes at once, and holding the button repeats the brake at most once every 0.35 s.  
 * Landing resets the timer. The press that started a jump never brakes.
 
 **Ammo (D-04)**
@@ -189,6 +189,8 @@ Ammo count, recoil strength and the upward-speed cap are tuned in the prototype 
 Combat is based on positioning and projectile timing. The player attempts to remain above enemies so downward shots can hit them, while avoiding enemy contact and attacks.
 
 Enemy roster is listed in section 6.3. Enemies are defeated by shooting, stomping or both: landing on a stompable enemy from above damages or defeats it. Some enemies can only be stomped, others can only be shot, and spiked enemies and hazards cannot be stomped.
+
+The spiked enemy (D-17) is a patrol enemy with a spiked top. One bullet kills it, but landing on it costs 1 health and knocks the cat up without refilling ammo, so the player has to brake and choose where to land.
 
 **Stomp rules (D-06)**
 
@@ -525,12 +527,12 @@ The vertical slice should contain one short, representative biome with final-tar
 * Downward shooting on one button (Space or Shift, D-14), with recoil cancelling the fall; ammo refills on landing or stomping.  
 * Variable jump height; landing is always safe (D-13).  
 * Health; the run ends at zero health.  
-* One enemy type: patrols back and forth, dies to a shot or a stomp.  
+* Two enemy types: the patrol enemy (patrols back and forth, dies to a shot or a stomp) and the spiked patrol enemy (dies to a shot only; landing on it costs health and knocks the cat up, D-17).  
 * One hand-built grey-box level with short drops, long drops, platforms and enemies.  
 * A camera that follows downward with look-ahead.  
 * R restarts from the beginning.
 
-**Not in the prototype:** gems, breakable objects, shops, Frenzy, score, unlocks, multiple weapons, multiple enemy types, chunk assembly, art, audio, menus.
+**Not in the prototype:** gems, breakable objects, shops, Frenzy, score, unlocks, multiple weapons, more enemy types, chunk assembly, art, audio, menus.
 
 **Starting values** (exposed with `@export` so they can be tuned in the Inspector):
 
@@ -642,7 +644,7 @@ Shooting downward to slow a fall is a defining mechanic of Downwell. Nine Feet D
 | **v0.1** | 1 November 2026 | Initial project document and early game-design draft. |
 | **v1.0** | 14 November 2026 | Completed Section 4 (biomes, boss, escape sequence); aligned biome names across sections; removed duplicated and low-value content. |
 | **v1.1** | 25 November 2026 | Merged decisions D-01 to D-12 (see 15.4): max fall speed, landing switch, recoil braking, ammo, fire key J, stomp rules, gems as pickups and currency, Frenzy mode, chunk-based levels, scope, mechanics prototype scope (12.6). Open questions renumbered Q-01 to Q-08 (15.1). |
-| **v1.2** | 25 November 2026 | Mechanics prototype decisions D-13 to D-16: no landing penalty, one-button jump/fire, narrow centred well, dry brake; D-02 and D-05 superseded; Q-01, Q-04, Q-05, Q-08 closed. |
+| **v1.2** | 25 November 2026 | Mechanics prototype decisions D-13 to D-17: no landing penalty, one-button jump/fire, narrow centred well, dry brake, spiked enemy; D-02 and D-05 superseded; Q-01, Q-04, Q-05, Q-08 closed. |
 
 ## **15.4 Decision log (v1.2)**
 
@@ -665,4 +667,5 @@ Code and other documents refer to these IDs.
 | **D-13** | Landing | No landing penalty at any speed. | Established | 2.1, 3.7 |
 | **D-14** | Controls | One button: jump on the ground, fire in the air (Space or Shift). | Established | 3.3, 8.3 |
 | **D-15** | Playfield | 224 px well centred in 640×360, HUD in the side strips. | Established | 3.2, 8.1 |
-| **D-16** | Dry brake | With no ammo, an in-air press (held: repeated, at most every 0.2 s) brakes slightly instead of firing. | Established | 3.3 |
+| **D-16** | Dry brake | With no ammo, an in-air press (held: repeated, at most every 0.35 s) brakes slightly instead of firing. | Established | 3.3 |
+| **D-17** | Spiked enemy | A patrol enemy with a spiked top: dies to one bullet; landing on it costs 1 health and knocks the cat up (165 px/s) without a refill. Gives players a reason to brake and choose where to land (H-02). | Established | 3.4, 12.6 |

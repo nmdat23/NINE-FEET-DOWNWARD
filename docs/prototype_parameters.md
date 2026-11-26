@@ -1,6 +1,6 @@
 # Thông số Mechanics Prototype
 
-Cập nhật: 25-11-2026. Đây là nơi duy nhất ghi giá trị thông số của prototype. Đổi giá trị nào thì sửa bảng tương ứng và ghi vào nhật ký ở mục 4.
+Cập nhật: 26-11-2026. Đây là nơi duy nhất ghi giá trị thông số của prototype. Đổi giá trị nào thì sửa bảng tương ứng và ghi vào nhật ký ở mục 4.
 
 **Cách đổi:** chọn file `.tres` trong FileSystem, sửa trong Inspector, lưu rồi chạy lại game. Debug overlay luôn hiện cấu hình đang dùng.
 
@@ -21,7 +21,7 @@ Cập nhật: 25-11-2026. Đây là nơi duy nhất ghi giá trị thông số c
 | `jump_cut` | 0,5 | Nhả nút khi đang bay lên (nhảy hoặc nảy) thì vận tốc nhân hệ số này một lần |
 | `dry_brake` | 240 | Hết đạn: mỗi lần hãm trừ vào tốc độ rơi (px/s, D-16) |
 | `dry_brake_max_rise` | 60 | Hãm không đẩy lên nhanh hơn mức này (px/s) |
-| `dry_brake_cooldown` | 0,2 | Giây giữa hai lần hãm khi giữ nút; lần bấm đầu sau viên đạn cuối hãm ngay |
+| `dry_brake_cooldown` | 0,35 | Giây giữa hai lần hãm khi giữ nút; lần bấm đầu sau viên đạn cuối hãm ngay |
 
 ### 1.2. `WeaponData` (`resources/weapons/basic_blaster.tres`)
 
@@ -53,6 +53,13 @@ Cập nhật: 25-11-2026. Đây là nơi duy nhất ghi giá trị thông số c
 | `DescentCamera` (instance trong `prototype_level`) | `limit_left` / `limit_right` | −208 / 432 |
 | Điều khiển | Nhảy và bắn | Space hoặc Shift (action `jump`), joypad A |
 | Project Settings | Resolution, tile | 640×360, 16×16 |
+
+### 1.5. `SpikeTop` (trong `spiked_enemy.tscn`)
+
+| Thông số | Giá trị | Ý nghĩa |
+| :-- | :-- | :-- |
+| `damage` | 1 | Máu mất khi đáp lên gai từ trên xuống (D-17) |
+| `bounce_force` | 165 | Vận tốc hất lên (px/s). Nhả nút không cắt cú nảy này, không nạp lại đạn, quái không chết |
 
 ---
 
@@ -87,6 +94,7 @@ Cập nhật: 25-11-2026. Đây là nơi duy nhất ghi giá trị thông số c
 | Platform vào | `x 16..96`, mặt trên tại `y = 16` |
 | Sàn ra (trừ đoạn cuối) | `x 64..208`, mặt trên tại `y = 656`, lỗ ra ở `x 16..64` |
 | Rơi từ đoạn này sang đoạn sau | 80 px, luôn an toàn |
+| Quái trong màn | 9 quái, 3 trong số đó là quái gai (`spiked_enemy.tscn`) |
 | Dải tối mỗi bên | 208 px (màn hình x 0..208 và 432..640) |
 | Tâm khối `Block` | (mép trái + rộng/2, mặt trên + 8) |
 | Tâm quái | cao hơn mặt platform 8 px |
@@ -105,3 +113,4 @@ Cập nhật: 25-11-2026. Đây là nơi duy nhất ghi giá trị thông số c
 | 25-11-2026 | `dry_brake`, `dry_brake_max_rise`, `dry_brake_cooldown` | mới, 120, 20, 0,5 | Hết đạn thì nút cho một cú hãm nhỏ thay vì bắn, tối đa mỗi 0,5 s (D-16) |
 | 25-11-2026 | `dry_brake`, `dry_brake_max_rise` | 120 → 240, 20 → 60 | Chơi thử: 120 chỉ hãm được khoảng 6 px, không thấy. Bỏ việc phát bắn thật khởi động cooldown, để lần bấm đầu sau khi hết đạn hãm ngay |
 | 25-11-2026 | `dry_brake_cooldown` | 0,5 → 0,2 | Chơi thử: giữ nút thì hãm dày hơn, khoảng 5 lần mỗi giây |
+| 26-11-2026 | `dry_brake_cooldown` | 0,2 → 0,35 | Chơi thử: 0,2 hãm dày quá |
