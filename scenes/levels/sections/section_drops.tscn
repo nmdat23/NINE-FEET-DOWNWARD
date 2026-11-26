@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://cdbnyita3bb7a"]
 
 [ext_resource type="Script" uid="uid://dfnoeckafv72j" path="res://scripts/levels/block.gd" id="1_block"]
+[ext_resource type="PackedScene" uid="uid://bfn27rw6wly82" path="res://scenes/enemies/spiked_enemy.tscn" id="2_ltcr5"]
 
 [node name="SectionDrops" type="Node2D" unique_id=2008331556]
 
@@ -45,3 +46,7 @@ size = Vector2(144, 16)
 position = Vector2(168, 536)
 script = ExtResource("1_block")
 size = Vector2(80, 16)
+
+[node name="SpikedStep5" parent="." unique_id=2021127370 instance=ExtResource("2_ltcr5")]
+position = Vector2(168, 520)
+patrol_distance = 24.0

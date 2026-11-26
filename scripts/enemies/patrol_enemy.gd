@@ -1,7 +1,9 @@
 class_name PatrolEnemy
 extends Node2D
 ## Prototype enemy: walks back and forth around
-## where it was placed. One bullet or a stomp kills it. Touching it otherwise hurts the player.
+## where it was placed. One bullet kills it, and so does a stomp if it has a StompBox.
+## Touching it otherwise hurts the player. Used by both the stompable enemy and the
+## spiked one (D-17), which has a SpikeTop instead of a StompBox.
 ##
 ## It does not collide with the world: place it on a platform by hand, with its
 ## centre 8 px above the platform top, and keep patrol_distance inside the platform.
@@ -16,7 +18,8 @@ var _dead: bool = false
 
 @onready var _health: HealthComponent = $Health
 @onready var _hitbox: Hitbox = $Hitbox
-@onready var _stomp_box: StompBox = $StompBox
+@onready var _stomp_box: StompBox = get_node_or_null("StompBox") as StompBox
+@onready var _spike_top: SpikeTop = get_node_or_null("SpikeTop") as SpikeTop
 
 
 func _ready() -> void:
@@ -28,10 +31,12 @@ func _physics_process(delta: float) -> void:
 	if _dead:
 		return
 	# Stomp first, so a player landing on top is never hurt by the body.
-	if _stomp_box.try_stomp():
+	if _stomp_box != null and _stomp_box.try_stomp():
 		die()
 		return
-	_hitbox.hit_overlapping()
+	# Spikes next: a player landing on them gets the spike reaction instead of a plain hit.
+	if _spike_top == null or not _spike_top.try_spike():
+		_hitbox.hit_overlapping()
 	_patrol(delta)
 
 

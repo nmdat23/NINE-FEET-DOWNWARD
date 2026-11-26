@@ -101,6 +101,16 @@ func bounce(force: float) -> void:
 	_fire_armed = false
 
 
+## Knocks the player up after landing on spikes (D-17). Unlike bounce(),
+## letting go never cuts it. Firing still needs a new press.
+func hurt_bounce(force: float) -> void:
+	if is_dead:
+		return
+	velocity.y = -force
+	_jump_cuttable = false
+	_fire_armed = false
+
+
 func refill_ammo() -> void:
 	_weapon.refill()
 

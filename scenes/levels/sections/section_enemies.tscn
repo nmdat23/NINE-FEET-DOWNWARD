@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dfnoeckafv72j" path="res://scripts/levels/block.gd" id="1_block"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/patrol_enemy.tscn" id="2_enemy"]
+[ext_resource type="PackedScene" uid="uid://bfn27rw6wly82" path="res://scenes/enemies/spiked_enemy.tscn" id="3_inyka"]
 
 [node name="SectionEnemies" type="Node2D" unique_id=745882197]
 
@@ -54,6 +55,6 @@ patrol_distance = 24.0
 position = Vector2(168, 400)
 patrol_distance = 24.0
 
-[node name="EnemyExit" parent="." unique_id=1531367646 instance=ExtResource("2_enemy")]
+[node name="SpikedExit" parent="." unique_id=2021127370 instance=ExtResource("3_inyka")]
 position = Vector2(136, 648)
 patrol_distance = 56.0

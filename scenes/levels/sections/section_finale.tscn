@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dfnoeckafv72j" path="res://scripts/levels/block.gd" id="1_block"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/patrol_enemy.tscn" id="2_enemy"]
+[ext_resource type="PackedScene" uid="uid://bfn27rw6wly82" path="res://scenes/enemies/spiked_enemy.tscn" id="3_c5s5m"]
 
 [node name="SectionFinale" type="Node2D" unique_id=908812338]
 
@@ -47,10 +48,6 @@ patrol_distance = 24.0
 [node name="EnemyL2" parent="." unique_id=1740050841 instance=ExtResource("2_enemy")]
 position = Vector2(72, 312)
 
-[node name="EnemyL3" parent="." unique_id=1815867314 instance=ExtResource("2_enemy")]
-position = Vector2(144, 472)
-patrol_distance = 40.0
-
 [node name="EndLabel" type="Label" parent="." unique_id=236096304]
 offset_left = 24.0
 offset_top = 600.0
@@ -59,3 +56,7 @@ offset_bottom = 648.0
 text = "END
 press R to play again"
 horizontal_alignment = 1
+
+[node name="SpikedL3" parent="." unique_id=2021127370 instance=ExtResource("3_c5s5m")]
+position = Vector2(144, 472)
+patrol_distance = 40.0

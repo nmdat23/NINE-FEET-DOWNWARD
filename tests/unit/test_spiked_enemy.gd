@@ -1,0 +1,46 @@
+extends TestCase
+## D-17: the spiked enemy patrols, dies to one bullet and cannot be stomped.
+
+const SPIKED_SCENE: PackedScene = preload("res://scenes/enemies/spiked_enemy.tscn")
+const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
+
+
+func _spawn_enemy() -> PatrolEnemy:
+	var enemy: PatrolEnemy = SPIKED_SCENE.instantiate() as PatrolEnemy
+	enemy.position = Vector2(100, 100)
+	add_child(enemy)
+	return enemy
+
+
+func test_has_spikes_and_no_stomp_box() -> void:
+	var enemy: PatrolEnemy = _spawn_enemy()
+	check(enemy.has_node("SpikeTop"), "has SpikeTop")
+	check(not enemy.has_node("StompBox"), "cannot be stomped")
+
+
+func test_one_bullet_kills() -> void:
+	var enemy: PatrolEnemy = _spawn_enemy()
+	(enemy.get_node("Hurtbox") as Hurtbox).take_hit(1)
+	check(enemy.is_queued_for_deletion(), "removed after one hit")
+
+
+func test_falling_onto_it_hurts_bounces_and_leaves_it_alive() -> void:
+	var enemy: PatrolEnemy = _spawn_enemy()
+	enemy.speed = 0.0
+	var player: Player = PLAYER_SCENE.instantiate() as Player
+	player.position = Vector2(100, 60)
+	add_child(player)
+	var weapon: WeaponMount = player.get_node("WeaponMount") as WeaponMount
+	weapon.ammo = 0
+	var lowest_vy: float = 0.0
+	for i: int in 60:
+		await get_tree().physics_frame
+		lowest_vy = minf(lowest_vy, player.velocity.y)
+		if player.health.current < 3:
+			break
+	await get_tree().physics_frame
+	lowest_vy = minf(lowest_vy, player.velocity.y)
+	check_eq(player.health.current, 2, "landing on spikes costs one health")
+	check(is_instance_valid(enemy) and not enemy.is_queued_for_deletion(), "the spiked enemy survives")
+	check(lowest_vy < -100.0, "player bounced up off the spikes")
+	check_eq(weapon.ammo, 0, "no refill from spikes")

@@ -69,3 +69,12 @@ func test_camera_is_centred_on_the_well() -> void:
 	check_eq(camera.limit_left, -208)
 	check_eq(camera.limit_right, 432)
 	check_eq(camera.limit_bottom, 2240)
+
+
+func test_level_has_spiked_enemies() -> void:
+	var level: Node = _spawn()
+	var spiked: int = 0
+	for node: Node in level.find_children("*", "Node2D", true, false):
+		if node is PatrolEnemy and node.has_node("SpikeTop"):
+			spiked += 1
+	check(spiked >= 3, "expected at least 3 spiked enemies, got %d" % spiked)
