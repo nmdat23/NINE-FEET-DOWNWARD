@@ -73,6 +73,9 @@ func _ready() -> void:
 				for failure: String in case.failures:
 					print("FAIL %s: %s" % [case.test_name, failure])
 			case.queue_free()
+			# Let the freed case leave the tree (its _exit_tree may release input
+			# actions) before the next case spawns, so no held button leaks over.
+			await get_tree().process_frame
 	print("%d/%d passed" % [total - failed, total])
 	OS.remove_logger(_errors)
 	get_tree().quit(1 if failed > 0 else 0)

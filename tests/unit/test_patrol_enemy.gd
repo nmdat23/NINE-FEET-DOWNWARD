@@ -39,7 +39,7 @@ func test_patrol_stays_in_range_and_turns() -> void:
 func test_contact_damages_player_once() -> void:
 	_spawn_enemy()
 	# The player stands on ground, touching the lower part of the enemy (its
-	# Hitbox) but not the top (where Task 5 adds the StompBox).
+	# Hitbox) but not the top (where the StompBox sits).
 	var ground: StaticBody2D = StaticBody2D.new()
 	var shape: CollisionShape2D = CollisionShape2D.new()
 	var rect: RectangleShape2D = RectangleShape2D.new()
@@ -72,4 +72,5 @@ func test_stomp_from_above_kills_and_bounces() -> void:
 	lowest_vy = minf(lowest_vy, player.velocity.y)
 	check(not is_instance_valid(enemy), "stomped enemy is removed")
 	check_eq(player.health.current, 3, "a slow stomp does not hurt")
-	check(lowest_vy < -100.0, "player bounced up")
+	# The button is not held, so the bounce (330) is cut to about half (D-14).
+	check(lowest_vy < -100.0, "player bounced up, lowest vy = %f" % lowest_vy)

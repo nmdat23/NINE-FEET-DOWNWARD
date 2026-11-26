@@ -1,0 +1,116 @@
+# Thông số Mechanics Prototype
+
+Cập nhật: 26-11-2026. Đây là nơi duy nhất ghi giá trị thông số của prototype. Đổi giá trị nào thì sửa bảng tương ứng và ghi vào nhật ký ở mục 4.
+
+**Cách đổi:** chọn file `.tres` trong FileSystem, sửa trong Inspector, lưu rồi chạy lại game. Debug overlay hiện vận tốc, đạn, máu, tốc độ tiếp đất gần nhất, `jump_cut` và lực nảy đang dùng.
+
+---
+
+## 1. Thông số
+
+### 1.1. `PlayerTuning` (`resources/player/player_tuning.tres`)
+
+| Thông số | Giá trị | Ý nghĩa |
+| :-- | :-- | :-- |
+| `run_speed` | 150 | Tốc độ chạy tối đa (px/s) |
+| `ground_accel` / `ground_decel` | 1200 / 1600 | Tăng tốc / giảm tốc trên đất (px/s²) |
+| `air_accel` | 900 | Air control (px/s²) |
+| `gravity` | 980 | px/s² |
+| `jump_velocity` | 330 | Vận tốc nhảy (px/s) |
+| `max_fall_speed` | 480 | Tốc độ rơi tối đa (px/s, D-01). Không đặt quá khoảng 900 vì dễ xuyên qua platform mỏng |
+| `jump_cut` | 0,5 | Nhả nút khi đang bay lên (nhảy hoặc nảy) thì vận tốc nhân hệ số này một lần |
+| `dry_brake` | 240 | Hết đạn: mỗi lần hãm trừ vào tốc độ rơi (px/s, D-16) |
+| `dry_brake_max_rise` | 60 | Hãm không đẩy lên nhanh hơn mức này (px/s) |
+| `dry_brake_cooldown` | 0,35 | Giây giữa hai lần hãm khi giữ nút; lần bấm đầu sau viên đạn cuối hãm ngay |
+
+### 1.2. `WeaponData` (`resources/weapons/basic_blaster.tres`)
+
+| Thông số | Giá trị | Ý nghĩa |
+| :-- | :-- | :-- |
+| `damage` | 1 | Sát thương mỗi viên |
+| `fire_rate` | 8 | Phát mỗi giây |
+| `projectile_speed` | 600 | Tốc độ đạn cơ bản (px/s), cộng thêm tốc độ rơi lúc bắn |
+| `recoil` | 1000 | Lực hãm mỗi phát (px/s, D-03, Q-06), đủ lớn để cắt hết tốc độ rơi |
+| `max_recoil_rise` | 40 | Trần vận tốc đi lên khi bắn (px/s, Q-06) |
+| `max_ammo` | 8 | Số đạn (D-04, Q-06) |
+
+### 1.3. `StompRules` (`resources/enemies/stomp_rules.tres`)
+
+| Thông số | Giá trị | Ý nghĩa |
+| :-- | :-- | :-- |
+| `bounce_force` | 330 | Vận tốc nảy lên (px/s), bằng `jump_velocity` (D-06) |
+
+### 1.4. Thông số khác
+
+| Ở đâu | Thông số | Giá trị |
+| :-- | :-- | :-- |
+| `Health` trong `player.tscn` | `max_health`, `invulnerable_time` | 3, 1,0 s |
+| `PatrolEnemy` | `speed`, `patrol_distance` | 40 px/s, chỉnh theo từng quái |
+| `Health` trong `patrol_enemy.tscn` | `max_health` | 1 |
+| `Hitbox` của quái | `damage` | 1 |
+| `DescentCamera` | `look_down_offset`, `look_ahead_time` | 40 px, 0,25 s |
+| `DescentCamera` (instance trong `prototype_level`) | `fixed_x` | 112 |
+| `DescentCamera` (instance trong `prototype_level`) | `limit_left` / `limit_right` | −208 / 432 |
+| Điều khiển | Nhảy và bắn | Space hoặc Shift (action `jump`), joypad A |
+| Project Settings | Resolution, tile | 640×360, 16×16 |
+
+### 1.5. `SpikeTop` (trong `spiked_enemy.tscn`)
+
+| Thông số | Giá trị | Ý nghĩa |
+| :-- | :-- | :-- |
+| `damage` | 1 | Máu mất khi đáp lên gai từ trên xuống (D-17) |
+| `bounce_force` | 165 | Vận tốc hất lên (px/s). Nhả nút không cắt cú nảy này, không nạp lại đạn, quái không chết |
+
+---
+
+## 2. Con số suy ra từ giá trị hiện tại
+
+Đổi thông số ở mục 1 thì các con số này đổi theo. Các độ cao dưới đây được tính theo đúng thứ tự trong code, từng tick 60 Hz (trọng lực, rồi cắt nhảy, rồi di chuyển). Vì vậy chúng lệch vài px so với công thức liên tục h = v²/(2·g), với g = `gravity`.
+
+### 2.1. Di chuyển, rơi và camera
+
+| Con số | Giá trị |
+| :-- | :-- |
+| Độ cao nhảy khi giữ nút | khoảng 58 px (khoảng 3,5 tile); công thức cho 55,6 px |
+| Nhảy cụt khi nhả nút ngay | khoảng 19 px. Tick đầu bay lên 5,5 px ở −330, tick sau cắt còn (−330 + 16,3) × 0,5 ≈ −157 |
+| Nảy sau khi dẫm, giữ nút | khoảng 53 px (thấp hơn nhảy một chút vì bắt đầu giữa không trung, mất ngay một tick trọng lực) |
+| Nảy sau khi dẫm, nhả nút | khoảng 14 px |
+| Quãng rơi tự do để đạt `max_fall_speed` | khoảng 118 px |
+| Một phát bắn khi đang rơi ở tốc độ tối đa | 480 → −40 px/s (hãm hết, nhấc nhẹ lên) |
+| Hãm khi hết đạn ở tốc độ rơi tối đa | 480 → khoảng 256 (đã cộng trọng lực của tick đó; công thức thuần 480 − 240 = 240), khoảng 0,23 s sau mới về lại 480, hãm được khoảng 26 px mỗi lần |
+| Hãm khi hết đạn gần đứng yên | nhấc lên 60 px/s |
+| Tầm nhìn phía dưới chân khi rơi ở tốc độ tối đa | khoảng 272 px, player nằm cao hơn tâm màn hình khoảng 100 px |
+
+---
+
+## 3. Kích thước dựng màn
+
+| Con số | Giá trị |
+| :-- | :-- |
+| Bề rộng giếng | 224 (x 0..224) |
+| Tường | x 0..16 và x 208..224 |
+| Lòng giếng | x 16..208 (192 px, 12 tile) |
+| Một đoạn màn (section) | rộng 224, cao 720 |
+| Platform vào | `x 16..96`, mặt trên tại `y = 16` |
+| Sàn ra (trừ đoạn cuối) | `x 64..208`, mặt trên tại `y = 656`, lỗ ra ở `x 16..64` |
+| Rơi từ đoạn này sang đoạn sau | 80 px, luôn an toàn |
+| Quái trong màn | 9 quái, 3 trong số đó là quái gai (`spiked_enemy.tscn`) |
+| Dải tối mỗi bên | 208 px (màn hình x 0..208 và 432..640) |
+| Tâm khối `Block` | (mép trái + rộng/2, mặt trên + 8) |
+| Tâm quái | cao hơn mặt platform 8 px |
+
+---
+
+## 4. Nhật ký tuning
+
+| Ngày | Thông số | Cũ → mới | Lý do / cảm nhận |
+| :-- | :-- | :-- | :-- |
+| 25-11-2026 | `recoil` | 160 → 1000 | Cảm giác điều khiển kiểu Downwell: recoil cắt rơi, một nút, không phạt tiếp đất |
+| 25-11-2026 | `max_recoil_rise` | 60 → 40 | Cảm giác điều khiển kiểu Downwell: recoil cắt rơi, một nút, không phạt tiếp đất |
+| 25-11-2026 | `bounce_force` | 165 → 330 | Cảm giác điều khiển kiểu Downwell: recoil cắt rơi, một nút, không phạt tiếp đất |
+| 25-11-2026 | `jump_cut` | mới, 0,5 | Cảm giác điều khiển kiểu Downwell: recoil cắt rơi, một nút, không phạt tiếp đất |
+| 25-11-2026 | — | không đổi giá trị nào (chơi thử) | Nhảy −330, cắt sớm ≈ −157, bắn khi rơi −40, rơi mọi độ cao đều an toàn và nạp lại đạn |
+| 25-11-2026 | `dry_brake`, `dry_brake_max_rise`, `dry_brake_cooldown` | mới, 120, 20, 0,5 | Hết đạn thì nút cho một cú hãm nhỏ thay vì bắn, tối đa mỗi 0,5 s (D-16) |
+| 25-11-2026 | `dry_brake`, `dry_brake_max_rise` | 120 → 240, 20 → 60 | Chơi thử: 120 chỉ hãm được khoảng 6 px, không thấy. Bỏ việc phát bắn thật khởi động cooldown, để lần bấm đầu sau khi hết đạn hãm ngay |
+| 25-11-2026 | `dry_brake_cooldown` | 0,5 → 0,2 | Chơi thử: giữ nút thì hãm dày hơn, khoảng 5 lần mỗi giây |
+| 26-11-2026 | `dry_brake_cooldown` | 0,2 → 0,35 | Chơi thử: 0,2 hãm dày quá |

@@ -33,7 +33,7 @@ Status conventions follow the GDD:
 
 | Setting | Value |
 |---|---|
-| Base resolution | 640 × 360 — prototype value, final decision in 11.1 |
+| Base resolution | 640 × 360 — prototype value, final decision in 11.1; playfield: 224 px well centred (GDD D-15) |
 | Default window | 1280 × 720 |
 | Stretch | `viewport` mode, `integer` scale |
 | Texture filter | Nearest |
@@ -47,8 +47,7 @@ Code must only use these action names — never raw key codes or `ui_*` actions 
 |---|---|---|
 | `move_left` | A, ← | D-pad left, left stick |
 | `move_right` | D, → | D-pad right, left stick |
-| `jump` | Space | A |
-| `fire` | J, left mouse button — **TBD (GDD 8.3)** | X |
+| `jump` | Space, Shift (both bound by physical key). Jumps on the floor, fires while held in the air (GDD D-14) | A |
 | `pause` | Esc | Start |
 | `restart` | R (prototype only) | — |
 
@@ -125,9 +124,10 @@ Game (game.tscn)
 | `Hitbox` | Area2D | **Deals** damage (bullets, spikes, enemy bodies). |
 | `Hurtbox` | Area2D | **Receives** damage and forwards it to `HealthComponent`. |
 | `StompBox` | Area2D on top of an enemy | Detects the player landing on it from above. |
+| `SpikeTop` | Area2D on top of an enemy | Detects the player landing on it from above, then costs 1 health and knocks the cat up (`damage`, `bounce_force`). Used by the spiked enemy (D-17). |
 | `GemDropper` | Node | Spawns gems when its `HealthComponent` emits `died`. |
 
-These live in `scripts/components/`. Each one is a small script with `class_name` so it can be added as a node in any scene.
+`PatrolEnemy` takes `StompBox` or `SpikeTop` as optional children. These live in `scripts/components/`. Each one is a small script with `class_name` so it can be added as a node in any scene.
 
 ### 5.2 Building the GDD enemies from components
 
@@ -162,15 +162,12 @@ Movement behaviour (tracking, horizontal patrol, wall crawling) is a separate sc
 ### 6.1 State machine
 
 ```
-Idle ⇄ Run → Jump → Fall → Land ─┬→ Idle
-                                  ├→ Hurt   (high-speed landing)
-                                  └→ Dead   (critical landing)
+Idle ⇄ Run → Jump → Fall → Land → Idle
 Any state → Hurt → Dead
 Jetpack                            ← escape sequence only (GDD 4.4)
 ```
 
-* **Landing evaluation (GDD 3.7, MEC-06):** store `velocity.y` **before** `move_and_slide()`. That call resets it to 0 on landing. When `is_on_floor()` changes from false to true, compare the stored speed with the safe and critical thresholds.
-  Implemented: `LandingCheck.evaluate_impact()` returns `SAFE / HURT / LETHAL` from `LandingRules` (modes `DAMAGE`, `DEATH`, `TIERED`); `Player.resolve_impact()` applies it and is shared with stomps. Impacts at most one physics frame apart are judged once. See `docs/prototype_status.md`.
+* **Landing:** store `velocity.y` **before** `move_and_slide()` (it resets to 0 on landing) and emit `landed(speed)`. Landing is always safe and refills ammo (GDD D-13). `Player.stomp_speed()` uses the stored touchdown speed when a stomp happens in the landing frame.
 * **Maximum fall speed:** clamp `velocity.y` to a terminal velocity. Besides game feel, this prevents tunnelling: at 60 physics ticks per second, a 16 px tall body moving faster than ~960 px/s can pass through thin platforms.
 * **Escape sequence (GDD 4.4)** inverts the rules (thrust up, camera scrolls up). It is a separate `Jetpack` state, not `if is_escaping` checks scattered through the code.
 
@@ -178,7 +175,7 @@ Jetpack                            ← escape sequence only (GDD 4.4)
 
 A `WeaponMount` child node fires downward using a `WeaponData` resource (see 8). Weapon modules (GDD 3.9) swap or modify that resource.
 
-Implemented in `scripts/weapons/weapon_mount.gd`. The player calls `try_fire(shooter_vy)` and `refill()`; the mount reports recoil through its `fired(recoil, max_rise)` signal. See `docs/prototype_status.md`.
+Implemented in `scripts/weapons/weapon_mount.gd`. The player calls `try_fire(shooter_vy)` and `refill()`; the mount reports recoil through its `fired(recoil, max_rise)` signal. Values: `docs/prototype_parameters.md`.
 
 ---
 
@@ -209,8 +206,8 @@ class_name WeaponData extends Resource
 @export var fire_rate: float = 8.0         # shots per second
 @export var projectile_speed: float = 600.0
 @export var projectile_scene: PackedScene
-@export var recoil: float = 160.0          # upward push per shot (D-03)
-@export var max_recoil_rise: float = 60.0  # recoil never rises faster than this
+@export var recoil: float = 1000.0         # upward push per shot (D-03)
+@export var max_recoil_rise: float = 40.0  # recoil never rises faster than this
 @export var max_ammo: int = 8              # refilled on landing or stomp (D-04)
 ```
 
@@ -227,7 +224,7 @@ class_name WeaponData extends Resource
 ```
 MainMenu ─Start─► RunState.reset() ─► Game
 Game:  gem collected ─► Events.gem_collected ─► RunState gems += n ─► HUD updates
-Death: Events.run_ended("health" | "critical_landing")
+Death: Events.run_ended("health")
        ─► SaveData gem tally += RunState gems ─► SaveData.save_data()
        ─► RunResults screen (shows cause of death, GDD 8.2)
 ```
@@ -263,15 +260,17 @@ Death: Events.run_ended("health" | "critical_landing")
 
 Suggested: **640 × 360 with a narrow playfield (well) in the centre** and the HUD on the sides. **Must be decided before art production starts.**
 
-Prototype decision (21-11-2026): the mechanics prototype uses **640 × 360** with a full-width test room. The final value and the playfield layout (Q-04) are decided with the artist after the first mechanics are playable.
+Prototype decision (25-11-2026): 640 × 360 with a 224 px well centred on screen (world x 0..224, camera x 112, limits −208..432) and `WellFrame` covering the side strips with health and ammo.
 
 ### 11.2 Tile and sprite size — TBD
 
 Suggested: 16 × 16 tiles. The cat sprite is around 16 × 16 or 16 × 24. Record the final value in the README for artists.
 
-### 11.3 Fire input — TBD (GDD 8.3)
+### 11.3 Fire input: one button (GDD D-14)
 
-Currently J / left mouse button / gamepad X as a placeholder.
+The `jump` action does both jobs. On the floor a press jumps. A press made in the air sets `_fire_armed`, so holding the button fires continuously; the press that started a jump never fires until it is released and pressed again. `_jump_cuttable` is set by a jump or stomp bounce, and letting go while still rising multiplies `velocity.y` by `PlayerTuning.jump_cut` once (variable jump height).
+
+With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_brake()` instead of firing (GDD D-16). It applies a small recoil through `apply_recoil` and emits `dry_braked`, at most once per `PlayerTuning.dry_brake_cooldown`; landing resets `_dry_brake_cooldown_left`, so the first press after the last bullet brakes at once.
 
 ---
 
@@ -279,7 +278,7 @@ Currently J / left mouse button / gamepad X as a placeholder.
 
 | Milestone | Architecture work |
 |---|---|
-| **Mechanics prototype** | Player state machine, landing evaluation, `HealthComponent`, `Hitbox` / `Hurtbox`, downward shooting with one `WeaponData` |
+| **Mechanics prototype** | Player state machine, one-button jump/fire, variable jump, `HealthComponent`, `Hitbox` / `Hurtbox`, downward shooting with one `WeaponData` |
 | **First playable** | `game.tscn`, one enemy, gems and a breakable, HUD, game over and restart, `DescentCamera` |
 | **Vertical slice** | Chunk system, `BiomeData`, shop and `UpgradeData`, `Main` with menus, real save file, `MusicPlayer` |
 | **Content production** | More chunks, enemies and biomes — mostly new scenes and `.tres` files, little new code |

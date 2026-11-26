@@ -8,10 +8,10 @@ Follow this setup guide to get your local environment properly configured for co
 
 | Document | What it covers |
 |---|---|
-| [Game Design Document](docs/Nine_Feet_Downward_GDD_v1.0.md) | **What** the game is: rules, enemies, biomes, UI, scope |
+| [Game Design Document](docs/Nine_Feet_Downward_GDD_v1.0.md) | **What** the game is: rules, enemies, biomes, UI, scope. v1.1 includes the decision log (D-xx, 15.4) and open questions (Q-xx, 15.1) |
 | [Technical Design Document](docs/technical_design.md) | **How** it is built: settings, architecture, components, roadmap, open technical decisions |
-| [Design Decisions v1.1](docs/Design_Decisions_v1.1.md) | Decisions made after GDD v1.0 (D-xx), open questions (Q-xx), prototype scope |
-| [Prototype Status](docs/prototype_status.md) | What the mechanics prototype has now (rules, level, toggles), its API and conventions, playtest plan, tuning log |
+| [Production Plan](docs/production_plan.md) | **Who does what, when**: roles, phases after the prototype, First Playable task list (FP-xx), file ownership |
+| [Prototype Parameters](docs/prototype_parameters.md) | Every tuning value of the mechanics prototype, derived numbers (jump height, safe drop heights), level dimensions, tuning log |
 
 Read the GDD first, then the TDD before writing code.
 
@@ -92,7 +92,7 @@ To make Godot open files directly in VS Code when you double-click a script:
    * The top-right corner of the editor must show **Compatibility**.
 2. Open the project folder in **VS Code**. The status bar should show that Godot Tools is connected.
    * Code completion and error checking in VS Code **only work while the Godot editor is open** — VS Code asks Godot about your code through port `6005`.
-3. Press **F5** in VS Code (or in Godot). The grey-box prototype level opens: use **A/D** or the **arrow keys** to move, **Space** to jump, **J** to shoot downward while airborne and **R** to restart. Land too fast and you get hurt or die; shoot to brake, stomp enemies to refill ammo.
+3. Press **F5** in VS Code (or in Godot). The grey-box prototype level opens: use **A/D** or the **arrow keys** to move, **Space** or **Shift** to jump on the ground (in the air, press and hold to shoot downward; with no ammo it gives a small brake) and **R** to restart. Landing is always safe; stomp enemies to bounce and refill ammo.
 
 ---
 
@@ -118,8 +118,7 @@ Always use these action names in code (`Input.is_action_pressed("jump")`), never
 |---|---|---|
 | `move_left` | A, ← | D-pad left, left stick |
 | `move_right` | D, → | D-pad right, left stick |
-| `jump` | Space | A |
-| `fire` | J, left mouse button *(temporary — GDD 8.3 not final)* | X |
+| `jump` | Space, Shift (physical key) | A |
 | `pause` | Esc | Start |
 | `restart` | R *(prototype only)* | — |
 

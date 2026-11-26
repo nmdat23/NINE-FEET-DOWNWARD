@@ -1,22 +1,29 @@
 class_name Player
 extends CharacterBody2D
-## The cat in its mech suit. Public API: see docs/prototype_status.md.
+## The cat in its mech suit. Public API: the signals and public methods below.
+##
+## One button (action `jump`, D-14): on the floor it jumps, in the air it
+## fires while held, but only after a press that started in the air.
+## Touching down is always safe (D-13): it only refills ammo.
+## With no ammo, the held button brakes a little instead, at most once per dry_brake_cooldown (D-16).
 ##
 ## Only this script writes `velocity`. Other nodes change it through the
 ## public methods below (apply_recoil, bounce, take_damage, die).
 
 signal landed(impact_speed: float)
 signal shot_fired
+## Emitted when an in-air press with no ammo brakes instead of firing (D-16).
+signal dry_braked
 signal ammo_changed(current: int, maximum: int)
 signal died(cause: StringName)
 
 const DEAD_COLOR: Color = Color(0.45, 0.45, 0.45, 1.0)
 ## Blinks per second while invulnerable after a hit (readable damage reaction, GDD 3.6).
 const HURT_BLINK_HZ: float = 10.0
-## Impacts at most this many physics frames apart count as one: a stomp and a
-## floor landing in the same moment are judged once (docs/prototype_status.md 4.7).
+## A stomp up to this many physics frames after a floor landing still counts
+## as coming down: move_and_slide() has already zeroed velocity.y by then.
 ## One frame of slack because Area2D overlaps update one frame late.
-const IMPACT_MERGE_FRAMES: int = 1
+const LANDING_MERGE_FRAMES: int = 1
 
 @export var tuning: PlayerTuning
 
@@ -25,15 +32,17 @@ var is_dead: bool = false
 var last_fall_speed: float = 0.0
 var _last_landing_speed: float = 0.0
 var _last_landing_frame: int = -100
-var _impact_frame: int = -100
-var _impact_result: LandingCheck.Result = LandingCheck.Result.SAFE
+## True while the held button may fire: set by a press made in the air (D-14).
+var _fire_armed: bool = false
+## True while letting go of the button still cuts the current jump or bounce (D-14).
+var _jump_cuttable: bool = false
+## Seconds until the next dry brake is allowed (D-16).
+var _dry_brake_cooldown_left: float = 0.0
 
 ## Read only from outside. Deal damage through take_damage().
 @onready var health: HealthComponent = $Health
 @onready var _placeholder: Polygon2D = $Placeholder
 @onready var _weapon: WeaponMount = $WeaponMount
-@onready var _landing: LandingCheck = $LandingCheck
-@onready var _danger: DangerIndicator = $DangerIndicator
 
 
 func _ready() -> void:
@@ -50,6 +59,7 @@ func _process(_delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if is_dead:
 		return
+	_dry_brake_cooldown_left = maxf(_dry_brake_cooldown_left - delta, 0.0)
 
 	var was_on_floor: bool = is_on_floor()
 	_apply_horizontal(delta, was_on_floor)
@@ -57,16 +67,7 @@ func _physics_process(delta: float) -> void:
 	if not was_on_floor:
 		velocity.y += tuning.gravity * delta
 
-	if was_on_floor and Input.is_action_just_pressed("jump"):
-		velocity.y = -tuning.jump_velocity
-
-	var fire_input: bool = (
-		Input.is_action_pressed("fire") if tuning.hold_to_fire
-		else Input.is_action_just_pressed("fire")
-	)
-	if fire_input and (not was_on_floor or tuning.can_fire_on_ground):
-		# On success the weapon emits `fired`, which applies recoil right away.
-		_weapon.try_fire(velocity.y)
+	_apply_action_button(was_on_floor)
 
 	velocity.y = minf(velocity.y, tuning.max_fall_speed)
 
@@ -77,57 +78,52 @@ func _physics_process(delta: float) -> void:
 	if not was_on_floor and is_on_floor():
 		_last_landing_speed = last_fall_speed
 		_last_landing_frame = Engine.get_physics_frames()
+		_fire_armed = false
+		_jump_cuttable = false
+		_dry_brake_cooldown_left = 0.0
 		landed.emit(last_fall_speed)
-		resolve_impact(last_fall_speed)
-		if not is_dead:
-			_weapon.refill()
-
-	_update_danger_indicator()
+		_weapon.refill()
 
 
 ## Pushes the player up by `force` px/s without ever rising faster than `max_rise`.
 func apply_recoil(force: float, max_rise: float) -> void:
 	velocity.y = recoil_velocity(velocity.y, force, max_rise)
+	_jump_cuttable = false
 
 
-## Sets an upward speed, e.g. after stomping an enemy. Not limited by the recoil cap.
+## Sets an upward speed after stomping an enemy. Not limited by the recoil cap.
+## Works like a jump (D-06): letting go cuts it, and firing needs a new press.
 func bounce(force: float) -> void:
 	if is_dead:
 		return
 	velocity.y = -force
+	_jump_cuttable = true
+	_fire_armed = false
+
+
+## Knocks the player up after landing on spikes (D-17). Unlike bounce(),
+## letting go never cuts it. Firing still needs a new press.
+func hurt_bounce(force: float) -> void:
+	if is_dead:
+		return
+	velocity.y = -force
+	_jump_cuttable = false
+	_fire_armed = false
 
 
 func refill_ammo() -> void:
 	_weapon.refill()
 
 
-## Judges a touchdown (floor landing or stomp, D-06) and applies the result:
-## HURT costs health, LETHAL ends the run. Impacts within IMPACT_MERGE_FRAMES
-## of the first one only apply the part that is worse than what was applied.
-func resolve_impact(speed: float) -> LandingCheck.Result:
-	var result: LandingCheck.Result = _landing.evaluate_impact(speed)
-	var frame: int = Engine.get_physics_frames()
-	var applied: LandingCheck.Result = LandingCheck.Result.SAFE
-	if frame - _impact_frame <= IMPACT_MERGE_FRAMES:
-		applied = _impact_result
-	if result <= applied:
-		return applied
-	_impact_frame = frame
-	_impact_result = result
-	if is_dead:
-		return result
-	if result == LandingCheck.Result.LETHAL:
-		die(&"critical_landing")
-	elif applied == LandingCheck.Result.SAFE:
-		health.take_damage(_landing.rules.hurt_damage)
-	return result
-
-
-## Downward speed to judge a stomp with. A floor landing in this frame or the
-## previous one has already zeroed velocity.y, so its touchdown speed is used
-## instead (stomp and landing in the same moment, docs/prototype_status.md 4.7).
+## Downward speed to judge a stomp with. A rising player is never stomping,
+## so this is negative while going up (e.g. right after a bounce). A floor
+## landing in this frame or the previous one has already zeroed velocity.y,
+## so its touchdown speed is used instead (stomp and landing in the same moment).
 func stomp_speed() -> float:
-	if Engine.get_physics_frames() - _last_landing_frame <= IMPACT_MERGE_FRAMES:
+	# Already rising (jumped or bounced since touching down): never a stomp.
+	if velocity.y < 0.0 or last_fall_speed < 0.0:
+		return minf(velocity.y, last_fall_speed)
+	if Engine.get_physics_frames() - _last_landing_frame <= LANDING_MERGE_FRAMES:
 		return maxf(_last_landing_speed, last_fall_speed)
 	return last_fall_speed
 
@@ -147,7 +143,6 @@ func die(cause: StringName) -> void:
 	velocity = Vector2.ZERO
 	_placeholder.color = DEAD_COLOR
 	_placeholder.visible = true
-	_danger.set_level(LandingCheck.Result.SAFE)
 	died.emit(cause)
 	Events.run_ended.emit(cause)
 
@@ -156,6 +151,44 @@ func die(cause: StringName) -> void:
 ## Never rises faster than max_rise, and never cancels an existing faster rise (e.g. a jump).
 static func recoil_velocity(vy: float, recoil: float, max_rise: float) -> float:
 	return maxf(vy - recoil, minf(vy, -max_rise))
+
+
+## The one button (D-14). Jumps on the floor. In the air: cuts a rising
+## jump or bounce when let go, and fires while held after an in-air press.
+func _apply_action_button(on_floor: bool) -> void:
+	var pressed: bool = Input.is_action_just_pressed("jump")
+	var held: bool = Input.is_action_pressed("jump")
+	if on_floor:
+		_fire_armed = false
+		if pressed:
+			velocity.y = -tuning.jump_velocity
+			_jump_cuttable = true
+		return
+	if pressed:
+		_fire_armed = true
+	elif not held:
+		_fire_armed = false
+	if _jump_cuttable:
+		if velocity.y >= 0.0:
+			_jump_cuttable = false
+		elif not held:
+			velocity.y *= tuning.jump_cut
+			_jump_cuttable = false
+	if _fire_armed and (held or pressed):
+		if _weapon.is_empty():
+			_try_dry_brake()
+		else:
+			# On success the weapon emits `fired`, which applies recoil right away.
+			_weapon.try_fire(velocity.y)
+
+
+## Out of ammo (D-16): a small recoil-like push, at most once per cooldown.
+func _try_dry_brake() -> void:
+	if _dry_brake_cooldown_left > 0.0:
+		return
+	_dry_brake_cooldown_left = tuning.dry_brake_cooldown
+	apply_recoil(tuning.dry_brake, tuning.dry_brake_max_rise)
+	dry_braked.emit()
 
 
 func _apply_horizontal(delta: float, on_floor: bool) -> void:
@@ -175,15 +208,12 @@ func _update_hurt_blink() -> void:
 	_placeholder.visible = phase < 0.5
 
 
-func _update_danger_indicator() -> void:
-	if is_dead or is_on_floor():
-		_danger.set_level(LandingCheck.Result.SAFE)
-	else:
-		_danger.set_level(_landing.evaluate_impact(velocity.y))
-
-
 func _on_weapon_fired(recoil: float, max_rise: float) -> void:
 	apply_recoil(recoil, max_rise)
+	# The press that fires the last bullet never also dry-brakes (D-16):
+	# braking needs a new press once the gun is empty.
+	if _weapon.is_empty():
+		_fire_armed = false
 	shot_fired.emit()
 
 

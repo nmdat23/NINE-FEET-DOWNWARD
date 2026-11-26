@@ -1,4 +1,5 @@
 extends TestCase
+## D-06: a stomp never hurts, refills ammo and bounces like a jump.
 
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
 
@@ -7,15 +8,14 @@ var weapon: WeaponMount
 var stomp_box: StompBox
 
 
-func _setup(fall_speed: float, bounce_enabled: bool) -> void:
+func _setup(fall_speed: float) -> void:
 	player = PLAYER_SCENE.instantiate() as Player
 	add_child(player)
 	player.health.invulnerable_time = 0.0
 	weapon = player.get_node("WeaponMount") as WeaponMount
 	weapon.ammo = 0
 	var rules: StompRules = StompRules.new()
-	rules.bounce_enabled = bounce_enabled
-	rules.bounce_force = 165.0
+	rules.bounce_force = 330.0
 	stomp_box = StompBox.new()
 	stomp_box.rules = rules
 	add_child(stomp_box)
@@ -23,42 +23,35 @@ func _setup(fall_speed: float, bounce_enabled: bool) -> void:
 	player.velocity.y = fall_speed
 
 
-func test_slow_stomp_refills_and_bounces() -> void:
-	_setup(300.0, true)
+func test_stomp_refills_and_bounces() -> void:
+	_setup(300.0)
 	stomp_box.apply_stomp(player)
 	check_eq(weapon.ammo, 8, "ammo refilled")
-	check_eq(player.velocity.y, -165.0, "bounced")
-	check_eq(player.health.current, 3, "no damage below safe speed")
+	check_eq(player.velocity.y, -330.0, "bounced")
+	check_eq(player.health.current, 3, "no damage")
 
 
-func test_no_bounce_when_toggle_off() -> void:
-	_setup(300.0, false)
+func test_stomp_at_max_fall_speed_is_safe() -> void:
+	_setup(480.0)
 	stomp_box.apply_stomp(player)
-	check_eq(weapon.ammo, 8, "ammo still refilled")
-	check_eq(player.velocity.y, 300.0, "velocity untouched")
+	check(not player.is_dead, "a fast stomp does not kill")
+	check_eq(player.health.current, 3, "a fast stomp costs no health")
+	check_eq(player.velocity.y, -330.0, "still bounces")
+	check_eq(weapon.ammo, 8, "still refills")
 
 
-func test_fast_stomp_hurts_but_still_bounces() -> void:
-	_setup(430.0, true)
+func test_dead_player_is_not_bounced() -> void:
+	_setup(300.0)
+	player.die(&"test")
 	stomp_box.apply_stomp(player)
-	check_eq(player.health.current, 2)
-	check_eq(player.velocity.y, -165.0)
-
-
-func test_lethal_stomp_kills_without_bounce() -> void:
-	_setup(480.0, true)
-	stomp_box.apply_stomp(player)
-	check(player.is_dead, "stomp at terminal speed is a critical landing")
 	check_eq(player.velocity.y, 0.0, "dead player does not bounce")
 	check_eq(weapon.ammo, 0, "dead player does not refill")
 
 
-func test_stomp_right_after_landing_is_not_counted_twice() -> void:
-	_setup(430.0, true)
-	player.resolve_impact(430.0)
-	stomp_box.apply_stomp(player)
-	check_eq(player.health.current, 2, "landing and stomp judged once")
-	check_eq(player.velocity.y, -165.0, "stomp still bounces")
+func test_default_bounce_equals_jump() -> void:
+	_setup(0.0)
+	var rules: StompRules = load("res://resources/enemies/stomp_rules.tres") as StompRules
+	check_eq(rules.bounce_force, player.tuning.jump_velocity)
 
 
 func test_stomp_speed_remembers_touchdown() -> void:

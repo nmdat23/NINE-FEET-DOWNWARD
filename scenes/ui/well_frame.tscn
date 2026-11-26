@@ -1,0 +1,34 @@
+[gd_scene format=3 uid="uid://bnc2fto2tc065"]
+
+[ext_resource type="Script" uid="uid://cyljg4hfjl7y4" path="res://scripts/ui/well_frame.gd" id="1_knemt"]
+
+[node name="WellFrame" type="CanvasLayer" unique_id=335540456]
+layer = 5
+script = ExtResource("1_knemt")
+
+[node name="Left" type="ColorRect" parent="." unique_id=1600825514]
+offset_right = 208.0
+offset_bottom = 360.0
+color = Color(0.0627451, 0.0627451, 0.078431375, 1)
+
+[node name="HealthLabel" type="Label" parent="Left" unique_id=932262654]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 200.0
+offset_bottom = 32.0
+text = "HP -"
+
+[node name="Right" type="ColorRect" parent="." unique_id=1026398131]
+offset_left = 432.0
+offset_right = 640.0
+offset_bottom = 360.0
+color = Color(0.0627451, 0.0627451, 0.078431375, 1)
+
+[node name="AmmoLabel" type="Label" parent="Right" unique_id=994815686]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 200.0
+offset_bottom = 32.0
+text = "AMMO -"

@@ -2,7 +2,7 @@ class_name PlayerTuning
 extends Resource
 ## Movement tuning for the player.
 ##
-## Values are prototype placeholders (Design Decisions v1.1, section 4).
+## Values are prototype placeholders (GDD 12.6).
 ## Units: px/s for speeds, px/s² for accelerations. Positive y is down.
 
 @export_group("Run")
@@ -16,9 +16,16 @@ extends Resource
 @export var jump_velocity: float = 330.0
 ## Terminal falling speed (D-01). Keep well below ~960 px/s to avoid tunnelling (TDD 6.1).
 @export var max_fall_speed: float = 480.0
+## Letting go of the button while rising from a jump or a stomp bounce
+## multiplies the upward speed by this once (D-14). 1 = no cut.
+@export var jump_cut: float = 0.5
 
-@export_group("Weapon")
-@export var can_fire_on_ground: bool = false
-## Q-05: true = hold fire to keep shooting (limited by WeaponData.fire_rate),
-## false = one shot per press.
-@export var hold_to_fire: bool = false
+@export_group("Dry brake")
+## With no ammo, an in-air press (held: repeated) brakes a little instead of firing (D-16).
+## Upward push per brake, px/s, subtracted from the falling speed.
+@export var dry_brake: float = 240.0
+## A brake never pushes the player upward faster than this (px/s).
+@export var dry_brake_max_rise: float = 60.0
+## Seconds between two brakes while the button is held. The first press after
+## the last bullet brakes at once.
+@export var dry_brake_cooldown: float = 0.35

@@ -1,45 +1,52 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cdbnyita3bb7a"]
 
-[ext_resource type="Script" path="res://scripts/levels/block.gd" id="1_block"]
+[ext_resource type="Script" uid="uid://dfnoeckafv72j" path="res://scripts/levels/block.gd" id="1_block"]
+[ext_resource type="PackedScene" uid="uid://bfn27rw6wly82" path="res://scenes/enemies/spiked_enemy.tscn" id="2_ltcr5"]
 
-[node name="SectionDrops" type="Node2D"]
+[node name="SectionDrops" type="Node2D" unique_id=2008331556]
 
-[node name="WallLeft" type="StaticBody2D" parent="."]
+[node name="WallLeft" type="StaticBody2D" parent="." unique_id=1388219974]
 position = Vector2(8, 360)
 script = ExtResource("1_block")
 size = Vector2(16, 720)
 
-[node name="WallRight" type="StaticBody2D" parent="."]
-position = Vector2(632, 360)
+[node name="WallRight" type="StaticBody2D" parent="." unique_id=2015154257]
+position = Vector2(216, 360)
 script = ExtResource("1_block")
 size = Vector2(16, 720)
 
-[node name="Entry" type="StaticBody2D" parent="."]
-position = Vector2(88, 24)
+[node name="Entry" type="StaticBody2D" parent="." unique_id=1626457590]
+position = Vector2(56, 24)
+script = ExtResource("1_block")
+size = Vector2(80, 16)
+
+[node name="Step1" type="StaticBody2D" parent="." unique_id=731256700]
+position = Vector2(160, 104)
+script = ExtResource("1_block")
+
+[node name="Step2" type="StaticBody2D" parent="." unique_id=870065852]
+position = Vector2(64, 200)
+script = ExtResource("1_block")
+
+[node name="Step3" type="StaticBody2D" parent="." unique_id=1822004430]
+position = Vector2(152, 304)
+script = ExtResource("1_block")
+size = Vector2(80, 16)
+
+[node name="Step4" type="StaticBody2D" parent="." unique_id=76164346]
+position = Vector2(48, 424)
+script = ExtResource("1_block")
+
+[node name="Exit" type="StaticBody2D" parent="." unique_id=459121528]
+position = Vector2(136, 664)
 script = ExtResource("1_block")
 size = Vector2(144, 16)
 
-[node name="Step1" type="StaticBody2D" parent="."]
-position = Vector2(224, 72)
+[node name="Step5" type="StaticBody2D" parent="." unique_id=1013350268]
+position = Vector2(168, 536)
 script = ExtResource("1_block")
-size = Vector2(96, 16)
+size = Vector2(80, 16)
 
-[node name="Step2" type="StaticBody2D" parent="."]
-position = Vector2(336, 136)
-script = ExtResource("1_block")
-size = Vector2(96, 16)
-
-[node name="Step3" type="StaticBody2D" parent="."]
-position = Vector2(448, 216)
-script = ExtResource("1_block")
-size = Vector2(96, 16)
-
-[node name="Step4" type="StaticBody2D" parent="."]
-position = Vector2(568, 312)
-script = ExtResource("1_block")
-size = Vector2(112, 16)
-
-[node name="Exit" type="StaticBody2D" parent="."]
-position = Vector2(360, 664)
-script = ExtResource("1_block")
-size = Vector2(528, 16)
+[node name="SpikedStep5" parent="." unique_id=2021127370 instance=ExtResource("2_ltcr5")]
+position = Vector2(168, 520)
+patrol_distance = 24.0

@@ -18,11 +18,9 @@ func try_stomp() -> bool:
 	return false
 
 
-## Judges the stomp like a landing, then refills ammo and bounces if still alive.
+## A stomp never hurts the player, at any speed: it refills ammo and bounces.
 func apply_stomp(player: Player) -> void:
-	player.resolve_impact(player.stomp_speed())
 	if player.is_dead:
 		return
 	player.refill_ammo()
-	if rules.bounce_enabled:
-		player.bounce(rules.bounce_force)
+	player.bounce(rules.bounce_force)

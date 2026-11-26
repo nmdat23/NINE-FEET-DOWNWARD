@@ -1,50 +1,55 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://c4a7kll2c0o0f"]
 
-[ext_resource type="Script" path="res://scripts/levels/test_level.gd" id="1_level"]
-[ext_resource type="PackedScene" path="res://scenes/levels/sections/section_drops.tscn" id="2_drops"]
-[ext_resource type="PackedScene" path="res://scenes/levels/sections/section_enemies.tscn" id="3_enemies"]
-[ext_resource type="PackedScene" path="res://scenes/levels/sections/section_finale.tscn" id="4_finale"]
-[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="5_player"]
+[ext_resource type="Script" uid="uid://cm4tayf77l0jf" path="res://scripts/levels/test_level.gd" id="1_level"]
+[ext_resource type="PackedScene" uid="uid://cdbnyita3bb7a" path="res://scenes/levels/sections/section_drops.tscn" id="2_drops"]
+[ext_resource type="PackedScene" uid="uid://bw5lkqt6u6wpf" path="res://scenes/levels/sections/section_enemies.tscn" id="3_enemies"]
+[ext_resource type="PackedScene" uid="uid://cy0g3b00vet8x" path="res://scenes/levels/sections/section_finale.tscn" id="4_finale"]
+[ext_resource type="PackedScene" uid="uid://cq6pl34c0auo3" path="res://scenes/player/player.tscn" id="5_player"]
 [ext_resource type="PackedScene" path="res://scenes/camera/descent_camera.tscn" id="6_camera"]
-[ext_resource type="PackedScene" path="res://scenes/ui/debug_overlay.tscn" id="7_overlay"]
-[ext_resource type="Resource" path="res://resources/player/landing_rules.tres" id="8_landing_rules"]
+[ext_resource type="PackedScene" uid="uid://ba8oup1bg47bv" path="res://scenes/ui/debug_overlay.tscn" id="7_overlay"]
+[ext_resource type="PackedScene" uid="uid://bnc2fto2tc065" path="res://scenes/ui/well_frame.tscn" id="8_w2f51"]
 [ext_resource type="Resource" path="res://resources/enemies/stomp_rules.tres" id="9_stomp_rules"]
-[ext_resource type="Script" path="res://scripts/levels/block.gd" id="10_block"]
+[ext_resource type="Script" uid="uid://dfnoeckafv72j" path="res://scripts/levels/block.gd" id="10_block"]
 
-[node name="PrototypeLevel" type="Node2D"]
+[node name="PrototypeLevel" type="Node2D" unique_id=684883483]
 script = ExtResource("1_level")
 
-[node name="Headroom" type="Node2D" parent="."]
+[node name="Headroom" type="Node2D" parent="." unique_id=2050260825]
 
-[node name="WallLeft" type="StaticBody2D" parent="Headroom"]
+[node name="WallLeft" type="StaticBody2D" parent="Headroom" unique_id=993118025]
 position = Vector2(8, 48)
 script = ExtResource("10_block")
 size = Vector2(16, 96)
 
-[node name="WallRight" type="StaticBody2D" parent="Headroom"]
-position = Vector2(632, 48)
+[node name="WallRight" type="StaticBody2D" parent="Headroom" unique_id=1844051469]
+position = Vector2(216, 48)
 script = ExtResource("10_block")
 size = Vector2(16, 96)
 
-[node name="Sections" type="Node2D" parent="."]
+[node name="Sections" type="Node2D" parent="." unique_id=1707429424]
 position = Vector2(0, 96)
 
-[node name="Drops" parent="Sections" instance=ExtResource("2_drops")]
+[node name="Drops" parent="Sections" unique_id=1179286529 instance=ExtResource("2_drops")]
 
-[node name="Enemies" parent="Sections" instance=ExtResource("3_enemies")]
+[node name="Enemies" parent="Sections" unique_id=1415814978 instance=ExtResource("3_enemies")]
 position = Vector2(0, 720)
 
-[node name="Finale" parent="Sections" instance=ExtResource("4_finale")]
+[node name="Finale" parent="Sections" unique_id=1064459743 instance=ExtResource("4_finale")]
 position = Vector2(0, 1440)
 
-[node name="Player" parent="." instance=ExtResource("5_player")]
-position = Vector2(64, 104)
+[node name="Player" parent="." unique_id=549526437 instance=ExtResource("5_player")]
+position = Vector2(56, 104)
 
-[node name="DescentCamera" parent="." node_paths=PackedStringArray("target") instance=ExtResource("6_camera")]
+[node name="DescentCamera" parent="." unique_id=79629611 node_paths=PackedStringArray("target") instance=ExtResource("6_camera")]
+limit_left = -208
+limit_right = 432
 limit_bottom = 2240
 target = NodePath("../Player")
+fixed_x = 112.0
 
-[node name="DebugOverlay" parent="." node_paths=PackedStringArray("player") instance=ExtResource("7_overlay")]
+[node name="WellFrame" parent="." unique_id=335540456 node_paths=PackedStringArray("player") instance=ExtResource("8_w2f51")]
 player = NodePath("../Player")
-landing_rules = ExtResource("8_landing_rules")
+
+[node name="DebugOverlay" parent="." unique_id=1911885968 node_paths=PackedStringArray("player") instance=ExtResource("7_overlay")]
+player = NodePath("../Player")
 stomp_rules = ExtResource("9_stomp_rules")
