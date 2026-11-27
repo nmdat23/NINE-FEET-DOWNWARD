@@ -1,0 +1,215 @@
+extends TestCase
+## FP-02 chunk standard (docs/level_metrics.md, mục 6). Every chunk in
+## upper_caverns/ and the template must pass. Rules that need someone to play
+## the chunk are in the FP-23 checklist instead.
+
+const CHUNK_DIRS: Array[String] = ["res://scenes/levels/upper_caverns/"]
+const TEMPLATE_PATH: String = "res://scenes/levels/chunk_template.tscn"
+const TILESET: TileSet = preload("res://resources/tilesets/grey_box.tres")
+const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
+const ROCK: Vector2i = Vector2i(0, 0)
+
+
+func test_template_and_all_chunks_follow_standard() -> void:
+	var paths: PackedStringArray = [TEMPLATE_PATH]
+	for dir: String in CHUNK_DIRS:
+		if not DirAccess.dir_exists_absolute(dir):
+			continue
+		for file: String in DirAccess.get_files_at(dir):
+			if file.ends_with(".tscn"):
+				paths.append(dir + file)
+	for path: String in paths:
+		var scene: PackedScene = load(path) as PackedScene
+		check(scene != null, "%s loads" % path)
+		if scene == null:
+			continue
+		var root: Node = scene.instantiate()
+		for violation: String in _violations(root):
+			failures.append("%s: %s" % [path.get_file(), violation])
+		root.free()
+
+
+func test_valid_chunks_have_no_violations() -> void:
+	for units: int in [1, 2]:
+		var chunk: LevelChunk = _valid_chunk(units)
+		check_eq(_violations(chunk), [] as Array[String], "valid %d-unit chunk" % units)
+		chunk.free()
+
+
+func test_root_must_be_level_chunk() -> void:
+	var root: Node2D = Node2D.new()
+	_expect_one(_violations(root), "LevelChunk")
+	root.free()
+
+
+func test_height_units_must_be_positive() -> void:
+	var chunk: LevelChunk = _valid_chunk(1)
+	chunk.height_units = 0
+	_expect_one(_violations(chunk), "height_units")
+	chunk.free()
+
+
+func test_children_must_exist() -> void:
+	var chunk: LevelChunk = _valid_chunk(1)
+	chunk.get_node("Breakables").free()
+	_expect_one(_violations(chunk), "Breakables")
+	chunk.free()
+
+
+func test_walls_must_be_closed() -> void:
+	var chunk: LevelChunk = _valid_chunk(2)
+	_terrain(chunk).erase_cell(Vector2i(13, 30))
+	_expect_one(_violations(chunk), "row 30 col 13 must be wall")
+	chunk.free()
+
+
+func test_entry_zone_must_be_empty() -> void:
+	var chunk: LevelChunk = _valid_chunk(1)
+	_terrain(chunk).set_cell(Vector2i(5, 2), 0, ROCK)
+	_expect_one(_violations(chunk), "row 2 col 5 must be empty (entry zone)")
+	chunk.free()
+
+
+func test_exit_hole_must_be_open() -> void:
+	var chunk: LevelChunk = _valid_chunk(1)
+	_terrain(chunk).set_cell(Vector2i(2, 21), 0, ROCK)
+	_expect_one(_violations(chunk), "row 21 col 2 must be empty (exit hole)")
+	chunk.free()
+
+
+func test_exit_floor_must_be_solid() -> void:
+	var chunk: LevelChunk = _valid_chunk(1)
+	_terrain(chunk).erase_cell(Vector2i(8, 21))
+	_expect_one(_violations(chunk), "row 21 col 8 must be solid (exit floor)")
+	chunk.free()
+
+
+func test_tiles_must_stay_inside_chunk() -> void:
+	var chunk: LevelChunk = _valid_chunk(1)
+	_terrain(chunk).set_cell(Vector2i(14, 10), 0, ROCK)
+	_expect_one(_violations(chunk), "row 10 col 14 is outside the chunk")
+	chunk.free()
+
+
+func test_enemies_must_stay_out_of_entry_zone() -> void:
+	var chunk: LevelChunk = _valid_chunk(1)
+	var enemy: Node2D = Node2D.new()
+	enemy.name = "Bat"
+	enemy.position = Vector2(100, 40)
+	chunk.get_node("Enemies").add_child(enemy)
+	_expect_one(_violations(chunk), "Enemies/Bat is inside the entry zone")
+	chunk.free()
+
+
+func test_player_drops_through_template_exit() -> void:
+	var chunk: LevelChunk = (load(TEMPLATE_PATH) as PackedScene).instantiate() as LevelChunk
+	add_child(chunk)
+	var player: Player = PLAYER_SCENE.instantiate() as Player
+	player.position = Vector2(40, 32)
+	add_child(player)
+	var bottom: float = float(chunk.height_px() + LevelChunk.TILE)
+	for i: int in 180:
+		await get_tree().physics_frame
+		if player.position.y > bottom:
+			break
+	check(player.position.y > bottom, "player falls out through the exit hole, y = %f" % player.position.y)
+
+
+func test_player_stands_on_template_floor() -> void:
+	var chunk: LevelChunk = (load(TEMPLATE_PATH) as PackedScene).instantiate() as LevelChunk
+	add_child(chunk)
+	var player: Player = PLAYER_SCENE.instantiate() as Player
+	player.position = Vector2(150, 32)
+	add_child(player)
+	for i: int in 180:
+		await get_tree().physics_frame
+		if player.is_on_floor():
+			break
+	check(player.is_on_floor(), "player lands on the exit floor")
+	# Floor top is row 21 (y 336); the player body is 16 px tall.
+	check(absf(player.position.y - 328.0) < 1.0, "player stands on row 21, y = %f" % player.position.y)
+
+
+## Returns every rule of the chunk standard that `root` breaks, as readable text.
+static func _violations(root: Node) -> Array[String]:
+	var out: Array[String] = []
+	var chunk: LevelChunk = root as LevelChunk
+	if chunk == null:
+		out.append("root must use the LevelChunk script")
+		return out
+	if chunk.height_units < 1:
+		out.append("height_units must be at least 1, got %d" % chunk.height_units)
+		return out
+	var terrain: TileMapLayer = chunk.get_node_or_null("Terrain") as TileMapLayer
+	if terrain == null:
+		out.append("needs a TileMapLayer child named Terrain")
+	for child_name: String in ["Enemies", "Breakables"]:
+		if not chunk.get_node_or_null(child_name) is Node2D:
+			out.append("needs a Node2D child named %s" % child_name)
+	if not out.is_empty():
+		return out
+
+	var rows: int = chunk.height_units * LevelChunk.ROWS_PER_UNIT
+	var last_col: int = LevelChunk.COLUMNS - 1
+	for row: int in rows:
+		for col: int in [0, last_col]:
+			if not _solid(terrain, col, row):
+				out.append("row %d col %d must be wall" % [row, col])
+	for row: int in LevelChunk.ENTRY_ROWS:
+		for col: int in range(1, last_col):
+			if _solid(terrain, col, row):
+				out.append("row %d col %d must be empty (entry zone)" % [row, col])
+	var exit_row: int = rows - 1
+	for col: int in range(1, last_col):
+		var in_hole: bool = col >= LevelChunk.EXIT_COLUMNS.x and col <= LevelChunk.EXIT_COLUMNS.y
+		if in_hole and _solid(terrain, col, exit_row):
+			out.append("row %d col %d must be empty (exit hole)" % [exit_row, col])
+		elif not in_hole and not _solid(terrain, col, exit_row):
+			out.append("row %d col %d must be solid (exit floor)" % [exit_row, col])
+	for cell: Vector2i in terrain.get_used_cells():
+		if cell.x < 0 or cell.x > last_col or cell.y < 0 or cell.y >= rows:
+			out.append("row %d col %d is outside the chunk" % [cell.y, cell.x])
+
+	var entry_bottom: float = float(LevelChunk.ENTRY_ROWS * LevelChunk.TILE)
+	for child_name: String in ["Enemies", "Breakables"]:
+		var container: Node2D = chunk.get_node(child_name) as Node2D
+		for child: Node in container.get_children():
+			var item: Node2D = child as Node2D
+			if item != null and container.position.y + item.position.y < entry_bottom:
+				out.append("%s/%s is inside the entry zone (y < %d)" % [child_name, item.name, int(entry_bottom)])
+	return out
+
+
+static func _solid(terrain: TileMapLayer, col: int, row: int) -> bool:
+	return terrain.get_cell_source_id(Vector2i(col, row)) != -1
+
+
+## A chunk built in code that follows every rule.
+func _valid_chunk(units: int) -> LevelChunk:
+	var chunk: LevelChunk = LevelChunk.new()
+	chunk.height_units = units
+	var terrain: TileMapLayer = TileMapLayer.new()
+	terrain.name = "Terrain"
+	terrain.tile_set = TILESET
+	chunk.add_child(terrain)
+	for child_name: String in ["Enemies", "Breakables"]:
+		var container: Node2D = Node2D.new()
+		container.name = child_name
+		chunk.add_child(container)
+	var rows: int = units * LevelChunk.ROWS_PER_UNIT
+	for row: int in rows:
+		terrain.set_cell(Vector2i(0, row), 0, ROCK)
+		terrain.set_cell(Vector2i(LevelChunk.COLUMNS - 1, row), 0, ROCK)
+	for col: int in range(LevelChunk.EXIT_COLUMNS.y + 1, LevelChunk.COLUMNS - 1):
+		terrain.set_cell(Vector2i(col, rows - 1), 0, ROCK)
+	return chunk
+
+
+func _terrain(chunk: LevelChunk) -> TileMapLayer:
+	return chunk.get_node("Terrain") as TileMapLayer
+
+
+func _expect_one(violations: Array[String], expected: String) -> void:
+	check_eq(violations.size(), 1, "exactly one violation, got %s" % str(violations))
+	if violations.size() == 1:
+		check(violations[0].contains(expected), "'%s' mentions '%s'" % [violations[0], expected])
