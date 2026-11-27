@@ -240,6 +240,8 @@ Cập nhật trong **cùng PR** với code.
 | Thay đổi | Sửa ở đâu |
 | :-- | :-- |
 | Đổi thông số sau playtest | `prototype_parameters.md` (giá trị và nhật ký tuning) |
+| Đổi thông số làm lệch một số trong metrics sheet | `level_metrics.md` |
+| Đổi quy chuẩn chunk (chỉ Lead) | `level_metrics.md` mục 6, `level_chunk.gd`, `test_chunk_standard.gd`, TDD 7 |
 | Đổi hoặc thêm luật chơi | GDD, thêm hoặc sửa quyết định D-xx (Lead) |
 | Thêm component, signal toàn cục, hợp đồng giữa các hệ thống, cây scene | TDD |
 | Xong task, phát sinh task mới hoặc phụ thuộc mới | `production_plan.md` |

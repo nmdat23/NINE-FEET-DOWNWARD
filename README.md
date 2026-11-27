@@ -13,6 +13,7 @@ Follow this setup guide to get your local environment properly configured for co
 | [Production Plan](docs/production_plan.md) | **Who does what, when**: roles, phases after the prototype, First Playable task list (FP-xx), file ownership |
 | [Code Workflow](docs/code_workflow.md) | **How to code a task**: branch, test, PR flow, commit format, GDScript and architecture conventions, review checklist |
 | [Prototype Parameters](docs/prototype_parameters.md) | Every tuning value of the mechanics prototype, derived numbers (jump height, safe drop heights), level dimensions, tuning log |
+| [Level Metrics](docs/level_metrics.md) | Numbers for building levels and drawing sprites (jump reach, fall speed, camera view), and the chunk standard every level chunk follows |
 
 Read the GDD first, then the TDD before writing code.
 
