@@ -8,6 +8,8 @@ const TEMPLATE_PATH: String = "res://scenes/levels/chunk_template.tscn"
 const TILESET: TileSet = preload("res://resources/tilesets/grey_box.tres")
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
 const ROCK: Vector2i = Vector2i(0, 0)
+const MARKER: Vector2i = Vector2i(2, 0)
+const GREY_BOX_PATH: String = "res://resources/tilesets/grey_box.tres"
 
 
 func test_template_and_all_chunks_follow_standard() -> void:
@@ -101,6 +103,44 @@ func test_enemies_must_stay_out_of_entry_zone() -> void:
 	chunk.free()
 
 
+func test_exit_floor_must_not_use_breakable_marker() -> void:
+	var chunk: LevelChunk = _valid_chunk(1)
+	_terrain(chunk).set_cell(Vector2i(8, 21), 0, MARKER)
+	_expect_one(_violations(chunk), "row 21 col 8 must be rock or ledge, not breakable_marker")
+	chunk.free()
+
+
+func test_wall_must_not_use_breakable_marker() -> void:
+	var chunk: LevelChunk = _valid_chunk(1)
+	_terrain(chunk).set_cell(Vector2i(0, 5), 0, MARKER)
+	_expect_one(_violations(chunk), "row 5 col 0 must be rock or ledge, not breakable_marker")
+	chunk.free()
+
+
+func test_terrain_must_be_at_origin() -> void:
+	var chunk: LevelChunk = _valid_chunk(1)
+	_terrain(chunk).position = Vector2(16, 0)
+	_expect_one(_violations(chunk), "Terrain must be at (0, 0) with scale 1")
+	chunk.free()
+
+
+func test_terrain_must_use_grey_box() -> void:
+	var chunk: LevelChunk = _valid_chunk(1)
+	_terrain(chunk).tile_set = TileSet.new()
+	_expect_one(_violations(chunk), "Terrain must use grey_box.tres")
+	chunk.free()
+
+
+func test_breakables_must_stay_out_of_entry_zone() -> void:
+	var chunk: LevelChunk = _valid_chunk(1)
+	var crate: Node2D = Node2D.new()
+	crate.name = "Crate"
+	crate.position = Vector2(100, 40)
+	chunk.get_node("Breakables").add_child(crate)
+	_expect_one(_violations(chunk), "Breakables/Crate is inside the entry zone")
+	chunk.free()
+
+
 func test_player_drops_through_template_exit() -> void:
 	var chunk: LevelChunk = (load(TEMPLATE_PATH) as PackedScene).instantiate() as LevelChunk
 	add_child(chunk)
@@ -149,12 +189,19 @@ static func _violations(root: Node) -> Array[String]:
 	if not out.is_empty():
 		return out
 
+	if terrain.position != Vector2.ZERO or terrain.scale != Vector2.ONE:
+		out.append("Terrain must be at (0, 0) with scale 1")
+	if terrain.tile_set == null or terrain.tile_set.resource_path != GREY_BOX_PATH:
+		out.append("Terrain must use grey_box.tres")
+
 	var rows: int = chunk.height_units * LevelChunk.ROWS_PER_UNIT
 	var last_col: int = LevelChunk.COLUMNS - 1
 	for row: int in rows:
 		for col: int in [0, last_col]:
 			if not _solid(terrain, col, row):
 				out.append("row %d col %d must be wall" % [row, col])
+			elif _is_marker(terrain, col, row):
+				out.append("row %d col %d must be rock or ledge, not breakable_marker" % [row, col])
 	for row: int in LevelChunk.ENTRY_ROWS:
 		for col: int in range(1, last_col):
 			if _solid(terrain, col, row):
@@ -166,6 +213,8 @@ static func _violations(root: Node) -> Array[String]:
 			out.append("row %d col %d must be empty (exit hole)" % [exit_row, col])
 		elif not in_hole and not _solid(terrain, col, exit_row):
 			out.append("row %d col %d must be solid (exit floor)" % [exit_row, col])
+		elif not in_hole and _is_marker(terrain, col, exit_row):
+			out.append("row %d col %d must be rock or ledge, not breakable_marker" % [exit_row, col])
 	for cell: Vector2i in terrain.get_used_cells():
 		if cell.x < 0 or cell.x > last_col or cell.y < 0 or cell.y >= rows:
 			out.append("row %d col %d is outside the chunk" % [cell.y, cell.x])
@@ -182,6 +231,10 @@ static func _violations(root: Node) -> Array[String]:
 
 static func _solid(terrain: TileMapLayer, col: int, row: int) -> bool:
 	return terrain.get_cell_source_id(Vector2i(col, row)) != -1
+
+
+static func _is_marker(terrain: TileMapLayer, col: int, row: int) -> bool:
+	return terrain.get_cell_atlas_coords(Vector2i(col, row)) == MARKER
 
 
 ## A chunk built in code that follows every rule.
