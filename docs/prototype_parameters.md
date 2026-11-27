@@ -71,7 +71,7 @@ Cập nhật: 27-11-2026. Đây là nơi duy nhất ghi giá trị thông số c
 
 | Con số | Giá trị |
 | :-- | :-- |
-| Độ cao nhảy khi giữ nút | khoảng 58 px (khoảng 3,5 tile); công thức cho 55,6 px |
+| Độ cao nhảy khi giữ nút | khoảng 58 px (khoảng 3,6 tile); công thức cho 55,6 px |
 | Nhảy cụt khi nhả nút ngay | khoảng 19 px. Tick đầu bay lên 5,5 px ở −330, tick sau cắt còn (−330 + 16,3) × 0,5 ≈ −157 |
 | Nảy sau khi dẫm, giữ nút | khoảng 53 px (thấp hơn nhảy một chút vì bắt đầu giữa không trung, mất ngay một tick trọng lực) |
 | Nảy sau khi dẫm, nhả nút | khoảng 14 px |

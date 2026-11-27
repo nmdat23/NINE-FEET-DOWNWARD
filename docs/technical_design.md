@@ -1,6 +1,6 @@
 # Nine Feet Downward — Technical Design Document
 
-Document version: v0.1 — Draft
+Document version: v0.2 — Draft
 Last updated: 27-11-2026
 Companion to: [Game Design Document v1.0](Nine_Feet_Downward_GDD_v1.0.md)
 
@@ -199,7 +199,7 @@ Biome = [intro chunk] + N × [random chunk from pool] + [special chunk?] + [tran
                                                         (shop / huge gem vein / weapon module)
 ```
 
-* **Chunk standard** (FP-02, full rules for designers in `docs/level_metrics.md` section 6): 14 columns of 16 px tiles (walls at columns 0 and 13); height in units of 22 rows (352 px); rows 0–3 empty with no enemies or breakables; the bottom row is solid except the exit hole at columns 1–3 (x 16..64).
+* **Chunk standard** (FP-02, full rules for designers in `docs/level_metrics.md` section 6): 14 columns of 16 px tiles (walls at columns 0 and 13); height in units of 22 rows (352 px); rows 0–3 empty in columns 1–12 with no enemies or breakables; the bottom row is solid except the exit hole at columns 1–3 (x 16..64); walls and the exit floor never use the `breakable_marker` tile.
 * **Scene:** root `LevelChunk` (`scripts/levels/level_chunk.gd`, `@export height_units`, `height_px()`), with children `Terrain` (`TileMapLayer`, tileset `resources/tilesets/grey_box.tres` on layer `world`), `Enemies` and `Breakables`. Enemies and breakables are placed directly as scene instances. Random spawn points (`Marker2D`) and hand-placed gems are Phase 2.
 * New chunks start from `scenes/levels/chunk_template.tscn`. `tests/unit/test_chunk_standard.gd` checks every chunk in `scenes/levels/upper_caverns/` against the standard.
 * The chunk loader (FP-16) places chunk *n* at the sum of `height_px()` of the chunks above it.

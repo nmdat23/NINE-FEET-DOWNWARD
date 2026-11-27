@@ -4,7 +4,7 @@ Cập nhật: 27-11-2026. Dành cho Level Designer và Artist. Tài liệu liên
 
 **Trạng thái:** đã chốt cho Giai đoạn 1. Còn chờ playtest H-01/H-02 với người lạ (GDD 13), kết quả có thể làm đổi số liệu.
 
-**Nguồn:** mọi con số ở đây suy ra từ thông số trong `prototype_parameters.md`. Ai đổi thông số làm lệch một số ở đây thì sửa file này trong cùng PR (`code_workflow.md` mục 7). Các số được tính theo từng tick 60 Hz, giống trong game, nên có thể lệch vài px so với công thức.
+**Nguồn:** mọi con số ở đây suy ra từ thông số trong `prototype_parameters.md`. Số nhảy xa và tầm nhìn khi đứng yên được tính trong file này từ thông số ở `prototype_parameters.md`; đổi `run_speed`, `jump_velocity`, `gravity` hoặc camera thì tính lại. Ai đổi thông số làm lệch một số ở đây thì sửa file này trong cùng PR (`code_workflow.md` mục 7). Các số được tính theo từng tick 60 Hz, giống trong game, nên có thể lệch vài px so với công thức.
 
 ---
 
@@ -52,13 +52,15 @@ Vì tiếp đất luôn an toàn nên **không có cú rơi nào nguy hiểm t�
 | Tầm nhìn dưới chân khi rơi ở tốc độ tối đa | khoảng 272 px (17 tile), tức khoảng 0,57 s để phản ứng |
 | Tầm nhìn dưới chân khi đứng yên | khoảng 212 px (13 tile) |
 
-Luật: thứ gì buộc player phải tránh thì phải nhìn thấy được từ trước **ít nhất 17 tile**. Không đặt quái gai ngay dưới một cú rơi mà player không có chỗ nào để lách sang (GDD 3.10).
+Luật: camera nhìn xuống được khoảng 17 tile dưới chân khi rơi hết tốc độ (13 tile khi đứng yên). Vì vậy thứ gì player phải tránh sau một cú rơi dài thì phải để lại cho player một lối tránh mà họ **nhìn thấy trong tầm đó**: trong 17 tile phía dưới phải có chỗ để di chuyển sang bên hoặc hãm lại. Không bao giờ đặt quái gai ngay dưới một cú rơi mà player không có lối nào để lách sang (GDD 3.10).
 
 ## 5. Quái và vật thể
 
 | Vật | Kích thước va chạm | Ghi chú |
 | :-- | :-- | :-- |
-| Quái tuần tra, quái gai | thân 16×16 px | Tâm quái cao hơn mặt platform 8 px. Vùng dẫm và vùng gai rộng 18 px trên đầu |
+| Quái tuần tra, quái gai | hurtbox (vùng nhận đạn) 16×16 px | Tâm quái cao hơn mặt platform 8 px |
+| Quái tuần tra, quái gai | hitbox gây sát thương 14×10 px | Tâm thấp hơn tâm quái 3 px |
+| Quái tuần tra, quái gai | vùng dẫm / vùng gai 18×8 px | Tâm cao hơn tâm quái 6 px |
 | Đạn của player | 4×8 px | |
 | Gem | chờ FP-10 | |
 | Đồ vật phá được | chờ FP-12 | Trong lúc chờ, đánh dấu bằng ô `breakable_marker` |
@@ -72,7 +74,7 @@ Mỗi biome ghép từ nhiều chunk dựng tay (GDD 3.10, D-10). Theo đúng qu
 1. Trong FileSystem, nhân bản `scenes/levels/chunk_template.tscn` (chuột phải, Duplicate) vào `scenes/levels/upper_caverns/`.
 2. Đặt tên `chunk_<NN>_<mô_tả>.tscn`, ví dụ `chunk_01_zigzag.tscn`. Màn mở đầu là `intro.tscn`.
 3. Đổi tên node gốc cho khớp. Chunk cao 2 đơn vị thì đặt `height_units` = 2 ở node gốc, rồi vẽ thêm tường và dời hàng đáy xuống hàng 43.
-4. Vẽ địa hình trên node `Terrain` bằng tileset `grey_box`. Quái đặt dưới `Enemies`, đồ vật phá được đặt dưới `Breakables`.
+4. Vẽ địa hình trên node `Terrain` bằng tileset `grey_box`. Chunk chỉ có đúng một `TileMapLayer` tên `Terrain`, giữ ở (0, 0), không dời hay co giãn. Quái đặt thẳng dưới `Enemies`, đồ vật phá được đặt thẳng dưới `Breakables`, không tạo node gom nhóm (test chỉ xét con trực tiếp, và chỉ xét file nằm ngay trong `upper_caverns/`, không xét thư mục con).
 5. Chạy test (README, "Running Tests"). Nếu test báo lỗi, thông báo sẽ ghi tên chunk và tọa độ tile cần sửa.
 
 ### 6.2. Kích thước
@@ -84,16 +86,18 @@ Mỗi biome ghép từ nhiều chunk dựng tay (GDD 3.10, D-10). Theo đúng qu
 ### 6.3. Nối chunk
 
 ```
- cột  0 1 2 3 4 5 6 7 8 9 0 1 2 3
-hàng 0 █ . . . . . . . . . . . . █   ┐
-     1 █ . . . . . . . . . . . . █   │ lối vào: 4 hàng trống,
-     2 █ . . . . . . . . . . . . █   │ không quái, không đồ vật
-     3 █ . . . . . . . . . . . . █   ┘
-       █        (tự do)          █
-    21 █ . . . █ █ █ █ █ █ █ █ █ █   ← lối ra: lỗ ở cột 1..3
+                           1 1 1 1   ← cột 10..13: hàng trên là chục, hàng dưới là đơn vị
+       0 1 2 3 4 5 6 7 8 9 0 1 2 3
+hàng 0 █ . . . . . . . . . . . . █  ┐
+hàng 1 █ . . . . . . . . . . . . █  │ lối vào: 4 hàng trống,
+hàng 2 █ . . . . . . . . . . . . █  │ không quái, không đồ vật
+hàng 3 █ . . . . . . . . . . . . █  ┘
+       █        (tự do)        █
+    21 █ . . . █ █ █ █ █ █ █ █ █ █  ← lối ra: lỗ ở cột 1..3
 ```
 
 - **Tường:** cột 0 và 13 kín từ hàng 0 tới hàng cuối.
+- **Tường và sàn lối ra chỉ dùng `rock` hoặc `ledge`**, không dùng `breakable_marker`. Nếu không, đồ vật phá được có thể mở toang sàn và player rơi ra ngoài x 16..64.
 - **Lối vào:** hàng 0..3, cột 1..12 trống. Không có quái hay đồ vật nào có tâm ở y < 64 px.
 - **Lối ra:** hàng cuối đặc ở cột 4..12 và trống ở cột 1..3 (x 16..64).
 - Nhờ vậy player luôn rơi vào chunk tiếp theo ở khoảng x 16..64. Chỗ đáp đầu tiên của chunk nên đặt dựa trên điều này.
@@ -106,7 +110,7 @@ hàng 0 █ . . . . . . . . . . . . █   ┐
 | `ledge` (sáng) | Platform |
 | `breakable_marker` (cam) | Chỗ sẽ đặt đồ vật phá được. FP-12 xong thì thay ô này bằng đồ vật thật |
 
-Cả 3 ô đều đặc. Giai đoạn 1 chưa có gem đặt sẵn trong chunk: gem chỉ rơi ra từ quái và đồ vật phá được.
+Cả 3 ô đều đặc, nhưng `breakable_marker` không được dùng ở tường và sàn lối ra (mục 6.3). Giai đoạn 1 chưa có gem đặt sẵn trong chunk: gem chỉ rơi ra từ quái và đồ vật phá được.
 
 ### 6.5. Những gì máy không kiểm
 

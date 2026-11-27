@@ -58,7 +58,7 @@ Art **không bắt buộc**, vì GDD 12.2 ghi rõ là placeholder và grey-box. 
 | ID | Việc | Ai cần |
 | :-- | :-- | :-- |
 | **FP-01** | **Metrics sheet:** độ cao nhảy, tốc độ rơi tối đa, lực hãm của một phát bắn và của cú hãm khi hết đạn, khoảng cách ngang nhảy tới được, tầm nhìn camera, kích thước tile và hitbox của player. Lấy từ `prototype_parameters.md` sau khi đã tuning, ghi rõ là đã chốt | Level Designer, Artist |
-| **FP-02** | **Quy chuẩn chunk** (Lead, Level Designer và Systems Programmer cùng chốt): kích thước, vị trí lối vào và lối ra, cách đặt quái và đồ vật phá được, chunk có chứa gem không. Chốt luôn dựng địa hình bằng `Block` hay `TileMapLayer` (TDD 7): dùng `Block` thì các chunk của FP-22 phải dựng lại khi có tileset ở Giai đoạn 2 | Level Designer, Systems Programmer |
+| **FP-02** | **Quy chuẩn chunk** (Lead, Level Designer và Systems Programmer cùng chốt): kích thước, vị trí lối vào và lối ra, cách đặt quái và đồ vật phá được, chunk có chứa gem không. Đã chốt dựng địa hình bằng `TileMapLayer` với tileset `grey_box` (xem 3.2) | Level Designer, Systems Programmer |
 | **FP-03** | Bảng sở hữu file (mục 3.7) và danh sách signal trong `Events`. Hiện đã có `run_started`, `run_ended`, `gem_collected`, `player_health_changed`. Chốt **một** nơi duy nhất phát `run_ended` (xem FP-04a) | Cả nhóm |
 
 FP-02 đã chọn: quái và đồ vật **đặt thẳng trong chunk**, như các section của prototype. Đặt qua `Marker2D` rồi spawn ngẫu nhiên thì để sang Giai đoạn 2.
@@ -107,7 +107,7 @@ Artist xuất file vào `assets/` theo quy ước đặt tên. Người sở h�
 
 ### 3.5. Ghép lại
 
-Lead ghép màn mở đầu, gem và đồ vật phá được vào `game.tscn` (FP-04). `prototype_level.tscn` bỏ đi sau khi `game.tscn` chạy được, các section của nó chuyển thành chunk. `test_level.tscn` giữ lại làm phòng thử nhanh.
+Lead ghép màn mở đầu, gem và đồ vật phá được vào `game.tscn` (FP-04). `prototype_level.tscn` bỏ đi sau khi `game.tscn` chạy được, Level Designer dựng lại từng section đáng giữ thành chunk mới trong `upper_caverns/` theo `level_metrics.md` mục 6 (section của prototype không khớp quy chuẩn: 720 px không chia hết cho 352, bục vào ở y=16, sàn lối ra không nằm ở hàng cuối, dựng bằng `Block`), rồi Lead xóa `scenes/levels/sections/`. `test_level.tscn` giữ lại làm phòng thử nhanh.
 
 ### 3.6. Điều kiện qua
 
