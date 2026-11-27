@@ -189,7 +189,7 @@ Các quy tắc dưới đây có lý do đầy đủ ở TDD mục 3–9. Review
 
 ### 4.4. Sinh node lúc đang chơi
 
-- Đạn, gem và hiệu ứng sinh ra phải gắn vào container tương ứng trong `game.tscn` (`World/Projectiles`, `World/Pickups`, `World/Enemies`), **không** gắn vào `get_tree().current_scene` hay vào chính node sinh ra nó. Cách lấy container: nhận qua `@export`, hoặc tìm qua group, tùy chốt ở FP-04.
+- Đạn, gem và hiệu ứng sinh ra phải gắn vào container tương ứng trong `game.tscn` (`World/Projectiles`, `World/Pickups`, `World/Enemies`), **không** gắn vào `get_tree().current_scene` hay vào chính node sinh ra nó. Cách lấy container: **tìm qua group** (`get_tree().get_first_node_in_group(Groups.PICKUPS)`), tên group lấy từ `Groups`, không gõ chuỗi. Không tìm thấy thì `push_error()` và không sinh gì. Chi tiết ở TDD 4.1.
 - Chưa làm pooling, chỉ làm khi profiler cho thấy bị lag (TDD 10).
 
 ### 4.5. Scene và file

@@ -1,6 +1,6 @@
 # Nine Feet Downward — Technical Design Document
 
-Document version: v0.2 — Draft
+Document version: v0.3 — Draft
 Last updated: 27-11-2026
 Companion to: [Game Design Document v1.0](Nine_Feet_Downward_GDD_v1.0.md)
 
@@ -114,14 +114,33 @@ Game (game.tscn)
 │   ├── LevelChunks      ← level chunks stacked vertically (see 7)
 │   ├── Player
 │   ├── Enemies          ← spawned enemies go here
-│   ├── Projectiles      ← bullets go here, so they are not freed with their shooter
-│   └── Pickups
+│   ├── Projectiles      ← bullets go here, so they are not freed with their shooter (group `projectiles`, 4.1)
+│   └── Pickups          ← gems go here (group `pickups`, 4.1)
 ├── DescentCamera (Camera2D)
 ├── HUD (CanvasLayer)
 └── PauseMenu (CanvasLayer, process_mode = Always)
 ```
 
 `main.tscn` replaces `test_level.tscn` as the main scene once the menu exists. `test_level.tscn` stays as a quick test sandbox.
+
+### 4.1 Runtime containers: found by group (Established 27-11-2026)
+
+Nodes spawned during play (bullets, gems) are added to a container node, never to `get_tree().current_scene` or to the node that spawns them. The spawner finds the container **by group**, not through an `@export`: enemies live inside chunk scenes that the chunk loader instantiates at runtime, so no parent scene could assign an `@export` on every enemy.
+
+| Group | Container | Who adds to it | Created in |
+|---|---|---|---|
+| `projectiles` | `World/Projectiles` | `WeaponMount` (player bullets) | FP-04a / FP-04 |
+| `pickups` | `World/Pickups` | `GemDropper` (gems) | FP-04 (used by FP-11) |
+
+Rules:
+
+* The group names are `StringName` constants in one place, `scripts/game/groups.gd` (`class_name Groups`: `Groups.PROJECTILES`, `Groups.PICKUPS`), created in FP-04a. Code never types the string itself.
+* A running scene has **exactly one** node in each group. The container gets the group in its `.tscn` (Node → Groups), not in code.
+* The spawner looks the container up when it spawns: `get_tree().get_first_node_in_group(Groups.PICKUPS)`.
+* **No container found:** the spawner calls `push_error()` and spawns nothing. It never falls back to `current_scene`. The test runner fails a test on any engine error, so a test or sandbox that spawns things must provide the container itself.
+* Every scene that can spawn things provides the containers: `game.tscn` and `test_level.tscn` (FP-04a adds them to `test_level.tscn`). Unit tests create a bare `Node2D`, add it to the group, and add it to the tree.
+* Contract tests: FP-04 adds a test that `game.tscn` has exactly one node in each group, at the paths above. FP-11 adds a test that a dying enemy's gems appear under the node in group `pickups`.
+* Enemies placed in chunks need no container. A `World/Enemies` group is added only when something spawns enemies at runtime (Phase 2).
 
 ---
 
@@ -307,3 +326,4 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
 |---|---|---|
 | v0.1 | 17-11-2026 | Initial draft: project setup and proposed architecture. |
 | v0.2 | 27-11-2026 | Kickoff (FP-02, FP-03): chunk standard in 7, global signal table in 2.4. |
+| v0.3 | 27-11-2026 | 4.1: runtime containers are found by group (`projectiles`, `pickups`). |
