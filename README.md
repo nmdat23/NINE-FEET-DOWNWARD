@@ -11,6 +11,7 @@ Follow this setup guide to get your local environment properly configured for co
 | [Game Design Document](docs/Nine_Feet_Downward_GDD_v1.0.md) | **What** the game is: rules, enemies, biomes, UI, scope. v1.1 includes the decision log (D-xx, 15.4) and open questions (Q-xx, 15.1) |
 | [Technical Design Document](docs/technical_design.md) | **How** it is built: settings, architecture, components, roadmap, open technical decisions |
 | [Production Plan](docs/production_plan.md) | **Who does what, when**: roles, phases after the prototype, First Playable task list (FP-xx), file ownership |
+| [Code Workflow](docs/code_workflow.md) | **How to code a task**: branch, test, PR flow, commit format, GDScript and architecture conventions, review checklist |
 | [Prototype Parameters](docs/prototype_parameters.md) | Every tuning value of the mechanics prototype, derived numbers (jump height, safe drop heights), level dimensions, tuning log |
 
 Read the GDD first, then the TDD before writing code.

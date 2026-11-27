@@ -163,4 +163,33 @@ Level:     (sau FP-21) FP-22
 Artist:    FP-30 (làm ngay) ─► FP-31 (theo D-15) ─► FP-32 ─► FP-33
 ```
 
+Trình tự code của từng người. Cột "Mở khóa" cho biết ai đang chờ bước đó, nên **không đổi thứ tự những bước có ghi người chờ**:
+
+**Lead**
+
+| # | Task | Cần trước | Mở khóa |
+| :-- | :-- | :-- | :-- |
+| 1 | FP-01, 02, 03 (kickoff) | | Cả nhóm |
+| 2 | FP-04a sửa kiến trúc | Kickoff | FP-04 |
+| 3 | FP-04 `game.tscn` tối thiểu | FP-04a | Systems: FP-11 (`Pickups`), FP-14, FP-16 |
+| 4 | FP-06 gắn `GemDropper` vào quái | FP-11 | Ghép lại |
+| 5 | Ghép lại (mục 3.5) | Các việc bắt buộc | Playtest |
+| — | FP-07, FP-07a, FP-05 | | Không chặn ai, làm xen vào lúc chờ. FP-07 và FP-07a phải xong trước Giai đoạn 2 |
+
+**Systems Programmer**
+
+| # | Task | Cần trước | Mở khóa |
+| :-- | :-- | :-- | :-- |
+| 1 | FP-10 gem | Kickoff | FP-11, FP-13 |
+| 2 | FP-13 đếm gem | FP-10 | QA-GEM-01, FP-14 |
+| 3 | FP-11 `GemDropper` | FP-10, FP-04 | Lead: FP-06. FP-12 |
+| 4 | FP-12 đồ vật phá được | FP-11 | Level Designer đặt vào màn mở đầu |
+| 5 | FP-14 HUD | FP-13, FP-04 | |
+| 6 | FP-15 Run Results | FP-14 | |
+| 7 | FP-17 `SaveData` | FP-15 | QA-RESET-01 |
+| 8 | FP-16 ghép chunk thứ tự cố định | FP-04, FP-02 | Level Designer thử chunk FP-22 |
+| 9 | FP-09 build Windows | | Playtest trên máy khác |
+
+Nếu FP-04 chưa xong khi làm tới bước 3, Systems Programmer làm FP-12 trước bằng cách tạm sinh gem dưới node cha của đồ vật, rồi đổi sang `Pickups` khi có FP-04.
+
 Đường dài nhất là: kickoff → FP-04a → FP-04 → gem rơi vào `Pickups` (FP-11) → đồ vật phá được (FP-12) → Level Designer đặt vào màn mở đầu → playtest. FP-04 vì vậy phải làm trước mọi việc thiết kế của Lead.
