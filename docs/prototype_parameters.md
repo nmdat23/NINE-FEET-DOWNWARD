@@ -1,6 +1,6 @@
 # Thông số Mechanics Prototype
 
-Cập nhật: 26-11-2026. Đây là nơi duy nhất ghi giá trị thông số của prototype. Đổi giá trị nào thì sửa bảng tương ứng và ghi vào nhật ký ở mục 4.
+Cập nhật: 27-11-2026. Đây là nơi duy nhất ghi giá trị thông số của prototype. Đổi giá trị nào thì sửa bảng tương ứng và ghi vào nhật ký ở mục 4.
 
 **Cách đổi:** chọn file `.tres` trong FileSystem, sửa trong Inspector, lưu rồi chạy lại game. Debug overlay hiện vận tốc, đạn, máu, tốc độ tiếp đất gần nhất, `jump_cut` và lực nảy đang dùng.
 
@@ -83,21 +83,18 @@ Cập nhật: 26-11-2026. Đây là nơi duy nhất ghi giá trị thông số c
 
 ---
 
-## 3. Kích thước dựng màn
+## 3. Kích thước màn prototype
+
+Lưới, giếng, quy chuẩn chunk và các luật dựng màn đã chuyển sang `level_metrics.md`. Mục này chỉ còn kích thước của `prototype_level.tscn` (các section 224×720 dựng bằng `Block`).
 
 | Con số | Giá trị |
 | :-- | :-- |
-| Bề rộng giếng | 224 (x 0..224) |
-| Tường | x 0..16 và x 208..224 |
-| Lòng giếng | x 16..208 (192 px, 12 tile) |
 | Một đoạn màn (section) | rộng 224, cao 720 |
 | Platform vào | `x 16..96`, mặt trên tại `y = 16` |
 | Sàn ra (trừ đoạn cuối) | `x 64..208`, mặt trên tại `y = 656`, lỗ ra ở `x 16..64` |
 | Rơi từ đoạn này sang đoạn sau | 80 px, luôn an toàn |
 | Quái trong màn | 9 quái, 3 trong số đó là quái gai (`spiked_enemy.tscn`) |
-| Dải tối mỗi bên | 208 px (màn hình x 0..208 và 432..640) |
 | Tâm khối `Block` | (mép trái + rộng/2, mặt trên + 8) |
-| Tâm quái | cao hơn mặt platform 8 px |
 
 ---
 

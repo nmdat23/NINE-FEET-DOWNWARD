@@ -1,7 +1,7 @@
 # Nine Feet Downward — Technical Design Document
 
 Document version: v0.1 — Draft
-Last updated: 17-11-2026
+Last updated: 27-11-2026
 Companion to: [Game Design Document v1.0](Nine_Feet_Downward_GDD_v1.0.md)
 
 This document describes **how** the game is built: engine setup, project conventions and the planned code architecture. **What** the game is (rules, content, story) lives in the GDD. Section numbers like "GDD 3.6" refer to the GDD.
@@ -73,6 +73,17 @@ Code must only use these action names — never raw key codes or `ui_*` actions 
 | `SaveData` | `scripts/autoloads/save_data.gd` | Persistent data on disk: gem tally, unlocks, settings (GDD 3.11) |
 
 `Events` is loaded first so the others can use it.
+
+**Global signals (`Events`).** Each signal has exactly one emitter (code workflow 4.1). Adding a signal needs the Lead's approval.
+
+| Signal | Only emitter | Listeners | Notes |
+|---|---|---|---|
+| `run_started` | `game.gd` (FP-04) | `RunState.reset()` (FP-13) | Not emitted yet |
+| `run_ended(cause)` | `game.gd`, on `player.died` (FP-04a) | `SaveData` (FP-17), Run Results (FP-15) | `player.gd` still emits it until FP-04a. Only cause so far: `&"health"` |
+| `gem_collected(amount)` | `gem.gd` (FP-10) | `RunState` (FP-13) | |
+| `player_health_changed(current, maximum)` | `player.gd` | `WellFrame`, debug overlay, HUD (FP-14) | |
+
+`RunState` is the only writer of the run's gem count. It emits its own `gems_changed(total)` signal (not on `Events`). The HUD and the debug overlay listen to that, not to `gem_collected`, so they never read the count before `RunState` has updated it.
 
 ### 2.5 Audio buses
 
@@ -179,7 +190,7 @@ Implemented in `scripts/weapons/weapon_mount.gd`. The player calls `try_fire(sho
 
 ---
 
-## 7. Level Structure (Proposed)
+## 7. Level Structure (Established for Phase 1)
 
 The GDD requires a **fixed biome order** but **safe randomness** (GDD 3.10: randomness must never create unwinnable situations). Levels are therefore built from **hand-made chunks** stacked vertically:
 
@@ -188,10 +199,14 @@ Biome = [intro chunk] + N × [random chunk from pool] + [special chunk?] + [tran
                                                         (shop / huge gem vein / weapon module)
 ```
 
-* A **chunk** is a scene the width of the playfield and a few screens tall. It contains a `TileMapLayer` plus `Marker2D` spawn points for enemies, gems and breakables.
+* **Chunk standard** (FP-02, full rules for designers in `docs/level_metrics.md` section 6): 14 columns of 16 px tiles (walls at columns 0 and 13); height in units of 22 rows (352 px); rows 0–3 empty with no enemies or breakables; the bottom row is solid except the exit hole at columns 1–3 (x 16..64).
+* **Scene:** root `LevelChunk` (`scripts/levels/level_chunk.gd`, `@export height_units`, `height_px()`), with children `Terrain` (`TileMapLayer`, tileset `resources/tilesets/grey_box.tres` on layer `world`), `Enemies` and `Breakables`. Enemies and breakables are placed directly as scene instances. Random spawn points (`Marker2D`) and hand-placed gems are Phase 2.
+* New chunks start from `scenes/levels/chunk_template.tscn`. `tests/unit/test_chunk_standard.gd` checks every chunk in `scenes/levels/upper_caverns/` against the standard.
+* The chunk loader (FP-16) places chunk *n* at the sum of `height_px()` of the chunks above it.
 * Every chunk is designed and tested by hand, so any combination is beatable.
 * One chunk = one file. Level designers can work in parallel without merge conflicts on a single huge level scene.
 * Chunks live in `scenes/levels/<biome>/`.
+* Phase 2 art: the artist redraws the atlas on the same 16 px grid and tile positions, so chunks never need rebuilding.
 
 ---
 
@@ -291,3 +306,4 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
 | Version | Date | Changes |
 |---|---|---|
 | v0.1 | 17-11-2026 | Initial draft: project setup and proposed architecture. |
+| v0.2 | 27-11-2026 | Kickoff (FP-02, FP-03): chunk standard in 7, global signal table in 2.4. |
