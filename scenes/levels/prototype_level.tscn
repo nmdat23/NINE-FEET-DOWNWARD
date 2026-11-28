@@ -53,3 +53,7 @@ player = NodePath("../Player")
 [node name="DebugOverlay" parent="." unique_id=1911885968 node_paths=PackedStringArray("player") instance=ExtResource("7_overlay")]
 player = NodePath("../Player")
 stomp_rules = ExtResource("9_stomp_rules")
+
+[node name="Projectiles" type="Node2D" parent="." groups=["projectiles"]]
+
+[node name="Pickups" type="Node2D" parent="." groups=["pickups"]]
