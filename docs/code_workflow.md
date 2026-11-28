@@ -212,6 +212,8 @@ Các quy tắc dưới đây có lý do đầy đủ ở TDD mục 3–9. Review
 - Logic tính toán thuần, không cần scene, nên viết thành `static func` để test trực tiếp. Ví dụ `Player.recoil_velocity()`, `DescentCamera.vertical_offset()`.
 - Test cần vật lý thì dựng scene nhỏ nhất có thể trong test: một nền, player, quái. Không load cả màn chơi.
 - Runner tự đánh fail khi engine báo lỗi trong lúc test chạy, nên **script error cũng làm test fail**.
+- Test có bắn đạn hoặc sinh gem thì gọi `add_container(Groups.PROJECTILES)` (hoặc `Groups.PICKUPS`) trước khi sinh, để có container giống `game.tscn` (TDD 4.1).
+- Test đường báo lỗi (ví dụ thiếu container thì `push_error()`) thì gọi `expect_error("một phần nội dung lỗi")` trước. Runner bỏ qua đúng lỗi đó, và đánh fail nếu lỗi không xảy ra.
 
 ---
 
