@@ -46,3 +46,16 @@ func test_health_change_reaches_events() -> void:
 	player.take_damage(1)
 	Events.player_health_changed.disconnect(listener)
 	check(seen.has(2), "Events.player_health_changed should report 2")
+
+
+func test_die_does_not_emit_run_ended() -> void:
+	var player: Player = _spawn()
+	var ended: Array[StringName] = []
+	var listener: Callable = func(cause: StringName) -> void: ended.append(cause)
+	Events.run_ended.connect(listener)
+	var died: Array[StringName] = []
+	player.died.connect(func(cause: StringName) -> void: died.append(cause))
+	player.die(&"health")
+	Events.run_ended.disconnect(listener)
+	check_eq(died.size(), 1, "died is emitted once")
+	check_eq(ended.size(), 0, "the player never ends the run, game.gd does (TDD 2.4)")
