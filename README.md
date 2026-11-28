@@ -110,7 +110,7 @@ These are already configured in `project.godot`. Changing them affects everyone'
 | Stretch | `viewport` + `integer` scale | Pixels always stay square and crisp — no blurry or uneven pixels. |
 | Texture filter | **Nearest** | Pixel art stays sharp. No need to change the filter on each texture. |
 | Pixel snap | On | Prevents sprites from jittering between pixels when moving. |
-| Main scene | `scenes/levels/prototype_level.tscn` | Scene that runs when pressing F5. `test_level.tscn` is the quick sandbox (open it and press F6). |
+| Main scene | `scenes/game/game.tscn` | Scene that runs when pressing F5. `test_level.tscn` and `prototype_level.tscn` are sandboxes (open one and press F6). |
 
 ### Input actions
 
@@ -207,7 +207,8 @@ res://
 │   ├── projectiles/
 │   ├── pickups/             <-- gems, weapon modules...
 │   ├── ui/                  <-- menus, HUD
-│   └── levels/              <-- test_level.tscn (main scene)
+│   ├── game/                <-- game.tscn (main scene)
+│   └── levels/              <-- test_level.tscn, prototype_level.tscn (sandboxes)
 │       └── upper_caverns/ occupied_depth/ core/ nest/   <-- one folder per biome
 ├── scripts/                 <-- GDScript files (.gd)
 │   ├── autoloads/           <-- Global singletons (see below)

@@ -49,8 +49,8 @@ Cập nhật: 27-11-2026. Đây là nơi duy nhất ghi giá trị thông số c
 | `Health` trong `patrol_enemy.tscn` | `max_health` | 1 |
 | `Hitbox` của quái | `damage` | 1 |
 | `DescentCamera` | `look_down_offset`, `look_ahead_time` | 40 px, 0,25 s |
-| `DescentCamera` (instance trong `prototype_level`) | `fixed_x` | 112 |
-| `DescentCamera` (instance trong `prototype_level`) | `limit_left` / `limit_right` | −208 / 432 |
+| `DescentCamera` (instance trong `prototype_level.tscn` và `scenes/game/game.tscn`; `game.tscn` là scene chính) | `fixed_x` | 112 |
+| `DescentCamera` (instance trong `prototype_level.tscn` và `scenes/game/game.tscn`; `game.tscn` là scene chính) | `limit_left` / `limit_right` | −208 / 432 |
 | Điều khiển | Nhảy và bắn | Space hoặc Shift (action `jump`), joypad A |
 | Project Settings | Resolution, tile | 640×360, 16×16 |
 
