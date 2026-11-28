@@ -70,3 +70,9 @@ func test_shot_lands_in_world_projectiles() -> void:
 	var weapon: WeaponMount = game.get_node("World/Player/WeaponMount") as WeaponMount
 	check(weapon.try_fire(0.0), "fires inside game.tscn")
 	check_eq(game.get_node("World/Projectiles").get_child_count(), 1, "bullet under World/Projectiles")
+
+
+func test_game_is_the_main_scene() -> void:
+	var main_scene: String = ProjectSettings.get_setting("application/run/main_scene")
+	# The editor may store the scene as a uid:// path.
+	check_eq(ResourceUID.ensure_path(main_scene), GAME_PATH, "game.tscn is the main scene")
