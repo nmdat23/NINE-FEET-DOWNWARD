@@ -13,6 +13,7 @@ func _exit_tree() -> void:
 
 
 func _spawn(with_ground: bool) -> void:
+	add_container(Groups.PROJECTILES)
 	if with_ground:
 		var ground: StaticBody2D = StaticBody2D.new()
 		var shape: CollisionShape2D = CollisionShape2D.new()

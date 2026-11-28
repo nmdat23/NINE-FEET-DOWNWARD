@@ -25,12 +25,17 @@ func _physics_process(delta: float) -> void:
 
 
 ## Returns true if a shot was fired. shooter_vy is the shooter's vertical speed.
+## Without a node in group Groups.PROJECTILES it logs an error and does nothing (TDD 4.1).
 func try_fire(shooter_vy: float) -> bool:
 	if _cooldown > 0.0 or ammo <= 0:
 		return false
+	var container: Node = get_tree().get_first_node_in_group(Groups.PROJECTILES)
+	if container == null:
+		push_error("WeaponMount: no node in group 'projectiles' (TDD 4.1)")
+		return false
 	ammo -= 1
 	_cooldown = 1.0 / data.fire_rate
-	_spawn_bullet(shooter_vy)
+	_spawn_bullet(container, shooter_vy)
 	ammo_changed.emit(ammo, data.max_ammo)
 	fired.emit(data.recoil, data.max_recoil_rise)
 	return true
@@ -48,11 +53,11 @@ func is_empty() -> bool:
 	return ammo <= 0
 
 
-func _spawn_bullet(shooter_vy: float) -> void:
+func _spawn_bullet(container: Node, shooter_vy: float) -> void:
 	var bullet: PlayerBullet = data.projectile_scene.instantiate() as PlayerBullet
 	# Inherit the fall speed so bullets stay ahead of a fast-falling player.
 	bullet.speed = data.projectile_speed + maxf(shooter_vy, 0.0)
 	bullet.damage = data.damage
-	# Bullets live in the level, not under the player (TDD 4).
-	get_tree().current_scene.add_child(bullet)
+	# Bullets live in the world container, not under the player (TDD 4.1).
+	container.add_child(bullet)
 	bullet.global_position = global_position
