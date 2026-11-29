@@ -1,6 +1,6 @@
 # Quy trình và quy ước code (First Playable)
 
-Cập nhật: 27-11-2026. Áp dụng cho Lead và Systems Programmer trong Giai đoạn 1. Danh sách task (FP-xx) và người sở hữu file xem ở `production_plan.md`. Kiến trúc xem ở `technical_design.md` (TDD).
+Cập nhật: 29-11-2026. Áp dụng cho Lead và Systems Programmer trong Giai đoạn 1. Danh sách task (FP-xx) và người sở hữu file xem ở `production_plan.md`. Kiến trúc xem ở `technical_design.md` (TDD).
 
 Tài liệu này không lặp lại phần cài đặt và chạy test trong `README.md`. Nó chỉ ghi **cách làm một task** và **những quy tắc mà review sẽ kiểm tra**.
 
@@ -47,7 +47,7 @@ Thứ tự **giữa các task** ghi ở `production_plan.md` mục 3.8. Thứ t�
 | :-- | :-- | :-- | :-- |
 | 1 | **Resource thông số**: class `Resource` và file `.tres` với giá trị tạm | `GemTuning` (tốc độ văng, bán kính hút), `resources/pickups/gem_tuning.tres` | Có thể gộp với bước 2 |
 | 2 | **Logic thuần và test**: phần tính toán viết thành `static func` hoặc component, test trước | Tính vận tốc hút theo khoảng cách | `feat(pickup): ...` |
-| 3 | **Scene**: node, collision shape, layer và mask theo TDD 5.3, placeholder dễ nhìn | `scenes/pickups/gem.tscn`, layer `pickup`, mask `player` | |
+| 3 | **Scene**: node, collision shape, layer và mask theo TDD 5.3, placeholder dễ nhìn | `scenes/pickups/gem.tscn`, layer `pickup`, mask `player` và `world` | |
 | 4 | **Hợp đồng với bên ngoài**: signal phát ra, hàm public, signal trong `Events` | Phát `Events.gem_collected` khi nhặt | |
 | 5 | **Test tích hợp**: dựng scene nhỏ trong test, kiểm tra tương tác thật | Player chạm gem → signal phát đúng một lần | `test(pickup): ...` |
 | 6 | **Nối vào game**: gắn vào `game.tscn` hoặc `test_level.tscn` | Đặt vài gem trong `test_level.tscn` | |
@@ -73,6 +73,7 @@ godot --headless --path . res://tests/run_tests.tscn
 - Mô tả PR theo mẫu ở mục 2.2.
 - Lead review (FP-08) theo checklist ở mục 6. PR do chính Lead viết thì nhờ Systems Programmer review.
 - Sửa theo góp ý trên cùng nhánh, không mở PR mới.
+- **Chỉ Lead merge PR.** Người viết PR không tự merge, kể cả khi đã được approve.
 - Merge xong thì xóa nhánh và cập nhật trạng thái task trong `production_plan.md` nếu cần.
 
 ---
@@ -96,6 +97,8 @@ Dùng dạng `loại(phạm vi): mô tả`, viết bằng tiếng Anh, ở thì 
 Phạm vi là tên hệ thống: `player`, `enemy`, `weapon`, `pickup`, `breakable`, `ui`, `level`, `camera`, `save`, `game`.
 
 Thân commit, nếu có, giải thích **vì sao** thay đổi, không kể lại diff.
+
+Stage **từng file một** (`git add <file>`), không dùng `git add -A` hay `git add .`. Như vậy file cục bộ (cài đặt editor riêng, file tạm) không lọt vào commit. Xem lại `git status` trước khi commit.
 
 ### 2.2. Mẫu mô tả PR
 
@@ -214,6 +217,8 @@ Các quy tắc dưới đây có lý do đầy đủ ở TDD mục 3–9. Review
 - Runner tự đánh fail khi engine báo lỗi trong lúc test chạy, nên **script error cũng làm test fail**.
 - Test có bắn đạn hoặc sinh gem thì gọi `add_container(Groups.PROJECTILES)` (hoặc `Groups.PICKUPS`) trước khi sinh, để có container giống `game.tscn` (TDD 4.1).
 - Test đường báo lỗi (ví dụ thiếu container thì `push_error()`) thì gọi `expect_error("một phần nội dung lỗi")` trước. Runner bỏ qua đúng lỗi đó, và đánh fail nếu lỗi không xảy ra.
+- **Hợp đồng giữa các vai trò phải có test.** Khi làm thứ mà vai trò khác dựa vào (signal, tên node, group, container, field của Resource, quy chuẩn chunk), thêm một test sẽ fail nếu hợp đồng bị phá. Ví dụ: `test_chunk_standard.gd`, `test_game.gd`, `test_level_containers.gd`.
+- **Không sửa test hợp đồng của vai trò khác để code của mình pass.** Test đó fail nghĩa là code của mình đang phá hợp đồng: sửa code, hoặc hỏi người sở hữu test.
 
 ---
 
