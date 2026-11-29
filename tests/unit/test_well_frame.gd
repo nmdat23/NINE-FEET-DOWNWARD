@@ -9,6 +9,7 @@ var frame: WellFrame
 
 
 func _spawn() -> void:
+	add_container(Groups.PROJECTILES)
 	player = PLAYER_SCENE.instantiate() as Player
 	add_child(player)
 	var scene: PackedScene = load(FRAME_PATH) as PackedScene

@@ -65,7 +65,10 @@ func _ready() -> void:
 			add_child(case)
 			await case.call(method_name)
 			for message: String in _errors.take():
-				case.failures.append("engine error: " + message)
+				if not case.consume_expected_error(message):
+					case.failures.append("engine error: " + message)
+			for substring: String in case.unmet_expected_errors():
+				case.failures.append("expected engine error containing \"%s\"" % substring)
 			if case.failures.is_empty():
 				print("PASS ", case.test_name)
 			else:

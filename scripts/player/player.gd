@@ -135,7 +135,8 @@ func take_damage(amount: int) -> bool:
 	return health.take_damage(amount)
 
 
-## Ends the run for this player. Safe to call more than once.
+## Marks the player dead and emits `died`. Safe to call more than once.
+## The player only reports its death; game.gd ends the run (TDD 2.4).
 func die(cause: StringName) -> void:
 	if is_dead:
 		return
@@ -144,7 +145,6 @@ func die(cause: StringName) -> void:
 	_placeholder.color = DEAD_COLOR
 	_placeholder.visible = true
 	died.emit(cause)
-	Events.run_ended.emit(cause)
 
 
 ## Vertical speed after one shot of recoil. Positive y is down.

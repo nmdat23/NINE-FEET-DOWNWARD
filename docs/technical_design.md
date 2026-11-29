@@ -78,12 +78,19 @@ Code must only use these action names — never raw key codes or `ui_*` actions 
 
 | Signal | Only emitter | Listeners | Notes |
 |---|---|---|---|
-| `run_started` | `game.gd` (FP-04) | `RunState.reset()` (FP-13) | Not emitted yet |
-| `run_ended(cause)` | `game.gd`, on `player.died` (FP-04a) | `SaveData` (FP-17), Run Results (FP-15) | `player.gd` still emits it until FP-04a. Only cause so far: `&"health"` |
+| `run_started` | `game.gd` (FP-04) | `RunState.reset()` (FP-13) | Emitted once in `Game._ready()`, so again after every restart |
+| `run_ended(cause)` | `game.gd`, on `player.died` (FP-04a) | `SaveData` (FP-17), Run Results (FP-15) | `player.gd` only emits `died`. Only cause so far: `&"health"` |
 | `gem_collected(amount)` | `gem.gd` (FP-10) | `RunState` (FP-13) | |
 | `player_health_changed(current, maximum)` | `player.gd` | `WellFrame`, debug overlay, HUD (FP-14) | |
 
 `RunState` is the only writer of the run's gem count. It emits its own `gems_changed(total)` signal (not on `Events`). The HUD and the debug overlay listen to that, not to `gem_collected`, so they never read the count before `RunState` has updated it.
+
+**Start-of-run order (decided 29-11-2026).** Godot runs `_ready()` children first, so `Game._ready()` (and `run_started`) comes after the `_ready()` of every node in `game.tscn`. Autoloads survive `reload_current_scene()`, so during those child `_ready()` calls `RunState` still holds the previous run's data. Rules for FP-13 and later:
+
+* `RunState.reset()` emits `gems_changed(0)` after clearing, like any other change.
+* Nodes inside `game.tscn` (HUD, debug overlay, anything else) never read `RunState` in their `_ready()`. They show run data only from `RunState` signals.
+
+**Restart mid-run (decided 29-11-2026).** Pressing `restart` during a run abandons it: `game.gd` reloads the scene **without** emitting `run_ended`, so the run's gems are not added to `SaveData` and no Run Results screen is shown. Only death ends a run (9). Can be revisited when restart moves to the PauseMenu (Phase 2).
 
 ### 2.5 Audio buses
 
@@ -109,7 +116,7 @@ root
 └── Main (main.tscn)                      ← screen state machine (GDD 2.5)
     └── [MainMenu | Game | RunResults | Ending]   ← only one screen at a time
 
-Game (game.tscn)
+Game (scenes/game/game.tscn, scripts/game/game.gd)
 ├── World (Node2D)
 │   ├── LevelChunks      ← level chunks stacked vertically (see 7)
 │   ├── Player
@@ -117,11 +124,13 @@ Game (game.tscn)
 │   ├── Projectiles      ← bullets go here, so they are not freed with their shooter (group `projectiles`, 4.1)
 │   └── Pickups          ← gems go here (group `pickups`, 4.1)
 ├── DescentCamera (Camera2D)
-├── HUD (CanvasLayer)
-└── PauseMenu (CanvasLayer, process_mode = Always)
+├── WellFrame (CanvasLayer)      ← covers the screen outside the well (D-15)
+├── DebugOverlay (CanvasLayer)
+├── HUD (CanvasLayer)            ← hud.tscn goes here (FP-14)
+└── PauseMenu (CanvasLayer, process_mode = Always)   ← Phase 2
 ```
 
-`main.tscn` replaces `test_level.tscn` as the main scene once the menu exists. `test_level.tscn` stays as a quick test sandbox.
+`game.tscn` is the main scene (FP-04). `main.tscn` replaces it once the menu exists (Phase 2). Until then `game.gd` handles `restart` (R) by reloading the scene. Until the intro chunk (FP-21) and the chunk loader (FP-16) exist, `LevelChunks` holds the prototype `Headroom` and sections; they are replaced at the merge step (production plan 3.5). `test_level.tscn` stays as a quick test sandbox.
 
 ### 4.1 Runtime containers: found by group (Established 27-11-2026)
 
@@ -137,9 +146,9 @@ Rules:
 * The group names are `StringName` constants in one place, `scripts/game/groups.gd` (`class_name Groups`: `Groups.PROJECTILES`, `Groups.PICKUPS`), created in FP-04a. Code never types the string itself.
 * A running scene has **exactly one** node in each group. The container gets the group in its `.tscn` (Node → Groups), not in code.
 * The spawner looks the container up when it spawns: `get_tree().get_first_node_in_group(Groups.PICKUPS)`.
-* **No container found:** the spawner calls `push_error()` and spawns nothing. It never falls back to `current_scene`. The test runner fails a test on any engine error, so a test or sandbox that spawns things must provide the container itself.
-* Every scene that can spawn things provides the containers: `game.tscn` and `test_level.tscn` (FP-04a adds them to `test_level.tscn`). Unit tests create a bare `Node2D`, add it to the group, and add it to the tree.
-* Contract tests: FP-04 adds a test that `game.tscn` has exactly one node in each group, at the paths above. FP-11 adds a test that a dying enemy's gems appear under the node in group `pickups`.
+* **No container found:** the spawner calls `push_error()` and spawns nothing. It never falls back to `current_scene`. `WeaponMount.try_fire()` then does nothing at all: no ammo spent, no cooldown, no signals, returns `false`. The test runner fails a test on any engine error, so a test or sandbox that spawns things must provide the container itself.
+* Every scene that can spawn things provides the containers: `game.tscn`, `test_level.tscn`, and `prototype_level.tscn` until it is removed (production plan 3.5). Unit tests call `add_container(Groups.PROJECTILES)` (`TestCase`), which adds a bare `Node2D` in the group under the test. A test of the error path calls `expect_error("<part of the message>")` first: the runner does not count that error as a failure, and fails the test if the error never comes.
+* Contract tests: `test_game.gd` checks that `game.tscn` has exactly one node in each group, at the paths above; `test_level_containers.gd` checks the two sandboxes. FP-11 adds a test that a dying enemy's gems appear under the node in group `pickups`.
 * Enemies placed in chunks need no container. A `World/Enemies` group is added only when something spawns enemies at runtime (Phase 2).
 
 ---
@@ -182,7 +191,7 @@ Movement behaviour (tracking, horizontal patrol, wall crawling) is a separate sc
 | Enemy hurtbox | `enemy` | — (detected by bullets) |
 | Enemy bullet | `enemy_projectile` | `player`, `world` |
 | Hazard | `hazard` | `player` |
-| Pickup | `pickup` | `player` |
+| Pickup | `pickup` | `player`, `world` (lands on the ground instead of falling through, decided 29-11-2026) |
 | Breakable | `breakable` | — |
 
 ---
@@ -263,6 +272,7 @@ Death: Events.run_ended("health")
        ─► RunResults screen (shows cause of death, GDD 8.2)
 ```
 
+* Restart (`R`) mid-run is not a death: no `run_ended`, no banking, no results screen (2.4).
 * Gems are added to `SaveData` and written to disk **before** showing the results screen, so quitting at that moment never loses progress (QA-RESET-01).
 * The save file lives in `user://save.cfg` and includes a `version` field so future format changes can migrate old saves.
 * Settings (volumes, screen-shake toggle) are a separate section of the same save file.
@@ -327,3 +337,5 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
 | v0.1 | 17-11-2026 | Initial draft: project setup and proposed architecture. |
 | v0.2 | 27-11-2026 | Kickoff (FP-02, FP-03): chunk standard in 7, global signal table in 2.4. |
 | v0.3 | 27-11-2026 | 4.1: runtime containers are found by group (`projectiles`, `pickups`). |
+| v0.4 | 28-11-2026 | FP-04a, FP-04: `game.tscn` scene tree and main scene (4), `game.gd` emits `run_started` and `run_ended` (2.4), no-container rule for `WeaponMount` and the `add_container()` / `expect_error()` test helpers (4.1). |
+| v0.5 | 29-11-2026 | 2.4: start-of-run order rules for `RunState` readers, restart mid-run abandons the run (also 9). 5.3: pickups also mask `world`. |
