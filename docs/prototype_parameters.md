@@ -1,6 +1,6 @@
 # Thông số Mechanics Prototype
 
-Cập nhật: 27-11-2026. Đây là nơi duy nhất ghi giá trị thông số của prototype. Đổi giá trị nào thì sửa bảng tương ứng và ghi vào nhật ký ở mục 4.
+Cập nhật: 29-11-2026. Đây là nơi duy nhất ghi giá trị thông số của prototype. Đổi giá trị nào thì sửa bảng tương ứng và ghi vào nhật ký ở mục 4.
 
 **Cách đổi:** chọn file `.tres` trong FileSystem, sửa trong Inspector, lưu rồi chạy lại game. Debug overlay hiện vận tốc, đạn, máu, tốc độ tiếp đất gần nhất, `jump_cut` và lực nảy đang dùng.
 
@@ -61,6 +61,16 @@ Cập nhật: 27-11-2026. Đây là nơi duy nhất ghi giá trị thông số c
 | `damage` | 1 | Máu mất khi đáp lên gai từ trên xuống (D-17) |
 | `bounce_force` | 165 | Vận tốc hất lên (px/s). Nhả nút không cắt cú nảy này, không nạp lại đạn, quái không chết |
 
+### 1.6. Gem (FP-10, Resource trong `resources/pickups/`)
+
+Lead chốt ngày 29-11-2026. Chỉnh lại sau khi chơi thử.
+
+| Thông số | Giá trị | Ý nghĩa |
+| :-- | :-- | :-- |
+| `amount` | 1 | Số gem mỗi viên cộng vào khi nhặt (`Events.gem_collected(amount)`) |
+| `magnet_radius` | 48 px (3 tile) | Player tới gần trong bán kính này thì gem tự bay về phía player |
+| Lực văng, trọng lực, tốc độ rơi tối đa, tốc độ hút | Chưa chốt | Systems Programmer đề xuất giá trị ban đầu trong PR FP-10, Lead duyệt, rồi ghi vào bảng này |
+
 ---
 
 ## 2. Con số suy ra từ giá trị hiện tại
@@ -111,3 +121,4 @@ Lưới, giếng, quy chuẩn chunk và các luật dựng màn đã chuyển sa
 | 25-11-2026 | `dry_brake`, `dry_brake_max_rise` | 120 → 240, 20 → 60 | Chơi thử: 120 chỉ hãm được khoảng 6 px, không thấy. Bỏ việc phát bắn thật khởi động cooldown, để lần bấm đầu sau khi hết đạn hãm ngay |
 | 25-11-2026 | `dry_brake_cooldown` | 0,5 → 0,2 | Chơi thử: giữ nút thì hãm dày hơn, khoảng 5 lần mỗi giây |
 | 26-11-2026 | `dry_brake_cooldown` | 0,2 → 0,35 | Chơi thử: 0,2 hãm dày quá |
+| 29-11-2026 | Gem `amount`, `magnet_radius` | mới, 1, 48 px | Giá trị ban đầu cho FP-10, Lead chốt trước khi chơi thử |

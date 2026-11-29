@@ -85,6 +85,13 @@ Code must only use these action names — never raw key codes or `ui_*` actions 
 
 `RunState` is the only writer of the run's gem count. It emits its own `gems_changed(total)` signal (not on `Events`). The HUD and the debug overlay listen to that, not to `gem_collected`, so they never read the count before `RunState` has updated it.
 
+**Start-of-run order (decided 29-11-2026).** Godot runs `_ready()` children first, so `Game._ready()` (and `run_started`) comes after the `_ready()` of every node in `game.tscn`. Autoloads survive `reload_current_scene()`, so during those child `_ready()` calls `RunState` still holds the previous run's data. Rules for FP-13 and later:
+
+* `RunState.reset()` emits `gems_changed(0)` after clearing, like any other change.
+* Nodes inside `game.tscn` (HUD, debug overlay, anything else) never read `RunState` in their `_ready()`. They show run data only from `RunState` signals.
+
+**Restart mid-run (decided 29-11-2026).** Pressing `restart` during a run abandons it: `game.gd` reloads the scene **without** emitting `run_ended`, so the run's gems are not added to `SaveData` and no Run Results screen is shown. Only death ends a run (9). Can be revisited when restart moves to the PauseMenu (Phase 2).
+
 ### 2.5 Audio buses
 
 `Master` → `Music`, `SFX`, defined in `default_bus_layout.tres`. Every `AudioStreamPlayer` must set its `bus` to `Music` or `SFX` so the volume settings (GDD 8.6) work.
@@ -184,7 +191,7 @@ Movement behaviour (tracking, horizontal patrol, wall crawling) is a separate sc
 | Enemy hurtbox | `enemy` | — (detected by bullets) |
 | Enemy bullet | `enemy_projectile` | `player`, `world` |
 | Hazard | `hazard` | `player` |
-| Pickup | `pickup` | `player` |
+| Pickup | `pickup` | `player`, `world` (lands on the ground instead of falling through, decided 29-11-2026) |
 | Breakable | `breakable` | — |
 
 ---
@@ -265,6 +272,7 @@ Death: Events.run_ended("health")
        ─► RunResults screen (shows cause of death, GDD 8.2)
 ```
 
+* Restart (`R`) mid-run is not a death: no `run_ended`, no banking, no results screen (2.4).
 * Gems are added to `SaveData` and written to disk **before** showing the results screen, so quitting at that moment never loses progress (QA-RESET-01).
 * The save file lives in `user://save.cfg` and includes a `version` field so future format changes can migrate old saves.
 * Settings (volumes, screen-shake toggle) are a separate section of the same save file.
@@ -330,3 +338,4 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
 | v0.2 | 27-11-2026 | Kickoff (FP-02, FP-03): chunk standard in 7, global signal table in 2.4. |
 | v0.3 | 27-11-2026 | 4.1: runtime containers are found by group (`projectiles`, `pickups`). |
 | v0.4 | 28-11-2026 | FP-04a, FP-04: `game.tscn` scene tree and main scene (4), `game.gd` emits `run_started` and `run_ended` (2.4), no-container rule for `WeaponMount` and the `add_container()` / `expect_error()` test helpers (4.1). |
+| v0.5 | 29-11-2026 | 2.4: start-of-run order rules for `RunState` readers, restart mid-run abandons the run (also 9). 5.3: pickups also mask `world`. |
