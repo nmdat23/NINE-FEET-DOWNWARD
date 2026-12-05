@@ -270,6 +270,7 @@ Biome = [intro chunk] + N × [random chunk from pool] + [special chunk?] + [tran
 * **Scene:** root `LevelChunk` (`scripts/levels/level_chunk.gd`, `@export height_units`, `height_px()`), with children `Terrain` (`TileMapLayer`, tileset `resources/tilesets/grey_box.tres` on layer `world`), `Enemies` and `Breakables`. Enemies and breakables are placed directly as scene instances. Random spawn points (`Marker2D`) and hand-placed gems are Phase 2.
 * New chunks start from `scenes/levels/chunk_template.tscn`. `tests/unit/test_chunk_standard.gd` checks every chunk in `scenes/levels/upper_caverns/` against the standard.
 * The chunk loader (FP-16) places chunk *n* at the sum of `height_px()` of the chunks above it.
+* **Chunk stack (FP-16):** `scripts/levels/chunk_stack.gd` (`class_name ChunkStack`, a `Node2D`) on `World/LevelChunks`. `@export chunks` is the fixed top-to-bottom list of chunk scenes, `@export camera` gets its `limit_bottom` set to the bottom of the stack (`bottom_y()`). It skips an entry that is empty or not a `LevelChunk`, with `push_error()`. This is the First Playable path (fixed order). The random biome builder (`ChunkLoader`, `BiomeData`) is a separate class for Phase 2. **Wiring (the Lead's `game.tscn`):** put the script on `LevelChunks`, set `chunks` (intro first) and point `camera` at `DescentCamera`, then remove the prototype `Headroom` and `Sections` (production plan 3.5).
 * Every chunk is designed and tested by hand, so any combination is beatable.
 * One chunk = one file. Level designers can work in parallel without merge conflicts on a single huge level scene.
 * Chunks live in `scenes/levels/<biome>/`.
@@ -387,3 +388,4 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
 | v0.10 | 05-12-2026 | FP-14: 4.2 HUD (layout, data sources, wiring, debug overlay toggle). `WellFrame` no longer draws labels. |
 | v0.11 | 05-12-2026 | FP-15: 4.3 Run Results (content, trigger, retry signal, wiring). `SaveData.total_gems` added (empty until FP-17). |
 | v0.12 | 05-12-2026 | FP-17: `SaveData` loads and saves `user://save.cfg` with a version, banks the run's gems on `run_ended` (9). Test runner uses a scratch save file. |
+| v0.13 | 05-12-2026 | FP-16: `ChunkStack` stacks chunks in a fixed order and sets the camera's bottom limit (7). |
