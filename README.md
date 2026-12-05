@@ -192,6 +192,29 @@ To add tests, create `tests/unit/test_<thing>.gd` that `extends TestCase`, write
 
 ---
 
+## 📦 Building for Windows
+
+The export preset **Windows Desktop** lives in `export_presets.cfg` (committed). It makes one file, `build/windows/NineFeetDownward.exe`, with the game data inside, so you can send that single file to a tester. Tests and `docs/` are left out. The `build/` output is not committed (`*.exe` is in `.gitignore`).
+
+1. **Once per machine:** in the Godot editor open *Editor → Manage Export Templates* and download the templates for **4.7.2**. The templates must match the editor version exactly.
+2. Build from the project folder:
+
+```bash
+mkdir build/windows                                       # first time only
+godot --headless --path . --import
+godot --headless --path . --export-release "Windows Desktop"
+```
+
+   Or in the editor: *Project → Export → Windows Desktop → Export Project*, with "Export With Debug" off.
+3. Run the `.exe` by double-clicking it. The save file goes to `%APPDATA%\Godot\app_userdata\NINE FEET DOWNWARD\save.cfg`.
+
+Notes:
+
+* The `.exe` is not signed, so Windows SmartScreen may warn on another machine ("More info → Run anyway").
+* The exe has the default icon and no version info yet. Setting them needs `rcedit` and an `.ico`, which is later work.
+* The preset ticks the S3TC/BPTC texture format, because Godot refuses to export with none ticked. If the export then says that format needs *Import S3TC BPTC* in the project settings, that is a `project.godot` change (*Project Settings → Rendering → Textures → VRAM Compression*): ask the Lead, do not commit it yourself.
+* Before handing a build to testers, run it on a machine without Godot installed (production plan 3.6).
+
 ## 📂 Project Structure
 
 ```text
