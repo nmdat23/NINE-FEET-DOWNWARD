@@ -59,7 +59,8 @@ func test_shows_gems_of_this_run_and_the_total() -> void:
 	Events.gem_collected.emit(5)
 	Events.run_ended.emit(&"health")
 	check(_text(results, "Center/Box/RunGemsLabel").contains("5"), "gems of this run: " + _text(results, "Center/Box/RunGemsLabel"))
-	check(_text(results, "Center/Box/TotalGemsLabel").contains("12"), "total gems: " + _text(results, "Center/Box/TotalGemsLabel"))
+	# SaveData has already added this run's 5 gems to the 12 (TDD 9, FP-17).
+	check(_text(results, "Center/Box/TotalGemsLabel").contains("17"), "total gems: " + _text(results, "Center/Box/TotalGemsLabel"))
 
 
 func test_retry_button_asks_for_a_new_run_once() -> void:
