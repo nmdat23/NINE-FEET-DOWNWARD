@@ -328,7 +328,7 @@ Death: Events.run_ended("health")
 | `MusicPlayer` autoload | Vertical slice | Crossfades between music states (GDD 9.2). |
 | `DescentCamera` | First playable | Look-ahead below the player grows with fall speed (GDD 5.3, H-05). Shake can be disabled (GDD 8.6). |
 | Projectile pooling | Only if profiling shows lag | Do not build early. |
-| Windows export preset | Before first playable build | Needs export templates for 4.7.2. |
+| Windows export preset | First playable | **Established (FP-09):** preset "Windows Desktop" in `export_presets.cfg`, one embedded-pck `.exe` with the S3TC/BPTC texture format ticked (Godot requires one), how-to in README "Building for Windows". Needs export templates for 4.7.2. Icon and version info need `rcedit`, later. |
 
 ---
 
@@ -389,3 +389,4 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
 | v0.11 | 05-12-2026 | FP-15: 4.3 Run Results (content, trigger, retry signal, wiring). `SaveData.total_gems` added (empty until FP-17). |
 | v0.12 | 05-12-2026 | FP-17: `SaveData` loads and saves `user://save.cfg` with a version, banks the run's gems on `run_ended` (9). Test runner uses a scratch save file. |
 | v0.13 | 05-12-2026 | FP-16: `ChunkStack` stacks chunks in a fixed order and sets the camera's bottom limit (7). |
+| v0.14 | 05-12-2026 | FP-09: Windows export preset (10). |
