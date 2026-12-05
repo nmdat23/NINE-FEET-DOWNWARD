@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/run_results.gd" id="1_results"]
+
+[node name="RunResults" type="CanvasLayer"]
+visible = false
+layer = 20
+script = ExtResource("1_results")
+
+[node name="Dim" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.78)
+
+[node name="Center" type="CenterContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Box" type="VBoxContainer" parent="Center"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="CauseLabel" type="Label" parent="Center/Box"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Hết máu"
+horizontal_alignment = 1
+
+[node name="RunGemsLabel" type="Label" parent="Center/Box"]
+layout_mode = 2
+text = "Gem run này: 0"
+horizontal_alignment = 1
+
+[node name="TotalGemsLabel" type="Label" parent="Center/Box"]
+layout_mode = 2
+text = "Tổng gem: 0"
+horizontal_alignment = 1
+
+[node name="RetryButton" type="Button" parent="Center/Box"]
+layout_mode = 2
+text = "Chơi lại"
