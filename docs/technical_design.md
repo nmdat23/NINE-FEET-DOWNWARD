@@ -203,6 +203,15 @@ Movement behaviour (tracking, horizontal patrol, wall crawling) is a separate sc
 * **Magnet:** once a living player enters `magnet_radius` the gem flies to the player until picked up. It does not let go if the player moves away, and falls again only if the player dies.
 * **Pickup:** touching a living player emits `Events.gem_collected(amount)` once, then the gem frees itself. `gem.gd` is the only emitter. Counting is `RunState`'s job (FP-13).
 
+
+### 5.5 Breakable block (FP-12)
+
+`scenes/breakables/breakable_block.tscn`, script `scripts/breakables/breakable.gd` (`class_name Breakable`, a `StaticBody2D`). One tile (16×16), orange with cracks so it never reads as plain rock (GDD 3.5, 7.2).
+
+* **Collision:** layer `breakable`, mask none (5.3). The player's mask already has `breakable`, so the cat stands on it. Player bullets also mask it and call `take_hit(damage)` on the body (the `PlayerBullet` contract).
+* **Components:** `Health` (`HealthComponent`, 1 hit) and `GemDropper` (`count` 2, a proposal for the Lead to tune). The block frees itself on `Health.died`. Nothing calls `queue_free()` to break it directly.
+* **Placing:** level designers put instances straight under a chunk's `Breakables` node, at the centre of a tile, in place of the `breakable_marker` tile (`level_metrics.md` 6.4).
+
 ---
 
 ## 6. Player (Proposed)
@@ -351,3 +360,4 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
 | v0.6 | 05-12-2026 | FP-10: 5.4 Gem contract (scene, spawner contract, magnet, pickup). |
 | v0.7 | 05-12-2026 | FP-13: `RunState.gems` and `gems_changed`, reset on `run_started`, shown on the debug overlay (2.4). |
 | v0.8 | 05-12-2026 | FP-11: `GemDropper` is a Node2D with `@export health`, `gem_scene` and `count` (5.1). |
+| v0.9 | 05-12-2026 | FP-12: 5.5 Breakable block (scene, collision, components, placing). |

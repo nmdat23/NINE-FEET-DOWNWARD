@@ -1,0 +1,90 @@
+extends TestCase
+## FP-12: a breakable block is solid, shot to pieces by bullets, and drops gems (D-07, GDD 3.5).
+
+const BREAKABLE_SCENE: PackedScene = preload("res://scenes/breakables/breakable_block.tscn")
+const BULLET_SCENE: PackedScene = preload("res://scenes/projectiles/player_bullet.tscn")
+const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
+## Layers from TDD 2.3.
+const LAYER_BREAKABLE: int = 128
+
+
+func _frames(count: int) -> void:
+	for i: int in count:
+		await get_tree().physics_frame
+
+
+func _spawn(max_health: int = -1) -> Breakable:
+	var block: Breakable = BREAKABLE_SCENE.instantiate() as Breakable
+	if max_health > 0:
+		(block.get_node("Health") as HealthComponent).max_health = max_health
+	add_child(block)
+	return block
+
+
+func _gems_in(container: Node) -> int:
+	var gems: int = 0
+	for child: Node in container.get_children():
+		if child is Gem:
+			gems += 1
+	return gems
+
+
+func test_layer_and_mask_follow_collision_table() -> void:
+	var block: Breakable = BREAKABLE_SCENE.instantiate() as Breakable
+	check_eq(block.collision_layer, LAYER_BREAKABLE, "breakable is on layer breakable (TDD 5.3)")
+	check_eq(block.collision_mask, 0, "breakable detects nothing (TDD 5.3)")
+	block.free()
+
+
+func test_one_hit_breaks_it_through_health() -> void:
+	add_container(Groups.PICKUPS)
+	var block: Breakable = _spawn()
+	var died: Array[int] = [0]
+	(block.get_node("Health") as HealthComponent).died.connect(func() -> void: died[0] += 1)
+	block.take_hit(1)
+	check_eq(died[0], 1, "the break goes through HealthComponent.died")
+	check(block.is_queued_for_deletion(), "the block is removed after the hit")
+
+
+func test_a_tougher_block_survives_a_weak_hit() -> void:
+	add_container(Groups.PICKUPS)
+	var block: Breakable = _spawn(2)
+	block.take_hit(1)
+	check(not block.is_queued_for_deletion(), "two health survives one hit")
+	block.take_hit(1)
+	check(block.is_queued_for_deletion(), "and breaks on the second")
+
+
+func test_breaking_drops_gems_into_the_pickups_container() -> void:
+	var container: Node2D = add_container(Groups.PICKUPS)
+	var block: Breakable = _spawn()
+	var dropper: GemDropper = block.get_node("GemDropper") as GemDropper
+	# Read before the hit: the dropper is freed together with the block.
+	var expected: int = dropper.count
+	check(expected >= 1, "a breakable drops at least one gem (D-07)")
+	block.take_hit(1)
+	await _frames(2)
+	check_eq(_gems_in(container), expected, "its gems appear in the pickups container")
+
+
+func test_a_player_bullet_breaks_it() -> void:
+	var container: Node2D = add_container(Groups.PICKUPS)
+	var block: Breakable = _spawn()
+	var bullet: PlayerBullet = BULLET_SCENE.instantiate() as PlayerBullet
+	bullet.position = Vector2(0, -40)
+	add_child(bullet)
+	await _frames(20)
+	check(not is_instance_valid(block), "a bullet fired from above breaks the block")
+	check(not is_instance_valid(bullet), "the bullet is used up")
+	check(_gems_in(container) > 0, "and gems come out")
+
+
+func test_a_player_can_stand_on_it() -> void:
+	var block: Breakable = _spawn()
+	var player: Player = PLAYER_SCENE.instantiate() as Player
+	player.position = Vector2(0, -40)
+	add_child(player)
+	await _frames(60)
+	check(player.is_on_floor(), "the player lands and stands on the block")
+	check(is_instance_valid(block) and not block.is_queued_for_deletion(), "standing does not break it")
+	check(player.global_position.y < 0.0, "the player is above the block, not inside it")

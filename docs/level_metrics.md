@@ -63,7 +63,7 @@ Luật: camera nhìn xuống được khoảng 17 tile dưới chân khi rơi h�
 | Quái tuần tra, quái gai | vùng dẫm / vùng gai 18×8 px | Tâm cao hơn tâm quái 6 px |
 | Đạn của player | 4×8 px | |
 | Gem | thân va chạm 8×8 px, hình thoi 8×10 px màu cyan (placeholder). Vùng nhặt là hình tròn bán kính 8 px, vùng hút bán kính 48 px (`GemTuning.magnet_radius`) | |
-| Đồ vật phá được | chờ FP-12 | Trong lúc chờ, đánh dấu bằng ô `breakable_marker` |
+| Đồ vật phá được | 16×16 px (một ô), tâm nằm giữa ô | `scenes/breakables/breakable_block.tscn`: đặt thẳng dưới `Breakables`, thay cho ô `breakable_marker`. Màu cam có vết nứt, khác tường xám. Player đứng lên được, một viên đạn là vỡ, rơi 2 gem |
 
 ## 6. Quy chuẩn chunk
 
