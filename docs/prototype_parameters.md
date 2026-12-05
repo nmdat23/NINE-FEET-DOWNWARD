@@ -69,7 +69,12 @@ Lead chốt ngày 29-11-2026. Chỉnh lại sau khi chơi thử.
 | :-- | :-- | :-- |
 | `amount` | 1 | Số gem mỗi viên cộng vào khi nhặt (`Events.gem_collected(amount)`) |
 | `magnet_radius` | 48 px (3 tile) | Player tới gần trong bán kính này thì gem tự bay về phía player |
-| Lực văng, trọng lực, tốc độ rơi tối đa, tốc độ hút | Chưa chốt | Systems Programmer đề xuất giá trị ban đầu trong PR FP-10, Lead duyệt, rồi ghi vào bảng này |
+| `magnet_speed` | 600 px/s (đề xuất) | Tốc độ bay về player. Cao hơn `max_fall_speed` của player (480) để gem đuổi kịp player đang rơi. Gem đã bị hút thì bay tới khi được nhặt, không nhả ra nếu player rời khỏi bán kính |
+| `toss_speed` / `toss_spread` | 140 / 50 px/s (đề xuất) | Văng lên 140 px/s (cao khoảng 16 px) và lệch ngẫu nhiên tối đa 50 px/s sang hai bên |
+| `gravity` / `max_fall_speed` | 600 / 360 px/s² và px/s (đề xuất) | Gem rơi nhẹ hơn player |
+| `ground_friction` | 400 px/s² (đề xuất) | Gem trượt chậm dần rồi dừng khi chạm đất |
+
+Các dòng ghi "đề xuất" do Systems Programmer đặt trong PR FP-10, chờ Lead duyệt.
 
 ---
 
