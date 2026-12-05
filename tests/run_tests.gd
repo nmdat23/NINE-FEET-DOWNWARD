@@ -7,6 +7,8 @@ extends Node
 ## runs and fails the test if there was any.
 
 const TEST_DIR: String = "res://tests/unit/"
+## Tests write the save here, never to the player's real save.cfg (FP-17).
+const TEST_SAVE_PATH: String = "user://test_run_save.cfg"
 
 
 ## Collects errors the engine logs (script errors, failed loads...).
@@ -38,6 +40,9 @@ var _errors: ErrorCatcher = ErrorCatcher.new()
 
 func _ready() -> void:
 	OS.add_logger(_errors)
+	# Many tests end runs; SaveData must not write the real save file while they do.
+	SaveData.save_path = TEST_SAVE_PATH
+	SaveData.total_gems = 0
 	var total: int = 0
 	var failed: int = 0
 	var files: PackedStringArray = DirAccess.get_files_at(TEST_DIR)
@@ -79,6 +84,8 @@ func _ready() -> void:
 			# Let the freed case leave the tree (its _exit_tree may release input
 			# actions) before the next case spawns, so no held button leaks over.
 			await get_tree().process_frame
+	if FileAccess.file_exists(TEST_SAVE_PATH):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE_PATH))
 	print("%d/%d passed" % [total - failed, total])
 	OS.remove_logger(_errors)
 	get_tree().quit(1 if failed > 0 else 0)

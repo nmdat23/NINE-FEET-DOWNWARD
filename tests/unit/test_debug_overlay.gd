@@ -61,3 +61,13 @@ func test_overlay_does_not_read_run_state_in_ready() -> void:
 	await get_tree().process_frame
 	check(not _text(overlay).contains("gems: 7"), "no stale gem count at start: " + _text(overlay))
 	RunState.reset()
+
+
+func test_toggle_hides_and_shows_the_overlay() -> void:
+	var nodes: Array[Node] = _spawn()
+	var overlay: DebugOverlay = nodes[1] as DebugOverlay
+	check(overlay.visible, "shown by default")
+	overlay.toggle()
+	check(not overlay.visible, "one toggle hides it")
+	overlay.toggle()
+	check(overlay.visible, "the next toggle shows it again")

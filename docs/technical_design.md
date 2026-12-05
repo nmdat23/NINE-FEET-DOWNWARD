@@ -151,6 +151,27 @@ Rules:
 * Contract tests: `test_game.gd` checks that `game.tscn` has exactly one node in each group, at the paths above; `test_level_containers.gd` checks the two sandboxes. FP-11 adds a test that a dying enemy's gems appear under the node in group `pickups`.
 * Enemies placed in chunks need no container. A `World/Enemies` group is added only when something spawns enemies at runtime (Phase 2).
 
+
+### 4.2 HUD (FP-14)
+
+`scenes/ui/hud.tscn`, script `scripts/ui/hud.gd` (`class_name Hud`, a `CanvasLayer` on layer 6: above `WellFrame` on 5, below `DebugOverlay` on 10). It replaces the placeholder `HUD` node in `game.tscn`.
+
+* **Layout:** health in the left strip, ammo and gems in the right strip, all outside the well (screen x 208..432, D-15), so nothing is drawn over the playfield or below it. `WellFrame` only draws the dark strips now.
+* **Data:** health from `Events.player_health_changed`, gems from `RunState.gems_changed`, ammo through `Hud.set_ammo(current, maximum)`. The HUD never reads `RunState` in `_ready()` (2.4).
+* **Wiring (the Lead's files):** `game.tscn` instances `hud.tscn` as `HUD`, and `game.gd` connects `_player.ammo_changed` to `$HUD.set_ammo` in `_ready()`.
+* **Debug overlay:** it stays, shown by default. `DebugOverlay.toggle()` shows or hides it. The key is the input action `toggle_debug`, which the Lead adds to `project.godot` (2.2). Proposal: F3. Until then the key does nothing.
+
+
+### 4.3 Run Results (FP-15)
+
+`scenes/ui/run_results.tscn`, script `scripts/ui/run_results.gd` (`class_name RunResults`, a `CanvasLayer` on layer 20, hidden until the run ends). Until `main.tscn` exists (Phase 2) it is a child of `game.tscn`.
+
+* **Shows:** the cause in plain words (`RunResults.cause_text()`: `&"health"` is "Hết máu"; a cause without text shows a generic line, never the raw id), the gems of this run (`RunState.gems`), the total (`SaveData.total_gems`) and a "Chơi lại" button. The button has focus, so Enter works.
+* **Trigger:** it listens to `Events.run_ended`. `SaveData` must add the run's gems to `total_gems` before this screen reads it (9, FP-17): both listen to `run_ended`, and the `SaveData` autoload connects first. Until FP-17 the total does not yet include the run just ended.
+* **Retry:** the screen emits `retry_requested` and does nothing else (call down, signal up).
+* **Wiring (the Lead's files):** `game.tscn` instances `run_results.tscn` as `RunResults`, and `game.gd` connects its `retry_requested` to the same reload as the `restart` action.
+* **New causes:** add a line to `RunResults.CAUSE_TEXT` when something other than health ends a run.
+
 ---
 
 ## 5. Combat Components (Proposed)
@@ -249,6 +270,7 @@ Biome = [intro chunk] + N × [random chunk from pool] + [special chunk?] + [tran
 * **Scene:** root `LevelChunk` (`scripts/levels/level_chunk.gd`, `@export height_units`, `height_px()`), with children `Terrain` (`TileMapLayer`, tileset `resources/tilesets/grey_box.tres` on layer `world`), `Enemies` and `Breakables`. Enemies and breakables are placed directly as scene instances. Random spawn points (`Marker2D`) and hand-placed gems are Phase 2.
 * New chunks start from `scenes/levels/chunk_template.tscn`. `tests/unit/test_chunk_standard.gd` checks every chunk in `scenes/levels/upper_caverns/` against the standard.
 * The chunk loader (FP-16) places chunk *n* at the sum of `height_px()` of the chunks above it.
+* **Chunk stack (FP-16):** `scripts/levels/chunk_stack.gd` (`class_name ChunkStack`, a `Node2D`) on `World/LevelChunks`. `@export chunks` is the fixed top-to-bottom list of chunk scenes, `@export camera` gets its `limit_bottom` set to the bottom of the stack (`bottom_y()`). It skips an entry that is empty or not a `LevelChunk`, with `push_error()`. This is the First Playable path (fixed order). The random biome builder (`ChunkLoader`, `BiomeData`) is a separate class for Phase 2. **Wiring (the Lead's `game.tscn`):** put the script on `LevelChunks`, set `chunks` (intro first) and point `camera` at `DescentCamera`, then remove the prototype `Headroom` and `Sections` (production plan 3.5).
 * Every chunk is designed and tested by hand, so any combination is beatable.
 * One chunk = one file. Level designers can work in parallel without merge conflicts on a single huge level scene.
 * Chunks live in `scenes/levels/<biome>/`.
@@ -291,6 +313,8 @@ Death: Events.run_ended("health")
 ```
 
 * Restart (`R`) mid-run is not a death: no `run_ended`, no banking, no results screen (2.4).
+* **Implemented (FP-17):** `SaveData.total_gems` and `SaveData.save_path` (only tests change the path; `tests/run_tests.gd` points it at a scratch file). On `run_ended` the `SaveData` autoload adds `RunState.gems` and writes the file in the same call. It connects before any scene node, so `RunResults` reads the new total. A run with no gems writes nothing. A missing file starts at 0. An unreadable file or a non-integer or negative total also starts at 0, with a warning.
+* **File layout:** `[meta] version = 1` and `[progress] total_gems = N`. Add new data as new sections and bump `SaveData.SAVE_VERSION` when an old file needs migrating.
 * Gems are added to `SaveData` and written to disk **before** showing the results screen, so quitting at that moment never loses progress (QA-RESET-01).
 * The save file lives in `user://save.cfg` and includes a `version` field so future format changes can migrate old saves.
 * Settings (volumes, screen-shake toggle) are a separate section of the same save file.
@@ -361,3 +385,7 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
 | v0.7 | 05-12-2026 | FP-13: `RunState.gems` and `gems_changed`, reset on `run_started`, shown on the debug overlay (2.4). |
 | v0.8 | 05-12-2026 | FP-11: `GemDropper` is a Node2D with `@export health`, `gem_scene` and `count` (5.1). |
 | v0.9 | 05-12-2026 | FP-12: 5.5 Breakable block (scene, collision, components, placing). |
+| v0.10 | 05-12-2026 | FP-14: 4.2 HUD (layout, data sources, wiring, debug overlay toggle). `WellFrame` no longer draws labels. |
+| v0.11 | 05-12-2026 | FP-15: 4.3 Run Results (content, trigger, retry signal, wiring). `SaveData.total_gems` added (empty until FP-17). |
+| v0.12 | 05-12-2026 | FP-17: `SaveData` loads and saves `user://save.cfg` with a version, banks the run's gems on `run_ended` (9). Test runner uses a scratch save file. |
+| v0.13 | 05-12-2026 | FP-16: `ChunkStack` stacks chunks in a fixed order and sets the camera's bottom limit (7). |

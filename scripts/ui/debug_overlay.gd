@@ -3,6 +3,10 @@ extends CanvasLayer
 ## Prototype debug readout: speed, ammo, health, gems of this run, last landing speed and the
 ## tuning in use, so playtest notes can say what was tested.
 
+## Input action that shows or hides the overlay. The Lead adds it to project.godot (TDD 2.2);
+## until it exists the key does nothing, toggle() still works.
+const TOGGLE_ACTION: StringName = &"toggle_debug"
+
 @export var player: Player
 ## Same resource the enemies use.
 @export var stomp_rules: StompRules
@@ -25,6 +29,11 @@ func _ready() -> void:
 	RunState.gems_changed.connect(_on_gems_changed)
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if InputMap.has_action(TOGGLE_ACTION) and event.is_action_pressed(TOGGLE_ACTION):
+		toggle()
+
+
 func _process(_delta: float) -> void:
 	var floor_text: String = "yes" if player.is_on_floor() else "no"
 	_label.text = "\n".join([
@@ -33,6 +42,11 @@ func _process(_delta: float) -> void:
 		"last landing: %d" % roundi(_last_landing),
 		"jump cut: %.2f   bounce: %d" % [player.tuning.jump_cut, roundi(stomp_rules.bounce_force)],
 	]) + _death_text
+
+
+## Shows the overlay if it is hidden and hides it if it is shown.
+func toggle() -> void:
+	visible = not visible
 
 
 func _on_ammo_changed(current: int, maximum: int) -> void:
