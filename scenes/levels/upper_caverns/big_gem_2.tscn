@@ -1,7 +1,7 @@
 [gd_scene format=4 uid="uid://b6mke32umjjp2"]
 
 [ext_resource type="Script" uid="uid://cvt2w304tpsmv" path="res://scripts/levels/level_chunk.gd" id="1_iwib0"]
-[ext_resource type="TileSet" uid="uid://deg177nyit5i5" path="res://resources/tilesets/grey_box.tres" id="2_kkjjk"]
+[ext_resource type="TileSet" uid="uid://kuuq35btviis" path="res://resources/tilesets/grey_box.tres" id="2_kkjjk"]
 
 [node name="ChunkTemplate" type="Node2D" unique_id=1350652943]
 script = ExtResource("1_iwib0")

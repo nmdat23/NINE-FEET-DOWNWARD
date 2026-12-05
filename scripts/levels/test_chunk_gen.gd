@@ -1,17 +1,15 @@
 extends Node2D
+## Sandbox scene for playtesting procedural biome generation through ChunkStack.
 
+## Biome configuration to generate on startup.
 @export var biome: BiomeData
 
-@onready var _chunks: Node2D = $LevelChunks
-@onready var _camera: Camera2D = $DescentCamera
+@onready var _chunk_stack: ChunkStack = $LevelChunks
 
 
 func _ready() -> void:
-	var loader: ChunkLoader = ChunkLoader.new()
-	add_child(loader)
 	if biome != null:
-		var total_height: float = loader.build_biome(biome, _chunks)
-		_camera.limit_bottom = int(total_height)
+		ChunkLoader.populate_stack(_chunk_stack, biome)
 
 
 func _unhandled_input(event: InputEvent) -> void:

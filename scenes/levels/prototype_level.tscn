@@ -54,6 +54,6 @@ player = NodePath("../Player")
 player = NodePath("../Player")
 stomp_rules = ExtResource("9_stomp_rules")
 
-[node name="Projectiles" type="Node2D" parent="." groups=["projectiles"]]
+[node name="Projectiles" type="Node2D" parent="." unique_id=1273201210 groups=["projectiles"]]
 
-[node name="Pickups" type="Node2D" parent="." groups=["pickups"]]
+[node name="Pickups" type="Node2D" parent="." unique_id=304908655 groups=["pickups"]]

@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/camera/descent_camera.tscn" id="4_hhyyi"]
 [ext_resource type="PackedScene" uid="uid://ba8oup1bg47bv" path="res://scenes/ui/debug_overlay.tscn" id="5_i2m8a"]
 [ext_resource type="Resource" path="res://resources/enemies/stomp_rules.tres" id="6_jer4j"]
+[ext_resource type="Script" uid="uid://vubjsenvo3dx" path="res://scripts/levels/chunk_stack.gd" id="7_chunk_stack"]
 
 [node name="TestChunksGen" type="Node2D" unique_id=1972281888]
 script = ExtResource("1_i5atk")
@@ -29,4 +30,6 @@ stomp_rules = ExtResource("6_jer4j")
 
 [node name="Pickups" type="Node2D" parent="." unique_id=70907254 groups=["pickups"]]
 
-[node name="LevelChunks" type="Node2D" parent="." unique_id=1440027254]
+[node name="LevelChunks" type="Node2D" parent="." unique_id=1440027254 node_paths=PackedStringArray("camera")]
+script = ExtResource("7_chunk_stack")
+camera = NodePath("../DescentCamera")
