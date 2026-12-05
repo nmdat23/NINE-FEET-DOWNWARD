@@ -161,6 +161,17 @@ Rules:
 * **Wiring (the Lead's files):** `game.tscn` instances `hud.tscn` as `HUD`, and `game.gd` connects `_player.ammo_changed` to `$HUD.set_ammo` in `_ready()`.
 * **Debug overlay:** it stays, shown by default. `DebugOverlay.toggle()` shows or hides it. The key is the input action `toggle_debug`, which the Lead adds to `project.godot` (2.2). Proposal: F3. Until then the key does nothing.
 
+
+### 4.3 Run Results (FP-15)
+
+`scenes/ui/run_results.tscn`, script `scripts/ui/run_results.gd` (`class_name RunResults`, a `CanvasLayer` on layer 20, hidden until the run ends). Until `main.tscn` exists (Phase 2) it is a child of `game.tscn`.
+
+* **Shows:** the cause in plain words (`RunResults.cause_text()`: `&"health"` is "Hết máu"; a cause without text shows a generic line, never the raw id), the gems of this run (`RunState.gems`), the total (`SaveData.total_gems`) and a "Chơi lại" button. The button has focus, so Enter works.
+* **Trigger:** it listens to `Events.run_ended`. `SaveData` must add the run's gems to `total_gems` before this screen reads it (9, FP-17): both listen to `run_ended`, and the `SaveData` autoload connects first. Until FP-17 the total does not yet include the run just ended.
+* **Retry:** the screen emits `retry_requested` and does nothing else (call down, signal up).
+* **Wiring (the Lead's files):** `game.tscn` instances `run_results.tscn` as `RunResults`, and `game.gd` connects its `retry_requested` to the same reload as the `restart` action.
+* **New causes:** add a line to `RunResults.CAUSE_TEXT` when something other than health ends a run.
+
 ---
 
 ## 5. Combat Components (Proposed)
@@ -372,3 +383,4 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
 | v0.8 | 05-12-2026 | FP-11: `GemDropper` is a Node2D with `@export health`, `gem_scene` and `count` (5.1). |
 | v0.9 | 05-12-2026 | FP-12: 5.5 Breakable block (scene, collision, components, placing). |
 | v0.10 | 05-12-2026 | FP-14: 4.2 HUD (layout, data sources, wiring, debug overlay toggle). `WellFrame` no longer draws labels. |
+| v0.11 | 05-12-2026 | FP-15: 4.3 Run Results (content, trigger, retry signal, wiring). `SaveData.total_gems` added (empty until FP-17). |

@@ -7,6 +7,10 @@ extends Node
 
 const SAVE_PATH: String = "user://save.cfg"
 
+## Gems banked over all finished runs. The Run Results screen shows it (FP-15).
+## FP-17 adds this run's gems on `run_ended` and saves it to disk.
+var total_gems: int = 0
+
 
 func load_data() -> void:
 	## TODO: read SAVE_PATH (e.g. with ConfigFile) when the unlock system is designed.
