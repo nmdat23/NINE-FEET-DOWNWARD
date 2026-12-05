@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="BiomeData" format=3 uid="uid://beny5v4xrom60"]
+
+[ext_resource type="Script" uid="uid://wgehyridk385" path="res://scripts/levels/biome_data.gd" id="1_4blar"]
+[ext_resource type="PackedScene" uid="uid://cghg7auvjl8iw" path="res://scenes/levels/upper_caverns/intro.tscn" id="1_26j17"]
+[ext_resource type="PackedScene" uid="uid://bb56u1vofcc6t" path="res://scenes/levels/upper_caverns/chunk_1_1.tscn" id="2_4hiog"]
+[ext_resource type="PackedScene" uid="uid://bh8pwqtwxq4os" path="res://scenes/levels/upper_caverns/chunk_1_2.tscn" id="3_psur0"]
+[ext_resource type="PackedScene" uid="uid://bp3ebytvs0shm" path="res://scenes/levels/upper_caverns/chunk_2_1.tscn" id="4_ijlh8"]
+[ext_resource type="PackedScene" uid="uid://cx4qiyqj07xrp" path="res://scenes/levels/upper_caverns/chunk_2_2.tscn" id="5_48i5c"]
+[ext_resource type="PackedScene" uid="uid://c6ubvlarj27pb" path="res://scenes/levels/upper_caverns/big_gem_1.tscn" id="7_sp7a5"]
+[ext_resource type="PackedScene" uid="uid://b6mke32umjjp2" path="res://scenes/levels/upper_caverns/big_gem_2.tscn" id="8_75ufg"]
+[ext_resource type="PackedScene" uid="uid://h1i7n4ny5nx7" path="res://scenes/levels/upper_caverns/power_1.tscn" id="9_07rex"]
+[ext_resource type="PackedScene" uid="uid://ccefgt1j60nqr" path="res://scenes/levels/upper_caverns/power_2.tscn" id="10_ow6xt"]
+[ext_resource type="PackedScene" uid="uid://btnxdqfy2muoy" path="res://scenes/levels/upper_caverns/shop_1.tscn" id="11_wswtl"]
+[ext_resource type="PackedScene" uid="uid://bx34kap4xjkmm" path="res://scenes/levels/upper_caverns/end.tscn" id="12_j3n5t"]
+
+[resource]
+script = ExtResource("1_4blar")
+biome_name = "Upper Caverns"
+intro_chunk = ExtResource("1_26j17")
+regular_chunks = Array[PackedScene]([ExtResource("2_4hiog"), ExtResource("3_psur0"), ExtResource("4_ijlh8"), ExtResource("5_48i5c")])
+shop_chunks = Array[PackedScene]([ExtResource("11_wswtl")])
+power_up_chunks = Array[PackedScene]([ExtResource("9_07rex"), ExtResource("10_ow6xt")])
+big_gem_chunks = Array[PackedScene]([ExtResource("7_sp7a5"), ExtResource("8_75ufg")])
+transition_chunk = ExtResource("12_j3n5t")
+metadata/_custom_type_script = "uid://wgehyridk385"
