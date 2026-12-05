@@ -83,7 +83,7 @@ Code must only use these action names — never raw key codes or `ui_*` actions 
 | `gem_collected(amount)` | `gem.gd` (FP-10) | `RunState` (FP-13) | |
 | `player_health_changed(current, maximum)` | `player.gd` | `WellFrame`, debug overlay, HUD (FP-14) | |
 
-`RunState` is the only writer of the run's gem count. It emits its own `gems_changed(total)` signal (not on `Events`). The HUD and the debug overlay listen to that, not to `gem_collected`, so they never read the count before `RunState` has updated it.
+`RunState` is the only writer of the run's gem count (`RunState.gems`, read only from outside). It emits its own `gems_changed(total)` signal (not on `Events`). The HUD and the debug overlay listen to that, not to `gem_collected`, so they never read the count before `RunState` has updated it.
 
 **Start-of-run order (decided 29-11-2026).** Godot runs `_ready()` children first, so `Game._ready()` (and `run_started`) comes after the `_ready()` of every node in `game.tscn`. Autoloads survive `reload_current_scene()`, so during those child `_ready()` calls `RunState` still holds the previous run's data. Rules for FP-13 and later:
 
@@ -349,3 +349,4 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
 | v0.4 | 28-11-2026 | FP-04a, FP-04: `game.tscn` scene tree and main scene (4), `game.gd` emits `run_started` and `run_ended` (2.4), no-container rule for `WeaponMount` and the `add_container()` / `expect_error()` test helpers (4.1). |
 | v0.5 | 29-11-2026 | 2.4: start-of-run order rules for `RunState` readers, restart mid-run abandons the run (also 9). 5.3: pickups also mask `world`. |
 | v0.6 | 05-12-2026 | FP-10: 5.4 Gem contract (scene, spawner contract, magnet, pickup). |
+| v0.7 | 05-12-2026 | FP-13: `RunState.gems` and `gems_changed`, reset on `run_started`, shown on the debug overlay (2.4). |
