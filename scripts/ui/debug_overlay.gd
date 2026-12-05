@@ -1,6 +1,6 @@
 class_name DebugOverlay
 extends CanvasLayer
-## Prototype debug readout: speed, ammo, health, last landing speed and the
+## Prototype debug readout: speed, ammo, health, gems of this run, last landing speed and the
 ## tuning in use, so playtest notes can say what was tested.
 
 @export var player: Player
@@ -9,6 +9,8 @@ extends CanvasLayer
 
 var _ammo_text: String = "-"
 var _health_text: String = "-"
+## Shown only from RunState.gems_changed, never read in _ready() (TDD 2.4).
+var _gems_text: String = "-"
 var _last_landing: float = 0.0
 var _death_text: String = ""
 
@@ -20,13 +22,14 @@ func _ready() -> void:
 	player.landed.connect(_on_landed)
 	player.died.connect(_on_died)
 	Events.player_health_changed.connect(_on_health_changed)
+	RunState.gems_changed.connect(_on_gems_changed)
 
 
 func _process(_delta: float) -> void:
 	var floor_text: String = "yes" if player.is_on_floor() else "no"
 	_label.text = "\n".join([
 		"vy: %d   floor: %s" % [roundi(player.velocity.y), floor_text],
-		"ammo: %s   hp: %s" % [_ammo_text, _health_text],
+		"ammo: %s   hp: %s   gems: %s" % [_ammo_text, _health_text, _gems_text],
 		"last landing: %d" % roundi(_last_landing),
 		"jump cut: %.2f   bounce: %d" % [player.tuning.jump_cut, roundi(stomp_rules.bounce_force)],
 	]) + _death_text
@@ -38,6 +41,10 @@ func _on_ammo_changed(current: int, maximum: int) -> void:
 
 func _on_health_changed(current: int, maximum: int) -> void:
 	_health_text = "%d/%d" % [current, maximum]
+
+
+func _on_gems_changed(total: int) -> void:
+	_gems_text = str(total)
 
 
 func _on_landed(impact_speed: float) -> void:
