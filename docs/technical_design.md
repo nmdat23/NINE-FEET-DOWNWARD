@@ -151,6 +151,16 @@ Rules:
 * Contract tests: `test_game.gd` checks that `game.tscn` has exactly one node in each group, at the paths above; `test_level_containers.gd` checks the two sandboxes. FP-11 adds a test that a dying enemy's gems appear under the node in group `pickups`.
 * Enemies placed in chunks need no container. A `World/Enemies` group is added only when something spawns enemies at runtime (Phase 2).
 
+
+### 4.2 HUD (FP-14)
+
+`scenes/ui/hud.tscn`, script `scripts/ui/hud.gd` (`class_name Hud`, a `CanvasLayer` on layer 6: above `WellFrame` on 5, below `DebugOverlay` on 10). It replaces the placeholder `HUD` node in `game.tscn`.
+
+* **Layout:** health in the left strip, ammo and gems in the right strip, all outside the well (screen x 208..432, D-15), so nothing is drawn over the playfield or below it. `WellFrame` only draws the dark strips now.
+* **Data:** health from `Events.player_health_changed`, gems from `RunState.gems_changed`, ammo through `Hud.set_ammo(current, maximum)`. The HUD never reads `RunState` in `_ready()` (2.4).
+* **Wiring (the Lead's files):** `game.tscn` instances `hud.tscn` as `HUD`, and `game.gd` connects `_player.ammo_changed` to `$HUD.set_ammo` in `_ready()`.
+* **Debug overlay:** it stays, shown by default. `DebugOverlay.toggle()` shows or hides it. The key is the input action `toggle_debug`, which the Lead adds to `project.godot` (2.2). Proposal: F3. Until then the key does nothing.
+
 ---
 
 ## 5. Combat Components (Proposed)
@@ -361,3 +371,4 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
 | v0.7 | 05-12-2026 | FP-13: `RunState.gems` and `gems_changed`, reset on `run_started`, shown on the debug overlay (2.4). |
 | v0.8 | 05-12-2026 | FP-11: `GemDropper` is a Node2D with `@export health`, `gem_scene` and `count` (5.1). |
 | v0.9 | 05-12-2026 | FP-12: 5.5 Breakable block (scene, collision, components, placing). |
+| v0.10 | 05-12-2026 | FP-14: 4.2 HUD (layout, data sources, wiring, debug overlay toggle). `WellFrame` no longer draws labels. |
