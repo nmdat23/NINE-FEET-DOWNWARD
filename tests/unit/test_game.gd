@@ -76,3 +76,9 @@ func test_game_is_the_main_scene() -> void:
 	var main_scene: String = ProjectSettings.get_setting("application/run/main_scene")
 	# The editor may store the scene as a uid:// path.
 	check_eq(ResourceUID.ensure_path(main_scene), GAME_PATH, "game.tscn is the main scene")
+
+
+func test_starting_a_run_clears_the_previous_gems() -> void:
+	Events.gem_collected.emit(4)
+	_spawn()
+	check_eq(RunState.gems, 0, "game.tscn starts every run from 0 gems (FP-13)")

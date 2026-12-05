@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="GemTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/pickups/gem_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+amount = 1
+magnet_radius = 48.0
+magnet_speed = 600.0
+toss_speed = 140.0
+toss_spread = 50.0
+gravity = 600.0
+max_fall_speed = 360.0
+ground_friction = 400.0

@@ -1,0 +1,148 @@
+extends TestCase
+## FP-10: a gem falls, rests on the ground, flies to a close player and is picked up once (D-07).
+
+const GEM_SCENE: PackedScene = preload("res://scenes/pickups/gem.tscn")
+const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
+## Layers from TDD 2.3: world = 1, player = 2, pickup = 7.
+const LAYER_WORLD: int = 1
+const LAYER_PLAYER: int = 2
+const LAYER_PICKUP: int = 64
+
+var collected: Array[int] = []
+
+
+func _on_gem_collected(amount: int) -> void:
+	collected.append(amount)
+
+
+func _frames(count: int) -> void:
+	for i: int in count:
+		await get_tree().physics_frame
+
+
+## A flat ground whose top is at y = 100.
+func _add_ground() -> StaticBody2D:
+	var ground: StaticBody2D = StaticBody2D.new()
+	var shape: CollisionShape2D = CollisionShape2D.new()
+	var rect: RectangleShape2D = RectangleShape2D.new()
+	rect.size = Vector2(600, 16)
+	shape.shape = rect
+	ground.add_child(shape)
+	ground.position = Vector2(0, 108)
+	add_child(ground)
+	return ground
+
+
+func _add_gem(at: Vector2) -> Gem:
+	var gem: Gem = GEM_SCENE.instantiate() as Gem
+	gem.position = at
+	add_child(gem)
+	return gem
+
+
+## A player standing on the ground at x.
+func _add_player(x: float) -> Player:
+	var player: Player = PLAYER_SCENE.instantiate() as Player
+	player.position = Vector2(x, 90)
+	add_child(player)
+	return player
+
+
+func test_default_tuning_matches_documented_values() -> void:
+	var tuning: GemTuning = load("res://resources/pickups/gem_tuning.tres") as GemTuning
+	check_eq(tuning.amount, 1, "one gem per pickup (prototype_parameters 1.6)")
+	check_eq(tuning.magnet_radius, 48.0, "magnet radius is 3 tiles (prototype_parameters 1.6)")
+
+
+func test_gem_layer_and_mask_follow_collision_table() -> void:
+	var gem: Gem = GEM_SCENE.instantiate() as Gem
+	check_eq(gem.collision_layer, LAYER_PICKUP, "gem is on layer pickup (TDD 5.3)")
+	check_eq(gem.collision_mask, LAYER_PLAYER | LAYER_WORLD, "gem sees player and world (TDD 5.3)")
+	gem.free()
+
+
+func test_magnet_velocity_points_at_target() -> void:
+	var velocity: Vector2 = Gem.magnet_velocity(Vector2(0, 0), Vector2(30, 40), 100.0)
+	# normalized() carries float rounding, so compare approximately.
+	check(velocity.is_equal_approx(Vector2(60, 80)), "heads straight to the target at the given speed, got %s" % velocity)
+	check_eq(Gem.magnet_velocity(Vector2(5, 5), Vector2(5, 5), 100.0), Vector2.ZERO, "no direction when already there")
+
+
+func test_toss_velocity_goes_up_and_sideways() -> void:
+	var tuning: GemTuning = GemTuning.new()
+	tuning.toss_speed = 140.0
+	tuning.toss_spread = 50.0
+	check_eq(Gem.toss_velocity(tuning, 0.0), Vector2(0, -140), "roll 0 goes straight up")
+	check_eq(Gem.toss_velocity(tuning, 1.0), Vector2(50, -140), "roll 1 goes right")
+	check_eq(Gem.toss_velocity(tuning, -1.0), Vector2(-50, -140), "roll -1 goes left")
+	check_eq(Gem.toss_velocity(tuning, 5.0), Vector2(50, -140), "roll is clamped to the spread")
+
+
+func test_fall_speed_is_capped() -> void:
+	check_eq(Gem.fall_speed(0.0, 600.0, 360.0, 0.5), 300.0, "gravity adds speed")
+	check_eq(Gem.fall_speed(350.0, 600.0, 360.0, 0.5), 360.0, "speed never passes the cap")
+
+
+func test_gem_lands_on_ground_and_stays() -> void:
+	_add_ground()
+	var gem: Gem = _add_gem(Vector2(0, 40))
+	gem.toss(0.0)
+	await _frames(120)
+	check(is_instance_valid(gem) and gem.is_inside_tree(), "gem is still there after 2 s (D-07)")
+	check(gem.is_on_floor(), "gem rests on the ground instead of falling through")
+	check(gem.global_position.y < 100.0, "gem is above the ground surface")
+	check_eq(collected.size(), 0, "nobody picked it up")
+
+
+func test_gem_does_not_move_when_player_is_far() -> void:
+	_add_ground()
+	var gem: Gem = _add_gem(Vector2(120, 94))
+	_add_player(0.0)
+	await _frames(60)
+	var rest_x: float = gem.global_position.x
+	await _frames(60)
+	check_eq(gem.global_position.x, rest_x, "a gem outside the magnet radius stays put")
+
+
+func test_gem_flies_to_player_in_range_and_is_collected() -> void:
+	_add_ground()
+	Events.gem_collected.connect(_on_gem_collected)
+	_add_player(0.0)
+	var gem: Gem = _add_gem(Vector2(40, 94))
+	await _frames(90)
+	check_eq(collected.size(), 1, "the gem flew to the player and was picked up once")
+	check(not is_instance_valid(gem) or gem.is_queued_for_deletion(), "the gem is gone after pickup")
+	Events.gem_collected.disconnect(_on_gem_collected)
+
+
+func test_gem_collected_emits_amount_once() -> void:
+	Events.gem_collected.connect(_on_gem_collected)
+	var gem: Gem = _add_gem(Vector2.ZERO)
+	var tuning: GemTuning = GemTuning.new()
+	tuning.amount = 3
+	gem.tuning = tuning
+	gem.collect()
+	gem.collect()
+	check_eq(collected, [3] as Array[int], "gem_collected(amount) fires exactly once")
+	Events.gem_collected.disconnect(_on_gem_collected)
+
+
+func test_gem_touching_player_is_collected() -> void:
+	_add_ground()
+	Events.gem_collected.connect(_on_gem_collected)
+	_add_player(0.0)
+	_add_gem(Vector2(0, 92))
+	await _frames(5)
+	check_eq(collected.size(), 1, "touching the gem picks it up")
+	Events.gem_collected.disconnect(_on_gem_collected)
+
+
+func test_dead_player_does_not_collect() -> void:
+	_add_ground()
+	Events.gem_collected.connect(_on_gem_collected)
+	var player: Player = _add_player(0.0)
+	player.die(&"test")
+	_add_gem(Vector2(0, 92))
+	await _frames(30)
+	check_eq(collected.size(), 0, "a dead player picks nothing up")
+	Events.gem_collected.disconnect(_on_gem_collected)

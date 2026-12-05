@@ -1,0 +1,87 @@
+class_name Gem
+extends CharacterBody2D
+## A gem pickup (FP-10, D-07). Spawned by GemDropper (FP-11) into the node in group `pickups`.
+##
+## After spawning, call toss() to pop it out. It falls, rests on the ground, and once the
+## player comes within `magnet_radius` it flies to the player until picked up. It never
+## disappears by itself (D-07). Picking it up emits `Events.gem_collected` exactly once.
+## It does not count gems: RunState does (FP-13).
+##
+## Only this script writes `velocity` of the gem.
+
+@export var tuning: GemTuning
+
+var _collected: bool = false
+## The player this gem is flying to. Set when the player enters the magnet area.
+var _target: Player = null
+
+@onready var _magnet_shape: CollisionShape2D = $MagnetArea/CollisionShape2D
+@onready var _magnet_area: Area2D = $MagnetArea
+@onready var _pickup_area: Area2D = $PickupArea
+
+
+func _ready() -> void:
+	# A fresh shape per gem: a sub-resource in the .tscn is shared by every instance.
+	var circle: CircleShape2D = CircleShape2D.new()
+	circle.radius = tuning.magnet_radius
+	_magnet_shape.shape = circle
+	_magnet_area.body_entered.connect(_on_magnet_body_entered)
+	_pickup_area.body_entered.connect(_on_pickup_body_entered)
+
+
+func _physics_process(delta: float) -> void:
+	if _collected:
+		return
+	if _target != null and (not is_instance_valid(_target) or _target.is_dead):
+		_target = null
+	if _target != null:
+		velocity = magnet_velocity(global_position, _target.global_position, tuning.magnet_speed)
+	else:
+		velocity.y = fall_speed(velocity.y, tuning.gravity, tuning.max_fall_speed, delta)
+		if is_on_floor():
+			velocity.x = move_toward(velocity.x, 0.0, tuning.ground_friction * delta)
+	move_and_slide()
+
+
+## Pops the gem out: up and a little sideways. `roll` in [-1, 1] picks the sideways direction.
+func toss(roll: float = randf_range(-1.0, 1.0)) -> void:
+	velocity = toss_velocity(tuning, roll)
+
+
+## Gives the player the gem. Does nothing after the first call, so `gem_collected` fires once.
+func collect() -> void:
+	if _collected:
+		return
+	_collected = true
+	Events.gem_collected.emit(tuning.amount)
+	queue_free()
+
+
+## Velocity that heads straight from `from` to `to` at `speed`. Zero when already there.
+static func magnet_velocity(from: Vector2, to: Vector2, speed: float) -> Vector2:
+	var offset: Vector2 = to - from
+	if offset.is_zero_approx():
+		return Vector2.ZERO
+	return offset.normalized() * speed
+
+
+## Initial toss velocity. `roll` in [-1, 1] scales the sideways part.
+static func toss_velocity(data: GemTuning, roll: float) -> Vector2:
+	return Vector2(clampf(roll, -1.0, 1.0) * data.toss_spread, -data.toss_speed)
+
+
+## Vertical speed after one physics step of gravity, capped at `max_speed`.
+static func fall_speed(current: float, gravity: float, max_speed: float, delta: float) -> float:
+	return minf(current + gravity * delta, max_speed)
+
+
+func _on_magnet_body_entered(body: Node2D) -> void:
+	var player: Player = body as Player
+	if player != null and not player.is_dead:
+		_target = player
+
+
+func _on_pickup_body_entered(body: Node2D) -> void:
+	var player: Player = body as Player
+	if player != null and not player.is_dead:
+		collect()

@@ -39,3 +39,25 @@ func test_health_updates_after_damage() -> void:
 	player.take_damage(1)
 	await get_tree().process_frame
 	check(_text(overlay).contains("hp: 2/3"), "health after damage: " + _text(overlay))
+
+
+func test_gem_count_follows_run_state() -> void:
+	RunState.reset()
+	var nodes: Array[Node] = _spawn()
+	var overlay: DebugOverlay = nodes[1] as DebugOverlay
+	Events.gem_collected.emit(2)
+	await get_tree().process_frame
+	check(_text(overlay).contains("gems: 2"), "gems shown after a pickup: " + _text(overlay))
+	RunState.reset()
+	await get_tree().process_frame
+	check(_text(overlay).contains("gems: 0"), "gems back to 0 on a new run: " + _text(overlay))
+
+
+func test_overlay_does_not_read_run_state_in_ready() -> void:
+	# TDD 2.4: on a restart RunState still holds the previous run until run_started.
+	Events.gem_collected.emit(7)
+	var nodes: Array[Node] = _spawn()
+	var overlay: DebugOverlay = nodes[1] as DebugOverlay
+	await get_tree().process_frame
+	check(not _text(overlay).contains("gems: 7"), "no stale gem count at start: " + _text(overlay))
+	RunState.reset()
