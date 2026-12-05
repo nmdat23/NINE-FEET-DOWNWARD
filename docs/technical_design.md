@@ -164,7 +164,7 @@ Rules:
 | `Hurtbox` | Area2D | **Receives** damage and forwards it to `HealthComponent`. |
 | `StompBox` | Area2D on top of an enemy | Detects the player landing on it from above. |
 | `SpikeTop` | Area2D on top of an enemy | Detects the player landing on it from above, then costs 1 health and knocks the cat up (`damage`, `bounce_force`). Used by the spiked enemy (D-17). |
-| `GemDropper` | Node | Spawns gems when its `HealthComponent` emits `died`. |
+| `GemDropper` | Node2D | Spawns `count` gems at its own position when its `HealthComponent` (set through `@export health`) emits `died`. Gems go into the group `pickups` container, never under the dying node. Spawning is deferred one frame. Without a container it calls `push_error()` and drops nothing (4.1). |
 
 `PatrolEnemy` takes `StompBox` or `SpikeTop` as optional children. These live in `scripts/components/`. Each one is a small script with `class_name` so it can be added as a node in any scene.
 
@@ -350,3 +350,4 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
 | v0.5 | 29-11-2026 | 2.4: start-of-run order rules for `RunState` readers, restart mid-run abandons the run (also 9). 5.3: pickups also mask `world`. |
 | v0.6 | 05-12-2026 | FP-10: 5.4 Gem contract (scene, spawner contract, magnet, pickup). |
 | v0.7 | 05-12-2026 | FP-13: `RunState.gems` and `gems_changed`, reset on `run_started`, shown on the debug overlay (2.4). |
+| v0.8 | 05-12-2026 | FP-11: `GemDropper` is a Node2D with `@export health`, `gem_scene` and `count` (5.1). |
