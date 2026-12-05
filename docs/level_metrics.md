@@ -62,7 +62,7 @@ Luật: camera nhìn xuống được khoảng 17 tile dưới chân khi rơi h�
 | Quái tuần tra, quái gai | hitbox gây sát thương 14×10 px | Tâm thấp hơn tâm quái 3 px |
 | Quái tuần tra, quái gai | vùng dẫm / vùng gai 18×8 px | Tâm cao hơn tâm quái 6 px |
 | Đạn của player | 4×8 px | |
-| Gem | chờ FP-10 | |
+| Gem | thân va chạm 8×8 px, hình thoi 8×10 px màu cyan (placeholder). Vùng nhặt là hình tròn bán kính 8 px, vùng hút bán kính 48 px (`GemTuning.magnet_radius`) | |
 | Đồ vật phá được | chờ FP-12 | Trong lúc chờ, đánh dấu bằng ô `breakable_marker` |
 
 ## 6. Quy chuẩn chunk

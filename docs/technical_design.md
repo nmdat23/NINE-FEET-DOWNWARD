@@ -194,6 +194,15 @@ Movement behaviour (tracking, horizontal patrol, wall crawling) is a separate sc
 | Pickup | `pickup` | `player`, `world` (lands on the ground instead of falling through, decided 29-11-2026) |
 | Breakable | `breakable` | — |
 
+### 5.4 Gem (FP-10)
+
+`scenes/pickups/gem.tscn`, script `scripts/pickups/gem.gd` (`class_name Gem`, a `CharacterBody2D`), values in `GemTuning` (`resources/pickups/gem_tuning.tres`, numbers in `prototype_parameters.md` 1.6).
+
+* **Body:** layer `pickup`, mask `player` + `world` (5.3), so it rests on the ground. Children `MagnetArea` and `PickupArea` (`Area2D`, no layer, mask `player`) find the player without any group or node path.
+* **Spawner contract (FP-11):** instantiate `gem.tscn`, add it to the node in group `pickups` (4.1), then call `gem.toss()`. The gem pops up and sideways, falls, and rests on the ground. It never disappears by itself (D-07).
+* **Magnet:** once a living player enters `magnet_radius` the gem flies to the player until picked up. It does not let go if the player moves away, and falls again only if the player dies.
+* **Pickup:** touching a living player emits `Events.gem_collected(amount)` once, then the gem frees itself. `gem.gd` is the only emitter. Counting is `RunState`'s job (FP-13).
+
 ---
 
 ## 6. Player (Proposed)
@@ -339,3 +348,4 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
 | v0.3 | 27-11-2026 | 4.1: runtime containers are found by group (`projectiles`, `pickups`). |
 | v0.4 | 28-11-2026 | FP-04a, FP-04: `game.tscn` scene tree and main scene (4), `game.gd` emits `run_started` and `run_ended` (2.4), no-container rule for `WeaponMount` and the `add_container()` / `expect_error()` test helpers (4.1). |
 | v0.5 | 29-11-2026 | 2.4: start-of-run order rules for `RunState` readers, restart mid-run abandons the run (also 9). 5.3: pickups also mask `world`. |
+| v0.6 | 05-12-2026 | FP-10: 5.4 Gem contract (scene, spawner contract, magnet, pickup). |
