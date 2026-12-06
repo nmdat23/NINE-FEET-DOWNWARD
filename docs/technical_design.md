@@ -50,6 +50,7 @@ Code must only use these action names — never raw key codes or `ui_*` actions 
 | `jump` | Space, Shift (both bound by physical key). Jumps on the floor, fires while held in the air (GDD D-14) | A |
 | `pause` | Esc | Start |
 | `restart` | R (prototype only) | — |
+| `toggle_debug` | F3. Shows or hides the debug overlay (4.2) | — |
 
 ### 2.3 Physics layers
 
@@ -126,7 +127,8 @@ Game (scenes/game/game.tscn, scripts/game/game.gd)
 ├── DescentCamera (Camera2D)
 ├── WellFrame (CanvasLayer)      ← covers the screen outside the well (D-15)
 ├── DebugOverlay (CanvasLayer)
-├── HUD (CanvasLayer)            ← hud.tscn goes here (FP-14)
+├── HUD (CanvasLayer)            ← hud.tscn (FP-14, 4.2)
+├── RunResults (CanvasLayer)     ← run_results.tscn (FP-15, 4.3), until main.tscn exists
 └── PauseMenu (CanvasLayer, process_mode = Always)   ← Phase 2
 ```
 
@@ -158,8 +160,8 @@ Rules:
 
 * **Layout:** health in the left strip, ammo and gems in the right strip, all outside the well (screen x 208..432, D-15), so nothing is drawn over the playfield or below it. `WellFrame` only draws the dark strips now.
 * **Data:** health from `Events.player_health_changed`, gems from `RunState.gems_changed`, ammo through `Hud.set_ammo(current, maximum)`. The HUD never reads `RunState` in `_ready()` (2.4).
-* **Wiring (the Lead's files):** `game.tscn` instances `hud.tscn` as `HUD`, and `game.gd` connects `_player.ammo_changed` to `$HUD.set_ammo` in `_ready()`.
-* **Debug overlay:** it stays, shown by default. `DebugOverlay.toggle()` shows or hides it. The key is the input action `toggle_debug`, which the Lead adds to `project.godot` (2.2). Proposal: F3. Until then the key does nothing.
+* **Wiring (done 06-12-2026):** `game.tscn` instances `hud.tscn` as `HUD`, and `game.gd` connects `_player.ammo_changed` to `$HUD.set_ammo` in `_ready()`. `WeaponMount` sends its first `ammo_changed` deferred, so this connection still catches the starting ammo. `test_game.gd` checks both.
+* **Debug overlay:** it stays, shown by default. `DebugOverlay.toggle()` shows or hides it. The key is the input action `toggle_debug`, F3 (2.2, decided 06-12-2026).
 
 
 ### 4.3 Run Results (FP-15)
@@ -169,7 +171,7 @@ Rules:
 * **Shows:** the cause in plain words (`RunResults.cause_text()`: `&"health"` is "Hết máu"; a cause without text shows a generic line, never the raw id), the gems of this run (`RunState.gems`), the total (`SaveData.total_gems`) and a "Chơi lại" button. The button has focus, so Enter works.
 * **Trigger:** it listens to `Events.run_ended`. `SaveData` must add the run's gems to `total_gems` before this screen reads it (9, FP-17): both listen to `run_ended`, and the `SaveData` autoload connects first. Until FP-17 the total does not yet include the run just ended.
 * **Retry:** the screen emits `retry_requested` and does nothing else (call down, signal up).
-* **Wiring (the Lead's files):** `game.tscn` instances `run_results.tscn` as `RunResults`, and `game.gd` connects its `retry_requested` to the same reload as the `restart` action.
+* **Wiring (done 06-12-2026):** `game.tscn` instances `run_results.tscn` as `RunResults`, and `game.gd` connects its `retry_requested` to `_restart()`, the same reload as the `restart` action. `test_game.gd` checks both.
 * **New causes:** add a line to `RunResults.CAUSE_TEXT` when something other than health ends a run.
 
 ---
@@ -390,3 +392,4 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
 | v0.12 | 05-12-2026 | FP-17: `SaveData` loads and saves `user://save.cfg` with a version, banks the run's gems on `run_ended` (9). Test runner uses a scratch save file. |
 | v0.13 | 05-12-2026 | FP-16: `ChunkStack` stacks chunks in a fixed order and sets the camera's bottom limit (7). |
 | v0.14 | 05-12-2026 | FP-09: Windows export preset (10). |
+| v0.15 | 06-12-2026 | Merge step, part 1: HUD and Run Results wired into `game.tscn` (4, 4.2, 4.3). `toggle_debug` is F3 (2.2). |
