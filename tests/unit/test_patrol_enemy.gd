@@ -3,8 +3,13 @@ extends TestCase
 const ENEMY_SCENE: PackedScene = preload("res://scenes/enemies/patrol_enemy.tscn")
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
 
+## The enemy drops gems when it dies (FP-06), so every test needs a pickups container.
+var _pickups: Node2D
+
 
 func _spawn_enemy() -> PatrolEnemy:
+	if _pickups == null:
+		_pickups = add_container(Groups.PICKUPS)
 	var enemy: PatrolEnemy = ENEMY_SCENE.instantiate() as PatrolEnemy
 	enemy.position = Vector2(100, 100)
 	add_child(enemy)
@@ -92,3 +97,18 @@ func test_stomp_kill_goes_through_health() -> void:
 			break
 	check(not is_instance_valid(enemy), "stomped enemy is removed")
 	check_eq(deaths[0], 1, "Health.died emitted once on stomp")
+
+
+func test_shot_kill_drops_three_gems_into_pickups() -> void:
+	var enemy: PatrolEnemy = _spawn_enemy()
+	(enemy.get_node("Hurtbox") as Hurtbox).take_hit(1)
+	# GemDropper spawns deferred (TDD 5.1).
+	await get_tree().process_frame
+	check_eq(_pickups.get_child_count(), 3, "a shot enemy drops 3 gems under the pickups container (FP-06)")
+
+
+func test_stomp_kill_drops_gems_too() -> void:
+	var enemy: PatrolEnemy = _spawn_enemy()
+	(enemy.get_node("Health") as HealthComponent).kill()
+	await get_tree().process_frame
+	check_eq(_pickups.get_child_count(), 3, "a stomped enemy drops gems the same way (FP-06)")

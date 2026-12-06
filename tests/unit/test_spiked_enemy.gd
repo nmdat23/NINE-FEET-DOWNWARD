@@ -4,8 +4,13 @@ extends TestCase
 const SPIKED_SCENE: PackedScene = preload("res://scenes/enemies/spiked_enemy.tscn")
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
 
+## The enemy drops gems when it dies (FP-06), so every test needs a pickups container.
+var _pickups: Node2D
+
 
 func _spawn_enemy() -> PatrolEnemy:
+	if _pickups == null:
+		_pickups = add_container(Groups.PICKUPS)
 	var enemy: PatrolEnemy = SPIKED_SCENE.instantiate() as PatrolEnemy
 	enemy.position = Vector2(100, 100)
 	add_child(enemy)
@@ -44,3 +49,11 @@ func test_falling_onto_it_hurts_bounces_and_leaves_it_alive() -> void:
 	check(is_instance_valid(enemy) and not enemy.is_queued_for_deletion(), "the spiked enemy survives")
 	check(lowest_vy < -100.0, "player bounced up off the spikes")
 	check_eq(weapon.ammo, 0, "no refill from spikes")
+
+
+func test_shot_kill_drops_three_gems_into_pickups() -> void:
+	var enemy: PatrolEnemy = _spawn_enemy()
+	(enemy.get_node("Hurtbox") as Hurtbox).take_hit(1)
+	# GemDropper spawns deferred (TDD 5.1).
+	await get_tree().process_frame
+	check_eq(_pickups.get_child_count(), 3, "a shot spiked enemy drops 3 gems under the pickups container (FP-06)")
