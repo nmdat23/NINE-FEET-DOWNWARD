@@ -81,6 +81,7 @@ Số gem rơi ra mỗi lần chết là `count` của node `GemDropper` trong t�
 | Nguồn | `count` | Ghi chú |
 | :-- | :-- | :-- |
 | `patrol_enemy.tscn` | 3 | Lead chốt 06-12-2026 (FP-06). Nhiều hơn đồ vật phá được vì giết quái rủi ro hơn. Bắn chết hay stomp đều rơi như nhau |
+| `spiked_enemy.tscn` | 3 | Lead chốt 06-12-2026 (FP-06). Chỉ bắn chết được (D-17) |
 | `breakable_block.tscn` | 2 (đề xuất) | Systems Programmer đặt trong PR FP-12, chờ Lead duyệt |
 
 ---
@@ -134,4 +135,4 @@ Lưới, giếng, quy chuẩn chunk và các luật dựng màn đã chuyển sa
 | 25-11-2026 | `dry_brake_cooldown` | 0,5 → 0,2 | Chơi thử: giữ nút thì hãm dày hơn, khoảng 5 lần mỗi giây |
 | 26-11-2026 | `dry_brake_cooldown` | 0,2 → 0,35 | Chơi thử: 0,2 hãm dày quá |
 | 29-11-2026 | Gem `amount`, `magnet_radius` | mới, 1, 48 px | Giá trị ban đầu cho FP-10, Lead chốt trước khi chơi thử |
-| 06-12-2026 | `GemDropper.count` của quái tuần tra | mới, 3 | Giá trị ban đầu cho FP-06, Lead chốt trước khi chơi thử |
+| 06-12-2026 | `GemDropper.count` của quái tuần tra và quái gai | mới, 3 | Giá trị ban đầu cho FP-06, Lead chốt trước khi chơi thử |

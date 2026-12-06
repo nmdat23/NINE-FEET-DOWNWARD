@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://c4qd47ssor142" path="res://scripts/components/hurtbox.gd" id="3_kidqs"]
 [ext_resource type="Script" uid="uid://dvcv3j2238qy8" path="res://scripts/components/hitbox.gd" id="4_oc1qq"]
 [ext_resource type="Script" uid="uid://caybht6d4tfkk" path="res://scripts/components/spike_top.gd" id="5_nvfxf"]
+[ext_resource type="Script" path="res://scripts/components/gem_dropper.gd" id="6_dropper"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hurtbox"]
 size = Vector2(16, 16)
@@ -26,6 +27,11 @@ polygon = PackedVector2Array(-8, 8, -8, -2, -4, -8, 4, -8, 8, -2, 8, 8)
 script = ExtResource("2_bhu1p")
 max_health = 1
 invulnerable_time = 0.0
+
+[node name="GemDropper" type="Node2D" parent="." node_paths=PackedStringArray("health")]
+script = ExtResource("6_dropper")
+health = NodePath("../Health")
+count = 3
 
 [node name="Hurtbox" type="Area2D" parent="." unique_id=1871714981 node_paths=PackedStringArray("health")]
 collision_layer = 4
