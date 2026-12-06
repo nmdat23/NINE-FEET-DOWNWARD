@@ -82,3 +82,50 @@ func test_starting_a_run_clears_the_previous_gems() -> void:
 	Events.gem_collected.emit(4)
 	_spawn()
 	check_eq(RunState.gems, 0, "game.tscn starts every run from 0 gems (FP-13)")
+
+
+func test_hud_is_the_fp14_hud() -> void:
+	var game: Game = _spawn()
+	check(game.get_node("HUD") is Hud, "HUD is an instance of hud.tscn (TDD 4.2)")
+
+
+func test_hud_shows_the_starting_ammo() -> void:
+	var game: Game = _spawn()
+	# WeaponMount emits its first ammo_changed deferred, so wait for it.
+	await get_tree().process_frame
+	var ammo: Label = game.get_node("HUD/AmmoLabel") as Label
+	check(ammo.text != "AMMO -", "game.gd connects player.ammo_changed to the HUD before the first ammo update")
+
+
+func test_run_results_is_hidden_until_the_run_ends() -> void:
+	var game: Game = _spawn()
+	var results: RunResults = game.get_node("RunResults") as RunResults
+	check(results != null, "game.tscn has RunResults (TDD 4.3)")
+	if results == null:
+		return
+	check(not results.visible, "RunResults is hidden during the run")
+	game.get_node("World/Player").die(&"health")
+	check(results.visible, "RunResults shows when the run ends")
+
+
+func test_retry_is_handled_by_the_game() -> void:
+	var game: Game = _spawn()
+	var results: RunResults = game.get_node("RunResults") as RunResults
+	if results == null:
+		check(false, "game.tscn has RunResults")
+		return
+	var targets: Array[Object] = []
+	for connection: Dictionary in results.retry_requested.get_connections():
+		targets.append((connection["callable"] as Callable).get_object())
+	check(targets.has(game), "game.gd reloads the run on RunResults.retry_requested")
+
+
+func test_toggle_debug_is_f3() -> void:
+	check(InputMap.has_action(&"toggle_debug"), "project.godot has the toggle_debug action (TDD 4.2)")
+	if not InputMap.has_action(&"toggle_debug"):
+		return
+	var keys: Array[Key] = []
+	for event: InputEvent in InputMap.action_get_events(&"toggle_debug"):
+		if event is InputEventKey:
+			keys.append((event as InputEventKey).physical_keycode)
+	check(keys.has(KEY_F3), "toggle_debug is bound to F3")
