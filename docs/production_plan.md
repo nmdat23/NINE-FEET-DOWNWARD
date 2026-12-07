@@ -99,7 +99,7 @@ Thứ tự trong bảng là thứ tự ưu tiên.
 | **FP-05** | Lead | Phản hồi theo GDD 2.7 | Quái nháy và khựng khi trúng đạn, player phản ứng khi mất máu, hiệu ứng khi đáp lên gai. Screen shake có nút tắt (GDD 8.6) | Playtest đánh giá cảm giác chính xác hơn |
 | **FP-17** | Systems Programmer | `SaveData` | Đọc và ghi `user://save.cfg` có trường `version`. Cộng tổng gem **trước khi** hiện màn kết quả (TDD mục 9). Bấm R giữa run là bỏ run: không có `run_ended`, không cộng gem (TDD 2.4) | Làm được ngay phần gem của QA-RESET-01 |
 | **FP-16** | Systems Programmer | Ghép chunk theo thứ tự cố định | `LevelChunks` nhận một danh sách chunk rồi xếp chồng theo chiều dọc bằng `LevelChunk.height_px()`, đúng quy chuẩn FP-02. Tự chỉnh `limit_bottom` của camera | Sang Giai đoạn 2 chỉ cần đổi sang chọn ngẫu nhiên |
-| **FP-22** | Level Designer | 3–5 chunk thường | Theo quy chuẩn FP-02, qua checklist FP-23 | Thử quy chuẩn chunk, có sẵn vật liệu để ghép ngẫu nhiên |
+| **FP-22** | Level Designer | 3–5 chunk thường | Theo quy chuẩn FP-02, qua checklist FP-23. **07-12-2026:** Lead đã thay hết ô `breakable_marker` trong `upper_caverns/` bằng `breakable_block.tscn`, đổi tên root theo tên file và đặt **quái tạm** vào `chunk_1_1`, `chunk_1_2`, `chunk_2_1`, `chunk_2_2` để ghép thử. Level Designer chỉnh lại vị trí quái qua FP-23 | Thử quy chuẩn chunk, có sẵn vật liệu để ghép ngẫu nhiên |
 | **FP-33** | Artist | Danh sách asset (GDD 7.4) | Mỗi asset có ID và tên file | Dùng để lên kế hoạch art cho Giai đoạn 2 |
 | **FP-09** | Systems Programmer | Build Windows | Tạo export preset (TDD mục 10). Chuyển từ Lead sang để giảm tải cho Lead, Lead chỉ duyệt phần sửa `project.godot` / `export_presets.cfg` | Cho người ngoài nhóm chơi thử dễ hơn |
 
