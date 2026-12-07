@@ -1,6 +1,6 @@
 # Kế hoạch sản xuất
 
-Cập nhật: 29-11-2026. Tài liệu liên quan: `Nine_Feet_Downward_GDD_v1.0.md` (GDD v1.2), `technical_design.md`, `prototype_parameters.md`, `level_metrics.md`.
+Cập nhật: 07-12-2026. Tài liệu liên quan: `Nine_Feet_Downward_GDD_v1.0.md` (GDD v1.2), `technical_design.md`, `prototype_parameters.md`, `level_metrics.md`.
 
 Dự án không có deadline cho từng mốc, nên mỗi giai đoạn chỉ kết thúc khi đạt **điều kiện qua**, không theo ngày. Mỗi giai đoạn vẫn nên tự đặt một timebox nội bộ, vì scope phình to là rủi ro lớn nhất (GDD 12.5). Hết timebox mà chưa qua thì cắt phần **nên có** trước, không kéo dài phần bắt buộc.
 
@@ -11,9 +11,9 @@ Dự án không có deadline cho từng mốc, nên mỗi giai đoạn chỉ k�
 | Vai trò | Phụ trách |
 | :-- | :-- |
 | **Lead** | Lên kế hoạch, chốt quyết định thiết kế. Code gameplay: player, vũ khí, quái, boss. Ghép các phần lại với nhau, review PR |
-| **Systems Programmer** | Code hệ thống: gem, đồ vật phá được, HUD, menu, shop, upgrade, Frenzy, chunk loader, save và unlock. Tổ chức playtest |
+| **Systems Programmer** | Code hệ thống: gem, đồ vật phá được, HUD, menu, shop, upgrade, Frenzy, xếp chunk (`ChunkStack`), save và unlock. Tổ chức playtest |
 | **Artist** | Style guide, sprite, tileset, UI, VFX |
-| **Level Designer** | Thiết kế và dựng chunk, kiểm tra chunk theo GDD 3.10 |
+| **Level Designer** | Thiết kế và dựng chunk, kiểm tra chunk theo GDD 3.10. Giữ bộ sinh map ngẫu nhiên (`ChunkLoader`, `BiomeData`) |
 
 **Chưa có ai phụ trách âm thanh.** Phải quyết trước Giai đoạn 2, vì GDD 2.7 yêu cầu phản hồi bằng âm thanh. Có 3 hướng: dùng asset miễn phí, Systems Programmer kiêm thêm, hoặc tìm người ngoài. Việc này là task **FP-07a** (mục 3.4).
 
@@ -45,7 +45,7 @@ Prototype đã có gần hết. Phần còn thiếu là **đồ vật phá đư�
 | :-- | :-- | :-- |
 | **Bắt buộc** | Phần GDD 12.2 còn thiếu. Chưa xong thì chưa qua giai đoạn | 3.3 |
 | **Nên có** | Không có trong GDD 12.2, nhưng làm bây giờ thì Giai đoạn 2 nhẹ hơn: HUD, màn Run Results, lưu gem, ghép chunk, phản hồi, build Windows, art bản đầu | 3.4 |
-| **Chưa làm** (để Giai đoạn 2) | Shop, upgrade, Gem High và Frenzy, ghép chunk **ngẫu nhiên**, main menu, pause, settings, quái mới, hazard, art bản cuối, âm thanh, unlock | |
+| **Chưa làm** (để Giai đoạn 2) | Shop, upgrade, Gem High và Frenzy, ghép chunk **ngẫu nhiên**, main menu, pause, settings, quái mới, hazard, art bản cuối, âm thanh, unlock. Riêng ghép chunk ngẫu nhiên đã có **bản nháp** trên main (`ChunkLoader`, `BiomeData`, `resources/biomes/upper_caverns.tres`, PR #17, 07-12-2026): `game.tscn` chưa dùng, các luật sinh map (số phòng power-up, shop, gem lớn và khoảng cách) là **số tạm** chờ FP-07 | |
 
 Phần nên có làm song song khi còn người rảnh. Không được để phần nên có làm chậm phần bắt buộc. Ở giai đoạn này gem **chỉ dùng để đếm**.
 
@@ -67,21 +67,21 @@ FP-02 đã chọn: quái và đồ vật **đặt thẳng trong chunk**, như c�
 
 | ID | Vai trò | Việc | Chi tiết |
 | :-- | :-- | :-- | :-- |
-| **FP-10** | Systems Programmer | Gem (`scenes/pickups/gem.tscn`) | Layer `pickup`, mask `player` và `world` (TDD 5.3): rơi xuống thì đậu lại trên đất, không rơi xuyên. Khi rơi ra thì văng nhẹ rồi rơi xuống, tự hút về player khi tới gần. Thông số đặt trong Resource riêng ở `resources/pickups/`, giá trị ở `prototype_parameters.md` mục 1.6 (`amount` 1, `magnet_radius` 48 px; các giá trị còn lại đề xuất trong PR). Gem **không** tự biến mất theo thời gian (D-07). Khi nhặt thì phát `Events.gem_collected(amount)` đúng một lần rồi biến mất |
-| **FP-11** | Systems Programmer | `GemDropper` (`scripts/components/`) | Nghe `HealthComponent.died` rồi sinh N gem vào container trong group `Groups.PICKUPS`, tìm bằng `get_tree().get_first_node_in_group()`, không sinh vào chính quái. Không tìm thấy container thì `push_error()` và không sinh gì (TDD 4.1). Có test: quái chết thì gem nằm dưới node trong group `pickups` |
-| **FP-12** | Systems Programmer | Đồ vật phá được | Layer `breakable`. Player đứng được lên trên (mask của player đã có `breakable`), đạn bắn vỡ được (mask của đạn cũng đã có). Dùng `HealthComponent` và `GemDropper`. Nhìn phải khác tường thường dù chỉ là placeholder (GDD 3.5, 7.2) |
-| **FP-13** | Systems Programmer | Đếm gem | `RunState` giữ số gem của run hiện tại, `reset()` khi bắt đầu run. Số gem hiện trên debug overlay, như vậy là đủ cho QA-GEM-01. `RunState` là nơi duy nhất ghi số gem và phát `RunState.gems_changed(total)`. HUD và debug overlay nghe signal này (TDD 2.4). `reset()` cũng phát `gems_changed(0)`, và không node nào trong `game.tscn` đọc `RunState` trong `_ready()`, vì `run_started` phát sau `_ready()` của các node con (TDD 2.4, thứ tự đầu run) |
+| **FP-10** | Systems Programmer | Gem (`scenes/pickups/gem.tscn`) | **Xong 05-12-2026.** Layer `pickup`, mask `player` và `world` (TDD 5.3): rơi xuống thì đậu lại trên đất, không rơi xuyên. Khi rơi ra thì văng nhẹ rồi rơi xuống, tự hút về player khi tới gần. Thông số đặt trong Resource riêng ở `resources/pickups/`, giá trị ở `prototype_parameters.md` mục 1.6 (`amount` 1, `magnet_radius` 48 px; các giá trị còn lại đề xuất trong PR). Gem **không** tự biến mất theo thời gian (D-07). Khi nhặt thì phát `Events.gem_collected(amount)` đúng một lần rồi biến mất |
+| **FP-11** | Systems Programmer | `GemDropper` (`scripts/components/`) | **Xong 05-12-2026.** Nghe `HealthComponent.died` rồi sinh N gem vào container trong group `Groups.PICKUPS`, tìm bằng `get_tree().get_first_node_in_group()`, không sinh vào chính quái. Không tìm thấy container thì `push_error()` và không sinh gì (TDD 4.1). Có test: quái chết thì gem nằm dưới node trong group `pickups` |
+| **FP-12** | Systems Programmer | Đồ vật phá được | **Xong 05-12-2026.** Layer `breakable`. Player đứng được lên trên (mask của player đã có `breakable`), đạn bắn vỡ được (mask của đạn cũng đã có). Dùng `HealthComponent` và `GemDropper`. Nhìn phải khác tường thường dù chỉ là placeholder (GDD 3.5, 7.2) |
+| **FP-13** | Systems Programmer | Đếm gem | **Xong 05-12-2026.** `RunState` giữ số gem của run hiện tại, `reset()` khi bắt đầu run. Số gem hiện trên debug overlay, như vậy là đủ cho QA-GEM-01. `RunState` là nơi duy nhất ghi số gem và phát `RunState.gems_changed(total)`. HUD và debug overlay nghe signal này (TDD 2.4). `reset()` cũng phát `gems_changed(0)`, và không node nào trong `game.tscn` đọc `RunState` trong `_ready()`, vì `run_started` phát sau `_ready()` của các node con (TDD 2.4, thứ tự đầu run) |
 | **FP-04a** | Lead | Chuẩn bị kiến trúc cho `game.tscn` | **Xong 28-11-2026.** (1) ~~Quái chết vì stomp phải đi qua `HealthComponent`, để `died` luôn được phát và `GemDropper` chạy được~~ (đã xong: `HealthComponent.kill()`). (2) Đạn đang gắn vào `get_tree().current_scene` (`weapon_mount.gd`): đổi sang container trong group `Groups.PROJECTILES` (TDD 4.1). Tạo `scripts/game/groups.gd`, thêm node `Projectiles` và `Pickups` có group vào `test_level.tscn`. (3) `Player.die()` đang tự phát `Events.run_ended`: chuyển sang `game.gd` để signal chỉ phát một lần, tránh cộng gem hai lần ở FP-17 |
 | **FP-04** | Lead | `game.tscn` **bản tối thiểu** | **Xong 28-11-2026** (`scenes/game/game.tscn`, `LevelChunks` tạm chứa các section prototype tới bước Ghép lại). Dựng theo cây scene ở TDD mục 4 (World / LevelChunks / Player / Enemies / Projectiles / Pickups / Camera / HUD), chưa cần HUD thật. `game.gd` là nơi duy nhất phát `Events.run_ended` khi nhận `player.died`. Đặt làm main scene. `World/Projectiles` và `World/Pickups` có group theo TDD 4.1, kèm test kiểm mỗi group có đúng một node. FP-11 cần node `Pickups`, FP-14 và FP-16 cần `game.gd` và `LevelChunks` |
-| **FP-06** | Lead | Quái rơi gem | Gắn `GemDropper` vào `patrol_enemy.tscn`. **Đã chốt 06-12-2026:** 3 gem mỗi con, bắn chết hay stomp đều rơi. Quái gai (`spiked_enemy.tscn`) cũng rơi 3 gem (`prototype_parameters.md` 1.6) |
-| **FP-20** | Level Designer | Làm quen công cụ | Nhân bản `chunk_template.tscn`, vẽ bằng `TileMapLayer` với tileset `grey_box`, chạy `test_chunk_standard` (`level_metrics.md` mục 6.1) |
-| **FP-21** | Level Designer | **Màn mở đầu** theo GDD 4.2 | Chunk cố định `intro.tscn` theo quy chuẩn ở `level_metrics.md` mục 6. Dạy theo thứ tự: di chuyển và nhảy, bắn một quái đơn giản, gem và đồ vật phá được, cuối cùng là một đoạn rơi dài có quái gai bên dưới, dạy bắn để hãm và chọn chỗ đáp. Bỏ qua phần upgrade và mua đồ, vì shop để sang Giai đoạn 2 |
+| **FP-06** | Lead | Quái rơi gem | Gắn `GemDropper` vào `patrol_enemy.tscn`. **Xong 06-12-2026.** Đã chốt: 3 gem mỗi con, bắn chết hay stomp đều rơi. Quái gai (`spiked_enemy.tscn`) cũng rơi 3 gem (`prototype_parameters.md` 1.6) |
+| **FP-20** | Level Designer | Làm quen công cụ | **Xong 07-12-2026.** Nhân bản `chunk_template.tscn`, vẽ bằng `TileMapLayer` với tileset `grey_box`, chạy `test_chunk_standard` (`level_metrics.md` mục 6.1) |
+| **FP-21** | Level Designer | **Màn mở đầu** theo GDD 4.2 | Chunk cố định `intro.tscn` theo quy chuẩn ở `level_metrics.md` mục 6. Dạy theo thứ tự: di chuyển và nhảy, bắn một quái đơn giản, gem và đồ vật phá được, cuối cùng là một đoạn rơi dài có quái gai bên dưới, dạy bắn để hãm và chọn chỗ đáp. Bỏ qua phần upgrade và mua đồ, vì shop để sang Giai đoạn 2. **Đặc tả chi tiết (chốt 07-12-2026): `level_metrics.md` mục 7**: không có chữ hướng dẫn, cao 3 đơn vị, 4 đoạn, đoạn 2 không bắt buộc giết quái, đoạn 3 bắt buộc phá khối |
 | **FP-23** | Level Designer | Checklist cho màn (GDD 3.10) | Chỉ những thứ phải chơi thử mới biết (`level_metrics.md` mục 6.5): không có sát thương bắt buộc, không có cú rơi bất khả thi. Luật hình học đã có `test_chunk_standard` kiểm |
 | **FP-08** | Lead | Review PR | Mỗi PR có test trong `tests/unit/` và chạy qua hết test |
 
 Lead làm **FP-04a → FP-04 ngay sau kickoff**, trước các việc thiết kế như FP-07, vì Systems Programmer cần `game.tscn` từ FP-11. FP-10 không phụ thuộc FP-04 nên Systems Programmer bắt đầu được ngay.
 
-Làm theo thứ tự **FP-10 → FP-11 → FP-12**, vì Level Designer cần đồ vật phá được để đặt vào màn. Trong lúc chờ FP-12, Level Designer dùng ô `breakable_marker` để đánh dấu chỗ sẽ đặt đồ vật phá được.
+Làm theo thứ tự **FP-10 → FP-11 → FP-12**, vì Level Designer cần đồ vật phá được để đặt vào màn. FP-12 đã xong, nên Level Designer đặt thẳng `breakable_block.tscn`, không dùng ô `breakable_marker` nữa (`level_metrics.md` 6.4).
 
 ### 3.4. Nên có
 
@@ -94,26 +94,28 @@ Thứ tự trong bảng là thứ tự ưu tiên.
 | **FP-30** | Artist | Style guide | Palette biome 1 và màu của các vật quan trọng với gameplay (player, quái, đạn, gem, hazard). Quy tắc viền. Quy tắc dễ đọc theo GDD 7.3: phân biệt bằng hình dạng, không chỉ bằng màu | Art là khâu dài nhất của Giai đoạn 2. Làm được ngay, không phụ thuộc gì |
 | **FP-31** | Artist | Bảng kích thước | Sprite so với hitbox của player, quái, gem, đạn, tile 16 px. Dựa trên D-15 (640×360, giếng 224 px) và TDD 11.2 | Tránh vẽ sai kích thước rồi phải vẽ lại |
 | **FP-32** | Artist | Thử độ dễ đọc | Vẽ mockup 640×360 cảnh đang rơi nhanh, sau đó làm sprite bản đầu cho player (idle, fall, shoot), quái tuần tra, gem, đồ vật phá được, vài tile | Phát hiện sớm nếu sprite khó đọc khi rơi nhanh |
-| **FP-14** | Systems Programmer | HUD (`scenes/ui/hud.tscn`, cần FP-04) | Máu (nghe `Events.player_health_changed`), ammo (`game.gd` nối `player.ammo_changed` vào HUD), gem. Không che mất phía dưới màn hình. Debug overlay vẫn giữ, bật tắt bằng một phím | Người chơi thử không phải đọc debug overlay |
-| **FP-15** | Systems Programmer | Màn Run Results | Lý do chết viết dễ hiểu ("Hết máu"), gem của run này, tổng gem, nút chơi lại | Giúp người chơi hiểu vì sao mình chết (rủi ro ở GDD 12.5) |
+| **FP-14** | Systems Programmer | HUD (`scenes/ui/hud.tscn`, cần FP-04) | **Xong 05-12-2026.** Máu (nghe `Events.player_health_changed`), ammo (`game.gd` nối `player.ammo_changed` vào HUD), gem. Không che mất phía dưới màn hình. Debug overlay vẫn giữ, bật tắt bằng một phím | Người chơi thử không phải đọc debug overlay |
+| **FP-15** | Systems Programmer | Màn Run Results | **Xong 05-12-2026.** Lý do chết viết dễ hiểu ("Hết máu"), gem của run này, tổng gem, nút chơi lại | Giúp người chơi hiểu vì sao mình chết (rủi ro ở GDD 12.5) |
 | **FP-05** | Lead | Phản hồi theo GDD 2.7 | Quái nháy và khựng khi trúng đạn, player phản ứng khi mất máu, hiệu ứng khi đáp lên gai. Screen shake có nút tắt (GDD 8.6) | Playtest đánh giá cảm giác chính xác hơn |
-| **FP-17** | Systems Programmer | `SaveData` | Đọc và ghi `user://save.cfg` có trường `version`. Cộng tổng gem **trước khi** hiện màn kết quả (TDD mục 9). Bấm R giữa run là bỏ run: không có `run_ended`, không cộng gem (TDD 2.4) | Làm được ngay phần gem của QA-RESET-01 |
-| **FP-16** | Systems Programmer | Ghép chunk theo thứ tự cố định | `LevelChunks` nhận một danh sách chunk rồi xếp chồng theo chiều dọc bằng `LevelChunk.height_px()`, đúng quy chuẩn FP-02. Tự chỉnh `limit_bottom` của camera | Sang Giai đoạn 2 chỉ cần đổi sang chọn ngẫu nhiên |
-| **FP-22** | Level Designer | 3–5 chunk thường | Theo quy chuẩn FP-02, qua checklist FP-23 | Thử quy chuẩn chunk, có sẵn vật liệu để ghép ngẫu nhiên |
+| **FP-17** | Systems Programmer | `SaveData` | **Xong 05-12-2026.** Đọc và ghi `user://save.cfg` có trường `version`. Cộng tổng gem **trước khi** hiện màn kết quả (TDD mục 9). Bấm R giữa run là bỏ run: không có `run_ended`, không cộng gem (TDD 2.4) | Làm được ngay phần gem của QA-RESET-01 |
+| **FP-16** | Systems Programmer | Ghép chunk theo thứ tự cố định | **Xong 05-12-2026.** `LevelChunks` nhận một danh sách chunk rồi xếp chồng theo chiều dọc bằng `LevelChunk.height_px()`, đúng quy chuẩn FP-02. Tự chỉnh `limit_bottom` của camera | Sang Giai đoạn 2 chỉ cần đổi sang chọn ngẫu nhiên |
+| **FP-22** | Level Designer | 3–5 chunk thường | **Đang làm.** Đã có địa hình 4 chunk (`chunk_1_1`, `chunk_1_2`, `chunk_2_1`, `chunk_2_2`), còn thay ô `breakable_marker` bằng `breakable_block.tscn` và đặt quái (`level_metrics.md` 6.4, 5). Theo quy chuẩn FP-02, qua checklist FP-23 | Thử quy chuẩn chunk, có sẵn vật liệu để ghép ngẫu nhiên |
 | **FP-33** | Artist | Danh sách asset (GDD 7.4) | Mỗi asset có ID và tên file | Dùng để lên kế hoạch art cho Giai đoạn 2 |
-| **FP-09** | Systems Programmer | Build Windows | Tạo export preset (TDD mục 10). Chuyển từ Lead sang để giảm tải cho Lead, Lead chỉ duyệt phần sửa `project.godot` / `export_presets.cfg` | Cho người ngoài nhóm chơi thử dễ hơn |
+| **FP-09** | Systems Programmer | Build Windows | **Xong 05-12-2026.** Tạo export preset (TDD mục 10). Chuyển từ Lead sang để giảm tải cho Lead, Lead chỉ duyệt phần sửa `project.godot` / `export_presets.cfg` | Cho người ngoài nhóm chơi thử dễ hơn |
 
 Artist xuất file vào `assets/` theo quy ước đặt tên. Người sở hữu scene sẽ thay placeholder bằng sprite. Artist không sửa scene của người khác.
 
 ### 3.5. Ghép lại
 
-Lead ghép màn mở đầu, gem và đồ vật phá được vào `game.tscn` (FP-04). `prototype_level.tscn` bỏ đi sau khi `game.tscn` chạy được, Level Designer dựng lại từng section đáng giữ thành chunk mới trong `upper_caverns/` theo `level_metrics.md` mục 6 (section của prototype không khớp quy chuẩn: 720 px không chia hết cho 352, bục vào ở y=16, sàn lối ra không nằm ở hàng cuối, dựng bằng `Block`), rồi Lead xóa `scenes/levels/sections/`. `test_level.tscn` giữ lại làm phòng thử nhanh.
+Lead ghép màn mở đầu, gem và đồ vật phá được vào `game.tscn` (FP-04). **Phần 1 xong 06-12-2026** (PR #15): HUD và màn Run Results đã gắn vào `game.tscn`. **Phần 2:** gắn `ChunkStack` vào `World/LevelChunks` với danh sách chunk cố định, `intro` đầu tiên (TDD 7), thay cho các section của prototype.
+
+**Đã chốt 07-12-2026:** không dựng lại các section của prototype thành chunk, vì Level Designer đã dựng bộ chunk mới trong `upper_caverns/`. Sau phần 2, Lead xóa `scenes/levels/sections/` và `prototype_level.tscn`. `test_level.tscn` giữ lại làm phòng thử nhanh.
 
 ### 3.6. Điều kiện qua
 
 **Bắt buộc:**
 
-- [ ] Màn mở đầu dạy đủ theo thứ tự ở GDD 4.2. Systems Programmer cho 3–5 người mới chơi thử theo GDD 13.2 (các task 1, 2, 3, 6, 7): **họ làm được hết mà không cần ai giải thích**.
+- [ ] Màn mở đầu dạy đủ theo `level_metrics.md` mục 7 (bản cụ thể của GDD 4.2, không có bước mua đồ). Systems Programmer cho 3–5 người mới chơi thử theo GDD 13.2 (các task 1, 2, 3, 6, 7): **họ làm được hết mà không cần ai giải thích**.
 - [ ] Diệt quái và phá đồ vật đều rơi ra gem, nhặt được, số gem tăng đúng (QA-GEM-01, trừ phần Gem High).
 - [ ] Hết máu thì thua (QA-DEATH-01). Tiếp đất ở tốc độ tối đa không mất máu (QA-LAND-01).
 - [ ] Camera cho thấy đủ phía dưới trong màn mở đầu (QA-CAM-01). R chơi lại được.
@@ -135,9 +137,9 @@ Lead ghép màn mở đầu, gem và đồ vật phá được vào `game.tscn` 
 
 | Vai trò | File |
 | :-- | :-- |
-| **Lead** | `scripts/player/`, `scenes/player/`, `scenes/enemies/`, `scripts/enemies/`, `scripts/weapons/`, `scenes/game/game.tscn`, `scripts/game/` (`game.gd`, `groups.gd`), `scenes/levels/test_level.tscn`, `project.godot`, `scripts/levels/level_chunk.gd`, `scenes/levels/chunk_template.tscn`, `resources/tilesets/`, `assets/tilesets/grey_box.png` (bản placeholder), `tests/unit/test_chunk_standard.gd`, `docs/level_metrics.md`, `scenes/levels/sections/` (của prototype, bỏ sau khi đã chuyển thành chunk) |
-| **Systems Programmer** | `scripts/autoloads/`, `scenes/pickups/`, `scripts/pickups/`, `resources/pickups/`, `scenes/breakables/` (FP-12), `scenes/ui/`, các component mới trong `scripts/components/`, chunk loader, `export_presets.cfg` |
-| **Level Designer** | `scenes/levels/upper_caverns/` (mỗi chunk một file, kể cả màn mở đầu FP-21) |
+| **Lead** | `scripts/player/`, `scenes/player/`, `scenes/enemies/`, `scripts/enemies/`, `scripts/weapons/`, `scenes/game/game.tscn`, `scripts/game/` (`game.gd`, `groups.gd`), `scenes/levels/test_level.tscn`, `project.godot`, `scripts/levels/level_chunk.gd`, `scenes/levels/chunk_template.tscn`, `resources/tilesets/`, `assets/tilesets/grey_box.png` (bản placeholder), `tests/unit/test_chunk_standard.gd`, `docs/level_metrics.md`, `scenes/camera/`, `scripts/camera/`, `scenes/projectiles/`, `scripts/projectiles/`, các component đã có trước Giai đoạn 1 trong `scripts/components/` (Health, Hitbox, Hurtbox, StompBox, SpikeTop), `scenes/levels/sections/` và `scenes/levels/prototype_level.tscn` (của prototype, xóa sau phần 2 của Ghép lại) |
+| **Systems Programmer** | `scripts/autoloads/`, `scenes/pickups/`, `scripts/pickups/`, `resources/pickups/`, `scenes/breakables/` và `scripts/breakables/` (FP-12), `scenes/ui/`, các component mới trong `scripts/components/`, `scripts/levels/chunk_stack.gd` (FP-16), `export_presets.cfg` |
+| **Level Designer** | `scenes/levels/upper_caverns/` (mỗi chunk một file, kể cả màn mở đầu FP-21), thư mục chunk của các biome sau (`scenes/levels/occupied_depth/`, `core/`, `nest/`). **Bộ sinh map** (chốt 07-12-2026, giữ ít nhất tới Giai đoạn 2): `scripts/levels/chunk_loader.gd`, `scripts/levels/biome_data.gd`, `resources/biomes/`, `scenes/levels/test_chunk_gen.tscn`, `scripts/levels/test_chunk_gen.gd`, `tests/unit/test_chunk_loader.gd` |
 | **Artist** | `assets/` |
 
 Quy ước thêm:
@@ -197,4 +199,4 @@ Trình tự code của từng người. Cột "Mở khóa" cho biết ai đang c
 
 Nếu FP-04 chưa xong khi làm tới bước 3, Systems Programmer làm FP-12 trước bằng cách tạm sinh gem dưới node cha của đồ vật, rồi đổi sang `Pickups` khi có FP-04.
 
-Đường dài nhất là: kickoff → FP-04a → FP-04 → gem rơi vào `Pickups` (FP-11) → đồ vật phá được (FP-12) → Level Designer đặt vào màn mở đầu → playtest. FP-04 vì vậy phải làm trước mọi việc thiết kế của Lead.
+Đường dài nhất lúc kickoff là: kickoff → FP-04a → FP-04 → gem rơi vào `Pickups` (FP-11) → đồ vật phá được (FP-12) → Level Designer đặt vào màn mở đầu → playtest. Các bước tới FP-12 đã xong (05-12-2026). **Đường dài nhất hiện tại (07-12-2026): FP-21 màn mở đầu → Ghép lại phần 2 → FP-23 → playtest (mục 3.6).** FP-22 (đặt đồ vật phá được và quái vào chunk thường) làm song song, không được làm chậm FP-21.
