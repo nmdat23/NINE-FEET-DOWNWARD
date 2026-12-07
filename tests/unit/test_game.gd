@@ -3,6 +3,8 @@ extends TestCase
 ## Systems Programmer code relies on these paths and signals.
 
 const GAME_PATH: String = "res://scenes/game/game.tscn"
+const CHUNK_DIR: String = "res://scenes/levels/upper_caverns/"
+const INTRO_PATH: String = "res://scenes/levels/upper_caverns/intro.tscn"
 
 var _run_started: int = 0
 var _run_ended: Array[StringName] = []
@@ -36,6 +38,46 @@ func test_has_the_tdd_scene_tree() -> void:
 	for path: String in ["World/LevelChunks", "World/Player", "World/Enemies", "World/Projectiles",
 			"World/Pickups", "DescentCamera", "WellFrame", "DebugOverlay", "HUD"]:
 		check(game.has_node(path), "game.tscn has %s" % path)
+
+
+func test_level_is_a_chunk_stack_that_starts_with_the_intro() -> void:
+	var game: Game = _spawn()
+	var stack: ChunkStack = game.get_node("World/LevelChunks") as ChunkStack
+	check(stack != null, "World/LevelChunks uses ChunkStack (TDD 7)")
+	if stack == null:
+		return
+	check(stack.chunks.size() >= 2, "the level has the intro and at least one more chunk")
+	if stack.chunks.is_empty():
+		return
+	check_eq(stack.chunks[0].resource_path, INTRO_PATH, "intro.tscn is the first chunk (FP-21)")
+	for scene: PackedScene in stack.chunks:
+		check(scene.resource_path.begins_with(CHUNK_DIR), "%s is an upper_caverns chunk" % scene.resource_path)
+	for child: Node in stack.get_children():
+		check(child is LevelChunk, "%s under LevelChunks is a LevelChunk" % child.name)
+	check_eq(stack.get_child_count(), stack.chunks.size(), "every listed chunk is built")
+
+
+func test_camera_stops_at_the_bottom_of_the_last_chunk() -> void:
+	var game: Game = _spawn()
+	var stack: ChunkStack = game.get_node("World/LevelChunks") as ChunkStack
+	if stack == null:
+		check(false, "World/LevelChunks uses ChunkStack")
+		return
+	var camera: Camera2D = game.get_node("DescentCamera") as Camera2D
+	check(stack.bottom_y() > 0, "the stack has a bottom")
+	check_eq(camera.limit_bottom, stack.bottom_y(), "camera limit_bottom is the bottom of the stack")
+
+
+func test_player_starts_inside_the_intro() -> void:
+	var game: Game = _spawn()
+	var player: Player = game.get_node("World/Player") as Player
+	var intro: LevelChunk = (load(INTRO_PATH) as PackedScene).instantiate() as LevelChunk
+	var height: int = intro.height_px()
+	intro.free()
+	check(player.position.y > 0.0 and player.position.y < float(height),
+			"player starts inside the intro, y = %f" % player.position.y)
+	check(player.position.x > 16.0 and player.position.x < 208.0,
+			"player starts between the well walls, x = %f" % player.position.x)
 
 
 func test_containers_are_the_only_nodes_in_their_groups() -> void:
