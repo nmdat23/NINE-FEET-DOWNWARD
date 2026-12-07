@@ -109,7 +109,7 @@ Artist xuất file vào `assets/` theo quy ước đặt tên. Người sở h�
 
 Lead ghép màn mở đầu, gem và đồ vật phá được vào `game.tscn` (FP-04). **Phần 1 xong 06-12-2026** (PR #15): HUD và màn Run Results đã gắn vào `game.tscn`. **Phần 2 xong 07-12-2026:** `World/LevelChunks` là `ChunkStack` với danh sách cố định `intro` → `chunk_1_1` → `chunk_1_2` → `chunk_2_1` → `chunk_2_2` → `end` (TDD 7), thay cho các section của prototype. Level Designer sửa chunk nào thì `game.tscn` tự dùng bản mới. Chunk shop, power-up và gem lớn chưa có trong danh sách vì các vật đó chưa có.
 
-**Đã chốt 07-12-2026:** không dựng lại các section của prototype thành chunk, vì Level Designer đã dựng bộ chunk mới trong `upper_caverns/`. Sau phần 2, Lead xóa `scenes/levels/sections/` và `prototype_level.tscn`. `test_level.tscn` giữ lại làm phòng thử nhanh.
+**Đã chốt 07-12-2026:** không dựng lại các section của prototype thành chunk, vì Level Designer đã dựng bộ chunk mới trong `upper_caverns/`. Sau phần 2, Lead xóa `scenes/levels/sections/` và `prototype_level.tscn` (**xong 07-12-2026**). `test_level.tscn` giữ lại làm phòng thử nhanh.
 
 ### 3.6. Điều kiện qua
 
@@ -137,7 +137,7 @@ Lead ghép màn mở đầu, gem và đồ vật phá được vào `game.tscn` 
 
 | Vai trò | File |
 | :-- | :-- |
-| **Lead** | `scripts/player/`, `scenes/player/`, `scenes/enemies/`, `scripts/enemies/`, `scripts/weapons/`, `scenes/game/game.tscn`, `scripts/game/` (`game.gd`, `groups.gd`), `scenes/levels/test_level.tscn`, `project.godot`, `scripts/levels/level_chunk.gd`, `scenes/levels/chunk_template.tscn`, `resources/tilesets/`, `assets/tilesets/grey_box.png` (bản placeholder), `tests/unit/test_chunk_standard.gd`, `docs/level_metrics.md`, `scenes/camera/`, `scripts/camera/`, `scenes/projectiles/`, `scripts/projectiles/`, các component đã có trước Giai đoạn 1 trong `scripts/components/` (Health, Hitbox, Hurtbox, StompBox, SpikeTop), `scenes/levels/sections/` và `scenes/levels/prototype_level.tscn` (của prototype, xóa sau phần 2 của Ghép lại) |
+| **Lead** | `scripts/player/`, `scenes/player/`, `scenes/enemies/`, `scripts/enemies/`, `scripts/weapons/`, `scenes/game/game.tscn`, `scripts/game/` (`game.gd`, `groups.gd`), `scenes/levels/test_level.tscn`, `project.godot`, `scripts/levels/level_chunk.gd`, `scenes/levels/chunk_template.tscn`, `resources/tilesets/`, `assets/tilesets/grey_box.png` (bản placeholder), `tests/unit/test_chunk_standard.gd`, `docs/level_metrics.md`, `scenes/camera/`, `scripts/camera/`, `scenes/projectiles/`, `scripts/projectiles/`, các component đã có trước Giai đoạn 1 trong `scripts/components/` (Health, Hitbox, Hurtbox, StompBox, SpikeTop) |
 | **Systems Programmer** | `scripts/autoloads/`, `scenes/pickups/`, `scripts/pickups/`, `resources/pickups/`, `scenes/breakables/` và `scripts/breakables/` (FP-12), `scenes/ui/`, các component mới trong `scripts/components/`, `scripts/levels/chunk_stack.gd` (FP-16), `export_presets.cfg` |
 | **Level Designer** | `scenes/levels/upper_caverns/` (mỗi chunk một file, kể cả màn mở đầu FP-21), thư mục chunk của các biome sau (`scenes/levels/occupied_depth/`, `core/`, `nest/`). **Bộ sinh map** (chốt 07-12-2026, giữ ít nhất tới Giai đoạn 2): `scripts/levels/chunk_loader.gd`, `scripts/levels/biome_data.gd`, `resources/biomes/`, `scenes/levels/test_chunk_gen.tscn`, `scripts/levels/test_chunk_gen.gd`, `tests/unit/test_chunk_loader.gd` |
 | **Artist** | `assets/` |

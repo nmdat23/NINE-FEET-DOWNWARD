@@ -1,5 +1,5 @@
 extends Node2D
-## Root script for playable levels (test_level, prototype_level). Press R (action `restart`) to reload at any time.
+## Root script for playable levels (test_level). Press R (action `restart`) to reload at any time.
 
 
 func _unhandled_input(event: InputEvent) -> void:

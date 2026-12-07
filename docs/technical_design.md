@@ -132,7 +132,7 @@ Game (scenes/game/game.tscn, scripts/game/game.gd)
 └── PauseMenu (CanvasLayer, process_mode = Always)   ← Phase 2
 ```
 
-`game.tscn` is the main scene (FP-04). `main.tscn` replaces it once the menu exists (Phase 2). Until then `game.gd` handles `restart` (R) by reloading the scene. Until the intro chunk (FP-21) and the chunk loader (FP-16) exist, `LevelChunks` holds the prototype `Headroom` and sections; they are replaced at the merge step (production plan 3.5). `test_level.tscn` stays as a quick test sandbox.
+`game.tscn` is the main scene (FP-04). `main.tscn` replaces it once the menu exists (Phase 2). Until then `game.gd` handles `restart` (R) by reloading the scene. `LevelChunks` is a `ChunkStack` of `upper_caverns` chunks (7). The prototype `Headroom`, sections and `prototype_level.tscn` were removed at the merge step (production plan 3.5). `test_level.tscn` stays as a quick test sandbox.
 
 ### 4.1 Runtime containers: found by group (Established 27-11-2026)
 
@@ -149,8 +149,8 @@ Rules:
 * A running scene has **exactly one** node in each group. The container gets the group in its `.tscn` (Node → Groups), not in code.
 * The spawner looks the container up when it spawns: `get_tree().get_first_node_in_group(Groups.PICKUPS)`.
 * **No container found:** the spawner calls `push_error()` and spawns nothing. It never falls back to `current_scene`. `WeaponMount.try_fire()` then does nothing at all: no ammo spent, no cooldown, no signals, returns `false`. The test runner fails a test on any engine error, so a test or sandbox that spawns things must provide the container itself.
-* Every scene that can spawn things provides the containers: `game.tscn`, `test_level.tscn`, and `prototype_level.tscn` until it is removed (production plan 3.5). Unit tests call `add_container(Groups.PROJECTILES)` (`TestCase`), which adds a bare `Node2D` in the group under the test. A test of the error path calls `expect_error("<part of the message>")` first: the runner does not count that error as a failure, and fails the test if the error never comes.
-* Contract tests: `test_game.gd` checks that `game.tscn` has exactly one node in each group, at the paths above; `test_level_containers.gd` checks the two sandboxes. FP-11 adds a test that a dying enemy's gems appear under the node in group `pickups`.
+* Every scene that can spawn things provides the containers: `game.tscn` and `test_level.tscn`. Unit tests call `add_container(Groups.PROJECTILES)` (`TestCase`), which adds a bare `Node2D` in the group under the test. A test of the error path calls `expect_error("<part of the message>")` first: the runner does not count that error as a failure, and fails the test if the error never comes.
+* Contract tests: `test_game.gd` checks that `game.tscn` has exactly one node in each group, at the paths above; `test_level_containers.gd` checks the `test_level.tscn` sandbox. FP-11 adds a test that a dying enemy's gems appear under the node in group `pickups`.
 * Enemies placed in chunks need no container. A `World/Enemies` group is added only when something spawns enemies at runtime (Phase 2).
 
 
