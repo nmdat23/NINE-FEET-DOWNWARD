@@ -1,10 +1,13 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/game/game.gd" id="1_game"]
-[ext_resource type="Script" uid="uid://dfnoeckafv72j" path="res://scripts/levels/block.gd" id="2_block"]
-[ext_resource type="PackedScene" uid="uid://cdbnyita3bb7a" path="res://scenes/levels/sections/section_drops.tscn" id="3_drops"]
-[ext_resource type="PackedScene" uid="uid://bw5lkqt6u6wpf" path="res://scenes/levels/sections/section_enemies.tscn" id="4_enemies"]
-[ext_resource type="PackedScene" uid="uid://cy0g3b00vet8x" path="res://scenes/levels/sections/section_finale.tscn" id="5_finale"]
+[ext_resource type="Script" uid="uid://vubjsenvo3dx" path="res://scripts/levels/chunk_stack.gd" id="2_chunk_stack"]
+[ext_resource type="PackedScene" uid="uid://cghg7auvjl8iw" path="res://scenes/levels/upper_caverns/intro.tscn" id="3_intro"]
+[ext_resource type="PackedScene" uid="uid://bb56u1vofcc6t" path="res://scenes/levels/upper_caverns/chunk_1_1.tscn" id="4_chunk_1_1"]
+[ext_resource type="PackedScene" uid="uid://bh8pwqtwxq4os" path="res://scenes/levels/upper_caverns/chunk_1_2.tscn" id="5_chunk_1_2"]
+[ext_resource type="PackedScene" uid="uid://bp3ebytvs0shm" path="res://scenes/levels/upper_caverns/chunk_2_1.tscn" id="13_chunk_2_1"]
+[ext_resource type="PackedScene" uid="uid://cx4qiyqj07xrp" path="res://scenes/levels/upper_caverns/chunk_2_2.tscn" id="14_chunk_2_2"]
+[ext_resource type="PackedScene" uid="uid://bx34kap4xjkmm" path="res://scenes/levels/upper_caverns/end.tscn" id="15_end"]
 [ext_resource type="PackedScene" uid="uid://cq6pl34c0auo3" path="res://scenes/player/player.tscn" id="6_player"]
 [ext_resource type="PackedScene" path="res://scenes/camera/descent_camera.tscn" id="7_camera"]
 [ext_resource type="PackedScene" uid="uid://bnc2fto2tc065" path="res://scenes/ui/well_frame.tscn" id="8_frame"]
@@ -18,30 +21,10 @@ script = ExtResource("1_game")
 
 [node name="World" type="Node2D" parent="."]
 
-[node name="LevelChunks" type="Node2D" parent="World"]
-
-[node name="Headroom" type="Node2D" parent="World/LevelChunks"]
-
-[node name="WallLeft" type="StaticBody2D" parent="World/LevelChunks/Headroom"]
-position = Vector2(8, 48)
-script = ExtResource("2_block")
-size = Vector2(16, 96)
-
-[node name="WallRight" type="StaticBody2D" parent="World/LevelChunks/Headroom"]
-position = Vector2(216, 48)
-script = ExtResource("2_block")
-size = Vector2(16, 96)
-
-[node name="Sections" type="Node2D" parent="World/LevelChunks"]
-position = Vector2(0, 96)
-
-[node name="Drops" parent="World/LevelChunks/Sections" instance=ExtResource("3_drops")]
-
-[node name="Enemies" parent="World/LevelChunks/Sections" instance=ExtResource("4_enemies")]
-position = Vector2(0, 720)
-
-[node name="Finale" parent="World/LevelChunks/Sections" instance=ExtResource("5_finale")]
-position = Vector2(0, 1440)
+[node name="LevelChunks" type="Node2D" parent="World" node_paths=PackedStringArray("camera")]
+script = ExtResource("2_chunk_stack")
+chunks = Array[PackedScene]([ExtResource("3_intro"), ExtResource("4_chunk_1_1"), ExtResource("5_chunk_1_2"), ExtResource("13_chunk_2_1"), ExtResource("14_chunk_2_2"), ExtResource("15_end")])
+camera = NodePath("../../DescentCamera")
 
 [node name="Player" parent="World" instance=ExtResource("6_player")]
 position = Vector2(56, 104)
@@ -55,7 +38,6 @@ position = Vector2(56, 104)
 [node name="DescentCamera" parent="." node_paths=PackedStringArray("target") instance=ExtResource("7_camera")]
 limit_left = -208
 limit_right = 432
-limit_bottom = 2240
 target = NodePath("../World/Player")
 fixed_x = 112.0
 
