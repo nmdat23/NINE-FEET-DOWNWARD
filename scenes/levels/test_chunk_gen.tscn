@@ -1,0 +1,35 @@
+[gd_scene format=3 uid="uid://dimsba3treths"]
+
+[ext_resource type="Script" uid="uid://cuygy1rghv6u7" path="res://scripts/levels/test_chunk_gen.gd" id="1_i5atk"]
+[ext_resource type="Resource" uid="uid://beny5v4xrom60" path="res://resources/biomes/upper_caverns.tres" id="2_3adit"]
+[ext_resource type="PackedScene" uid="uid://cq6pl34c0auo3" path="res://scenes/player/player.tscn" id="3_w4kpu"]
+[ext_resource type="PackedScene" path="res://scenes/camera/descent_camera.tscn" id="4_hhyyi"]
+[ext_resource type="PackedScene" uid="uid://ba8oup1bg47bv" path="res://scenes/ui/debug_overlay.tscn" id="5_i2m8a"]
+[ext_resource type="Resource" path="res://resources/enemies/stomp_rules.tres" id="6_jer4j"]
+[ext_resource type="Script" uid="uid://vubjsenvo3dx" path="res://scripts/levels/chunk_stack.gd" id="7_chunk_stack"]
+
+[node name="TestChunksGen" type="Node2D" unique_id=1972281888]
+script = ExtResource("1_i5atk")
+biome = ExtResource("2_3adit")
+
+[node name="Player" parent="." unique_id=91082713 instance=ExtResource("3_w4kpu")]
+position = Vector2(112, 32)
+
+[node name="DescentCamera" parent="." unique_id=691756186 node_paths=PackedStringArray("target") instance=ExtResource("4_hhyyi")]
+limit_left = -212
+limit_top = -1
+limit_right = 428
+limit_bottom = 1079
+target = NodePath("../Player")
+
+[node name="DebugOverlay" parent="." unique_id=2006689366 node_paths=PackedStringArray("player") instance=ExtResource("5_i2m8a")]
+player = NodePath("../Player")
+stomp_rules = ExtResource("6_jer4j")
+
+[node name="Projectiles" type="Node2D" parent="." unique_id=1865676932 groups=["projectiles"]]
+
+[node name="Pickups" type="Node2D" parent="." unique_id=70907254 groups=["pickups"]]
+
+[node name="LevelChunks" type="Node2D" parent="." unique_id=1440027254 node_paths=PackedStringArray("camera")]
+script = ExtResource("7_chunk_stack")
+camera = NodePath("../DescentCamera")
