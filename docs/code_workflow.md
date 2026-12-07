@@ -1,6 +1,6 @@
 # Quy trình và quy ước code (First Playable)
 
-Cập nhật: 29-11-2026. Áp dụng cho Lead và Systems Programmer trong Giai đoạn 1. Danh sách task (FP-xx) và người sở hữu file xem ở `production_plan.md`. Kiến trúc xem ở `technical_design.md` (TDD).
+Cập nhật: 07-12-2026 (mục 1.2: ba mức nhánh và PR). Áp dụng cho Lead và Systems Programmer trong Giai đoạn 1. Danh sách task (FP-xx) và người sở hữu file xem ở `production_plan.md`. Kiến trúc xem ở `technical_design.md` (TDD).
 
 Tài liệu này không lặp lại phần cài đặt và chạy test trong `README.md`. Nó chỉ ghi **cách làm một task** và **những quy tắc mà review sẽ kiểm tra**.
 
@@ -26,9 +26,17 @@ git pull
 git switch -c feature/fp-10-gem
 ```
 
-- Mỗi task một nhánh, mỗi nhánh một PR.
-- Tên nhánh theo dạng `<loại>/fp-<số>-<mô-tả-ngắn>`. Loại dùng `feature/` cho tính năng mới và `fix/` cho sửa lỗi.
-- **Không commit thẳng vào `main`.**
+Cần nhánh và PR hay không tùy theo loại thay đổi (chốt 07-12-2026):
+
+| Mức | Loại thay đổi | Cách làm |
+| :-- | :-- | :-- |
+| **A** | **Chỉ sửa tài liệu** (`docs/`, `README.md`, `CLAUDE.md`), không đụng `.gd`, `.tscn`, `.tres`, `.cfg` hay `project.godot` | Lead commit thẳng vào `main`. Người khác gom vào PR kế tiếp của mình, hoặc nhắn Lead sửa |
+| **B** | **Việc nhỏ ngoài task FP**: sửa lỗi nhỏ, dọn file thừa, đổi thông số, sửa comment trong code. Không đổi hợp đồng giữa các role (signal, tên node, group, container, trường Resource, quy chuẩn chunk), không thêm signal, input action, physics layer hay autoload | Gom nhiều việc vào **một** nhánh `chore/<chủ-đề>` và **một** PR, mỗi việc một commit. Vẫn chạy toàn bộ test và theo checklist mục 6 |
+| **C** | **Task FP-xx**, hoặc bất kỳ thay đổi nào chạm hợp đồng giữa các role | Mỗi task một nhánh, mỗi nhánh một PR |
+
+- Không chắc thuộc mức nào thì chọn mức cao hơn.
+- Tên nhánh mức C theo dạng `<loại>/fp-<số>-<mô-tả-ngắn>`. Loại dùng `feature/` cho tính năng mới và `fix/` cho sửa lỗi. Nhánh mức B dùng `chore/<chủ-đề>`, ví dụ `chore/post-merge-cleanup`.
+- Ngoài mức A, **không commit thẳng vào `main`.**
 - Task lớn (quá khoảng 3 ngày làm) thì tách thành nhiều PR nhỏ. Mỗi PR vẫn phải để `main` chạy được.
 
 ### 1.3. Viết test trước
@@ -69,7 +77,7 @@ godot --headless --path . res://tests/run_tests.tscn
 
 ### 1.6. Mở PR và review
 
-- Mở PR vào `main`. Tiêu đề dạng `FP-10: Gem nhặt được và hút về player`.
+- Mở PR vào `main`. Tiêu đề dạng `FP-10: Gem nhặt được và hút về player`. PR mức B không có FP-xx: tiêu đề nêu chủ đề, mô tả liệt kê từng việc.
 - Mô tả PR theo mẫu ở mục 2.2.
 - Lead review (FP-08) theo checklist ở mục 6. PR do chính Lead viết thì nhờ Systems Programmer review.
 - Sửa theo góp ý trên cùng nhánh, không mở PR mới.
@@ -92,6 +100,7 @@ Dùng dạng `loại(phạm vi): mô tả`, viết bằng tiếng Anh, ở thì 
 | `test` | Chỉ thêm hoặc sửa test | `test(gem): cover magnet radius` |
 | `refactor` | Đổi cấu trúc, hành vi không đổi | `refactor(weapon): spawn bullets into Projectiles` |
 | `docs` | Chỉ sửa tài liệu | `docs(tdd): GemDropper contract` |
+| `chore` | Dọn dẹp không đổi hành vi, không thuộc loại nào ở trên | `chore: remove unused prototype assets` |
 | `style` | Chỉ đổi hình placeholder, màu, format | `style(level): lighter platform colour` |
 
 Phạm vi là tên hệ thống: `player`, `enemy`, `weapon`, `pickup`, `breakable`, `ui`, `level`, `camera`, `save`, `game`.
@@ -226,7 +235,7 @@ Các quy tắc dưới đây có lý do đầy đủ ở TDD mục 3–9. Review
 
 Người review đi qua danh sách này. Người viết PR nên tự kiểm tra trước.
 
-- [ ] PR làm đúng **một** task, tiêu đề có FP-xx.
+- [ ] PR mức C làm đúng **một** task, tiêu đề có FP-xx. PR mức B chỉ gồm việc nhỏ đúng định nghĩa ở mục 1.2, mỗi việc một commit (mục 1.2).
 - [ ] Toàn bộ test qua. Có test mới cho logic mới, và có test tái hiện lỗi nếu là PR sửa lỗi.
 - [ ] Không có warning mới, mọi khai báo đều có kiểu.
 - [ ] Chỉ sửa file mình sở hữu, hoặc đã báo người sở hữu.
