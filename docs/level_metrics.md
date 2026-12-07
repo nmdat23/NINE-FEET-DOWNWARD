@@ -1,6 +1,6 @@
 # Metrics sheet (dựng màn và vẽ)
 
-Cập nhật: 27-11-2026. Dành cho Level Designer và Artist. Tài liệu liên quan: `production_plan.md` (FP-01, FP-02), `prototype_parameters.md`.
+Cập nhật: 07-12-2026. Dành cho Level Designer và Artist. Tài liệu liên quan: `production_plan.md` (FP-01, FP-02), `prototype_parameters.md`.
 
 **Trạng thái:** đã chốt cho Giai đoạn 1. Còn chờ playtest H-01/H-02 với người lạ (GDD 13), kết quả có thể làm đổi số liệu.
 
@@ -74,7 +74,7 @@ Mỗi biome ghép từ nhiều chunk dựng tay (GDD 3.10, D-10). Theo đúng qu
 1. Trong FileSystem, nhân bản `scenes/levels/chunk_template.tscn` (chuột phải, Duplicate) vào `scenes/levels/upper_caverns/`.
 2. Đặt tên `chunk_<NN>_<mô_tả>.tscn`, ví dụ `chunk_01_zigzag.tscn`. Màn mở đầu là `intro.tscn`.
 3. Đổi tên node gốc cho khớp. Chunk cao 2 đơn vị thì đặt `height_units` = 2 ở node gốc, rồi vẽ thêm tường và dời hàng đáy xuống hàng 43.
-4. Vẽ địa hình trên node `Terrain` bằng tileset `grey_box`. Chunk chỉ có đúng một `TileMapLayer` tên `Terrain`, giữ ở (0, 0), không dời hay co giãn. Quái đặt thẳng dưới `Enemies`, đồ vật phá được đặt thẳng dưới `Breakables`, không tạo node gom nhóm (test chỉ xét con trực tiếp, và chỉ xét file nằm ngay trong `upper_caverns/`, không xét thư mục con).
+4. Vẽ địa hình trên node `Terrain` bằng tileset `grey_box`. Chunk chỉ có đúng một `TileMapLayer` tên `Terrain`, giữ ở (0, 0), không dời hay co giãn. Quái đặt thẳng dưới `Enemies`, đồ vật phá được đặt thẳng dưới `Breakables`, không tạo node gom nhóm. Chunk có shop, power-up hay gem lớn thì đánh dấu chỗ đặt theo mục 6.6 (test chỉ xét con trực tiếp, và chỉ xét file nằm ngay trong `upper_caverns/`, không xét thư mục con).
 5. Chạy test (README, "Running Tests"). Nếu test báo lỗi, thông báo sẽ ghi tên chunk và tọa độ tile cần sửa.
 
 ### 6.2. Kích thước
@@ -108,7 +108,7 @@ hàng 3 █ . . . . . . . . . . . . █  ┘
 | :-- | :-- |
 | `rock` (xám) | Tường, đất |
 | `ledge` (sáng) | Platform |
-| `breakable_marker` (cam) | Chỗ sẽ đặt đồ vật phá được. FP-12 xong thì thay ô này bằng đồ vật thật |
+| `breakable_marker` (cam) | Ô tạm, **không dùng cho chunk mới**. FP-12 đã xong (05-12-2026): đặt thẳng `breakable_block.tscn` dưới `Breakables` (mục 5). Chunk nào còn ô cam thì thay bằng khối thật, mỗi ô một khối, tâm khối ở giữa ô |
 
 Cả 3 ô đều đặc, nhưng `breakable_marker` không được dùng ở tường và sàn lối ra (mục 6.3). Giai đoạn 1 chưa có gem đặt sẵn trong chunk: gem chỉ rơi ra từ quái và đồ vật phá được.
 
@@ -116,7 +116,64 @@ Cả 3 ô đều đặc, nhưng `breakable_marker` không được dùng ở tư
 
 Phần này kiểm bằng cách chơi thử, theo checklist FP-23: không có sát thương bắt buộc, không có chỗ đáp bất khả thi, nguy hiểm nhìn thấy được từ trước (mục 4), và các bậc nhảy hay khoảng trống nằm trong giới hạn ở mục 2.
 
-## 7. Cho Artist
+### 6.6. Đánh dấu shop, power-up và gem lớn
+
+Chốt 07-12-2026. Shop, power-up và gem lớn chưa có trong game (Giai đoạn 2). Trong lúc chờ, chunk đánh dấu chỗ đặt bằng `Marker2D`, **không dùng ô Terrain**: `ledge` là bục thật (player đứng lên được, bị chặn đường), còn `breakable_marker` chỉ dùng cho đồ vật phá được.
+
+```
+Shop1 (LevelChunk)
+├── Terrain      (TileMapLayer)
+├── Enemies
+├── Breakables
+└── Markers      (Node2D)
+    └── Shop     (Marker2D)
+```
+
+- `Markers` là `Node2D`, con trực tiếp của node gốc. Chỉ chunk nào cần mới thêm node này.
+- Mỗi chỗ đặt là một `Marker2D` nằm thẳng dưới `Markers`, tên theo loại: `Shop`, `PowerUp`, `BigGem`. Nhiều chỗ cùng loại thì thêm số: `BigGem2`.
+- Vị trí của marker là tâm của vật sẽ đặt vào. Chừa trống quanh chỗ đó, không vẽ tile để đánh dấu.
+- Giống quái và đồ vật, marker không có tâm ở y < 64 px (vùng lối vào, mục 6.3).
+- Khi có vật thật ở Giai đoạn 2, hệ thống đặt vật đọc các marker này. Gem lớn là đồ vật phá được: khi có scene thì đặt thẳng dưới `Breakables` và bỏ marker. Kích thước từng vật ghi vào mục 5 khi chốt.
+
+## 7. Màn mở đầu (FP-21)
+
+Chốt 07-12-2026. Đặc tả cho `intro.tscn` (GDD 4.2). Màn này là chunk cố định đầu tiên của Upper Caverns, nên vẫn theo đủ quy chuẩn mục 6.
+
+### 7.1. Mục tiêu
+
+Người mới chơi làm được các task 1, 2, 3 và 6 ở GDD 13.2 **mà không cần ai giải thích** (`production_plan.md` 3.6): đi và nhảy, diệt quái bằng cách bắn xuống, nhặt gem từ quái hoặc đồ vật phá được, rơi từ nhiều độ cao và bắn để hãm.
+
+### 7.2. Đã chốt
+
+- **Không có chữ hướng dẫn ở Giai đoạn 1.** Màn dạy hoàn toàn bằng cách bố trí. Nếu playtest cho thấy người chơi bị kẹt thì thêm chữ ở Giai đoạn 2 (GDD 8.4).
+- **Không có bước upgrade hay mua đồ** như GDD 4.2 ghi, vì shop để sang Giai đoạn 2.
+- **Cao 3 đơn vị** (66 hàng, 1056 px).
+- **Mỗi đoạn dạy đúng một kỹ năng mới.** Kỹ năng cũ được dùng lại nhưng không kèm nguy hiểm mới.
+- Bậc cao **tối đa 2 ô**, khoảng trống phải nhảy qua **tối đa 4 ô** (mục 2).
+- Cả màn có **2 quái** (1 quái tuần tra, 1 quái gai) và khoảng **4–8 đồ vật phá được**.
+- **Không có sát thương bắt buộc** (GDD 3.10): đoạn nào cũng có cách qua mà không mất máu.
+
+Lưu ý điều khiển: chỉ có một nút hành động. Đứng trên đất thì bấm là nhảy, đang trên không thì bấm thêm lần nữa là bắn xuống. Người chơi chỉ bắn được sau khi đã nhảy hoặc rơi, nên màn dạy nhảy trước bắn.
+
+### 7.3. Các đoạn, từ trên xuống
+
+Số hàng chỉ là gợi ý. Level Designer tự thiết kế hình dạng, miễn mỗi đoạn đạt mục tiêu.
+
+| # | Hàng | Dạy | Bố trí | Đạt khi |
+| :-- | :-- | :-- | :-- | :-- |
+| 0 | 0–7 | Chỗ xuất phát | Hàng 0–3 trống (mục 6.3). Một sàn đặc để player đứng lúc bắt đầu. `game.tscn` hiện đặt player ở (56, 104), tức sàn ở hàng 7 khoảng cột 1–4. Dựng sàn chỗ khác thì báo Lead dời điểm xuất phát | |
+| 1 | 4–15 | Đi, nhảy | Lối xuống nằm phía xa chỗ xuất phát, giữa hai bên có một bức tường thấp 2 ô phải nhảy qua. Không quái, không đồ vật phá được | Qua được bức tường |
+| 2 | 16–29 | Bắn quái | Rơi xuống một sàn an toàn. Phía trước là 1 quái tuần tra đứng cạnh lối xuống, đi tiếp thì phải qua chỗ nó. Quãng tuần tra cách chỗ đáp ít nhất 3 ô. **Không bắt buộc giết quái**, nhưng bố trí sao cho bắn hoặc dẫm là cách tự nhiên nhất để qua | Quái chết, rơi 3 gem: lần đầu thấy gem và lực hút |
+| 3 | 30–41 | Gem, đồ vật phá được | Một sàn chắn ngang giếng. Lối xuống **duy nhất** là một đoạn 2–4 đồ vật phá được: phải nhảy rồi bắn xuống. Có thể thêm 1–2 đồ vật phá được trên một mỏm phụ làm phần thưởng | Phá được khối, nhặt gem, rơi qua lỗ |
+| 4 | 42–65 | Bắn để hãm, chọn chỗ đáp | Một giếng thẳng cao khoảng 16–18 ô (cần ≥ 8 ô để đạt tốc độ rơi tối đa, mục 3). Đáy là sàn lối ra, có 1 quái gai tuần tra ở giữa, ngay dưới chỗ rơi. Hai bên quái có chỗ đáp an toàn nhìn thấy được trong tầm camera (mục 4). Quái gai chết khi bị bắn: dạy "quái gai thì bắn, không dẫm" | Đáp xuống không mất máu: hãm rồi lách sang bên, hoặc bắn chết quái gai |
+
+### 7.4. Kiểm tra
+
+- `test_chunk_standard` pass (mục 6).
+- Checklist FP-23 (mục 6.5), thêm: mỗi đoạn qua được mà không mất máu, và đoạn 3 không qua được nếu không phá khối.
+- Playtest qua Giai đoạn 1 (`production_plan.md` 3.6): 3–5 người mới chơi làm được hết mà không cần giải thích.
+
+## 8. Cho Artist
 
 - Tile 16×16 px. Độ phân giải 640×360, giếng rộng 224 px ở giữa (D-15).
 - Kích thước va chạm ở mục 2 và 5. Tỷ lệ sprite so với hitbox thuộc FP-31.
