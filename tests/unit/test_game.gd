@@ -68,6 +68,29 @@ func test_camera_stops_at_the_bottom_of_the_last_chunk() -> void:
 	check_eq(camera.limit_bottom, stack.bottom_y(), "camera limit_bottom is the bottom of the stack")
 
 
+func test_floor_closes_the_exit_hole_of_the_last_chunk() -> void:
+	# Every chunk keeps its exit hole (level_metrics.md 6), the last one too, so game.gd
+	# puts a floor under the stack: the player stops at the bottom instead of falling forever.
+	var game: Game = _spawn()
+	var stack: ChunkStack = game.get_node("World/LevelChunks") as ChunkStack
+	var floor_body: StaticBody2D = game.get_node_or_null("World/LevelFloor") as StaticBody2D
+	check(floor_body != null, "game.tscn has a StaticBody2D at World/LevelFloor")
+	if stack == null or floor_body == null:
+		return
+	check_eq(floor_body.collision_layer, 1, "the floor is on the world layer only (TDD 5.3)")
+	var shape_node: CollisionShape2D = floor_body.get_node_or_null("CollisionShape2D") as CollisionShape2D
+	check(shape_node != null and shape_node.shape is RectangleShape2D, "the floor has a rectangle shape")
+	if shape_node == null or not shape_node.shape is RectangleShape2D:
+		return
+	var size: Vector2 = (shape_node.shape as RectangleShape2D).size
+	var center: Vector2 = shape_node.global_position
+	var well_width: float = float(LevelChunk.COLUMNS * LevelChunk.TILE)
+	check_eq(center.y - size.y / 2.0, float(stack.bottom_y()), "the floor's top edge is the bottom of the stack")
+	check(center.x - size.x / 2.0 <= 0.0 and center.x + size.x / 2.0 >= well_width,
+			"the floor spans the whole well, x 0..%d" % int(well_width))
+	check(size.y > 0.0, "the floor has a thickness")
+
+
 func test_player_starts_inside_the_intro() -> void:
 	var game: Game = _spawn()
 	var player: Player = game.get_node("World/Player") as Player

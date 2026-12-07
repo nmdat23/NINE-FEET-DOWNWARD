@@ -16,6 +16,8 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="11_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui/run_results.tscn" id="12_results"]
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
+
 [node name="Game" type="Node2D"]
 script = ExtResource("1_game")
 
@@ -25,6 +27,12 @@ script = ExtResource("1_game")
 script = ExtResource("2_chunk_stack")
 chunks = Array[PackedScene]([ExtResource("3_intro"), ExtResource("4_chunk_1_1"), ExtResource("5_chunk_1_2"), ExtResource("13_chunk_2_1"), ExtResource("14_chunk_2_2"), ExtResource("15_end")])
 camera = NodePath("../../DescentCamera")
+
+[node name="LevelFloor" type="StaticBody2D" parent="World"]
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/LevelFloor"]
+shape = SubResource("RectangleShape2D_floor")
 
 [node name="Player" parent="World" instance=ExtResource("6_player")]
 position = Vector2(56, 104)

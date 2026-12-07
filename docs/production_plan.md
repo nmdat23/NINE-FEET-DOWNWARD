@@ -107,7 +107,7 @@ Artist xuất file vào `assets/` theo quy ước đặt tên. Người sở h�
 
 ### 3.5. Ghép lại
 
-Lead ghép màn mở đầu, gem và đồ vật phá được vào `game.tscn` (FP-04). **Phần 1 xong 06-12-2026** (PR #15): HUD và màn Run Results đã gắn vào `game.tscn`. **Phần 2 xong 07-12-2026:** `World/LevelChunks` là `ChunkStack` với danh sách cố định `intro` → `chunk_1_1` → `chunk_1_2` → `chunk_2_1` → `chunk_2_2` → `end` (TDD 7), thay cho các section của prototype. Level Designer sửa chunk nào thì `game.tscn` tự dùng bản mới. Chunk shop, power-up và gem lớn chưa có trong danh sách vì các vật đó chưa có.
+Lead ghép màn mở đầu, gem và đồ vật phá được vào `game.tscn` (FP-04). **Phần 1 xong 06-12-2026** (PR #15): HUD và màn Run Results đã gắn vào `game.tscn`. **Phần 2 xong 07-12-2026:** `World/LevelChunks` là `ChunkStack` với danh sách cố định `intro` → `chunk_1_1` → `chunk_1_2` → `chunk_2_1` → `chunk_2_2` → `end` (TDD 7), thay cho các section của prototype. Level Designer sửa chunk nào thì `game.tscn` tự dùng bản mới. Chunk shop, power-up và gem lớn chưa có trong danh sách vì các vật đó chưa có. **Đáy màn (chốt 07-12-2026):** chunk `end` vẫn giữ lỗ thoát theo quy chuẩn, nên `game.gd` đặt sàn `World/LevelFloor` ngay dưới chunk cuối (TDD 7). Player đáp xuống đó và đứng lại, bấm R để chơi lại. Tới đáy **không** kết thúc run trong First Playable.
 
 **Đã chốt 07-12-2026:** không dựng lại các section của prototype thành chunk, vì Level Designer đã dựng bộ chunk mới trong `upper_caverns/`. Sau phần 2, Lead xóa `scenes/levels/sections/` và `prototype_level.tscn` (**xong 07-12-2026**). `test_level.tscn` giữ lại làm phòng thử nhanh.
 
