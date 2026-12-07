@@ -67,7 +67,7 @@ Luật: camera nhìn xuống được khoảng 17 tile dưới chân khi rơi h�
 
 ## 6. Quy chuẩn chunk
 
-Mỗi biome ghép từ nhiều chunk dựng tay (GDD 3.10, D-10). Theo đúng quy chuẩn thì chunk nào ghép với chunk nào cũng được. Test `tests/unit/test_chunk_standard.gd` tự kiểm các luật 6.2 và 6.3, nên chạy test là biết chunk có đúng chuẩn không.
+Mỗi biome ghép từ nhiều chunk dựng tay (GDD 3.10, D-10). Theo đúng quy chuẩn thì chunk nào ghép với chunk nào cũng được. Test `tests/unit/test_chunk_standard.gd` tự kiểm các luật 6.2 và 6.3 (gồm cả chỗ đặt quái), nên chạy test là biết chunk có đúng chuẩn không.
 
 ### 6.1. Tạo chunk mới
 
@@ -99,6 +99,11 @@ hàng 3 █ . . . . . . . . . . . . █  ┘
 - **Tường:** cột 0 và 13 kín từ hàng 0 tới hàng cuối.
 - **Tường và sàn lối ra chỉ dùng `rock` hoặc `ledge`**, không dùng `breakable_marker`. Nếu không, đồ vật phá được có thể mở toang sàn và player rơi ra ngoài x 16..64.
 - **Lối vào:** hàng 0..3, cột 1..12 trống. Không có quái hay đồ vật nào có tâm ở y < 64 px.
+- **Quái tuần tra và quái gai** không va chạm với địa hình (mục 5), nên test kiểm chỗ đặt (chốt 07-12-2026):
+  - Tâm quái cao hơn mặt ô 8 px, tức y = 16 × hàng − 8.
+  - Suốt quãng tuần tra (x ± `patrol_distance`, thân rộng 16 px), mọi ô bên dưới phải là `rock` hoặc `ledge`. Không đứng trên `breakable_marker` hay đồ vật phá được, vì khi khối vỡ thì quái lơ lửng.
+  - Hàng ngay trên mặt đứng phải trống suốt quãng tuần tra: thân quái không chồng lên tile hay đồ vật phá được.
+  - Đặt sai thì test báo tên chunk, tên quái và ô bị lỗi, ví dụ `chunk_2_1.tscn: Enemies/PatrolEnemy2 walks off rock or ledge at row 30 col 6`.
 - **Lối ra:** hàng cuối đặc ở cột 4..12 và trống ở cột 1..3 (x 16..64).
 - Nhờ vậy player luôn rơi vào chunk tiếp theo ở khoảng x 16..64. Chỗ đáp đầu tiên của chunk nên đặt dựa trên điều này.
 
