@@ -23,10 +23,13 @@ func test_has_spikes_and_no_stomp_box() -> void:
 	check(not enemy.has_node("StompBox"), "cannot be stomped")
 
 
-func test_one_bullet_kills() -> void:
+func test_one_bullet_kills_after_a_short_flash() -> void:
 	var enemy: PatrolEnemy = _spawn_enemy()
 	(enemy.get_node("Hurtbox") as Hurtbox).take_hit(1)
-	check(enemy.is_queued_for_deletion(), "removed after one hit")
+	check(is_instance_valid(enemy) and not enemy.is_queued_for_deletion(),
+			"the dying enemy stays for the flash (FP-05)")
+	await get_tree().create_timer(enemy.death_flash_time + 0.05).timeout
+	check(not is_instance_valid(enemy), "removed after death_flash_time")
 
 
 func test_falling_onto_it_hurts_bounces_and_leaves_it_alive() -> void:

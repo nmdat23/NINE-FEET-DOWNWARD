@@ -20,3 +20,8 @@ signal gem_collected(amount: int)
 
 @warning_ignore("unused_signal")
 signal player_health_changed(current: int, maximum: int)
+
+## An enemy died (FP-05). Only PatrolEnemy emits it, once per enemy.
+## game.gd shakes the camera; later: score, combo, Frenzy (FP-07).
+@warning_ignore("unused_signal")
+signal enemy_killed(position: Vector2)
