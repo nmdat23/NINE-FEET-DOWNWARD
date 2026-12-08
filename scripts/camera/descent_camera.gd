@@ -25,14 +25,17 @@ static var shake_enabled: bool = true
 @export var look_ahead_time: float = 0.25
 ## Closest the target may come to the top edge of the screen, px, measured on the
 ## screen as shown (after position smoothing). At max fall speed the smoothing lag
-## keeps the player about 80 px below the top edge, so shots there never pull the view up.
+## keeps the player about 70–80 px below the top edge, so shots there never pull the view up.
 @export var top_margin: float = 32.0
+## px/s the centre moves up toward the normal view while the target stands on the
+## floor (FP-05, Lead 08-12-2026; initial value, pending playtest).
+@export var floor_recenter_speed: float = 240.0
 ## Largest shake offset in px, at full trauma (FP-05).
 @export var max_shake_offset: float = 6.0
 ## Trauma lost per second: a full shake dies out after 1 / shake_decay s.
 @export var shake_decay: float = 2.5
 
-## Centre y the camera aims at before smoothing. Only grows, except for top_margin.
+## Centre y the camera aims at before smoothing. Only grows, except on the floor and for top_margin.
 var _center_y: float = 0.0
 var _trauma: float = 0.0
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -45,11 +48,12 @@ func _ready() -> void:
 	reset_smoothing()
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if target == null:
 		return
 	_center_y = next_center_y(_center_y, _desired_y(), target.global_position.y,
-			get_screen_center_position().y, _half_height(), top_margin)
+			get_screen_center_position().y, _half_height(), top_margin,
+			target.is_on_floor(), floor_recenter_speed * delta)
 	_place()
 
 
@@ -87,12 +91,17 @@ static func vertical_offset(fall_speed: float, base: float, look_ahead: float) -
 	return base + maxf(fall_speed, 0.0) * look_ahead
 
 
-## Next centre y: never above `current` (the camera only goes down), except when the
-## player is closer than `top_margin` to the top edge of the screen as shown
-## (`screen_center_y`, after smoothing): then the centre moves up to keep that margin.
+## Next centre y: never above `current` (the camera only goes down), except:
+## - while `on_floor`, it moves up toward `desired` by at most `recenter_step` px
+##   (floor_recenter_speed * delta) and never past `desired`;
+## - when the player is closer than `top_margin` to the top edge of the screen as
+##   shown (`screen_center_y`, after smoothing): then the centre moves up to keep that margin.
 static func next_center_y(current: float, desired: float, player_y: float,
-		screen_center_y: float, half_height: float, top_margin: float) -> float:
+		screen_center_y: float, half_height: float, top_margin: float,
+		on_floor: bool, recenter_step: float) -> float:
 	var y: float = maxf(current, desired)
+	if on_floor and current > desired:
+		y = move_toward(current, desired, recenter_step)
 	if player_y - (screen_center_y - half_height) < top_margin:
 		y = minf(y, player_y + half_height - top_margin)
 	return y
