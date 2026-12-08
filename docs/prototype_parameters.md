@@ -48,11 +48,9 @@ Cập nhật: 08-12-2026. Đây là nơi duy nhất ghi giá trị thông số c
 | `PatrolEnemy` | `speed`, `patrol_distance` | 40 px/s, chỉnh theo từng quái |
 | `Health` trong `patrol_enemy.tscn` | `max_health` | 1 |
 | `Hitbox` của quái | `damage` | 1 |
-| `DescentCamera` | `look_down_offset`, `look_ahead_time` | 40 px, 0,25 s |
+| `DescentCamera` | `look_down_offset` | 40 px, không đổi theo tốc độ rơi (không còn `look_ahead_time`) |
 | `DescentCamera` (instance trong `scenes/game/game.tscn`) | `fixed_x` | 112 |
 | `DescentCamera` (instance trong `scenes/game/game.tscn`) | `limit_left` / `limit_right` | −208 / 432 |
-| `DescentCamera` | `top_margin` | 32 px, đo theo màn hình đã làm mượt (rơi tối đa thì player cách mép trên khoảng 70–80 px) |
-| `DescentCamera` | `floor_recenter_speed` | 240 px/s: khi đứng trên đất, camera đi lên dần về chỗ nhìn bình thường (Lead chốt 08-12-2026, chờ playtest) |
 | `DescentCamera` | `max_shake_offset`, `shake_decay` | 6 px, 2,5 /s (rung mạnh nhất tắt sau 0,4 s) |
 | `PatrolEnemy` | `death_flash_time`, `death_flash_color` | 0,08 s, `Color(4, 4, 4)` (trắng) |
 | `Game` (`game.gd`) | `hurt_hitstop`, `hurt_shake`, `kill_shake` | 0,1 s, 1,0, 0,35 |
@@ -107,7 +105,7 @@ Số gem rơi ra mỗi lần chết là `count` của node `GemDropper` trong t�
 | Một phát bắn khi đang rơi ở tốc độ tối đa | 480 → −40 px/s (hãm hết, nhấc nhẹ lên) |
 | Hãm khi hết đạn ở tốc độ rơi tối đa | 480 → khoảng 256 (đã cộng trọng lực của tick đó; công thức thuần 480 − 240 = 240), khoảng 0,23 s sau mới về lại 480, hãm được khoảng 26 px mỗi lần |
 | Hãm khi hết đạn gần đứng yên | nhấc lên 60 px/s |
-| Tầm nhìn phía dưới chân khi rơi ở tốc độ tối đa | khoảng 272 px, player nằm cao hơn tâm màn hình khoảng 100 px |
+| Tầm nhìn phía dưới chân khi rơi ở tốc độ tối đa | khoảng 144 px (9 tile), player nằm thấp hơn tâm màn hình khoảng 28 px (cách mép trên 208 px) vì camera trễ theo |
 
 ---
 
@@ -132,3 +130,4 @@ Số gem rơi ra mỗi lần chết là `count` của node `GemDropper` trong t�
 | 26-11-2026 | `dry_brake_cooldown` | 0,2 → 0,35 | Chơi thử: 0,2 hãm dày quá |
 | 29-11-2026 | Gem `amount`, `magnet_radius` | mới, 1, 48 px | Giá trị ban đầu cho FP-10, Lead chốt trước khi chơi thử |
 | 06-12-2026 | `GemDropper.count` của quái tuần tra và quái gai | mới, 3 | Giá trị ban đầu cho FP-06, Lead chốt trước khi chơi thử |
+| 08-12-2026 | Camera: `look_ahead_time`, `top_margin`, `floor_recenter_speed` | 0,25 s, 32 px, 240 px/s → bỏ | Lead chốt: camera đi theo player cả lên lẫn xuống như Downwell, lệch cố định 40 px. Trước đây camera không đi lên khi nhảy |

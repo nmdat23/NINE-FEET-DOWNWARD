@@ -1,6 +1,6 @@
 # Metrics sheet (dựng màn và vẽ)
 
-Cập nhật: 07-12-2026. Dành cho Level Designer và Artist. Tài liệu liên quan: `production_plan.md` (FP-01, FP-02), `prototype_parameters.md`.
+Cập nhật: 08-12-2026. Dành cho Level Designer và Artist. Tài liệu liên quan: `production_plan.md` (FP-01, FP-02), `prototype_parameters.md`.
 
 **Trạng thái:** đã chốt cho Giai đoạn 1. Còn chờ playtest H-01/H-02 với người lạ (GDD 13), kết quả có thể làm đổi số liệu.
 
@@ -49,10 +49,10 @@ Vì tiếp đất luôn an toàn nên **không có cú rơi nào nguy hiểm t�
 
 | Số liệu | Giá trị |
 | :-- | :-- |
-| Tầm nhìn dưới chân khi rơi ở tốc độ tối đa | khoảng 272 px (17 tile), tức khoảng 0,57 s để phản ứng |
+| Tầm nhìn dưới chân khi rơi ở tốc độ tối đa | khoảng 144 px (9 tile), tức khoảng 0,3 s để phản ứng |
 | Tầm nhìn dưới chân khi đứng yên | khoảng 212 px (13 tile) |
 
-Luật: camera nhìn xuống được khoảng 17 tile dưới chân khi rơi hết tốc độ (13 tile khi đứng yên). Vì vậy thứ gì player phải tránh sau một cú rơi dài thì phải để lại cho player một lối tránh mà họ **nhìn thấy trong tầm đó**: trong 17 tile phía dưới phải có chỗ để di chuyển sang bên hoặc hãm lại. Không bao giờ đặt quái gai ngay dưới một cú rơi mà player không có lối nào để lách sang (GDD 3.10).
+Luật: camera nhìn xuống được khoảng 9 tile dưới chân khi rơi hết tốc độ (13 tile khi đứng yên). Vì vậy thứ gì player phải tránh sau một cú rơi dài thì phải để lại cho player một lối tránh mà họ **nhìn thấy trong tầm đó**: trong 9 tile phía dưới phải có chỗ để di chuyển sang bên hoặc hãm lại. Không bao giờ đặt quái gai ngay dưới một cú rơi mà player không có lối nào để lách sang (GDD 3.10).
 
 ## 5. Quái và vật thể
 
