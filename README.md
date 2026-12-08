@@ -124,6 +124,7 @@ Always use these action names in code (`Input.is_action_pressed("jump")`), never
 | `pause` | Esc | Start |
 | `restart` | R *(prototype only)* | — |
 | `toggle_debug` | F3 *(shows or hides the debug overlay)* | — |
+| `toggle_screen_shake` | F4 *(turns screen shake on or off)* | — |
 
 ### Physics layers
 

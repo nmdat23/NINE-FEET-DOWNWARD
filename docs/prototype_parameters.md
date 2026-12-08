@@ -51,6 +51,10 @@ Cập nhật: 06-12-2026. Đây là nơi duy nhất ghi giá trị thông số c
 | `DescentCamera` | `look_down_offset`, `look_ahead_time` | 40 px, 0,25 s |
 | `DescentCamera` (instance trong `scenes/game/game.tscn`) | `fixed_x` | 112 |
 | `DescentCamera` (instance trong `scenes/game/game.tscn`) | `limit_left` / `limit_right` | −208 / 432 |
+| `DescentCamera` | `top_margin` | 32 px, đo theo màn hình đã làm mượt (rơi tối đa thì player cách mép trên khoảng 80 px) |
+| `DescentCamera` | `max_shake_offset`, `shake_decay` | 6 px, 2,5 /s (rung mạnh nhất tắt sau 0,4 s) |
+| `PatrolEnemy` | `death_flash_time`, `death_flash_color` | 0,08 s, `Color(4, 4, 4)` (trắng) |
+| `Game` (`game.gd`) | `hurt_hitstop`, `hurt_shake`, `kill_shake` | 0,1 s, 1,0, 0,35 |
 | Điều khiển | Nhảy và bắn | Space hoặc Shift (action `jump`), joypad A |
 | Project Settings | Resolution, tile | 640×360, 16×16 |
 
