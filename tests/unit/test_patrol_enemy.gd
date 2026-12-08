@@ -5,6 +5,16 @@ const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
 
 ## The enemy drops gems when it dies (FP-06), so every test needs a pickups container.
 var _pickups: Node2D
+var _kills: Array[Vector2] = []
+
+
+func _exit_tree() -> void:
+	if Events.enemy_killed.is_connected(_on_enemy_killed):
+		Events.enemy_killed.disconnect(_on_enemy_killed)
+
+
+func _on_enemy_killed(position: Vector2) -> void:
+	_kills.append(position)
 
 
 func _spawn_enemy() -> PatrolEnemy:
@@ -16,10 +26,13 @@ func _spawn_enemy() -> PatrolEnemy:
 	return enemy
 
 
-func test_one_bullet_kills() -> void:
+func test_one_bullet_kills_after_a_short_flash() -> void:
 	var enemy: PatrolEnemy = _spawn_enemy()
 	(enemy.get_node("Hurtbox") as Hurtbox).take_hit(1)
-	check(enemy.is_queued_for_deletion(), "enemy should be removed after one hit")
+	check(is_instance_valid(enemy) and not enemy.is_queued_for_deletion(),
+			"the dying enemy stays for the flash (FP-05)")
+	await get_tree().create_timer(enemy.death_flash_time + 0.05).timeout
+	check(not is_instance_valid(enemy), "removed after death_flash_time")
 
 
 func test_hurtbox_is_on_enemy_layer() -> void:
@@ -112,3 +125,36 @@ func test_stomp_kill_drops_gems_too() -> void:
 	(enemy.get_node("Health") as HealthComponent).kill()
 	await get_tree().process_frame
 	check_eq(_pickups.get_child_count(), 3, "a stomped enemy drops gems the same way (FP-06)")
+
+
+func test_death_emits_enemy_killed_once_with_its_position() -> void:
+	Events.enemy_killed.connect(_on_enemy_killed)
+	var enemy: PatrolEnemy = _spawn_enemy()
+	var health: HealthComponent = enemy.get_node("Health") as HealthComponent
+	health.kill()
+	enemy.die()
+	check_eq(_kills.size(), 1, "enemy_killed once")
+	if _kills.size() == 1:
+		check_eq(_kills[0], enemy.global_position, "enemy_killed carries the enemy's position")
+
+
+func test_dying_enemy_flashes_and_stops() -> void:
+	var enemy: PatrolEnemy = _spawn_enemy()
+	enemy.speed = 400.0
+	(enemy.get_node("Health") as HealthComponent).kill()
+	check_eq(enemy.modulate, enemy.death_flash_color, "flashes white")
+	var x: float = enemy.position.x
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	check_eq(enemy.position.x, x, "stops walking while it flashes")
+
+
+func test_dying_enemy_turns_off_its_areas() -> void:
+	var enemy: PatrolEnemy = _spawn_enemy()
+	(enemy.get_node("Health") as HealthComponent).kill()
+	# set_deferred: the change lands at the end of the frame.
+	await get_tree().process_frame
+	for path: String in ["Hurtbox", "Hitbox", "StompBox"]:
+		var area: Area2D = enemy.get_node(path) as Area2D
+		check(not area.monitoring and not area.monitorable,
+				"%s is off, so bullets pass through and it hurts no one" % path)

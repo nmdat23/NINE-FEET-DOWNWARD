@@ -165,7 +165,7 @@ The mech suit's weapons fire downward only. The player does not freely aim in fo
 
 **Recoil (D-03)**
 
-* Each shot cancels the falling speed and lifts the cat slightly (prototype: up to 40 px/s).  
+* Each shot cancels the falling speed and lifts the cat slightly (prototype: up to 35 px/s).  
 * Upward speed from recoil is capped, so the player cannot climb back up the level by firing repeatedly.  
 * Recoil is a weapon stat like damage and fire rate. For example, a spread gun brakes hard but fires slowly, while a rapid-fire gun brakes weakly but steadily. Choosing a weapon therefore affects movement as well as combat (supports H-04).
 
@@ -540,7 +540,7 @@ The vertical slice should contain one short, representative biome with final-tar
 | :---- | :---- |
 | Ammo | 8 shots |
 | Recoil per shot | enough to cancel the max fall speed |
-| Upward-speed cap from recoil | 40 px/s, enough to hover or rise slightly |
+| Upward-speed cap from recoil | 35 px/s: holding fire in mid-air sinks slowly, about 3 px per shot |
 | Bounce after a stomp | equal to jump strength |
 | Temporary resolution | 640×360, 16×16 tiles, 224 px well (D-15) |
 

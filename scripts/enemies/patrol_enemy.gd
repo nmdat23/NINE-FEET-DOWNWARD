@@ -5,12 +5,19 @@ extends Node2D
 ## Touching it otherwise hurts the player. Used by both the stompable enemy and the
 ## spiked one (D-17), which has a SpikeTop instead of a StompBox.
 ##
+## On death it stops, turns off its areas, flashes for death_flash_time and emits
+## Events.enemy_killed, then frees itself (FP-05). Gems drop at once (GemDropper).
+##
 ## It does not collide with the world: place it on a platform by hand, with its
 ## centre 8 px above the platform top, and keep patrol_distance inside the platform.
 
 @export var speed: float = 40.0
 ## Distance in px it walks to each side of its start position.
 @export var patrol_distance: float = 32.0
+## Seconds the dead enemy stays, frozen and flashing, before it disappears (FP-05).
+@export var death_flash_time: float = 0.08
+## Colour of the dead enemy while it flashes. Values above 1 draw it white (FP-05).
+@export var death_flash_color: Color = Color(4.0, 4.0, 4.0, 1.0)
 
 var _origin_x: float = 0.0
 var _direction: float = 1.0
@@ -41,11 +48,28 @@ func _physics_process(delta: float) -> void:
 	_patrol(delta)
 
 
+## Runs on Health.died. Kill the enemy through its HealthComponent, never by calling this.
 func die() -> void:
 	if _dead:
 		return
 	_dead = true
-	queue_free()
+	for child: Node in get_children():
+		var area: Area2D = child as Area2D
+		if area != null:
+			area.set_deferred("monitoring", false)
+			area.set_deferred("monitorable", false)
+	modulate = death_flash_color
+	Events.enemy_killed.emit(global_position)
+	if death_flash_time <= 0.0:
+		queue_free()
+		return
+	# A child Timer is freed with the enemy, so nothing fires after a restart.
+	var timer: Timer = Timer.new()
+	timer.one_shot = true
+	timer.wait_time = death_flash_time
+	timer.timeout.connect(queue_free)
+	add_child(timer)
+	timer.start()
 
 
 func _patrol(delta: float) -> void:

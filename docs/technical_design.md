@@ -51,6 +51,7 @@ Code must only use these action names — never raw key codes or `ui_*` actions 
 | `pause` | Esc | Start |
 | `restart` | R (prototype only) | — |
 | `toggle_debug` | F3. Shows or hides the debug overlay (4.2) | — |
+| `toggle_screen_shake` | F4. Turns screen shake on or off (GDD 8.6, FP-05). Replaced by the settings screen in Phase 2 | — |
 
 ### 2.3 Physics layers
 
@@ -83,6 +84,7 @@ Code must only use these action names — never raw key codes or `ui_*` actions 
 | `run_ended(cause)` | `game.gd`, on `player.died` (FP-04a) | `SaveData` (FP-17), Run Results (FP-15) | `player.gd` only emits `died`. Only cause so far: `&"health"` |
 | `gem_collected(amount)` | `gem.gd` (FP-10) | `RunState` (FP-13) | |
 | `player_health_changed(current, maximum)` | `player.gd` | `WellFrame`, debug overlay, HUD (FP-14) | |
+| `enemy_killed(position)` | `patrol_enemy.gd`, once per enemy in `die()` (FP-05) | `game.gd` (light camera shake) | Later: score, combo, Frenzy (FP-07) |
 
 `RunState` is the only writer of the run's gem count (`RunState.gems`, read only from outside). It emits its own `gems_changed(total)` signal (not on `Events`). The HUD and the debug overlay listen to that, not to `gem_collected`, so they never read the count before `RunState` has updated it.
 
@@ -329,7 +331,7 @@ Death: Events.run_ended("health")
 | System | When | Notes |
 |---|---|---|
 | `MusicPlayer` autoload | Vertical slice | Crossfades between music states (GDD 9.2). |
-| `DescentCamera` | First playable | Look-ahead below the player grows with fall speed (GDD 5.3, H-05). Shake can be disabled (GDD 8.6). |
+| `DescentCamera` | First playable | **Established (FP-05):** follows the player up and down like Downwell (Lead, 08-12-2026): the centre sits `look_down_offset` (40 px) below the player whatever the fall speed, with position smoothing (speed 8). There is no look-ahead from fall speed, so a shot that cancels the fall does not jerk the view. At max fall speed the smoothing lag puts the player about 208 px below the top edge, and the view below the feet shrinks to about 144 px (H-05 risk, check in playtest). `shake(strength)` shakes through `offset`; `DescentCamera.shake_enabled` (static, F4) turns it off (GDD 8.6). `game.gd` shakes on damage and kills, and freezes the game on damage with `HitStop`. |
 | Projectile pooling | Only if profiling shows lag | Do not build early. |
 | Windows export preset | First playable | **Established (FP-09):** preset "Windows Desktop" in `export_presets.cfg`, one embedded-pck `.exe` with the S3TC/BPTC texture format ticked (Godot requires one), how-to in README "Building for Windows". Needs export templates for 4.7.2. Icon and version info need `rcedit`, later. |
 
@@ -394,3 +396,5 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
 | v0.13 | 05-12-2026 | FP-16: `ChunkStack` stacks chunks in a fixed order and sets the camera's bottom limit (7). |
 | v0.14 | 05-12-2026 | FP-09: Windows export preset (10). |
 | v0.15 | 06-12-2026 | Merge step, part 1: HUD and Run Results wired into `game.tscn` (4, 4.2, 4.3). `toggle_debug` is F3 (2.2). |
+| v0.16 | 08-12-2026 | FP-05: hit feedback, `Events.enemy_killed` (2.4), F4 `toggle_screen_shake` (2.2), camera only moves down (10), camera recenters on the floor. |
+| v0.17 | 08-12-2026 | `DescentCamera` follows the player up and down like Downwell, with a fixed offset and no look-ahead from fall speed (10). |

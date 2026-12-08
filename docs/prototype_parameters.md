@@ -1,6 +1,6 @@
 # Thông số Mechanics Prototype
 
-Cập nhật: 06-12-2026. Đây là nơi duy nhất ghi giá trị thông số của prototype. Đổi giá trị nào thì sửa bảng tương ứng và ghi vào nhật ký ở mục 4.
+Cập nhật: 08-12-2026. Đây là nơi duy nhất ghi giá trị thông số của prototype. Đổi giá trị nào thì sửa bảng tương ứng và ghi vào nhật ký ở mục 4.
 
 **Cách đổi:** chọn file `.tres` trong FileSystem, sửa trong Inspector, lưu rồi chạy lại game. Debug overlay hiện vận tốc, đạn, máu, tốc độ tiếp đất gần nhất, `jump_cut` và lực nảy đang dùng.
 
@@ -31,7 +31,7 @@ Cập nhật: 06-12-2026. Đây là nơi duy nhất ghi giá trị thông số c
 | `fire_rate` | 8 | Phát mỗi giây |
 | `projectile_speed` | 600 | Tốc độ đạn cơ bản (px/s), cộng thêm tốc độ rơi lúc bắn |
 | `recoil` | 1000 | Lực hãm mỗi phát (px/s, D-03, Q-06), đủ lớn để cắt hết tốc độ rơi |
-| `max_recoil_rise` | 40 | Trần vận tốc đi lên khi bắn (px/s, Q-06) |
+| `max_recoil_rise` | 35 | Trần vận tốc đi lên khi bắn (px/s, Q-06). Giữ nút bắn giữa không trung thì chìm khoảng 3 px mỗi phát, 8 phát chìm khoảng 24 px (1,5 tile) trong khoảng 1,07 s |
 | `max_ammo` | 8 | Số đạn (D-04, Q-06) |
 
 ### 1.3. `StompRules` (`resources/enemies/stomp_rules.tres`)
@@ -48,9 +48,12 @@ Cập nhật: 06-12-2026. Đây là nơi duy nhất ghi giá trị thông số c
 | `PatrolEnemy` | `speed`, `patrol_distance` | 40 px/s, chỉnh theo từng quái |
 | `Health` trong `patrol_enemy.tscn` | `max_health` | 1 |
 | `Hitbox` của quái | `damage` | 1 |
-| `DescentCamera` | `look_down_offset`, `look_ahead_time` | 40 px, 0,25 s |
+| `DescentCamera` | `look_down_offset` | 40 px, không đổi theo tốc độ rơi (không còn `look_ahead_time`) |
 | `DescentCamera` (instance trong `scenes/game/game.tscn`) | `fixed_x` | 112 |
 | `DescentCamera` (instance trong `scenes/game/game.tscn`) | `limit_left` / `limit_right` | −208 / 432 |
+| `DescentCamera` | `max_shake_offset`, `shake_decay` | 6 px, 2,5 /s (rung mạnh nhất tắt sau 0,4 s) |
+| `PatrolEnemy` | `death_flash_time`, `death_flash_color` | 0,08 s, `Color(4, 4, 4)` (trắng) |
+| `Game` (`game.gd`) | `hurt_hitstop`, `hurt_shake`, `kill_shake` | 0,1 s, 1,0, 0,35 |
 | Điều khiển | Nhảy và bắn | Space hoặc Shift (action `jump`), joypad A |
 | Project Settings | Resolution, tile | 640×360, 16×16 |
 
@@ -99,10 +102,10 @@ Số gem rơi ra mỗi lần chết là `count` của node `GemDropper` trong t�
 | Nảy sau khi dẫm, giữ nút | khoảng 53 px (thấp hơn nhảy một chút vì bắt đầu giữa không trung, mất ngay một tick trọng lực) |
 | Nảy sau khi dẫm, nhả nút | khoảng 14 px |
 | Quãng rơi tự do để đạt `max_fall_speed` | khoảng 118 px |
-| Một phát bắn khi đang rơi ở tốc độ tối đa | 480 → −40 px/s (hãm hết, nhấc nhẹ lên) |
+| Một phát bắn khi đang rơi ở tốc độ tối đa | 480 → −35 px/s (hãm hết, nhấc nhẹ lên) |
 | Hãm khi hết đạn ở tốc độ rơi tối đa | 480 → khoảng 256 (đã cộng trọng lực của tick đó; công thức thuần 480 − 240 = 240), khoảng 0,23 s sau mới về lại 480, hãm được khoảng 26 px mỗi lần |
 | Hãm khi hết đạn gần đứng yên | nhấc lên 60 px/s |
-| Tầm nhìn phía dưới chân khi rơi ở tốc độ tối đa | khoảng 272 px, player nằm cao hơn tâm màn hình khoảng 100 px |
+| Tầm nhìn phía dưới chân khi rơi ở tốc độ tối đa | khoảng 144 px (9 tile), player nằm thấp hơn tâm màn hình khoảng 28 px (cách mép trên 208 px) vì camera trễ theo |
 
 ---
 
@@ -127,3 +130,5 @@ Số gem rơi ra mỗi lần chết là `count` của node `GemDropper` trong t�
 | 26-11-2026 | `dry_brake_cooldown` | 0,2 → 0,35 | Chơi thử: 0,2 hãm dày quá |
 | 29-11-2026 | Gem `amount`, `magnet_radius` | mới, 1, 48 px | Giá trị ban đầu cho FP-10, Lead chốt trước khi chơi thử |
 | 06-12-2026 | `GemDropper.count` của quái tuần tra và quái gai | mới, 3 | Giá trị ban đầu cho FP-06, Lead chốt trước khi chơi thử |
+| 08-12-2026 | Camera: `look_ahead_time`, `top_margin`, `floor_recenter_speed` | 0,25 s, 32 px, 240 px/s → bỏ | Lead chốt: camera đi theo player cả lên lẫn xuống như Downwell, lệch cố định 40 px. Trước đây camera không đi lên khi nhảy |
+| 08-12-2026 | `max_recoil_rise` | 40 → 35 | Lead: giữ nút bắn giữa không trung thì chìm thêm một chút. Mỗi phát chìm thực 2,3 → 3,0 px, 8 phát 18 → 24 px |
