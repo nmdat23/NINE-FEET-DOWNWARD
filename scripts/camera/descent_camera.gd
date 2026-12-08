@@ -5,6 +5,15 @@ extends Camera2D
 ##
 ## It never moves up when the target rises a little (a shot's recoil, a bounce):
 ## only when the target gets closer than top_margin to the top edge (FP-05).
+##
+## shake() adds a short screen shake through `offset`, so it never fights the
+## following above. The action toggle_screen_shake (F4) turns shake off (GDD 8.6).
+
+const TOGGLE_SHAKE_ACTION: StringName = &"toggle_screen_shake"
+
+## Shared by every camera and kept through a restart (R), lost when the game closes.
+## The Phase 2 settings screen sets it and saves it.
+static var shake_enabled: bool = true
 
 @export var target: CharacterBody2D
 @export var fixed_x: float = 320.0
@@ -18,9 +27,15 @@ extends Camera2D
 ## screen as shown (after position smoothing). At max fall speed the smoothing lag
 ## keeps the player about 80 px below the top edge, so shots there never pull the view up.
 @export var top_margin: float = 32.0
+## Largest shake offset in px, at full trauma (FP-05).
+@export var max_shake_offset: float = 6.0
+## Trauma lost per second: a full shake dies out after 1 / shake_decay s.
+@export var shake_decay: float = 2.5
 
 ## Centre y the camera aims at before smoothing. Only grows, except for top_margin.
 var _center_y: float = 0.0
+var _trauma: float = 0.0
+var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
 func _ready() -> void:
@@ -36,6 +51,36 @@ func _physics_process(_delta: float) -> void:
 	_center_y = next_center_y(_center_y, _desired_y(), target.global_position.y,
 			get_screen_center_position().y, _half_height(), top_margin)
 	_place()
+
+
+func _process(delta: float) -> void:
+	_update_shake(delta)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(TOGGLE_SHAKE_ACTION):
+		toggle_shake()
+
+
+## Starts a shake of `strength` 0..1. A weaker shake never cuts a stronger one.
+## Does nothing while shake_enabled is false.
+func shake(strength: float) -> void:
+	if not shake_enabled:
+		return
+	_trauma = maxf(_trauma, clampf(strength, 0.0, 1.0))
+
+
+## Turns screen shake on or off for every camera. Turning it off stops a running shake.
+func toggle_shake() -> void:
+	shake_enabled = not shake_enabled
+	if not shake_enabled:
+		_trauma = 0.0
+		offset = Vector2.ZERO
+
+
+## Current shake strength 0..1. Read only.
+func trauma() -> float:
+	return _trauma
 
 
 static func vertical_offset(fall_speed: float, base: float, look_ahead: float) -> float:
@@ -63,3 +108,14 @@ func _half_height() -> float:
 
 func _place() -> void:
 	global_position = Vector2(fixed_x, _center_y)
+
+
+func _update_shake(delta: float) -> void:
+	if _trauma <= 0.0:
+		if offset != Vector2.ZERO:
+			offset = Vector2.ZERO
+		return
+	_trauma = maxf(_trauma - shake_decay * delta, 0.0)
+	# Squared, so a light shake barely nudges and a full one kicks.
+	var amount: float = max_shake_offset * _trauma * _trauma
+	offset = Vector2(roundf(_rng.randf_range(-amount, amount)), roundf(_rng.randf_range(-amount, amount)))

@@ -70,3 +70,70 @@ func test_rising_near_the_top_edge_pulls_the_camera_up() -> void:
 	await get_tree().physics_frame
 	check_eq(camera.global_position.y, 420.0 + half_height - camera.top_margin,
 			"keeps the cat top_margin below the top edge")
+
+
+func _exit_tree() -> void:
+	DescentCamera.shake_enabled = true
+
+
+func test_shake_moves_offset_within_the_limit_then_settles() -> void:
+	var camera: DescentCamera = CAMERA_SCENE.instantiate() as DescentCamera
+	add_child(camera)
+	var position_before: Vector2 = camera.global_position
+	camera.shake(1.0)
+	var moved: bool = false
+	for i: int in 5:
+		await get_tree().process_frame
+		moved = moved or camera.offset != Vector2.ZERO
+		check(absf(camera.offset.x) <= camera.max_shake_offset and absf(camera.offset.y) <= camera.max_shake_offset,
+				"offset %s stays within max_shake_offset" % camera.offset)
+	check(moved, "a full shake moves the offset")
+	check_eq(camera.global_position, position_before, "shaking never moves the camera itself")
+	await get_tree().create_timer(1.0 / camera.shake_decay + 0.1).timeout
+	await get_tree().process_frame
+	check_eq(camera.offset, Vector2.ZERO, "the shake dies out")
+	check_eq(camera.trauma(), 0.0, "no trauma left")
+
+
+func test_a_weaker_shake_does_not_cut_a_stronger_one() -> void:
+	var camera: DescentCamera = CAMERA_SCENE.instantiate() as DescentCamera
+	add_child(camera)
+	camera.shake(1.0)
+	camera.shake(0.35)
+	check_eq(camera.trauma(), 1.0, "keeps the stronger shake")
+
+
+func test_shake_does_nothing_when_disabled() -> void:
+	var camera: DescentCamera = CAMERA_SCENE.instantiate() as DescentCamera
+	add_child(camera)
+	DescentCamera.shake_enabled = false
+	camera.shake(1.0)
+	await get_tree().process_frame
+	check_eq(camera.trauma(), 0.0, "no trauma while disabled")
+	check_eq(camera.offset, Vector2.ZERO, "no offset while disabled")
+
+
+func test_toggle_action_turns_shake_off_and_stops_a_running_shake() -> void:
+	var camera: DescentCamera = CAMERA_SCENE.instantiate() as DescentCamera
+	add_child(camera)
+	camera.shake(1.0)
+	var event: InputEventAction = InputEventAction.new()
+	event.action = DescentCamera.TOGGLE_SHAKE_ACTION
+	event.pressed = true
+	get_viewport().push_input(event)
+	check(not DescentCamera.shake_enabled, "F4 turns shake off")
+	check_eq(camera.trauma(), 0.0, "turning it off stops the running shake")
+	check_eq(camera.offset, Vector2.ZERO, "and clears the offset")
+	get_viewport().push_input(event)
+	check(DescentCamera.shake_enabled, "F4 again turns it back on")
+
+
+func test_toggle_screen_shake_is_f4() -> void:
+	check(InputMap.has_action(DescentCamera.TOGGLE_SHAKE_ACTION), "project.godot has toggle_screen_shake (GDD 8.6)")
+	if not InputMap.has_action(DescentCamera.TOGGLE_SHAKE_ACTION):
+		return
+	var keys: Array[Key] = []
+	for event: InputEvent in InputMap.action_get_events(DescentCamera.TOGGLE_SHAKE_ACTION):
+		if event is InputEventKey:
+			keys.append((event as InputEventKey).physical_keycode)
+	check(keys.has(KEY_F4), "toggle_screen_shake is bound to F4")
