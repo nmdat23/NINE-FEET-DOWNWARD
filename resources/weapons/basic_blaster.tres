@@ -10,5 +10,5 @@ fire_rate = 8.0
 projectile_speed = 600.0
 projectile_scene = ExtResource("2_bullet")
 recoil = 1000.0
-max_recoil_rise = 40.0
+max_recoil_rise = 35.0
 max_ammo = 8

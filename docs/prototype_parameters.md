@@ -31,7 +31,7 @@ Cập nhật: 08-12-2026. Đây là nơi duy nhất ghi giá trị thông số c
 | `fire_rate` | 8 | Phát mỗi giây |
 | `projectile_speed` | 600 | Tốc độ đạn cơ bản (px/s), cộng thêm tốc độ rơi lúc bắn |
 | `recoil` | 1000 | Lực hãm mỗi phát (px/s, D-03, Q-06), đủ lớn để cắt hết tốc độ rơi |
-| `max_recoil_rise` | 40 | Trần vận tốc đi lên khi bắn (px/s, Q-06) |
+| `max_recoil_rise` | 35 | Trần vận tốc đi lên khi bắn (px/s, Q-06). Giữ nút bắn giữa không trung thì chìm khoảng 3 px mỗi phát, 8 phát chìm khoảng 24 px (1,5 tile) trong khoảng 1,07 s |
 | `max_ammo` | 8 | Số đạn (D-04, Q-06) |
 
 ### 1.3. `StompRules` (`resources/enemies/stomp_rules.tres`)
@@ -102,7 +102,7 @@ Số gem rơi ra mỗi lần chết là `count` của node `GemDropper` trong t�
 | Nảy sau khi dẫm, giữ nút | khoảng 53 px (thấp hơn nhảy một chút vì bắt đầu giữa không trung, mất ngay một tick trọng lực) |
 | Nảy sau khi dẫm, nhả nút | khoảng 14 px |
 | Quãng rơi tự do để đạt `max_fall_speed` | khoảng 118 px |
-| Một phát bắn khi đang rơi ở tốc độ tối đa | 480 → −40 px/s (hãm hết, nhấc nhẹ lên) |
+| Một phát bắn khi đang rơi ở tốc độ tối đa | 480 → −35 px/s (hãm hết, nhấc nhẹ lên) |
 | Hãm khi hết đạn ở tốc độ rơi tối đa | 480 → khoảng 256 (đã cộng trọng lực của tick đó; công thức thuần 480 − 240 = 240), khoảng 0,23 s sau mới về lại 480, hãm được khoảng 26 px mỗi lần |
 | Hãm khi hết đạn gần đứng yên | nhấc lên 60 px/s |
 | Tầm nhìn phía dưới chân khi rơi ở tốc độ tối đa | khoảng 144 px (9 tile), player nằm thấp hơn tâm màn hình khoảng 28 px (cách mép trên 208 px) vì camera trễ theo |
@@ -131,3 +131,4 @@ Số gem rơi ra mỗi lần chết là `count` của node `GemDropper` trong t�
 | 29-11-2026 | Gem `amount`, `magnet_radius` | mới, 1, 48 px | Giá trị ban đầu cho FP-10, Lead chốt trước khi chơi thử |
 | 06-12-2026 | `GemDropper.count` của quái tuần tra và quái gai | mới, 3 | Giá trị ban đầu cho FP-06, Lead chốt trước khi chơi thử |
 | 08-12-2026 | Camera: `look_ahead_time`, `top_margin`, `floor_recenter_speed` | 0,25 s, 32 px, 240 px/s → bỏ | Lead chốt: camera đi theo player cả lên lẫn xuống như Downwell, lệch cố định 40 px. Trước đây camera không đi lên khi nhảy |
+| 08-12-2026 | `max_recoil_rise` | 40 → 35 | Lead: giữ nút bắn giữa không trung thì chìm thêm một chút. Mỗi phát chìm thực 2,3 → 3,0 px, 8 phát 18 → 24 px |
