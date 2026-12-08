@@ -2,19 +2,31 @@ class_name Game
 extends Node2D
 ## Root of one run (scenes/game/game.tscn, TDD 4).
 ##
+## Wires the hit feedback (FP-05): losing health freezes the game (HitStop) and
+## shakes the camera hard, an enemy kill shakes it lightly.
 ## The only emitter of Events.run_started and Events.run_ended (TDD 2.4).
 ## Handles the `restart` action until main.tscn exists (Phase 2).
 ## Closes the bottom of the level with `World/LevelFloor`, because the last chunk keeps
 ## its exit hole like every chunk (level_metrics.md 6).
+
+## Seconds the game freezes when the player loses health (FP-05).
+@export var hurt_hitstop: float = 0.1
+## Camera shake 0..1 when the player loses health (FP-05).
+@export var hurt_shake: float = 1.0
+## Camera shake 0..1 when an enemy dies (FP-05).
+@export var kill_shake: float = 0.35
 
 @onready var _player: Player = $World/Player
 @onready var _level_chunks: ChunkStack = $World/LevelChunks
 @onready var _level_floor: StaticBody2D = $World/LevelFloor
 @onready var _hud: Hud = $HUD
 @onready var _run_results: RunResults = $RunResults
+@onready var _camera: DescentCamera = $DescentCamera
 
 
 func _ready() -> void:
+	# A restart (R) during a freeze must not start the new run frozen.
+	HitStop.reset()
 	# ChunkStack builds the level in its own _ready, which runs before this one.
 	_place_level_floor()
 	_player.died.connect(_on_player_died)
@@ -22,6 +34,8 @@ func _ready() -> void:
 	# deferred, so connecting here still catches the starting ammo.
 	_player.ammo_changed.connect(_hud.set_ammo)
 	_run_results.retry_requested.connect(_restart)
+	_player.health.damaged.connect(_on_player_damaged)
+	Events.enemy_killed.connect(_on_enemy_killed)
 	Events.run_started.emit()
 
 
@@ -42,6 +56,19 @@ func _place_level_floor() -> void:
 	var shape: RectangleShape2D = ($World/LevelFloor/CollisionShape2D as CollisionShape2D).shape as RectangleShape2D
 	shape.size = Vector2(width, thickness)
 	_level_floor.position = Vector2(width / 2.0, float(_level_chunks.bottom_y()) + thickness / 2.0)
+
+
+func _exit_tree() -> void:
+	HitStop.reset()
+
+
+func _on_player_damaged(_amount: int) -> void:
+	HitStop.freeze(get_tree(), hurt_hitstop)
+	_camera.shake(hurt_shake)
+
+
+func _on_enemy_killed(_position: Vector2) -> void:
+	_camera.shake(kill_shake)
 
 
 func _on_player_died(cause: StringName) -> void:

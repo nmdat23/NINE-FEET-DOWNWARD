@@ -15,6 +15,8 @@ func _exit_tree() -> void:
 		Events.run_started.disconnect(_on_run_started)
 	if Events.run_ended.is_connected(_on_run_ended):
 		Events.run_ended.disconnect(_on_run_ended)
+	HitStop.reset()
+	DescentCamera.shake_enabled = true
 
 
 func _spawn() -> Game:
@@ -194,3 +196,27 @@ func test_toggle_debug_is_f3() -> void:
 		if event is InputEventKey:
 			keys.append((event as InputEventKey).physical_keycode)
 	check(keys.has(KEY_F3), "toggle_debug is bound to F3")
+
+
+func test_player_damage_freezes_the_game_and_shakes_hard() -> void:
+	var game: Game = _spawn()
+	var camera: DescentCamera = game.get_node("DescentCamera") as DescentCamera
+	(game.get_node("World/Player") as Player).take_damage(1)
+	check(HitStop.is_frozen(), "losing health freezes the game (FP-05)")
+	check_eq(Engine.time_scale, 0.0, "time scale is 0 during the freeze")
+	check_eq(camera.trauma(), game.hurt_shake, "and shakes the camera hard")
+
+
+func test_enemy_killed_shakes_lightly() -> void:
+	var game: Game = _spawn()
+	var camera: DescentCamera = game.get_node("DescentCamera") as DescentCamera
+	Events.enemy_killed.emit(Vector2.ZERO)
+	check_eq(camera.trauma(), game.kill_shake, "a kill shakes the camera lightly (FP-05)")
+	check(not HitStop.is_frozen(), "a kill never freezes the game")
+
+
+func test_a_new_run_is_never_frozen() -> void:
+	HitStop.freeze(get_tree(), 5.0)
+	_spawn()
+	check(not HitStop.is_frozen(), "restarting during a freeze does not keep it")
+	check_eq(Engine.time_scale, 1.0, "time scale is back to 1")
