@@ -1,18 +1,6 @@
 extends TestCase
 
 
-func test_standing_uses_base_offset() -> void:
-	check_eq(DescentCamera.vertical_offset(0.0, 40.0, 0.25), 40.0)
-
-
-func test_rising_uses_base_offset() -> void:
-	check_eq(DescentCamera.vertical_offset(-200.0, 40.0, 0.25), 40.0)
-
-
-func test_terminal_fall_looks_further_down() -> void:
-	check_eq(DescentCamera.vertical_offset(480.0, 40.0, 0.25), 160.0)
-
-
 const CAMERA_SCENE: PackedScene = preload("res://scenes/camera/descent_camera.tscn")
 
 
@@ -27,101 +15,53 @@ func _spawn(target_y: float, target_vy: float) -> Array:
 	return [camera, body]
 
 
-func test_never_moves_up_for_a_lower_target() -> void:
-	# Screen top at 300 - 180 = 120, player 80 px below it: no pull.
-	check_eq(DescentCamera.next_center_y(300.0, 250.0, 200.0, 300.0, 180.0, 32.0, false, 24.0), 300.0)
-
-
-func test_moves_down_with_the_target() -> void:
-	check_eq(DescentCamera.next_center_y(300.0, 350.0, 250.0, 300.0, 180.0, 32.0, false, 24.0), 350.0)
-
-
-func test_moves_up_only_to_keep_top_margin() -> void:
-	# Player at y 100 is above the screen top (120): the centre goes to 100 + 180 - 32 = 248.
-	check_eq(DescentCamera.next_center_y(300.0, 140.0, 100.0, 300.0, 180.0, 32.0, false, 24.0), 248.0)
-
-
-func test_on_floor_recenters_up_one_step() -> void:
-	# Gap 100 px, one step is 240 * 0.1 = 24 px.
-	check_eq(DescentCamera.next_center_y(300.0, 200.0, 250.0, 300.0, 180.0, 32.0, true, 24.0), 276.0)
-
-
-func test_on_floor_recenter_never_overshoots_desired() -> void:
-	check_eq(DescentCamera.next_center_y(210.0, 200.0, 250.0, 300.0, 180.0, 32.0, true, 24.0), 200.0)
-
-
-func test_in_the_air_the_centre_stays_put() -> void:
-	check_eq(DescentCamera.next_center_y(300.0, 200.0, 250.0, 300.0, 180.0, 32.0, false, 24.0), 300.0)
-
-
-func test_landing_after_a_fast_fall_gives_the_player_room() -> void:
-	var floor_body: StaticBody2D = StaticBody2D.new()
-	var floor_shape: CollisionShape2D = CollisionShape2D.new()
-	var floor_rect: RectangleShape2D = RectangleShape2D.new()
-	floor_rect.size = Vector2(200, 20)
-	floor_shape.shape = floor_rect
-	floor_body.add_child(floor_shape)
-	floor_body.global_position = Vector2(112, 620)
-	add_child(floor_body)
-	var body: CharacterBody2D = CharacterBody2D.new()
-	var body_shape: CollisionShape2D = CollisionShape2D.new()
-	var body_rect: RectangleShape2D = RectangleShape2D.new()
-	body_rect.size = Vector2(16, 16)
-	body_shape.shape = body_rect
-	body.add_child(body_shape)
-	body.global_position = Vector2(112, 100)
-	add_child(body)
-	var camera: DescentCamera = CAMERA_SCENE.instantiate() as DescentCamera
-	camera.target = body
-	add_child(camera)
-	var half_height: float = float(ProjectSettings.get_setting("display/window/size/viewport_height")) / 2.0
-	var dt: float = 1.0 / float(Engine.physics_ticks_per_second)
-	for i: int in 360:
-		await get_tree().physics_frame
-		body.velocity.y = minf(body.velocity.y + 980.0 * dt, 480.0)
-		body.move_and_slide()
-	# physics_frame fires before nodes run _physics_process: wait one more tick.
+## physics_frame fires before nodes run _physics_process: wait one more tick.
+func _two_ticks() -> void:
 	await get_tree().physics_frame
 	await get_tree().physics_frame
-	var distance: float = body.global_position.y - (camera.get_screen_center_position().y - half_height)
-	print("landing: on_floor=%s player_y=%s centre=%s screen_centre=%s distance=%s" % [
-			body.is_on_floor(), body.global_position.y, camera.global_position.y,
-			camera.get_screen_center_position().y, distance])
-	check(body.is_on_floor(), "the player rests on the floor")
-	check(absf(camera.global_position.y - (body.global_position.y + camera.look_down_offset)) <= 8.0,
-			"the centre came back up to the normal view, got %s" % camera.global_position.y)
-	check(distance >= 100.0, "the player is %s px below the top edge, want >= 100" % distance)
 
 
-func test_shot_recoil_does_not_pull_the_camera_up() -> void:
-	# Fall at 200 px/s: centre 500 + 40 + 50 = 590, screen top 410, player 90 px below it.
-	var spawned: Array = _spawn(500.0, 200.0)
+func test_starts_at_target_plus_offset() -> void:
+	var spawned: Array = _spawn(500.0, 0.0)
+	var camera: DescentCamera = spawned[0]
+	check_eq(camera.global_position, Vector2(camera.fixed_x, 500.0 + camera.look_down_offset))
+
+
+func test_fall_speed_does_not_change_the_offset() -> void:
+	# Like Downwell: no look-ahead from fall speed (Lead, 08-12-2026).
+	var spawned: Array = _spawn(500.0, 480.0)
+	var camera: DescentCamera = spawned[0]
+	check_eq(camera.global_position.y, 500.0 + camera.look_down_offset, "same offset at max fall speed")
+
+
+func test_follows_the_target_down() -> void:
+	var spawned: Array = _spawn(500.0, 0.0)
+	var camera: DescentCamera = spawned[0]
+	var body: CharacterBody2D = spawned[1]
+	body.global_position.y = 620.0
+	await _two_ticks()
+	check_eq(camera.global_position.y, 620.0 + camera.look_down_offset)
+
+
+func test_follows_the_target_up_on_a_jump() -> void:
+	var spawned: Array = _spawn(500.0, 0.0)
+	var camera: DescentCamera = spawned[0]
+	var body: CharacterBody2D = spawned[1]
+	body.global_position.y = 440.0
+	body.velocity.y = -330.0
+	await _two_ticks()
+	check_eq(camera.global_position.y, 440.0 + camera.look_down_offset, "the camera goes up with the cat")
+
+
+func test_a_shot_does_not_jerk_the_view_up() -> void:
+	# A shot turns 480 px/s into -40 px/s: the target barely moves, so the centre barely moves.
+	var spawned: Array = _spawn(500.0, 480.0)
 	var camera: DescentCamera = spawned[0]
 	var body: CharacterBody2D = spawned[1]
 	var before: float = camera.global_position.y
-	check_eq(before, 590.0, "starts at target + look-ahead")
-	# A shot cancels the fall and lifts the cat a little.
-	body.global_position.y = 490.0
 	body.velocity.y = -40.0
-	# physics_frame fires before nodes run _physics_process: wait one more tick.
-	await get_tree().physics_frame
-	await get_tree().physics_frame
-	check_eq(camera.global_position.y, before, "the camera does not follow the cat up")
-
-
-func test_rising_near_the_top_edge_pulls_the_camera_up() -> void:
-	var spawned: Array = _spawn(500.0, 200.0)
-	var camera: DescentCamera = spawned[0]
-	var body: CharacterBody2D = spawned[1]
-	var half_height: float = float(ProjectSettings.get_setting("display/window/size/viewport_height")) / 2.0
-	# Screen top is at 410: y 420 is only 10 px below it.
-	body.velocity.y = -300.0
-	body.global_position.y = 420.0
-	# physics_frame fires before nodes run _physics_process: wait one more tick.
-	await get_tree().physics_frame
-	await get_tree().physics_frame
-	check_eq(camera.global_position.y, 420.0 + half_height - camera.top_margin,
-			"keeps the cat top_margin below the top edge")
+	await _two_ticks()
+	check_eq(camera.global_position.y, before, "velocity alone never moves the camera")
 
 
 func _exit_tree() -> void:
