@@ -60,3 +60,17 @@ func test_shot_kill_drops_three_gems_into_pickups() -> void:
 	# GemDropper spawns deferred (TDD 5.1).
 	await get_tree().process_frame
 	check_eq(_pickups.get_child_count(), 3, "a shot spiked enemy drops 3 gems under the pickups container (FP-06)")
+
+
+func test_landing_on_the_spikes_plays_sparks() -> void:
+	var enemy: PatrolEnemy = _spawn_enemy()
+	var spikes: SpikeTop = enemy.get_node("SpikeTop") as SpikeTop
+	var sparks: CPUParticles2D = spikes.get_node_or_null("Sparks") as CPUParticles2D
+	check(sparks != null, "SpikeTop has a Sparks particle node (FP-05)")
+	if sparks == null:
+		return
+	check(not sparks.emitting, "no sparks before anyone lands")
+	var player: Player = PLAYER_SCENE.instantiate() as Player
+	add_child(player)
+	spikes.apply_spike(player)
+	check(sparks.emitting, "landing on the spikes plays the sparks")
