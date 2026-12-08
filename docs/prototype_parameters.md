@@ -1,6 +1,6 @@
 # Thông số Mechanics Prototype
 
-Cập nhật: 06-12-2026. Đây là nơi duy nhất ghi giá trị thông số của prototype. Đổi giá trị nào thì sửa bảng tương ứng và ghi vào nhật ký ở mục 4.
+Cập nhật: 08-12-2026. Đây là nơi duy nhất ghi giá trị thông số của prototype. Đổi giá trị nào thì sửa bảng tương ứng và ghi vào nhật ký ở mục 4.
 
 **Cách đổi:** chọn file `.tres` trong FileSystem, sửa trong Inspector, lưu rồi chạy lại game. Debug overlay hiện vận tốc, đạn, máu, tốc độ tiếp đất gần nhất, `jump_cut` và lực nảy đang dùng.
 
@@ -51,7 +51,8 @@ Cập nhật: 06-12-2026. Đây là nơi duy nhất ghi giá trị thông số c
 | `DescentCamera` | `look_down_offset`, `look_ahead_time` | 40 px, 0,25 s |
 | `DescentCamera` (instance trong `scenes/game/game.tscn`) | `fixed_x` | 112 |
 | `DescentCamera` (instance trong `scenes/game/game.tscn`) | `limit_left` / `limit_right` | −208 / 432 |
-| `DescentCamera` | `top_margin` | 32 px, đo theo màn hình đã làm mượt (rơi tối đa thì player cách mép trên khoảng 80 px) |
+| `DescentCamera` | `top_margin` | 32 px, đo theo màn hình đã làm mượt (rơi tối đa thì player cách mép trên khoảng 70–80 px) |
+| `DescentCamera` | `floor_recenter_speed` | 240 px/s: khi đứng trên đất, camera đi lên dần về chỗ nhìn bình thường (Lead chốt 08-12-2026, chờ playtest) |
 | `DescentCamera` | `max_shake_offset`, `shake_decay` | 6 px, 2,5 /s (rung mạnh nhất tắt sau 0,4 s) |
 | `PatrolEnemy` | `death_flash_time`, `death_flash_color` | 0,08 s, `Color(4, 4, 4)` (trắng) |
 | `Game` (`game.gd`) | `hurt_hitstop`, `hurt_shake`, `kill_shake` | 0,1 s, 1,0, 0,35 |

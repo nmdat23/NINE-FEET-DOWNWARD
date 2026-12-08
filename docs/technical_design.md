@@ -331,7 +331,7 @@ Death: Events.run_ended("health")
 | System | When | Notes |
 |---|---|---|
 | `MusicPlayer` autoload | Vertical slice | Crossfades between music states (GDD 9.2). |
-| `DescentCamera` | First playable | **Established (FP-05):** look-ahead below the player grows with fall speed (GDD 5.3, H-05). The camera only moves down; it moves up only to keep the player `top_margin` (32 px, measured on the smoothed screen) below the top edge, so shots and bounces do not pull the view up. `shake(strength)` shakes through `offset`; `DescentCamera.shake_enabled` (static, F4) turns it off (GDD 8.6). `game.gd` shakes on damage and kills, and freezes the game on damage with `HitStop`. |
+| `DescentCamera` | First playable | **Established (FP-05):** look-ahead below the player grows with fall speed (GDD 5.3, H-05). The camera only moves down; it moves up only to keep the player `top_margin` (32 px, measured on the smoothed screen) below the top edge, so shots and bounces do not pull the view up. While the player stands on the floor, the centre moves back up toward the normal view at up to `floor_recenter_speed` (240 px/s), so a fast landing does not leave the player at the top edge (Lead, 08-12-2026). `shake(strength)` shakes through `offset`; `DescentCamera.shake_enabled` (static, F4) turns it off (GDD 8.6). `game.gd` shakes on damage and kills, and freezes the game on damage with `HitStop`. |
 | Projectile pooling | Only if profiling shows lag | Do not build early. |
 | Windows export preset | First playable | **Established (FP-09):** preset "Windows Desktop" in `export_presets.cfg`, one embedded-pck `.exe` with the S3TC/BPTC texture format ticked (Godot requires one), how-to in README "Building for Windows". Needs export templates for 4.7.2. Icon and version info need `rcedit`, later. |
 
@@ -396,4 +396,4 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
 | v0.13 | 05-12-2026 | FP-16: `ChunkStack` stacks chunks in a fixed order and sets the camera's bottom limit (7). |
 | v0.14 | 05-12-2026 | FP-09: Windows export preset (10). |
 | v0.15 | 06-12-2026 | Merge step, part 1: HUD and Run Results wired into `game.tscn` (4, 4.2, 4.3). `toggle_debug` is F3 (2.2). |
-| v0.16 | 08-12-2026 | FP-05: hit feedback, `Events.enemy_killed` (2.4), F4 `toggle_screen_shake` (2.2), camera only moves down (10). |
+| v0.16 | 08-12-2026 | FP-05: hit feedback, `Events.enemy_killed` (2.4), F4 `toggle_screen_shake` (2.2), camera only moves down (10), camera recenters on the floor. |
