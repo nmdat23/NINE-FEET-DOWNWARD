@@ -49,8 +49,8 @@ Cập nhật: 06-12-2026. Đây là nơi duy nhất ghi giá trị thông số c
 | `Health` trong `patrol_enemy.tscn` | `max_health` | 1 |
 | `Hitbox` của quái | `damage` | 1 |
 | `DescentCamera` | `look_down_offset`, `look_ahead_time` | 40 px, 0,25 s |
-| `DescentCamera` (instance trong `prototype_level.tscn` và `scenes/game/game.tscn`; `game.tscn` là scene chính) | `fixed_x` | 112 |
-| `DescentCamera` (instance trong `prototype_level.tscn` và `scenes/game/game.tscn`; `game.tscn` là scene chính) | `limit_left` / `limit_right` | −208 / 432 |
+| `DescentCamera` (instance trong `scenes/game/game.tscn`) | `fixed_x` | 112 |
+| `DescentCamera` (instance trong `scenes/game/game.tscn`) | `limit_left` / `limit_right` | −208 / 432 |
 | Điều khiển | Nhảy và bắn | Space hoặc Shift (action `jump`), joypad A |
 | Project Settings | Resolution, tile | 640×360, 16×16 |
 
@@ -108,16 +108,7 @@ Số gem rơi ra mỗi lần chết là `count` của node `GemDropper` trong t�
 
 ## 3. Kích thước màn prototype
 
-Lưới, giếng, quy chuẩn chunk và các luật dựng màn đã chuyển sang `level_metrics.md`. Mục này chỉ còn kích thước của `prototype_level.tscn` (các section 224×720 dựng bằng `Block`).
-
-| Con số | Giá trị |
-| :-- | :-- |
-| Một đoạn màn (section) | rộng 224, cao 720 |
-| Platform vào | `x 16..96`, mặt trên tại `y = 16` |
-| Sàn ra (trừ đoạn cuối) | `x 64..208`, mặt trên tại `y = 656`, lỗ ra ở `x 16..64` |
-| Rơi từ đoạn này sang đoạn sau | 80 px, luôn an toàn |
-| Quái trong màn | 9 quái, 3 trong số đó là quái gai (`spiked_enemy.tscn`) |
-| Tâm khối `Block` | (mép trái + rộng/2, mặt trên + 8) |
+Đã bỏ 07-12-2026: `prototype_level.tscn` và các section đã xóa (`production_plan.md` mục 3.5). Lưới, giếng, quy chuẩn chunk và các luật dựng màn nằm ở `level_metrics.md`.
 
 ---
 

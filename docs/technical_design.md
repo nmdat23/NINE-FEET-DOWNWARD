@@ -120,6 +120,7 @@ root
 Game (scenes/game/game.tscn, scripts/game/game.gd)
 ├── World (Node2D)
 │   ├── LevelChunks      ← level chunks stacked vertically (see 7)
+│   ├── LevelFloor       ← StaticBody2D (`world` layer) that `game.gd` puts under the last chunk (7)
 │   ├── Player
 │   ├── Enemies          ← spawned enemies go here
 │   ├── Projectiles      ← bullets go here, so they are not freed with their shooter (group `projectiles`, 4.1)
@@ -132,7 +133,7 @@ Game (scenes/game/game.tscn, scripts/game/game.gd)
 └── PauseMenu (CanvasLayer, process_mode = Always)   ← Phase 2
 ```
 
-`game.tscn` is the main scene (FP-04). `main.tscn` replaces it once the menu exists (Phase 2). Until then `game.gd` handles `restart` (R) by reloading the scene. Until the intro chunk (FP-21) and the chunk loader (FP-16) exist, `LevelChunks` holds the prototype `Headroom` and sections; they are replaced at the merge step (production plan 3.5). `test_level.tscn` stays as a quick test sandbox.
+`game.tscn` is the main scene (FP-04). `main.tscn` replaces it once the menu exists (Phase 2). Until then `game.gd` handles `restart` (R) by reloading the scene. `LevelChunks` is a `ChunkStack` of `upper_caverns` chunks (7). The prototype `Headroom`, sections and `prototype_level.tscn` were removed at the merge step (production plan 3.5). `test_level.tscn` stays as a quick test sandbox.
 
 ### 4.1 Runtime containers: found by group (Established 27-11-2026)
 
@@ -149,8 +150,8 @@ Rules:
 * A running scene has **exactly one** node in each group. The container gets the group in its `.tscn` (Node → Groups), not in code.
 * The spawner looks the container up when it spawns: `get_tree().get_first_node_in_group(Groups.PICKUPS)`.
 * **No container found:** the spawner calls `push_error()` and spawns nothing. It never falls back to `current_scene`. `WeaponMount.try_fire()` then does nothing at all: no ammo spent, no cooldown, no signals, returns `false`. The test runner fails a test on any engine error, so a test or sandbox that spawns things must provide the container itself.
-* Every scene that can spawn things provides the containers: `game.tscn`, `test_level.tscn`, and `prototype_level.tscn` until it is removed (production plan 3.5). Unit tests call `add_container(Groups.PROJECTILES)` (`TestCase`), which adds a bare `Node2D` in the group under the test. A test of the error path calls `expect_error("<part of the message>")` first: the runner does not count that error as a failure, and fails the test if the error never comes.
-* Contract tests: `test_game.gd` checks that `game.tscn` has exactly one node in each group, at the paths above; `test_level_containers.gd` checks the two sandboxes. FP-11 adds a test that a dying enemy's gems appear under the node in group `pickups`.
+* Every scene that can spawn things provides the containers: `game.tscn` and `test_level.tscn`. Unit tests call `add_container(Groups.PROJECTILES)` (`TestCase`), which adds a bare `Node2D` in the group under the test. A test of the error path calls `expect_error("<part of the message>")` first: the runner does not count that error as a failure, and fails the test if the error never comes.
+* Contract tests: `test_game.gd` checks that `game.tscn` has exactly one node in each group, at the paths above; `test_level_containers.gd` checks the `test_level.tscn` sandbox. FP-11 adds a test that a dying enemy's gems appear under the node in group `pickups`.
 * Enemies placed in chunks need no container. A `World/Enemies` group is added only when something spawns enemies at runtime (Phase 2).
 
 
@@ -272,7 +273,7 @@ Biome = [intro chunk] + N × [random chunk from pool] + [special chunk?] + [tran
 * **Scene:** root `LevelChunk` (`scripts/levels/level_chunk.gd`, `@export height_units`, `height_px()`), with children `Terrain` (`TileMapLayer`, tileset `resources/tilesets/grey_box.tres` on layer `world`), `Enemies` and `Breakables`. Enemies and breakables are placed directly as scene instances. A chunk that will hold a shop, power-up or big gem may also have a `Markers` Node2D whose `Marker2D` children (`Shop`, `PowerUp`, `BigGem`) mark where those objects go (`docs/level_metrics.md` 6.6); the chunk standard test ignores it. Random enemy spawn points and hand-placed gems are Phase 2.
 * New chunks start from `scenes/levels/chunk_template.tscn`. `tests/unit/test_chunk_standard.gd` checks every chunk in `scenes/levels/upper_caverns/` against the standard.
 * The chunk loader (FP-16) places chunk *n* at the sum of `height_px()` of the chunks above it.
-* **Chunk stack (FP-16):** `scripts/levels/chunk_stack.gd` (`class_name ChunkStack`, a `Node2D`) on `World/LevelChunks`. `@export chunks` is the fixed top-to-bottom list of chunk scenes, `@export camera` gets its `limit_bottom` set to the bottom of the stack (`bottom_y()`). It skips an entry that is empty or not a `LevelChunk`, with `push_error()`. This is the First Playable path (fixed order). The random biome builder (`ChunkLoader`, `BiomeData`) is a separate class for Phase 2. **In `game.tscn` (done 07-12-2026, production plan 3.5):** `World/LevelChunks` has the script, `chunks` = `intro`, `chunk_1_1`, `chunk_1_2`, `chunk_2_1`, `chunk_2_2`, `end` from `scenes/levels/upper_caverns/`, and `camera` = `DescentCamera`, whose `limit_bottom` is no longer set in the scene. The prototype `Headroom` and `Sections` are gone. `tests/unit/test_game.gd` checks that the intro comes first, every entry is an `upper_caverns` chunk, and the camera stops at the bottom of the stack. Changing the list is the Lead's call (`game.tscn`); the Level Designer only edits the chunk files.
+* **Chunk stack (FP-16):** `scripts/levels/chunk_stack.gd` (`class_name ChunkStack`, a `Node2D`) on `World/LevelChunks`. `@export chunks` is the fixed top-to-bottom list of chunk scenes, `@export camera` gets its `limit_bottom` set to the bottom of the stack (`bottom_y()`). It skips an entry that is empty or not a `LevelChunk`, with `push_error()`. This is the First Playable path (fixed order). The random biome builder (`ChunkLoader`, `BiomeData`) is a separate class for Phase 2. **In `game.tscn` (done 07-12-2026, production plan 3.5):** `World/LevelChunks` has the script, `chunks` = `intro`, `chunk_1_1`, `chunk_1_2`, `chunk_2_1`, `chunk_2_2`, `end` from `scenes/levels/upper_caverns/`, and `camera` = `DescentCamera`, whose `limit_bottom` is no longer set in the scene. The prototype `Headroom` and `Sections` are gone. `tests/unit/test_game.gd` checks that the intro comes first, every entry is an `upper_caverns` chunk, and the camera stops at the bottom of the stack. Changing the list is the Lead's call (`game.tscn`); the Level Designer only edits the chunk files. **Bottom of the level (decided 07-12-2026):** every chunk keeps its exit hole, the last one too, so `game.gd` places `World/LevelFloor` (a `StaticBody2D` on the `world` layer, one tile thick, as wide as the well) with its top edge at `bottom_y()`. Reaching the bottom does not end the run in First Playable: the player stands there and presses R. `test_game.gd` checks the floor's position and width.
 * Every chunk is designed and tested by hand, so any combination is beatable.
 * One chunk = one file. Level designers can work in parallel without merge conflicts on a single huge level scene.
 * Chunks live in `scenes/levels/<biome>/`.

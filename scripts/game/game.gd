@@ -4,13 +4,19 @@ extends Node2D
 ##
 ## The only emitter of Events.run_started and Events.run_ended (TDD 2.4).
 ## Handles the `restart` action until main.tscn exists (Phase 2).
+## Closes the bottom of the level with `World/LevelFloor`, because the last chunk keeps
+## its exit hole like every chunk (level_metrics.md 6).
 
 @onready var _player: Player = $World/Player
+@onready var _level_chunks: ChunkStack = $World/LevelChunks
+@onready var _level_floor: StaticBody2D = $World/LevelFloor
 @onready var _hud: Hud = $HUD
 @onready var _run_results: RunResults = $RunResults
 
 
 func _ready() -> void:
+	# ChunkStack builds the level in its own _ready, which runs before this one.
+	_place_level_floor()
 	_player.died.connect(_on_player_died)
 	# Ammo has no global signal (TDD 4.2). WeaponMount sends its first update
 	# deferred, so connecting here still catches the starting ammo.
@@ -27,6 +33,15 @@ func _unhandled_input(event: InputEvent) -> void:
 ## Retry from Run Results does the same as the restart key (TDD 4.3).
 func _restart() -> void:
 	get_tree().reload_current_scene()
+
+
+## Puts the floor under the last chunk, one tile thick and as wide as the well.
+func _place_level_floor() -> void:
+	var width: float = float(LevelChunk.COLUMNS * LevelChunk.TILE)
+	var thickness: float = float(LevelChunk.TILE)
+	var shape: RectangleShape2D = ($World/LevelFloor/CollisionShape2D as CollisionShape2D).shape as RectangleShape2D
+	shape.size = Vector2(width, thickness)
+	_level_floor.position = Vector2(width / 2.0, float(_level_chunks.bottom_y()) + thickness / 2.0)
 
 
 func _on_player_died(cause: StringName) -> void:

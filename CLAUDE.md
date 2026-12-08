@@ -19,7 +19,11 @@ Read the FP-xx task and every GDD/TDD section it refers to **before** writing th
 
 ## 2. Hard rules
 
-- **Never commit directly to `main`.** One branch per task (`feature/fp-<number>-<short-name>` or `fix/...`), one PR per branch. Never merge a PR: the Lead reviews and merges.
+- **Branches and PRs follow the three levels in `code_workflow.md` 1.2.** Never merge a PR: the Lead reviews and merges.
+  - **A, docs only** (no `.gd`, `.tscn`, `.tres`, `.cfg` or `project.godot`): the Lead commits straight to `main`. For anyone else, fold it into their next PR.
+  - **B, small work outside an FP task** (small fix, cleanup, tuning value, code comment) that changes no contract between roles and adds no signal, input action, physics layer or autoload: batch it on one `chore/<topic>` branch with one PR, one commit per item.
+  - **C, an FP-xx task or anything that touches a contract between roles:** one branch per task (`feature/fp-<number>-<short-name>` or `fix/...`), one PR per branch.
+  - When unsure, pick the higher level. Apart from level A, never commit directly to `main`.
 - **Only edit files owned by the role of the person you are working for** (table in `production_plan.md` 3.7). If you need to change someone else's file, stop and tell your user who to ask.
 - **Never edit `project.godot` yourself** (input actions, physics layers, autoloads, display settings) and **never add signals to `Events` yourself**. Both need the Lead's approval.
 - **Each `.tscn` has exactly one owner.** Do not edit another person's `.tscn`, including `test_level.tscn` and `game.tscn` (both owned by the Lead).

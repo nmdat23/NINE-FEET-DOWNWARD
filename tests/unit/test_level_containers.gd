@@ -1,9 +1,8 @@
 extends TestCase
-## TDD 4.1 contract: each sandbox level has exactly one container per group,
+## TDD 4.1 contract: the sandbox level has exactly one container per group,
 ## so bullets and gems have somewhere to go.
 
 const TEST_LEVEL: String = "res://scenes/levels/test_level.tscn"
-const PROTOTYPE_LEVEL: String = "res://scenes/levels/prototype_level.tscn"
 
 
 func _check_containers(path: String) -> void:
@@ -18,7 +17,3 @@ func _check_containers(path: String) -> void:
 
 func test_test_level_has_containers() -> void:
 	_check_containers(TEST_LEVEL)
-
-
-func test_prototype_level_has_containers() -> void:
-	_check_containers(PROTOTYPE_LEVEL)
