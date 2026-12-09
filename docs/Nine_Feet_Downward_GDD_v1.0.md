@@ -3,9 +3,9 @@
 **GAME DESIGN DOCUMENT**
 
 Prepared by: Wawa Cat  
-Document version: v1.3  
+Document version: v1.4  
 Last updated: 09-12-2026  
-Status: Final design, with decisions D-01 to D-12 from the post-v1.0 review, D-13 to D-17 from the mechanics prototype and D-18 from First Playable merged in (see 15.4). Open questions are tracked in 15.1.
+Status: Final design, with decisions D-01 to D-12 from the post-v1.0 review, D-13 to D-17 from the mechanics prototype D-18 from First Playable and D-19 to D-21 from the economy design (FP-07) merged in (see 15.4). Open questions are tracked in 15.1.
 
 Document Control & Purpose
 
@@ -32,7 +32,7 @@ This document defines the player experience, game rules, content, presentation a
 | **Falling speed** | Falling speed is capped (D-01). Landing is never punished (D-13). |
 | **Upgrade progression** | Gameplay upgrades are run-based and disappear on death. |
 | **Death** | Restart from the beginning; no checkpoint respawns. |
-| **Run currency / meta rewards** | Gems are the shop currency during a run (D-08). Current direction: collected gems also count toward unlocks after a failed run; to be confirmed with the unlock list (Q-03). |
+| **Run currency / meta rewards** | Gems are the shop currency during a run (D-08). Collected gems also count toward cosmetic unlocks, even after a failed run (D-21). There is no score (D-09). |
 | **Level construction** | Each biome is assembled from hand-made chunks picked at random each run. Biome order and the critical path stay fixed (D-10). |
 | **Campaign scope** | A short, complete campaign with several biomes and a final boss (scope unchanged, D-11). |
 | **Failure** | Health reaches zero (D-13). |
@@ -91,11 +91,11 @@ Rescue the owner and escape to the surface.
 **Failure conditions**  
 Health Depletion: health reaches zero from enemy attacks, hazards or other damage.
 
-Health depletion ends the run. Run upgrades are lost, collected gems are added to unlock progress (Q-03), and the player restarts from the beginning with no checkpoints.
+Health depletion ends the run. Run upgrades are lost, collected gems are added to unlock progress (D-21), and the player restarts from the beginning with no checkpoints.
 
 ## **2.2 Core gameplay loop**
 
-Descend through the environment → position above threats → shoot downward to defeat enemies and brake the fall → land or stomp to refill ammo → collect gems → fill the Gem High meter (Frenzy mode) and spend gems in shops on items and temporary upgrades → continue descending.
+Descend through the environment → position above threats → shoot downward to defeat enemies and brake the fall → land or stomp to refill ammo → collect gems → fill the Gem High meter (Frenzy mode), spend gems in shops on recovery items and take a free upgrade in power-up rooms → continue descending.
 
 **2.3 Secondary and long-term loops**  
 Gem collection: gems from breakable objects and defeated enemies fill the Gem High meter, are spent in shops and count toward unlocks after a run.
@@ -190,7 +190,17 @@ Combat is based on positioning and projectile timing. The player attempts to rem
 
 Enemy roster is listed in section 6.3. Enemies are defeated by shooting, stomping or both: landing on a stompable enemy from above damages or defeats it. Some enemies can only be stomped, others can only be shot, and spiked enemies and hazards cannot be stomped.
 
-The spiked enemy (D-17) is a patrol enemy with a spiked top. One bullet kills it, but landing on it costs 1 health and knocks the cat up without refilling ammo, so the player has to brake and choose where to land.
+**Damage scale (D-19)**
+
+* The basic weapon deals **10 damage** per bullet, and **15 in Frenzy** (3.8).  
+* A common enemy has **15 health**: two shots normally, one shot in Frenzy. The basic weapon should never kill a common enemy with one shot outside Frenzy.  
+* A breakable block has **10 health**, so one shot still breaks it and the pace stays fast.  
+* Rule for new enemies: give them health in **multiples of 15** (15, 30, 45…), so Frenzy always saves at least one shot.  
+* Getting hit without dying must show clear feedback (2.7): a short flash or freeze on every hit, not only on death.  
+* A stomp still defeats an enemy at once, whatever its health (D-06).  
+* The player's health uses its own small scale (3 health, an enemy hit costs 1). It does not follow the weapon damage scale.
+
+The spiked enemy (D-17) is a patrol enemy with a spiked top. Two shots kill it (one in Frenzy), but landing on it costs 1 health and knocks the cat up without refilling ammo, so the player has to brake and choose where to land.
 
 **Stomp rules (D-06)**
 
@@ -219,26 +229,62 @@ Gems come from eligible breakable objects and defeated enemies, as pickups the p
 
 * fills the Gem High meter;  
 * is currency for shop purchases during the run (D-08);  
-* counts toward persistent unlock progress, even if the run ends (current direction, Q-03). This unlock tally is separate from temporary gameplay upgrades.
+* counts toward persistent unlock progress, even if the run ends (D-21). This unlock tally is separate from temporary gameplay upgrades.
 
-Shops may appear as random special encounters offering items, supplies or temporary upgrades; a huge gem vein is a separate reward that yields a large number of gems when broken. Inventory, prices and shop frequency are to be decided.
+There is **no score system** (D-09). Gems are the only resource the player counts.
+
+Each system has one job, so players can tell them apart (12.5): **shops sell recovery, power-up rooms give upgrades** (D-20).
+
+**Shops (D-20)**
+
+* A shop sells **consumables only**, never upgrades. Each shop shows 3 items picked at random from the list below, without repeats.  
+* Slot 1 always holds a cheap item (1×). If the cat has 1 health or less, slot 1 is always "+1 health".  
+* Prices are given in price units (1×). One unit is about **one quarter of the gems an average player collects in a biome**. The number of gems is set after the first playtest with filled chunks (to be determined). Prices rise in each later biome.
+
+| Item | Effect | Price |
+| :---- | :---- | :---- |
+| Repair kit | +1 health | 1× |
+| Large repair kit | +2 health | 1.7× |
+| Extra magazine | +1 max ammo for the rest of the run | 1× |
+| Armour plate | +1 max health, and heals 1 | 3× |
+
+**Placement of special chunks (D-20)**
+
+* Every biome has exactly **1 shop**, placed in the second half of the biome.  
+* Every biome has **1–2 power-up rooms**, spaced apart, so no biome leaves the player without an upgrade.  
+* A huge gem vein yields many gems when broken. A biome has 0–3 of them, spaced apart.  
+* The spacing values live in the biome data and are tuned in playtests.
+
+**Unlocks (D-21)**
+
+* Every gem collected adds to a lifetime gem total, which is saved even when the run ends in death.  
+* The total passes about 4–5 milestones. Each milestone unlocks a **cosmetic** item: a colour palette for the cat or the mech. Milestone values are set once the price unit is known.  
+* Finishing the campaign unlocks a **hard mode**.  
+* Unlocks never give permanent stats (3.9). Play styles like Downwell's are out of scope.
 
 **Gem High and Frenzy mode (D-09)**
 
-* When the Gem High meter is full, the cat enters **Frenzy mode**.  
 * Purpose: keep the combat tempo up and reward continuous play.  
-* Effects in Frenzy: faster horizontal movement and more points per defeated enemy. Further effects are added later.  
-* How Frenzy is triggered (automatically or by input) and how it ends (timer, getting hit, landing) are open (Q-07).  
-* Frenzy mentions points, but the game has no score system yet (Q-02).
+* The Gem High meter is a **gem streak**. Each gem collected adds to it and restarts a short timer. When the timer runs out, the streak drops to 0.  
+* When the streak reaches the threshold, Frenzy starts **automatically**, with no input. Frenzy ends when the timer runs out. Taking damage or landing does not end it.  
+* Starting values (tuned in playtests): threshold **30 gems** (about 10 kills in a row), timer **5 s**.  
+* Effect: the weapon deals more damage (basic weapon: 10 → 15, D-19). Fire rate and recoil do not change, so braking feels the same (D-03). A common enemy (15 health) then dies to one shot instead of two, so the cat spends less ammo and less time hovering per kill and keeps falling.  
+* The bullets look bigger and brighter in Frenzy so the player can see it, but their hitbox does not change.  
+* Each weapon declares its own Frenzy damage.  
+* The HUD shows both the streak and the time left (8.1).
 
 **3.9 Player abilities and upgrades (MEC-08)**  
-Upgrades improve the cat's mech suit for the current run only. Proposed categories are offensive (damage, fire rate), projectile (extra projectiles, spread), defensive (health, damage reduction) and mobility (jump, air control). Weapon modules are special pickups that grant a new weapon or modify the current one; whether they replace, add to or modify it is to be determined. Because recoil is a weapon stat (D-03), a weapon module also changes how well the cat can brake.
+Upgrades improve the cat's mech suit for the current run only. Proposed categories are offensive (damage, fire rate), projectile (extra projectiles, spread, piercing), defensive (health, damage reduction) and mobility (jump, air control).
+
+Upgrades come only from **power-up rooms**, not from shops (D-20). A power-up room offers 3 upgrades at random. The player takes 1 for free, and each upgrade can be taken only once per run. The upgrade list is designed in a separate task.
+
+Weapon modules are special pickups that grant a new weapon or modify the current one; whether they replace, add to or modify it is to be determined. Because recoil is a weapon stat (D-03), a weapon module also changes how well the cat can brake.
 
 * Upgrade combinations should create different viable playstyles.  
 * No permanent statistical upgrades are planned for the initial design. Unlockables may provide additional modes or content, but should not undermine the run-based upgrade model.
 
 **3.10 Randomness and determinism**  
-Randomized elements may include some upgrade offerings, collectible placement, encounter variations and special encounters (shops, huge gem veins, weapon modules); spawn rates are to be determined. The biome order, objective, critical path and final boss stay fixed. Randomness must never create unavoidable damage, impossible landings or unwinnable encounters.
+Randomized elements may include some upgrade offerings, collectible placement, encounter variations and special encounters (shops, power-up rooms, huge gem veins, weapon modules). How many shops, power-up rooms and gem veins a biome has is set in 3.8 (D-20); weapon module rates are to be determined. The biome order, objective, critical path and final boss stay fixed. Randomness must never create unavoidable damage, impossible landings or unwinnable encounters.
 
 **Level construction from chunks (D-10)**
 
@@ -246,12 +292,12 @@ Randomized elements may include some upgrade offerings, collectible placement, e
 * Proposed chunk standard: every chunk has the same width (the playfield width), is about 1–2 screens tall, and has its entrance on the top edge and exit on the bottom edge at agreed positions, so any chunk can connect to any other.  
 * Chunk types:  
   * **regular chunks**: about 8–12 per biome (proposed);  
-  * **special chunks**: shop, huge gem vein, weapon module;  
+  * **special chunks**: shop, power-up room, huge gem vein, weapon module;  
   * **fixed chunks**: the opening tutorial, biome transitions, the boss arena.  
 * Every chunk is checked to make sure it has no unavoidable damage and no impossible drop.
 
 **3.11 Saving, loading and replay**  
-Gem tallies, unlocked modes/content and settings persist between sessions; run upgrades and temporary run state do not. The save system must keep persistent unlock data separate from run data.
+Gem tallies, unlocked modes/content and settings persist between sessions (unlock list: D-21); run upgrades and temporary run state do not. The save system must keep persistent unlock data separate from run data.
 
 **4\. Missions, Levels & Progression**
 
@@ -617,16 +663,14 @@ Answered in v1.1: the player can brake by shooting (D-03), gems are the shop cur
 
 Answered in v1.2: Q-01 (D-13), Q-05 (D-14), Q-08 (D-06), Q-04 (D-15).
 
+Answered in v1.4 (FP-07): Q-02 and Q-07 (D-09), Q-03 (D-21), and what shops sell, their prices and how often they appear (D-20). Still to be determined: how many gems one price unit is, and the unlock milestone values (3.8).
+
 | # | Question | Notes |
 | :---- | :---- | :---- |
-| **Q-02** | Is there a score system? What is score used for? | Frenzy mentions points (D-09) |
-| **Q-03** | When the run ends, do gems count toward the unlock tally? What can be unlocked? | *Core decisions* currently says **yes** |
 | **Q-06** | Ammo count, recoil strength and the upward-speed cap | Tuned in the prototype |
-| **Q-07** | How is Frenzy triggered (automatic or input) and how does it end (timer, getting hit, landing)? | |
 
 Other open questions:
 
-* What items can be bought during a run, at what prices, and how often do shops appear?  
 * What are the exact starting/max health values?  
 * How many biomes and enemy types can be completed within the production schedule?  
 * How does the escape section play in detail (jetpack controls, firing direction, hazards, length)? Why is the jetpack unavailable during the descent?
@@ -646,8 +690,9 @@ Shooting downward to brake, the one-button jump and fire, and refilling ammo by 
 | **v1.1** | 25 November 2026 | Merged decisions D-01 to D-12 (see 15.4): max fall speed, landing switch, recoil braking, ammo, fire key J, stomp rules, gems as pickups and currency, Frenzy mode, chunk-based levels, scope, mechanics prototype scope (12.6). Open questions renumbered Q-01 to Q-08 (15.1). |
 | **v1.2** | 25–26 November 2026 | Mechanics prototype decisions D-13 to D-17: no landing penalty, one-button jump/fire, narrow centred well, dry brake, spiked enemy; D-02 and D-05 superseded; Q-01, Q-04, Q-05, Q-08 closed. |
 | **v1.3** | 9 December 2026 | D-18: the camera follows the cat up and down with a fixed offset, no look-ahead by fall speed (Core decisions, 5.3, 12.5). Recoil cap 35 px/s in 3.3. |
+| **v1.4** | 9 December 2026 | Economy (FP-07): no score, Frenzy triggered by a gem streak and boosting weapon damage (D-09); damage scale 10/15 with 15-health enemies (D-19, D-17 updated); shops sell consumables, power-up rooms give upgrades (D-20); cosmetic unlocks and hard mode (D-21). Q-02, Q-03, Q-07 closed. |
 
-## **15.4 Decision log (v1.3)**
+## **15.4 Decision log (v1.4)**
 
 Code and other documents refer to these IDs.
 
@@ -661,7 +706,7 @@ Code and other documents refer to these IDs.
 | **D-06** | Stomp | A stomp defeats the enemy at any speed, costs no health, refills ammo and bounces the cat as high as a jump; holding the button keeps the full bounce, letting go cuts it. | Established | 3.4 |
 | **D-07** | Gem sources | Gems drop from both enemies and breakable objects as pickups the player collects. | Established | 3.5, 3.8 |
 | **D-08** | Shop currency | Gems are the currency for in-run shop purchases. | Established | 3.1, 3.8 |
-| **D-09** | Gem High | A full Gem High meter triggers Frenzy mode: faster horizontal movement and more points per kill. | Direction established (Q-02, Q-07) | 3.1, 3.8 |
+| **D-09** | Gem High | No score system. A gem streak (each gem restarts a short timer) that reaches the threshold starts Frenzy automatically; Frenzy ends when the timer runs out, not when hit or landing. In Frenzy the weapon deals more damage (basic: 10 → 15) with unchanged fire rate and recoil; bullets look bigger, hitbox unchanged. Replaces "faster horizontal movement and more points per kill" (Lead, 9 December 2026, FP-07). | Established | 3.1, 3.8 |
 | **D-10** | Level construction | Hand-made chunks assembled at random each run. | Established | 3.10, 4.7 |
 | **D-11** | Scope | Unchanged from v1.0. | Established | 12.5 |
 | **D-12** | Prototype scope | The mechanics prototype is defined in 12.6. | Established | 12.4, 12.6 |
@@ -669,5 +714,8 @@ Code and other documents refer to these IDs.
 | **D-14** | Controls | One button: jump on the ground, fire in the air (Space or Shift). | Established | 3.3, 8.3 |
 | **D-15** | Playfield | 224 px well centred in 640×360, HUD in the side strips. | Established | 3.2, 8.1 |
 | **D-16** | Dry brake | With no ammo, an in-air press (held: repeated, at most every 0.35 s) brakes slightly instead of firing. | Established | 3.3 |
-| **D-17** | Spiked enemy | A patrol enemy with a spiked top: dies to one bullet; landing on it costs 1 health and knocks the cat up (165 px/s) without a refill. Gives players a reason to brake and choose where to land (H-02). | Established | 3.4, 12.6 |
+| **D-17** | Spiked enemy | A patrol enemy with a spiked top: dies to two shots (one in Frenzy, D-19); landing on it costs 1 health and knocks the cat up (165 px/s) without a refill. Gives players a reason to brake and choose where to land (H-02). | Established | 3.4, 12.6 |
 | **D-18** | Camera | The camera follows the cat up and down with a fixed offset below it and no look-ahead by fall speed, like Downwell, so a braking shot never jerks the view (Lead, 8 December 2026, FP-05). | Established | Core decisions, 5.3 |
+| **D-19** | Damage scale | Basic weapon 10 damage (15 in Frenzy), common enemy 15 health, breakable block 10 health. New enemies use multiples of 15. Non-lethal hits show feedback. Stomps still kill at once. Player health keeps its own scale (Lead, 9 December 2026, FP-07). | Established | 3.4, 3.8 |
+| **D-20** | Shops and power-up rooms | Shops sell consumables only (3 random items, priced in units of about a quarter of a biome's gems); upgrades come only from power-up rooms (pick 1 of 3, free, once per run each). Each biome: 1 shop in its second half, 1–2 power-up rooms, 0–3 huge gem veins (Lead, 9 December 2026, FP-07). | Established | 3.8, 3.9, 3.10 |
+| **D-21** | Unlocks | Gems count toward a lifetime total even after death; 4–5 milestones unlock cosmetic palettes; finishing the campaign unlocks hard mode; no permanent stats, no play styles (Lead, 9 December 2026, FP-07). | Established | Core decisions, 3.8, 3.11 |

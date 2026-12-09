@@ -84,7 +84,7 @@ Code must only use these action names — never raw key codes or `ui_*` actions 
 | `run_ended(cause)` | `game.gd`, on `player.died` (FP-04a) | `SaveData` (FP-17), Run Results (FP-15) | `player.gd` only emits `died`. Only cause so far: `&"health"` |
 | `gem_collected(amount)` | `gem.gd` (FP-10) | `RunState` (FP-13) | |
 | `player_health_changed(current, maximum)` | `player.gd` | HUD (FP-14), debug overlay | `WellFrame` no longer listens since FP-14 (4.2) |
-| `enemy_killed(position)` | `patrol_enemy.gd`, once per enemy in `die()` (FP-05) | `game.gd` (light camera shake) | Later: score, combo, Frenzy (FP-07) |
+| `enemy_killed(position)` | `patrol_enemy.gd`, once per enemy in `die()` (FP-05) | `game.gd` (light camera shake) | No score (GDD D-09). Frenzy is driven by gems, not kills. Later: combo, if one is added |
 
 `RunState` is the only writer of the run's gem count (`RunState.gems`, read only from outside). It emits its own `gems_changed(total)` signal (not on `Events`). The HUD and the debug overlay listen to that, not to `gem_collected`, so they never read the count before `RunState` has updated it.
 

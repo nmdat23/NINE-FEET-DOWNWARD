@@ -50,7 +50,7 @@ Prototype đã có gần hết. Phần còn thiếu là **đồ vật phá đư�
 | :-- | :-- | :-- |
 | **Bắt buộc** | Phần GDD 12.2 còn thiếu. Chưa xong thì chưa qua giai đoạn | 3.3 |
 | **Nên có** | Không có trong GDD 12.2, nhưng làm bây giờ thì Giai đoạn 2 nhẹ hơn: HUD, màn Run Results, lưu gem, ghép chunk, phản hồi, build Windows, art bản đầu | 3.4 |
-| **Chưa làm** (để Giai đoạn 2) | Shop, upgrade, Gem High và Frenzy, ghép chunk **ngẫu nhiên**, main menu, pause, settings, quái mới, hazard, art bản cuối, âm thanh, unlock. Riêng ghép chunk ngẫu nhiên đã có **bản nháp** trên main (`ChunkLoader`, `BiomeData`, `resources/biomes/upper_caverns.tres`, PR #17, 07-12-2026): `game.tscn` chưa dùng, các luật sinh map (số phòng power-up, shop, gem lớn và khoảng cách) là **số tạm** chờ FP-07 | |
+| **Chưa làm** (để Giai đoạn 2) | Shop, upgrade, Gem High và Frenzy, ghép chunk **ngẫu nhiên**, main menu, pause, settings, quái mới, hazard, art bản cuối, âm thanh, unlock. Riêng ghép chunk ngẫu nhiên đã có **bản nháp** trên main (`ChunkLoader`, `BiomeData`, `resources/biomes/upper_caverns.tres`, PR #17, 07-12-2026): `game.tscn` chưa dùng, các luật sinh map (số phòng power-up, shop, gem lớn) đã được FP-07 xác nhận (GDD 3.8, D-20); khoảng cách giữa các phòng vẫn là số tạm, tune khi playtest | |
 
 Phần nên có làm song song khi còn người rảnh. Không được để phần nên có làm chậm phần bắt buộc. Ở giai đoạn này gem **chỉ dùng để đếm**.
 
@@ -94,7 +94,9 @@ Thứ tự trong bảng là thứ tự ưu tiên.
 
 | ID | Vai trò | Việc | Chi tiết | Vì sao nên làm bây giờ |
 | :-- | :-- | :-- | :-- | :-- |
-| **FP-07** | Lead | **Thiết kế economy** | Q-02 (điểm), Q-03 (mở khóa gì), Q-07 (Frenzy), shop bán gì, giá và tần suất xuất hiện. Ghi vào GDD 3.8 và 15.1 | **Phải xong trước Giai đoạn 2**, vì Systems Programmer cần nó để làm shop. GDD 12.5 yêu cầu chốt economy trước khi sản xuất nội dung |
+| **FP-07** | Lead | **Thiết kế economy** | **Xong 09-12-2026** (GDD v1.4, D-09, D-19 đến D-21): không có điểm. Frenzy tự bật khi streak gem đạt 30, tắt khi hết timer 5 s, tăng damage súng 10 → 15, giữ nguyên tốc bắn và recoil. Shop chỉ bán đồ tiêu hao, upgrade chỉ lấy ở phòng power-up (chọn 1 trong 3, miễn phí). Mỗi biome có 1 shop ở nửa sau, 1–2 phòng power-up, 0–3 gem lớn. Unlock là bảng màu và hard mode. Còn chờ playtest: số gem của một đơn vị giá và các mốc unlock (GDD 3.8) | **Phải xong trước Giai đoạn 2**, vì Systems Programmer cần nó để làm shop. GDD 12.5 yêu cầu chốt economy trước khi sản xuất nội dung |
+| **FP-07b** | Lead | Đổi thang damage theo D-19 | Súng thường 10 damage, quái thường 15 máu, khối phá được 10 máu (`basic_blaster.tres`, `patrol_enemy.tscn`, `spiked_enemy.tscn`, `breakable_block.tscn`). Quái nháy hoặc khựng ngắn mỗi lần trúng đạn mà chưa chết (nghe `HealthComponent.damaged`). Sửa test nào giả định một viên là chết, cập nhật `prototype_parameters.md`. Nhánh `fix/...` riêng | Súng thường không được giết quái bằng một phát (Lead, 09-12-2026). Frenzy (D-09) cần quái nhiều máu mới có tác dụng |
+| **FP-07c** | Lead | Danh sách upgrade cho phòng power-up | Các upgrade theo 4 nhóm ở GDD 3.9, mỗi món chỉ lấy một lần mỗi run. Đạn xuyên là ứng viên | **Phải xong trước Giai đoạn 2**, vì Systems Programmer cần nó để làm upgrade |
 | **FP-07a** | Lead | Quyết định âm thanh | **Xong 07-12-2026:** Artist phụ trách, dùng asset miễn phí CC0/CC-BY, người phụ trách tính năng tự gắn (mục 1) | **Phải xong trước Giai đoạn 2** (GDD 2.7) |
 | **FP-30** | Artist | Style guide | Palette biome 1 và màu của các vật quan trọng với gameplay (player, quái, đạn, gem, hazard). Quy tắc viền. Quy tắc dễ đọc theo GDD 7.3: phân biệt bằng hình dạng, không chỉ bằng màu | Art là khâu dài nhất của Giai đoạn 2. Làm được ngay, không phụ thuộc gì |
 | **FP-31** | Artist | Bảng kích thước | Sprite so với hitbox của player, quái, gem, đạn, tile 16 px. Dựa trên D-15 (640×360, giếng 224 px) và TDD 11.2 | Tránh vẽ sai kích thước rồi phải vẽ lại |
@@ -132,7 +134,7 @@ Lead ghép màn mở đầu, gem và đồ vật phá được vào `game.tscn` 
 
 **Nên có** (không chặn việc qua giai đoạn, phần nào chưa xong thì chuyển sang Giai đoạn 2):
 
-- [ ] FP-07 (economy) đã ghi vào GDD. Phần này **chặn việc bắt đầu shop** ở Giai đoạn 2.
+- [x] FP-07 (economy) đã ghi vào GDD (09-12-2026). Phần này **chặn việc bắt đầu shop** ở Giai đoạn 2.
 - [ ] HUD thay được debug overlay, màn kết quả ghi đúng lý do chết.
 - [ ] Phần gem của QA-RESET-01: tắt game ngay ở màn kết quả, mở lại thì tổng gem vẫn còn.
 - [ ] Sprite bản đầu đọc rõ khi đang rơi ở tốc độ tối đa.
@@ -162,7 +164,7 @@ FP-01, 02, 03 (kickoff) ──┬─► Level Designer: FP-20 ─► FP-21 ─�
                                                      └─► FP-06 (sau FP-11) ───┘
 
 Nên có (song song, khi còn người rảnh):
-Lead:      FP-07, FP-07a (phải xong trước Giai đoạn 2) ─► FP-05
+Lead:      FP-07, FP-07a (phải xong trước Giai đoạn 2) ─► FP-05 ─► FP-07b, FP-07c
 Systems:   (sau FP-13 và FP-04) FP-14 ─► FP-15 ─► FP-17 ─► FP-16 ─► FP-09
 Level:     (sau FP-21) FP-22
 Artist:    FP-30 (làm ngay) ─► FP-31 (theo D-15) ─► FP-32 ─► FP-33
@@ -179,7 +181,7 @@ Trình tự code của từng người. Cột "Mở khóa" cho biết ai đang c
 | 3 | FP-04 `game.tscn` tối thiểu | FP-04a | Systems: FP-11 (`Pickups`), FP-14, FP-16 |
 | 4 | FP-06 gắn `GemDropper` vào quái | FP-11 | Ghép lại |
 | 5 | Ghép lại (mục 3.5) | Các việc bắt buộc | Playtest |
-| — | FP-07, FP-07a, FP-05 | | Không chặn ai, làm xen vào lúc chờ. FP-07 và FP-07a phải xong trước Giai đoạn 2 |
+| — | FP-07, FP-07a, FP-05, FP-07b, FP-07c | | Không chặn ai, làm xen vào lúc chờ. FP-07, FP-07a và FP-07c phải xong trước Giai đoạn 2 |
 
 **Systems Programmer**
 
