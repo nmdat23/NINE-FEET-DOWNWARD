@@ -1,6 +1,6 @@
 # Quy trình và quy ước code (First Playable)
 
-Cập nhật: 07-12-2026 (mục 1.2: ba mức nhánh và PR). Áp dụng cho Lead và Systems Programmer trong Giai đoạn 1. Danh sách task (FP-xx) và người sở hữu file xem ở `production_plan.md`. Kiến trúc xem ở `technical_design.md` (TDD).
+Cập nhật: 09-12-2026 (mục 1.2: ba mức nhánh và PR; mục 4.5: bỏ sở hữu file). Áp dụng cho mọi người viết code (Lead, Systems Programmer, Level Designer). Danh sách task (FP-xx) và quy tắc sửa file xem ở `production_plan.md` (mục 3.7). Kiến trúc xem ở `technical_design.md` (TDD).
 
 Tài liệu này không lặp lại phần cài đặt và chạy test trong `README.md`. Nó chỉ ghi **cách làm một task** và **những quy tắc mà review sẽ kiểm tra**.
 
@@ -16,7 +16,7 @@ Tài liệu này không lặp lại phần cài đặt và chạy test trong `RE
 
 - Đọc task FP-xx trong `production_plan.md` và các mục GDD/TDD mà task dẫn tới.
 - Còn thiếu quyết định thì **hỏi Lead trước khi code**, không tự đoán. Ví dụ: một thông số chưa chốt, cần thêm signal vào `Events`, cần thêm input action hoặc physics layer.
-- Task phải sửa file của người khác (bảng sở hữu, mục 3.7) thì nhắn người đó trước.
+- Task phải sửa một `.tscn` thì báo nhóm trước, để không có hai người cùng sửa một scene (`production_plan.md` 3.7).
 
 ### 1.2. Tạo nhánh
 
@@ -62,7 +62,7 @@ Thứ tự **giữa các task** ghi ở `production_plan.md` mục 3.8. Thứ t�
 | 7 | **Chơi thử và chỉnh thông số**: chỉ sửa `.tres`, không sửa code | Chỉnh bán kính hút cho dễ nhặt | `tune(pickup): ...` |
 | 8 | **Tài liệu**: TDD hoặc `prototype_parameters.md` (mục 7) | Thêm Gem vào TDD | `docs: ...` |
 
-Lý do đi theo thứ tự này: bước 1–5 chạy được và test được mà không cần màn chơi, nên không phải chờ ai. Bước 6 mới phụ thuộc vào scene của người khác.
+Lý do đi theo thứ tự này: bước 1–5 chạy được và test được mà không cần màn chơi, nên không phải chờ ai. Bước 6 mới phụ thuộc vào scene khác.
 
 ### 1.5. Kiểm tra trước khi mở PR
 
@@ -206,7 +206,7 @@ Các quy tắc dưới đây có lý do đầy đủ ở TDD mục 3–9. Review
 
 ### 4.5. Scene và file
 
-- Mỗi `.tscn` chỉ có **một người sở hữu** (production plan 3.7). Merge conflict trong `.tscn` rất khó gỡ.
+- **Mỗi lúc chỉ một người sửa một `.tscn`**, báo nhóm trước khi sửa (production plan 3.7). Merge conflict trong `.tscn` rất khó gỡ. Các file khác ai sửa cũng được, miễn qua PR và test pass.
 - Scene nhỏ, chia theo chức năng. Mỗi scene phải tự chạy được, ví dụ bấm F6 mở riêng `gem.tscn` vẫn không lỗi.
 - Sửa `project.godot` (input action, layer, autoload, cài đặt hiển thị) chỉ qua Lead.
 - Commit file `.uid` cùng với script hoặc scene của nó. Không commit thư mục `.godot/`.
@@ -221,13 +221,13 @@ Các quy tắc dưới đây có lý do đầy đủ ở TDD mục 3–9. Review
 - Dùng `check(điều_kiện, "mô tả")` và `check_eq(thực_tế, mong_đợi, "mô tả")`. Mô tả ghi **hành vi mong đợi** để khi fail đọc là hiểu ngay.
 - Tên test mô tả hành vi: `test_stomp_kill_goes_through_health`, không đặt kiểu `test_1`.
 - Mỗi lỗi được sửa phải có một test tái hiện lỗi đó, và test phải fail trước khi sửa.
-- Logic tính toán thuần, không cần scene, nên viết thành `static func` để test trực tiếp. Ví dụ `Player.recoil_velocity()`, `DescentCamera.vertical_offset()`.
+- Logic tính toán thuần, không cần scene, nên viết thành `static func` để test trực tiếp. Ví dụ `Player.recoil_velocity()`, `ChunkStack.stack_offsets()`.
 - Test cần vật lý thì dựng scene nhỏ nhất có thể trong test: một nền, player, quái. Không load cả màn chơi.
 - Runner tự đánh fail khi engine báo lỗi trong lúc test chạy, nên **script error cũng làm test fail**.
 - Test có bắn đạn hoặc sinh gem thì gọi `add_container(Groups.PROJECTILES)` (hoặc `Groups.PICKUPS`) trước khi sinh, để có container giống `game.tscn` (TDD 4.1).
 - Test đường báo lỗi (ví dụ thiếu container thì `push_error()`) thì gọi `expect_error("một phần nội dung lỗi")` trước. Runner bỏ qua đúng lỗi đó, và đánh fail nếu lỗi không xảy ra.
 - **Hợp đồng giữa các vai trò phải có test.** Khi làm thứ mà vai trò khác dựa vào (signal, tên node, group, container, field của Resource, quy chuẩn chunk), thêm một test sẽ fail nếu hợp đồng bị phá. Ví dụ: `test_chunk_standard.gd`, `test_game.gd`, `test_level_containers.gd`.
-- **Không sửa test hợp đồng của vai trò khác để code của mình pass.** Test đó fail nghĩa là code của mình đang phá hợp đồng: sửa code, hoặc hỏi người sở hữu test.
+- **Không sửa test hợp đồng của vai trò khác để code của mình pass.** Test đó fail nghĩa là code của mình đang phá hợp đồng: sửa code, hoặc hỏi Lead.
 
 ---
 
@@ -238,7 +238,7 @@ Người review đi qua danh sách này. Người viết PR nên tự kiểm tra
 - [ ] PR mức C làm đúng **một** task, tiêu đề có FP-xx. PR mức B chỉ gồm việc nhỏ đúng định nghĩa ở mục 1.2, mỗi việc một commit (mục 1.2).
 - [ ] Toàn bộ test qua. Có test mới cho logic mới, và có test tái hiện lỗi nếu là PR sửa lỗi.
 - [ ] Không có warning mới, mọi khai báo đều có kiểu.
-- [ ] Chỉ sửa file mình sở hữu, hoặc đã báo người sở hữu.
+- [ ] Không sửa cùng lúc một `.tscn` với người khác (đã báo nhóm trước khi sửa scene).
 - [ ] Không có số viết cứng mà lẽ ra nên đặt trong Resource hoặc `@export`.
 - [ ] Không có `get_node("../..")`, không gắn node vào `current_scene`, không giết bằng `queue_free()` mà bỏ qua `HealthComponent`.
 - [ ] Layer và mask đúng theo TDD 5.3.

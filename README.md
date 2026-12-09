@@ -8,9 +8,9 @@ Follow this setup guide to get your local environment properly configured for co
 
 | Document | What it covers |
 |---|---|
-| [Game Design Document](docs/Nine_Feet_Downward_GDD_v1.0.md) | **What** the game is: rules, enemies, biomes, UI, scope. v1.1 includes the decision log (D-xx, 15.4) and open questions (Q-xx, 15.1) |
+| [Game Design Document](docs/Nine_Feet_Downward_GDD_v1.0.md) | **What** the game is: rules, enemies, biomes, UI, scope. v1.3 includes the decision log (D-xx, 15.4) and open questions (Q-xx, 15.1) |
 | [Technical Design Document](docs/technical_design.md) | **How** it is built: settings, architecture, components, roadmap, open technical decisions |
-| [Production Plan](docs/production_plan.md) | **Who does what, when**: roles, phases after the prototype, First Playable task list (FP-xx), file ownership |
+| [Production Plan](docs/production_plan.md) | **Who does what, when**: roles, phases after the prototype, First Playable task list (FP-xx), the rule for editing files |
 | [Code Workflow](docs/code_workflow.md) | **How to code a task**: branch, test, PR flow, commit format, GDScript and architecture conventions, review checklist |
 | [Prototype Parameters](docs/prototype_parameters.md) | Every tuning value of the mechanics prototype, derived numbers (jump height, safe drop heights), level dimensions, tuning log |
 | [Level Metrics](docs/level_metrics.md) | Numbers for building levels and drawing sprites (jump reach, fall speed, camera view), and the chunk standard every level chunk follows |
@@ -94,7 +94,7 @@ To make Godot open files directly in VS Code when you double-click a script:
    * The top-right corner of the editor must show **Compatibility**.
 2. Open the project folder in **VS Code**. The status bar should show that Godot Tools is connected.
    * Code completion and error checking in VS Code **only work while the Godot editor is open** — VS Code asks Godot about your code through port `6005`.
-3. Press **F5** in VS Code (or in Godot). The grey-box prototype level opens: use **A/D** or the **arrow keys** to move, **Space** or **Shift** to jump on the ground (in the air, press and hold to shoot downward; with no ammo it gives a small brake), **R** to restart and **F3** to show or hide the debug overlay. Landing is always safe; stomp enemies to bounce and refill ammo.
+3. Press **F5** in VS Code (or in Godot). `game.tscn` opens: the well built from the Upper Caverns chunks, starting with the intro. Use **A/D** or the **arrow keys** to move, **Space** or **Shift** to jump on the ground (in the air, press and hold to shoot downward; with no ammo it gives a small brake), **R** to restart, **F3** to show or hide the debug overlay and **F4** to turn screen shake on or off. Landing is always safe; stomp enemies to bounce and refill ammo.
 
 ---
 
@@ -226,20 +226,25 @@ res://
 │   ├── audio/               <-- music/ sfx/
 │   └── fonts/
 ├── scenes/                  <-- Godot scenes (.tscn)
-│   ├── player/              <-- player.tscn
-│   ├── enemies/
-│   ├── bosses/
-│   ├── projectiles/
-│   ├── pickups/             <-- gems, weapon modules...
-│   ├── ui/                  <-- menus, HUD
 │   ├── game/                <-- game.tscn (main scene)
-│   └── levels/              <-- test_level.tscn (sandbox), chunk_template.tscn
-│       └── upper_caverns/ occupied_depth/ core/ nest/   <-- one folder per biome
-├── scripts/                 <-- GDScript files (.gd)
-│   ├── autoloads/           <-- Global singletons (see below)
-│   ├── components/          <-- Reusable nodes: health, hitbox, hurtbox...
-│   └── player/              <-- player.gd (movement & jump)
-├── resources/               <-- Data files (.tres): weapons/, upgrades/
+│   ├── player/              <-- player.tscn
+│   ├── enemies/             <-- patrol_enemy.tscn, spiked_enemy.tscn
+│   ├── bosses/
+│   ├── projectiles/         <-- player_bullet.tscn
+│   ├── pickups/             <-- gem.tscn
+│   ├── breakables/          <-- breakable_block.tscn
+│   ├── camera/              <-- descent_camera.tscn
+│   ├── ui/                  <-- HUD, Run Results, well frame, debug overlay
+│   └── levels/              <-- test_level.tscn (sandbox), chunk_template.tscn, test_chunk_gen.tscn
+│       └── upper_caverns/ occupied_depth/ core/ nest/   <-- one folder per biome, one chunk per file
+├── scripts/                 <-- GDScript files (.gd), same folders as scenes/, plus:
+│   ├── autoloads/           <-- Events, RunState, SaveData (see below)
+│   ├── components/          <-- Reusable nodes: health, hitbox, hurtbox, stomp box, spike top, gem dropper
+│   ├── game/                <-- game.gd, groups.gd, hit_stop.gd
+│   ├── levels/              <-- level_chunk.gd, chunk_stack.gd, chunk_loader.gd, biome_data.gd
+│   └── weapons/             <-- weapon_mount.gd, weapon_data.gd
+├── resources/               <-- Data files (.tres): player/, weapons/, enemies/, pickups/, biomes/, tilesets/, upgrades/
+├── tests/                   <-- Test runner (run_tests.tscn, test_case.gd) and unit/ tests
 ├── docs/                    <-- GDD and Technical Design Document
 ├── .vscode/                 <-- Shared VS Code settings, F5 launch config, recommended extensions
 ├── default_bus_layout.tres  <-- Audio buses: Master, Music, SFX
@@ -251,6 +256,7 @@ res://
 ## 🛠️ Collaboration Guidelines & Workflow
 
 * **Always Pull Before Working:** Run `git pull` before starting a work session to avoid merge conflicts with team members.
-* **Work on a Branch:** Create a branch for each task (e.g. `git switch -c feature/enemy-slime`), then open a Pull Request into `main` so others can review.
-* **Avoid Editing the Same Scene File Simultaneously:** Godot `.tscn` files are text-based scene graphs. If two people modify the same level/scene at the same time, resolving git merge conflicts can be difficult. Keep scenes small and modular.
+* **Branches and Pull Requests:** follow the three levels in [Code Workflow 1.2](docs/code_workflow.md): docs-only changes by the Lead go straight to `main`; small fixes outside a task are batched on one `chore/<topic>` branch with one PR; each FP task gets its own `feature/fp-<number>-<short-name>` branch and PR. Only the Lead merges.
+* **Anyone may edit any file** through a PR with the whole test suite passing ([Production Plan 3.7](docs/production_plan.md)).
+* **One Person Edits a Scene at a Time:** Godot `.tscn` files are text-based scene graphs. If two people modify the same scene at the same time, resolving git merge conflicts can be difficult. Tell the team before editing a scene, and keep scenes small and modular.
 * **Naming Conventions:** Use lowercase `snake_case` for all folder and file names (e.g., `player_movement.gd`, `coin_pickup.wav`).

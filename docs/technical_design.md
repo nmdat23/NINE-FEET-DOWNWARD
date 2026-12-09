@@ -1,7 +1,7 @@
 # Nine Feet Downward — Technical Design Document
 
-Document version: v0.3 — Draft
-Last updated: 27-11-2026
+Document version: v0.18 — Draft
+Last updated: 09-12-2026
 Companion to: [Game Design Document v1.0](Nine_Feet_Downward_GDD_v1.0.md)
 
 This document describes **how** the game is built: engine setup, project conventions and the planned code architecture. **What** the game is (rules, content, story) lives in the GDD. Section numbers like "GDD 3.6" refer to the GDD.
@@ -83,7 +83,7 @@ Code must only use these action names — never raw key codes or `ui_*` actions 
 | `run_started` | `game.gd` (FP-04) | `RunState.reset()` (FP-13) | Emitted once in `Game._ready()`, so again after every restart |
 | `run_ended(cause)` | `game.gd`, on `player.died` (FP-04a) | `SaveData` (FP-17), Run Results (FP-15) | `player.gd` only emits `died`. Only cause so far: `&"health"` |
 | `gem_collected(amount)` | `gem.gd` (FP-10) | `RunState` (FP-13) | |
-| `player_health_changed(current, maximum)` | `player.gd` | `WellFrame`, debug overlay, HUD (FP-14) | |
+| `player_health_changed(current, maximum)` | `player.gd` | HUD (FP-14), debug overlay | `WellFrame` no longer listens since FP-14 (4.2) |
 | `enemy_killed(position)` | `patrol_enemy.gd`, once per enemy in `die()` (FP-05) | `game.gd` (light camera shake) | Later: score, combo, Frenzy (FP-07) |
 
 `RunState` is the only writer of the run's gem count (`RunState.gems`, read only from outside). It emits its own `gems_changed(total)` signal (not on `Events`). The HUD and the debug overlay listen to that, not to `gem_collected`, so they never read the count before `RunState` has updated it.
@@ -275,7 +275,7 @@ Biome = [intro chunk] + N × [random chunk from pool] + [special chunk?] + [tran
 * **Scene:** root `LevelChunk` (`scripts/levels/level_chunk.gd`, `@export height_units`, `height_px()`), with children `Terrain` (`TileMapLayer`, tileset `resources/tilesets/grey_box.tres` on layer `world`), `Enemies` and `Breakables`. Enemies and breakables are placed directly as scene instances. A chunk that will hold a shop, power-up or big gem may also have a `Markers` Node2D whose `Marker2D` children (`Shop`, `PowerUp`, `BigGem`) mark where those objects go (`docs/level_metrics.md` 6.6); the chunk standard test ignores it. Random enemy spawn points and hand-placed gems are Phase 2.
 * New chunks start from `scenes/levels/chunk_template.tscn`. `tests/unit/test_chunk_standard.gd` checks every chunk in `scenes/levels/upper_caverns/` against the standard.
 * The chunk loader (FP-16) places chunk *n* at the sum of `height_px()` of the chunks above it.
-* **Chunk stack (FP-16):** `scripts/levels/chunk_stack.gd` (`class_name ChunkStack`, a `Node2D`) on `World/LevelChunks`. `@export chunks` is the fixed top-to-bottom list of chunk scenes, `@export camera` gets its `limit_bottom` set to the bottom of the stack (`bottom_y()`). It skips an entry that is empty or not a `LevelChunk`, with `push_error()`. This is the First Playable path (fixed order). The random biome builder (`ChunkLoader`, `BiomeData`) is a separate class for Phase 2. **In `game.tscn` (done 07-12-2026, production plan 3.5):** `World/LevelChunks` has the script, `chunks` = `intro`, `chunk_1_1`, `chunk_1_2`, `chunk_2_1`, `chunk_2_2`, `end` from `scenes/levels/upper_caverns/`, and `camera` = `DescentCamera`, whose `limit_bottom` is no longer set in the scene. The prototype `Headroom` and `Sections` are gone. `tests/unit/test_game.gd` checks that the intro comes first, every entry is an `upper_caverns` chunk, and the camera stops at the bottom of the stack. Changing the list is the Lead's call (`game.tscn`); the Level Designer only edits the chunk files. **Bottom of the level (decided 07-12-2026):** every chunk keeps its exit hole, the last one too, so `game.gd` places `World/LevelFloor` (a `StaticBody2D` on the `world` layer, one tile thick, as wide as the well) with its top edge at `bottom_y()`. Reaching the bottom does not end the run in First Playable: the player stands there and presses R. `test_game.gd` checks the floor's position and width.
+* **Chunk stack (FP-16):** `scripts/levels/chunk_stack.gd` (`class_name ChunkStack`, a `Node2D`) on `World/LevelChunks`. `@export chunks` is the fixed top-to-bottom list of chunk scenes, `@export camera` gets its `limit_bottom` set to the bottom of the stack (`bottom_y()`). It skips an entry that is empty or not a `LevelChunk`, with `push_error()`. This is the First Playable path (fixed order). The random biome builder (`ChunkLoader`, `BiomeData`) is a separate class for Phase 2. **In `game.tscn` (done 07-12-2026, production plan 3.5):** `World/LevelChunks` has the script, `chunks` = `intro`, `chunk_1_1`, `chunk_1_2`, `chunk_2_1`, `chunk_2_2`, `end` from `scenes/levels/upper_caverns/`, and `camera` = `DescentCamera`, whose `limit_bottom` is no longer set in the scene. The prototype `Headroom` and `Sections` are gone. `tests/unit/test_game.gd` checks that the intro comes first, every entry is an `upper_caverns` chunk, and the camera stops at the bottom of the stack. Which chunks are in the list, and in what order, is a Lead decision; the content of each chunk lives in its own file. **Bottom of the level (decided 07-12-2026):** every chunk keeps its exit hole, the last one too, so `game.gd` places `World/LevelFloor` (a `StaticBody2D` on the `world` layer, one tile thick, as wide as the well) with its top edge at `bottom_y()`. Reaching the bottom does not end the run in First Playable: the player stands there and presses R. `test_game.gd` checks the floor's position and width.
 * Every chunk is designed and tested by hand, so any combination is beatable.
 * One chunk = one file. Level designers can work in parallel without merge conflicts on a single huge level scene.
 * Chunks live in `scenes/levels/<biome>/`.
@@ -398,3 +398,4 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
 | v0.15 | 06-12-2026 | Merge step, part 1: HUD and Run Results wired into `game.tscn` (4, 4.2, 4.3). `toggle_debug` is F3 (2.2). |
 | v0.16 | 08-12-2026 | FP-05: hit feedback, `Events.enemy_killed` (2.4), F4 `toggle_screen_shake` (2.2), camera only moves down (10), camera recenters on the floor. |
 | v0.17 | 08-12-2026 | `DescentCamera` follows the player up and down like Downwell, with a fixed offset and no look-ahead from fall speed (10). |
+| v0.18 | 09-12-2026 | Docs synced with the code: `player_health_changed` listeners (2.4), chunk list wording (7). File ownership dropped (production plan 3.7). |

@@ -1,6 +1,6 @@
 # Kế hoạch sản xuất
 
-Cập nhật: 07-12-2026. Tài liệu liên quan: `Nine_Feet_Downward_GDD_v1.0.md` (GDD v1.2), `technical_design.md`, `prototype_parameters.md`, `level_metrics.md`.
+Cập nhật: 09-12-2026. Tài liệu liên quan: `Nine_Feet_Downward_GDD_v1.0.md` (GDD v1.2), `technical_design.md`, `prototype_parameters.md`, `level_metrics.md`.
 
 Dự án không có deadline cho từng mốc, nên mỗi giai đoạn chỉ kết thúc khi đạt **điều kiện qua**, không theo ngày. Mỗi giai đoạn vẫn nên tự đặt một timebox nội bộ, vì scope phình to là rủi ro lớn nhất (GDD 12.5). Hết timebox mà chưa qua thì cắt phần **nên có** trước, không kéo dài phần bắt buộc.
 
@@ -18,7 +18,7 @@ Dự án không có deadline cho từng mốc, nên mỗi giai đoạn chỉ k�
 **Âm thanh (FP-07a, chốt 07-12-2026): Artist phụ trách, dùng asset miễn phí.** Lý do: Artist đã xong art cơ bản và giữ style guide, nên giữ được cảm giác thống nhất giữa hình và tiếng (GDD 9.1). Lead đang gánh FP-05, FP-07 và review, Level Designer đang ở đường dài nhất (FP-21 đến FP-23), Systems Programmer đã có nhiều việc code ở Giai đoạn 2.
 
 - **Artist** chọn SFX và nhạc, đặt vào `assets/audio/sfx/` và `assets/audio/music/` theo quy ước đặt tên, và ghi nguồn, tác giả, license của từng file vào `assets/audio/CREDITS.md`. Chỉ nhận license **CC0** hoặc **CC-BY**, không nhận NC, ND hay "chỉ dùng cá nhân". CC-BY thì tên tác giả phải có trong credits của game.
-- **Gắn vào game: người sở hữu scene tự gắn**, Artist không sửa scene (mục 3.4). Lead gắn tiếng cho player, vũ khí, quái. Systems Programmer gắn cho gem, đồ vật phá được, UI, shop, và làm `MusicPlayer` (TDD 6). Mọi `AudioStreamPlayer` dùng bus `Music` hoặc `SFX` (TDD 2.5).
+- **Gắn vào game: người phụ trách tính năng tự gắn** âm thanh của tính năng đó, theo quy tắc sửa `.tscn` ở mục 3.7. Lead gắn tiếng cho player, vũ khí, quái. Systems Programmer gắn cho gem, đồ vật phá được, UI, shop, và làm `MusicPlayer` (TDD 6). Mọi `AudioStreamPlayer` dùng bus `Music` hoặc `SFX` (TDD 2.5).
 - **Thứ tự ưu tiên:** trước hết là SFX cho các hành động ở GDD 2.7 (bắn, trúng quái, quái chết, nhặt gem, mất máu, tiếp đất), sau đó tới nhạc. Giai đoạn 2 bị trễ thì cắt nhạc theo từng biome trước, giữ SFX.
 - Artist chọn file được ngay trong Giai đoạn 1. Gắn vào game là việc của Giai đoạn 2.
 
@@ -64,7 +64,7 @@ Art **không bắt buộc**, vì GDD 12.2 ghi rõ là placeholder và grey-box. 
 | :-- | :-- | :-- |
 | **FP-01** | **Metrics sheet:** độ cao nhảy, tốc độ rơi tối đa, lực hãm của một phát bắn và của cú hãm khi hết đạn, khoảng cách ngang nhảy tới được, tầm nhìn camera, kích thước tile và hitbox của player. Lấy từ `prototype_parameters.md` sau khi đã tuning, ghi rõ là đã chốt | Level Designer, Artist |
 | **FP-02** | **Quy chuẩn chunk** (Lead, Level Designer và Systems Programmer cùng chốt): kích thước, vị trí lối vào và lối ra, cách đặt quái và đồ vật phá được, chunk có chứa gem không. Đã chốt dựng địa hình bằng `TileMapLayer` với tileset `grey_box` (xem 3.2) | Level Designer, Systems Programmer |
-| **FP-03** | Bảng sở hữu file (mục 3.7) và danh sách signal trong `Events`. Hiện đã có `run_started`, `run_ended`, `gem_collected`, `player_health_changed`. Chốt **một** nơi duy nhất phát `run_ended` (xem FP-04a) | Cả nhóm |
+| **FP-03** | Bảng sở hữu file (mục 3.7, bỏ 09-12-2026) và danh sách signal trong `Events`. Hiện đã có `run_started`, `run_ended`, `gem_collected`, `player_health_changed`. Chốt **một** nơi duy nhất phát `run_ended` (xem FP-04a) | Cả nhóm |
 
 FP-02 đã chọn: quái và đồ vật **đặt thẳng trong chunk**, như các section của prototype. Đặt qua `Marker2D` rồi spawn ngẫu nhiên thì để sang Giai đoạn 2.
 
@@ -95,7 +95,7 @@ Thứ tự trong bảng là thứ tự ưu tiên.
 | ID | Vai trò | Việc | Chi tiết | Vì sao nên làm bây giờ |
 | :-- | :-- | :-- | :-- | :-- |
 | **FP-07** | Lead | **Thiết kế economy** | Q-02 (điểm), Q-03 (mở khóa gì), Q-07 (Frenzy), shop bán gì, giá và tần suất xuất hiện. Ghi vào GDD 3.8 và 15.1 | **Phải xong trước Giai đoạn 2**, vì Systems Programmer cần nó để làm shop. GDD 12.5 yêu cầu chốt economy trước khi sản xuất nội dung |
-| **FP-07a** | Lead | Quyết định âm thanh | **Xong 07-12-2026:** Artist phụ trách, dùng asset miễn phí CC0/CC-BY, người sở hữu scene tự gắn (mục 1) | **Phải xong trước Giai đoạn 2** (GDD 2.7) |
+| **FP-07a** | Lead | Quyết định âm thanh | **Xong 07-12-2026:** Artist phụ trách, dùng asset miễn phí CC0/CC-BY, người phụ trách tính năng tự gắn (mục 1) | **Phải xong trước Giai đoạn 2** (GDD 2.7) |
 | **FP-30** | Artist | Style guide | Palette biome 1 và màu của các vật quan trọng với gameplay (player, quái, đạn, gem, hazard). Quy tắc viền. Quy tắc dễ đọc theo GDD 7.3: phân biệt bằng hình dạng, không chỉ bằng màu | Art là khâu dài nhất của Giai đoạn 2. Làm được ngay, không phụ thuộc gì |
 | **FP-31** | Artist | Bảng kích thước | Sprite so với hitbox của player, quái, gem, đạn, tile 16 px. Dựa trên D-15 (640×360, giếng 224 px) và TDD 11.2 | Tránh vẽ sai kích thước rồi phải vẽ lại |
 | **FP-32** | Artist | Thử độ dễ đọc | Vẽ mockup 640×360 cảnh đang rơi nhanh, sau đó làm sprite bản đầu cho player (idle, fall, shoot), quái tuần tra, gem, đồ vật phá được, vài tile | Phát hiện sớm nếu sprite khó đọc khi rơi nhanh |
@@ -108,7 +108,7 @@ Thứ tự trong bảng là thứ tự ưu tiên.
 | **FP-33** | Artist | Danh sách asset (GDD 7.4) | Mỗi asset có ID và tên file | Dùng để lên kế hoạch art cho Giai đoạn 2 |
 | **FP-09** | Systems Programmer | Build Windows | **Xong 05-12-2026.** Tạo export preset (TDD mục 10). Chuyển từ Lead sang để giảm tải cho Lead, Lead chỉ duyệt phần sửa `project.godot` / `export_presets.cfg` | Cho người ngoài nhóm chơi thử dễ hơn |
 
-Artist xuất file vào `assets/` theo quy ước đặt tên. Người sở hữu scene sẽ thay placeholder bằng sprite. Artist không sửa scene của người khác.
+Artist xuất file vào `assets/` theo quy ước đặt tên. Artist hoặc người phụ trách tính năng thay placeholder bằng sprite, theo quy tắc sửa `.tscn` ở mục 3.7.
 
 ### 3.5. Ghép lại
 
@@ -138,25 +138,18 @@ Lead ghép màn mở đầu, gem và đồ vật phá được vào `game.tscn` 
 - [ ] Sprite bản đầu đọc rõ khi đang rơi ở tốc độ tối đa.
 - [ ] Build Windows chạy được trên máy khác.
 
-### 3.7. Sở hữu file
+### 3.7. Sửa file
 
-| Vai trò | File |
-| :-- | :-- |
-| **Lead** | `scripts/player/`, `scenes/player/`, `scenes/enemies/`, `scripts/enemies/`, `scripts/weapons/`, `scenes/game/game.tscn`, `scripts/game/` (`game.gd`, `groups.gd`), `scenes/levels/test_level.tscn`, `project.godot`, `scripts/levels/level_chunk.gd`, `scenes/levels/chunk_template.tscn`, `resources/tilesets/`, `assets/tilesets/grey_box.png` (bản placeholder), `tests/unit/test_chunk_standard.gd`, `docs/level_metrics.md`, `scenes/camera/`, `scripts/camera/`, `scenes/projectiles/`, `scripts/projectiles/`, các component đã có trước Giai đoạn 1 trong `scripts/components/` (Health, Hitbox, Hurtbox, StompBox, SpikeTop) |
-| **Systems Programmer** | `scripts/autoloads/`, `scenes/pickups/`, `scripts/pickups/`, `resources/pickups/`, `scenes/breakables/` và `scripts/breakables/` (FP-12), `scenes/ui/`, các component mới trong `scripts/components/`, `scripts/levels/chunk_stack.gd` (FP-16), `export_presets.cfg` |
-| **Level Designer** | `scenes/levels/upper_caverns/` (mỗi chunk một file, kể cả màn mở đầu FP-21), thư mục chunk của các biome sau (`scenes/levels/occupied_depth/`, `core/`, `nest/`). **Bộ sinh map** (chốt 07-12-2026, giữ ít nhất tới Giai đoạn 2): `scripts/levels/chunk_loader.gd`, `scripts/levels/biome_data.gd`, `resources/biomes/`, `scenes/levels/test_chunk_gen.tscn`, `scripts/levels/test_chunk_gen.gd`, `tests/unit/test_chunk_loader.gd` |
-| **Artist** | `assets/` |
+**Chốt 09-12-2026: không còn bảng sở hữu file.** Ai cũng sửa được mọi file. Một thay đổi được đánh giá bằng việc tính năng có hợp lý và đầy đủ không, không phải bằng việc ai viết file đó. Vai trò ở mục 1 chỉ cho biết ai phụ trách mảng nào (để giao task và biết hỏi ai), không giới hạn ai được sửa file nào.
 
-Quy ước thêm:
+Những gì vẫn giữ:
 
-- **`Events`:** Lead quyết thêm signal nào (FP-03), Systems Programmer sửa file.
-- **`project.godot`:** cần thêm input action, physics layer hay autoload thì nhắn Lead.
-- **`tests/unit/`:** ai viết code thì viết test cho code đó. Mỗi file test đặt theo tên script được test (`test_<script>.gd`), nên ít khi đụng nhau.
-- **`resources/`:** mỗi thư mục con thuộc người sở hữu hệ thống đó, ví dụ `resources/pickups/` thuộc Systems Programmer, `resources/player/` thuộc Lead.
-- **Hợp đồng chunk** (`level_chunk.gd`, `chunk_template.tscn`, `test_chunk_standard.gd`): Systems Programmer (FP-16) và Level Designer chỉ đọc. Cần đổi quy chuẩn thì nhắn Lead.
-- **Tileset:** Giai đoạn 2, Artist giao atlas mới trong `assets/tilesets/` đúng lưới, Lead đổi texture trong `grey_box.tres`.
-
-Mỗi file `.tscn` chỉ có một người sở hữu, vì merge conflict trong `.tscn` rất khó gỡ. Muốn sửa file của người khác thì nhắn trước, hoặc nhờ chính người đó sửa.
+- **Nhánh và PR** theo ba mức ở `code_workflow.md` 1.2. Cả bộ test phải pass trước khi mở PR.
+- **`.tscn`: mỗi lúc chỉ một người sửa một scene.** Trước khi sửa một scene, báo nhóm, để không có hai người cùng sửa. Merge conflict trong `.tscn` rất khó gỡ.
+- **Hợp đồng giữa các hệ thống cần Lead duyệt:** thêm signal vào `Events` (FP-03), thêm input action, physics layer hay autoload (`project.godot`), đổi quy chuẩn chunk (`level_chunk.gd`, `chunk_template.tscn`, `test_chunk_standard.gd`).
+- **Test hợp đồng:** không sửa test hợp đồng để code của mình pass. Test fail nghĩa là code đang phá hợp đồng: sửa code, hoặc hỏi Lead.
+- **`tests/unit/`:** ai viết code thì viết test cho code đó. Mỗi file test đặt theo tên script được test (`test_<script>.gd`).
+- **Tileset:** Giai đoạn 2, Artist giao atlas mới trong `assets/tilesets/` đúng lưới rồi đổi texture trong `resources/tilesets/grey_box.tres`.
 
 ### 3.8. Thứ tự phụ thuộc
 

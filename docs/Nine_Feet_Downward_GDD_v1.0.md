@@ -3,9 +3,9 @@
 **GAME DESIGN DOCUMENT**
 
 Prepared by: Wawa Cat  
-Document version: v1.2  
-Last updated: 26-11-2026  
-Status: Final design, with decisions D-01 to D-12 from the post-v1.0 review and D-13 to D-17 from the mechanics prototype merged in (see 15.4). Open questions are tracked in 15.1.
+Document version: v1.3  
+Last updated: 09-12-2026  
+Status: Final design, with decisions D-01 to D-12 from the post-v1.0 review, D-13 to D-17 from the mechanics prototype and D-18 from First Playable merged in (see 15.4). Open questions are tracked in 15.1.
 
 Document Control & Purpose
 
@@ -27,7 +27,7 @@ This document defines the player experience, game rules, content, presentation a
 
 | Topic | Current decision |
 | :---- | :---- |
-| **Camera** | Vertical scrolling; camera follows the cat downward (upward during the final escape). |
+| **Camera** | Vertical scrolling; the camera follows the cat up and down with a fixed offset, without looking ahead by fall speed (D-18). It scrolls upward during the final escape. |
 | **Shooting** | Downward-only shooting. One button (Space or Shift, D-14): on the ground it jumps, in the air it fires downward. Each shot uses ammo and its recoil cancels the fall, which is how the player brakes (D-03, D-04). With no ammo, the button gives a small brake instead (D-16). |
 | **Falling speed** | Falling speed is capped (D-01). Landing is never punished (D-13). |
 | **Upgrade progression** | Gameplay upgrades are run-based and disappear on death. |
@@ -329,7 +329,7 @@ The four biomes are described in section 4.3: The Upper Caverns (tutorial entran
 
 ## **5.3 World scale, travel and navigation**
 
-The vertically scrolling camera follows the cat downward and keeps enough of the area below visible for the player to anticipate platforms, enemies and hazards. Follow offset, look-ahead distance and scroll speed are to be tuned in a playable prototype; movement should be smooth and avoid abrupt jumps. Camera shake, if used, is brief and adjustable. During the escape sequence the camera scrolls upward. Navigation relies on readable terrain and visual landmarks rather than a world map.
+The vertically scrolling camera follows the cat up and down with a fixed offset below it (D-18), so a braking shot never jerks the view, and keeps enough of the area below visible for the player to anticipate platforms, enemies and hazards. The offset and smoothing are tuned in playtesting; movement should be smooth and avoid abrupt jumps. Camera shake, if used, is brief and adjustable. During the escape sequence the camera scrolls upward. Navigation relies on readable terrain and visual landmarks rather than a world map.
 
 ## **5.4 Environmental storytelling**
 
@@ -513,7 +513,7 @@ The vertical slice should contain one short, representative biome with final-tar
 | :---- | :---- | :---- |
 | **Downward-only shooting feels restrictive** | Combat may become repetitive or frustrating. | Prototype enemy placement and movement early; ensure positioning creates meaningful choices. |
 | **Braking by shooting feels weak or too strong** | Falls become trivial or uncontrollable. | Tune recoil and ammo in the prototype; check that players choose between attacking, hovering and landing. |
-| **Camera reveals hazards too late** | Players may be unable to react. | Tune camera look-ahead and test reaction time with unfamiliar players. |
+| **Camera reveals hazards too late** | Players may be unable to react. | Tune the camera offset (D-18) and test reaction time with unfamiliar players. |
 | **Gem, Gem High and shop systems overlap confusingly** | Players may not understand what each resource does. | Give each system a clear purpose and distinct UI; finalize the economy before content production. |
 | **Campaign scope grows too large** | The team may not finish all biomes and boss content. | Prioritize a short complete campaign and limit optional systems. Scope stays as in v1.0: four biomes, the full enemy roster, a three-phase boss and the escape sequence (D-11). Recommended, not yet established: finish the core enemies and biomes 1–2 first, so a complete build always exists if production runs late. |
 
@@ -529,7 +529,7 @@ The vertical slice should contain one short, representative biome with final-tar
 * Health; the run ends at zero health.  
 * Two enemy types: the patrol enemy (patrols back and forth, dies to a shot or a stomp) and the spiked patrol enemy (dies to a shot only; landing on it costs health and knocks the cat up, D-17).  
 * One hand-built grey-box level with short drops, long drops, platforms and enemies.  
-* A camera that follows downward with look-ahead.  
+* A camera that follows downward with look-ahead (replaced in First Playable by D-18).  
 * R restarts from the beginning.
 
 **Not in the prototype:** gems, breakable objects, shops, Frenzy, score, unlocks, multiple weapons, more enemy types, chunk assembly, art, audio, menus.
@@ -645,8 +645,9 @@ Shooting downward to brake, the one-button jump and fire, and refilling ammo by 
 | **v1.0** | 14 November 2026 | Completed Section 4 (biomes, boss, escape sequence); aligned biome names across sections; removed duplicated and low-value content. |
 | **v1.1** | 25 November 2026 | Merged decisions D-01 to D-12 (see 15.4): max fall speed, landing switch, recoil braking, ammo, fire key J, stomp rules, gems as pickups and currency, Frenzy mode, chunk-based levels, scope, mechanics prototype scope (12.6). Open questions renumbered Q-01 to Q-08 (15.1). |
 | **v1.2** | 25–26 November 2026 | Mechanics prototype decisions D-13 to D-17: no landing penalty, one-button jump/fire, narrow centred well, dry brake, spiked enemy; D-02 and D-05 superseded; Q-01, Q-04, Q-05, Q-08 closed. |
+| **v1.3** | 9 December 2026 | D-18: the camera follows the cat up and down with a fixed offset, no look-ahead by fall speed (Core decisions, 5.3, 12.5). Recoil cap 35 px/s in 3.3. |
 
-## **15.4 Decision log (v1.2)**
+## **15.4 Decision log (v1.3)**
 
 Code and other documents refer to these IDs.
 
@@ -669,3 +670,4 @@ Code and other documents refer to these IDs.
 | **D-15** | Playfield | 224 px well centred in 640×360, HUD in the side strips. | Established | 3.2, 8.1 |
 | **D-16** | Dry brake | With no ammo, an in-air press (held: repeated, at most every 0.35 s) brakes slightly instead of firing. | Established | 3.3 |
 | **D-17** | Spiked enemy | A patrol enemy with a spiked top: dies to one bullet; landing on it costs 1 health and knocks the cat up (165 px/s) without a refill. Gives players a reason to brake and choose where to land (H-02). | Established | 3.4, 12.6 |
+| **D-18** | Camera | The camera follows the cat up and down with a fixed offset below it and no look-ahead by fall speed, like Downwell, so a braking shot never jerks the view (Lead, 8 December 2026, FP-05). | Established | Core decisions, 5.3 |
