@@ -39,6 +39,8 @@ Cập nhật: 08-12-2026. Dành cho Level Designer và Artist. Tài liệu liên
 | Rơi qua một đơn vị chunk (22 hàng) ở tốc độ tối đa | khoảng 0,73 s |
 | Một phát bắn khi đang rơi | cắt hết tốc độ rơi, nhấc nhẹ lên |
 | Số đạn | 8, nạp lại khi tiếp đất hoặc dẫm quái |
+| Bắn chết quái thường (15 máu) | 2 phát súng thường, 1 phát khi Frenzy (D-19). Một băng đạn giết được khoảng 4 quái nếu không trượt phát nào. Dẫm thì chết ngay |
+| Phá khối (10 máu) | 1 phát |
 | Hết đạn, mỗi lần bấm | hãm được khoảng 26 px |
 | Tiếp đất | luôn an toàn ở mọi độ cao (D-13) |
 | Đáp lên quái gai | mất 1 máu, bị hất lên, không nạp đạn (D-17) |
@@ -63,7 +65,7 @@ Luật: camera nhìn xuống được khoảng 9 tile dưới chân khi rơi h�
 | Quái tuần tra, quái gai | vùng dẫm / vùng gai 18×8 px | Tâm cao hơn tâm quái 6 px |
 | Đạn của player | 4×8 px | |
 | Gem | thân va chạm 8×8 px, hình thoi 8×10 px màu cyan (placeholder). Vùng nhặt là hình tròn bán kính 8 px, vùng hút bán kính 48 px (`GemTuning.magnet_radius`) | |
-| Đồ vật phá được | 16×16 px (một ô), tâm nằm giữa ô | `scenes/breakables/breakable_block.tscn`: đặt thẳng dưới `Breakables`, thay cho ô `breakable_marker`. Màu cam có vết nứt, khác tường xám. Player đứng lên được, một viên đạn là vỡ, rơi 2 gem |
+| Đồ vật phá được | 16×16 px (một ô), tâm nằm giữa ô | `scenes/breakables/breakable_block.tscn`: đặt thẳng dưới `Breakables`, thay cho ô `breakable_marker`. Màu cam có vết nứt, khác tường xám. Player đứng lên được, một phát súng thường là vỡ (10 máu, D-19), rơi 2 gem |
 
 ## 6. Quy chuẩn chunk
 

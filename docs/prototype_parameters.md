@@ -1,6 +1,6 @@
 # Thông số Mechanics Prototype
 
-Cập nhật: 08-12-2026. Đây là nơi duy nhất ghi giá trị thông số của prototype. Đổi giá trị nào thì sửa bảng tương ứng và ghi vào nhật ký ở mục 4.
+Cập nhật: 09-12-2026. Đây là nơi duy nhất ghi giá trị thông số của prototype. Đổi giá trị nào thì sửa bảng tương ứng và ghi vào nhật ký ở mục 4.
 
 **Cách đổi:** chọn file `.tres` trong FileSystem, sửa trong Inspector, lưu rồi chạy lại game. Debug overlay hiện vận tốc, đạn, máu, tốc độ tiếp đất gần nhất, `jump_cut` và lực nảy đang dùng.
 
@@ -27,7 +27,7 @@ Cập nhật: 08-12-2026. Đây là nơi duy nhất ghi giá trị thông số c
 
 | Thông số | Giá trị | Ý nghĩa |
 | :-- | :-- | :-- |
-| `damage` | 1 | Sát thương mỗi viên |
+| `damage` | 10 | Sát thương mỗi viên. Thang damage theo D-19: quái thường 15 máu (2 phát), khối 10 máu (1 phát) |
 | `fire_rate` | 8 | Phát mỗi giây |
 | `projectile_speed` | 600 | Tốc độ đạn cơ bản (px/s), cộng thêm tốc độ rơi lúc bắn |
 | `recoil` | 1000 | Lực hãm mỗi phát (px/s, D-03, Q-06), đủ lớn để cắt hết tốc độ rơi |
@@ -46,13 +46,15 @@ Cập nhật: 08-12-2026. Đây là nơi duy nhất ghi giá trị thông số c
 | :-- | :-- | :-- |
 | `Health` trong `player.tscn` | `max_health`, `invulnerable_time` | 3, 1,0 s |
 | `PatrolEnemy` | `speed`, `patrol_distance` | 40 px/s, chỉnh theo từng quái |
-| `Health` trong `patrol_enemy.tscn` | `max_health` | 1 |
-| `Hitbox` của quái | `damage` | 1 |
+| `Health` trong `patrol_enemy.tscn` và `spiked_enemy.tscn` | `max_health` | 15 (2 phát súng thường, D-19). Quái mới dùng bội số của 15 |
+| `Health` trong `breakable_block.tscn` | `max_health` | 10 (1 phát súng thường, D-19) |
+| `Hitbox` của quái | `damage` | 1 (máu của player dùng thang riêng, không theo thang damage súng) |
 | `DescentCamera` | `look_down_offset` | 40 px, không đổi theo tốc độ rơi (không còn `look_ahead_time`) |
 | `DescentCamera` (instance trong `scenes/game/game.tscn`) | `fixed_x` | 112 |
 | `DescentCamera` (instance trong `scenes/game/game.tscn`) | `limit_left` / `limit_right` | −208 / 432 |
 | `DescentCamera` | `max_shake_offset`, `shake_decay` | 6 px, 2,5 /s (rung mạnh nhất tắt sau 0,4 s) |
 | `PatrolEnemy` | `death_flash_time`, `death_flash_color` | 0,08 s, `Color(4, 4, 4)` (trắng) |
+| `PatrolEnemy` | `hit_flash_time`, `hit_flash_color` | 0,06 s, `Color(4, 4, 4)` (trắng). Trúng đạn mà chưa chết thì nháy và đứng yên trong khoảng này |
 | `Game` (`game.gd`) | `hurt_hitstop`, `hurt_shake`, `kill_shake` | 0,1 s, 1,0, 0,35 |
 | Điều khiển | Nhảy và bắn | Space hoặc Shift (action `jump`), joypad A |
 | Project Settings | Resolution, tile | 640×360, 16×16 |
@@ -132,3 +134,5 @@ Số gem rơi ra mỗi lần chết là `count` của node `GemDropper` trong t�
 | 06-12-2026 | `GemDropper.count` của quái tuần tra và quái gai | mới, 3 | Giá trị ban đầu cho FP-06, Lead chốt trước khi chơi thử |
 | 08-12-2026 | Camera: `look_ahead_time`, `top_margin`, `floor_recenter_speed` | 0,25 s, 32 px, 240 px/s → bỏ | Lead chốt: camera đi theo player cả lên lẫn xuống như Downwell, lệch cố định 40 px. Trước đây camera không đi lên khi nhảy |
 | 08-12-2026 | `max_recoil_rise` | 40 → 35 | Lead: giữ nút bắn giữa không trung thì chìm thêm một chút. Mỗi phát chìm thực 2,3 → 3,0 px, 8 phát 18 → 24 px |
+| 09-12-2026 | `damage` của súng thường, `max_health` của quái và khối | 1 → 10, 1 → 15, 1 → 10 | Lead (FP-07b, D-19): súng thường không được giết quái bằng một phát. Frenzy tăng damage lên 15 nên quái thường chỉ còn 1 phát. Thang theo Downwell (súng 9 damage, quái phổ biến 15 máu) |
+| 09-12-2026 | `hit_flash_time` | mới, 0,06 s | Quái giờ sống qua phát đầu, cần phản hồi khi trúng mà chưa chết (GDD 2.7, 3.4) |

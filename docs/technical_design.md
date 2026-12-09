@@ -290,7 +290,7 @@ Custom `Resource` classes, saved as `.tres` files in `resources/`:
 ```gdscript
 class_name WeaponData extends Resource
 
-@export var damage: int = 1
+@export var damage: int = 1               # basic_blaster.tres: 10 (D-19)
 @export var fire_rate: float = 8.0         # shots per second
 @export var projectile_speed: float = 600.0
 @export var projectile_scene: PackedScene
