@@ -4,6 +4,7 @@ extends TestCase
 const BREAKABLE_SCENE: PackedScene = preload("res://scenes/breakables/breakable_block.tscn")
 const BULLET_SCENE: PackedScene = preload("res://scenes/projectiles/player_bullet.tscn")
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
+const BASIC_WEAPON: WeaponData = preload("res://resources/weapons/basic_blaster.tres")
 ## Layers from TDD 2.3.
 const LAYER_BREAKABLE: int = 128
 
@@ -36,12 +37,12 @@ func test_layer_and_mask_follow_collision_table() -> void:
 	block.free()
 
 
-func test_one_hit_breaks_it_through_health() -> void:
+func test_one_basic_shot_breaks_it_through_health() -> void:
 	add_container(Groups.PICKUPS)
 	var block: Breakable = _spawn()
 	var died: Array[int] = [0]
 	(block.get_node("Health") as HealthComponent).died.connect(func() -> void: died[0] += 1)
-	block.take_hit(1)
+	block.take_hit(BASIC_WEAPON.damage)
 	check_eq(died[0], 1, "the break goes through HealthComponent.died")
 	check(block.is_queued_for_deletion(), "the block is removed after the hit")
 
@@ -62,7 +63,7 @@ func test_breaking_drops_gems_into_the_pickups_container() -> void:
 	# Read before the hit: the dropper is freed together with the block.
 	var expected: int = dropper.count
 	check(expected >= 1, "a breakable drops at least one gem (D-07)")
-	block.take_hit(1)
+	block.take_hit(BASIC_WEAPON.damage)
 	await _frames(2)
 	check_eq(_gems_in(container), expected, "its gems appear in the pickups container")
 
@@ -71,6 +72,8 @@ func test_a_player_bullet_breaks_it() -> void:
 	var container: Node2D = add_container(Groups.PICKUPS)
 	var block: Breakable = _spawn()
 	var bullet: PlayerBullet = BULLET_SCENE.instantiate() as PlayerBullet
+	# WeaponMount sets the damage of the bullets it fires; do the same here.
+	bullet.damage = BASIC_WEAPON.damage
 	bullet.position = Vector2(0, -40)
 	add_child(bullet)
 	await _frames(20)
