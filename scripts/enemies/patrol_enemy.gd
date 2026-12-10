@@ -1,10 +1,11 @@
 class_name PatrolEnemy
 extends Node2D
 ## Prototype enemy: walks back and forth around
-## where it was placed. One bullet kills it, and so does a stomp if it has a StompBox.
+## where it was placed. Two basic shots kill it (D-19), and so does a stomp if it has a StompBox.
 ## Touching it otherwise hurts the player. Used by both the stompable enemy and the
 ## spiked one (D-17), which has a SpikeTop instead of a StompBox.
 ##
+## A hit that does not kill makes it flash and pause its walk for hit_flash_time (GDD 3.4).
 ## On death it stops, turns off its areas, flashes for death_flash_time and emits
 ## Events.enemy_killed, then frees itself (FP-05). Gems drop at once (GemDropper).
 ##
@@ -18,10 +19,16 @@ extends Node2D
 @export var death_flash_time: float = 0.08
 ## Colour of the dead enemy while it flashes. Values above 1 draw it white (FP-05).
 @export var death_flash_color: Color = Color(4.0, 4.0, 4.0, 1.0)
+## Seconds the enemy flashes and stops walking after a hit that does not kill it (GDD 3.4).
+@export var hit_flash_time: float = 0.06
+## Colour of the enemy while it flashes from a hit that does not kill it.
+@export var hit_flash_color: Color = Color(4.0, 4.0, 4.0, 1.0)
 
 var _origin_x: float = 0.0
 var _direction: float = 1.0
 var _dead: bool = false
+var _hit_flash_left: float = 0.0
+var _normal_modulate: Color = Color.WHITE
 
 @onready var _health: HealthComponent = $Health
 @onready var _hitbox: Hitbox = $Hitbox
@@ -31,6 +38,8 @@ var _dead: bool = false
 
 func _ready() -> void:
 	_origin_x = position.x
+	_normal_modulate = modulate
+	_health.damaged.connect(_on_damaged)
 	_health.died.connect(die)
 
 
@@ -45,6 +54,11 @@ func _physics_process(delta: float) -> void:
 	# Spikes next: a player landing on them gets the spike reaction instead of a plain hit.
 	if _spike_top == null or not _spike_top.try_spike():
 		_hitbox.hit_overlapping()
+	if _hit_flash_left > 0.0:
+		_hit_flash_left -= delta
+		if _hit_flash_left <= 0.0:
+			modulate = _normal_modulate
+		return
 	_patrol(delta)
 
 
@@ -70,6 +84,14 @@ func die() -> void:
 	timer.timeout.connect(queue_free)
 	add_child(timer)
 	timer.start()
+
+
+func _on_damaged(_amount: int) -> void:
+	# A killing hit gets the death flash from die() instead.
+	if _health.is_dead():
+		return
+	_hit_flash_left = hit_flash_time
+	modulate = hit_flash_color
 
 
 func _patrol(delta: float) -> void:
