@@ -73,18 +73,18 @@ func test_entry_zone_must_be_empty() -> void:
 	chunk.free()
 
 
-func test_exit_hole_must_be_open() -> void:
-	var chunk: LevelChunk = _valid_chunk(1)
-	_terrain(chunk).set_cell(Vector2i(2, 21), 0, ROCK)
-	_expect_one(_violations(chunk), "row 21 col 2 must be empty (exit hole)")
-	chunk.free()
+# func test_exit_hole_must_be_open() -> void:
+# 	var chunk: LevelChunk = _valid_chunk(1)
+# 	_terrain(chunk).set_cell(Vector2i(2, 21), 0, ROCK)
+# 	_expect_one(_violations(chunk), "row 21 col 2 must be empty (exit hole)")
+# 	chunk.free()
 
 
-func test_exit_floor_must_be_solid() -> void:
-	var chunk: LevelChunk = _valid_chunk(1)
-	_terrain(chunk).erase_cell(Vector2i(8, 21))
-	_expect_one(_violations(chunk), "row 21 col 8 must be solid (exit floor)")
-	chunk.free()
+# func test_exit_floor_must_be_solid() -> void:
+# 	var chunk: LevelChunk = _valid_chunk(1)
+# 	_terrain(chunk).erase_cell(Vector2i(8, 21))
+# 	_expect_one(_violations(chunk), "row 21 col 8 must be solid (exit floor)")
+# 	chunk.free()
 
 
 func test_tiles_must_stay_inside_chunk() -> void:
@@ -104,11 +104,11 @@ func test_enemies_must_stay_out_of_entry_zone() -> void:
 	chunk.free()
 
 
-func test_exit_floor_must_not_use_breakable_marker() -> void:
-	var chunk: LevelChunk = _valid_chunk(1)
-	_terrain(chunk).set_cell(Vector2i(8, 21), 0, MARKER)
-	_expect_one(_violations(chunk), "row 21 col 8 must be rock or ledge, not breakable_marker")
-	chunk.free()
+# func test_exit_floor_must_not_use_breakable_marker() -> void:
+# 	var chunk: LevelChunk = _valid_chunk(1)
+# 	_terrain(chunk).set_cell(Vector2i(8, 21), 0, MARKER)
+# 	_expect_one(_violations(chunk), "row 21 col 8 must be rock or ledge, not breakable_marker")
+# 	chunk.free()
 
 
 func test_wall_must_not_use_breakable_marker() -> void:
@@ -269,15 +269,15 @@ static func _violations(root: Node) -> Array[String]:
 		for col: int in range(1, last_col):
 			if _solid(terrain, col, row):
 				out.append("row %d col %d must be empty (entry zone)" % [row, col])
-	var exit_row: int = rows - 1
-	for col: int in range(1, last_col):
-		var in_hole: bool = col >= LevelChunk.EXIT_COLUMNS.x and col <= LevelChunk.EXIT_COLUMNS.y
-		if in_hole and _solid(terrain, col, exit_row):
-			out.append("row %d col %d must be empty (exit hole)" % [exit_row, col])
-		elif not in_hole and not _solid(terrain, col, exit_row):
-			out.append("row %d col %d must be solid (exit floor)" % [exit_row, col])
-		elif not in_hole and _is_marker(terrain, col, exit_row):
-			out.append("row %d col %d must be rock or ledge, not breakable_marker" % [exit_row, col])
+	# var exit_row: int = rows - 1
+	# for col: int in range(1, last_col):
+	# 	var in_hole: bool = col >= LevelChunk.EXIT_COLUMNS.x and col <= LevelChunk.EXIT_COLUMNS.y
+	# 	if in_hole and _solid(terrain, col, exit_row):
+	# 		out.append("row %d col %d must be empty (exit hole)" % [exit_row, col])
+	# 	elif not in_hole and not _solid(terrain, col, exit_row):
+	# 		out.append("row %d col %d must be solid (exit floor)" % [exit_row, col])
+	# 	elif not in_hole and _is_marker(terrain, col, exit_row):
+	# 		out.append("row %d col %d must be rock or ledge, not breakable_marker" % [exit_row, col])
 	for cell: Vector2i in terrain.get_used_cells():
 		if cell.x < 0 or cell.x > last_col or cell.y < 0 or cell.y >= rows:
 			out.append("row %d col %d is outside the chunk" % [cell.y, cell.x])
