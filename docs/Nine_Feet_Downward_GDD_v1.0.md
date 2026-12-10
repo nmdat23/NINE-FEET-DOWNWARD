@@ -3,9 +3,9 @@
 **GAME DESIGN DOCUMENT**
 
 Prepared by: Wawa Cat  
-Document version: v1.4  
-Last updated: 09-12-2026  
-Status: Final design, with decisions D-01 to D-12 from the post-v1.0 review, D-13 to D-17 from the mechanics prototype D-18 from First Playable and D-19 to D-21 from the economy design (FP-07) merged in (see 15.4). Open questions are tracked in 15.1.
+Document version: v1.5  
+Last updated: 10-12-2026  
+Status: Final design, with decisions D-01 to D-12 from the post-v1.0 review, D-13 to D-17 from the mechanics prototype D-18 from First Playable D-19 to D-21 from the economy design (FP-07) and D-22 from the upgrade list (FP-07c) merged in (see 15.4). Open questions are tracked in 15.1.
 
 Document Control & Purpose
 
@@ -274,9 +274,34 @@ Each system has one job, so players can tell them apart (12.5): **shops sell rec
 * The HUD shows both the streak and the time left (8.1).
 
 **3.9 Player abilities and upgrades (MEC-08)**  
-Upgrades improve the cat's mech suit for the current run only. Proposed categories are offensive (damage, fire rate), projectile (extra projectiles, spread, piercing), defensive (health, damage reduction) and mobility (jump, air control).
+Upgrades improve the cat's mech suit for the current run only. There are five categories (D-22): offensive, projectile, defensive, mobility and utility (gems, Frenzy, shops, power-up rooms).
 
-Upgrades come only from **power-up rooms**, not from shops (D-20). A power-up room offers 3 upgrades at random. The player takes 1 for free, and each upgrade can be taken only once per run. The upgrade list is designed in a separate task.
+Upgrades come only from **power-up rooms**, not from shops (D-20). A power-up room offers 3 upgrades at random. The player takes 1 for free, and each upgrade can be taken only once per run.
+
+**Upgrade list (D-22)**
+
+A run has at most 8 power-up rooms (4 biomes × 2), so the pool needs at least 10 upgrades for the last room to still offer 3. Most ideas come from Downwell's upgrades, adapted to this game's rules (damage scale D-19, recoil braking D-03, refill on landing D-04, dry brake D-16). Names are working titles. Numbers are starting values, tuned in playtests. "VS" marks the upgrades built for the vertical slice; the others come after it.
+
+| # | Category | Upgrade | Effect | VS |
+| :---- | :---- | :---- | :---- | :---- |
+| 1 | Offensive | Blast stomp | A stomp sets off a small blast (radius about 24 px, 15 damage), enough to kill a common enemy next to the one stomped. | Yes |
+| 2 | Offensive | Chain break | Breaking a block also breaks the blocks touching it, one after another (about 0.08 s apart). | Yes |
+| 3 | Offensive | Corpse bomb | A defeated enemy leaves a corpse for a few seconds; shooting the corpse makes it explode. | Later |
+| 4 | Projectile | Gem shot | Each gem collected fires one extra bullet downward (10 damage), using no ammo. | Yes |
+| 5 | Projectile | Piercing rounds | A bullet passes through one enemy before it is spent. Blocks and walls still stop it. | Yes |
+| 6 | Defensive | Scavenger | Touching an enemy corpse eats it; every 8 corpses restore 1 health. | Later |
+| 7 | Defensive | Slow moment | Taking damage slows everything around the cat for about 1 s, giving time to escape. | Yes |
+| 8 | Mobility | Spring legs | Jumps and stomp bounces are about 15% higher. | Yes |
+| 9 | Mobility | Jet brake | With no ammo, holding the button brakes the fall continuously, like a jetpack, instead of the small repeated dry brake (D-16). | Yes |
+| 10 | Utility | Gem reload | Collecting gems refills ammo by half the gems collected (a common enemy's 3 gems give back 1–2 shots). | Yes |
+| 11 | Utility | Long streak | The gem streak timer lasts 8 s instead of 5 s, so Frenzy is easier to reach and keep. | Later (needs Frenzy) |
+| 12 | Utility | Member card | Shop prices are 10% lower. | Later (needs shops) |
+| 13 | Utility | Extra choice | Power-up rooms offer 4 upgrades instead of 3. | Yes |
+
+* Corpse bomb and Scavenger need a new mechanic: defeated enemies leave a corpse for a short time. They are built after the vertical slice.  
+* Combinations meant to create different playstyles (H-04): hovering (Gem reload, Jet brake), stomping (Blast stomp, Spring legs), clearing paths (Chain break, Piercing rounds).  
+* Considered and left out: a stronger gem magnet (gems already fly to the cat within 48 px), damaging bullet casings, drones (costly; possible in content production), and upgrades for systems this game does not have (bullet spread, water, decoys).  
+* No upgrade adds plain damage (it would let the basic weapon kill a common enemy in one shot, D-19), max ammo or max health (shops sell those, D-20).
 
 Weapon modules are special pickups that grant a new weapon or modify the current one; whether they replace, add to or modify it is to be determined. Because recoil is a weapon stat (D-03), a weapon module also changes how well the cat can brake.
 
@@ -663,6 +688,8 @@ Answered in v1.1: the player can brake by shooting (D-03), gems are the shop cur
 
 Answered in v1.2: Q-01 (D-13), Q-05 (D-14), Q-08 (D-06), Q-04 (D-15).
 
+Answered in v1.5 (FP-07c): the upgrade list (D-22).
+
 Answered in v1.4 (FP-07): Q-02 and Q-07 (D-09), Q-03 (D-21), and what shops sell, their prices and how often they appear (D-20). Still to be determined: how many gems one price unit is, and the unlock milestone values (3.8).
 
 | # | Question | Notes |
@@ -691,8 +718,9 @@ Shooting downward to brake, the one-button jump and fire, and refilling ammo by 
 | **v1.2** | 25–26 November 2026 | Mechanics prototype decisions D-13 to D-17: no landing penalty, one-button jump/fire, narrow centred well, dry brake, spiked enemy; D-02 and D-05 superseded; Q-01, Q-04, Q-05, Q-08 closed. |
 | **v1.3** | 9 December 2026 | D-18: the camera follows the cat up and down with a fixed offset, no look-ahead by fall speed (Core decisions, 5.3, 12.5). Recoil cap 35 px/s in 3.3. |
 | **v1.4** | 9 December 2026 | Economy (FP-07): no score, Frenzy triggered by a gem streak and boosting weapon damage (D-09); damage scale 10/15 with 15-health enemies (D-19, D-17 updated); shops sell consumables, power-up rooms give upgrades (D-20); cosmetic unlocks and hard mode (D-21). Q-02, Q-03, Q-07 closed. |
+| **v1.5** | 10 December 2026 | Upgrade list (FP-07c, D-22): 13 upgrades in five categories, adding utility; 9 marked for the vertical slice (3.9). |
 
-## **15.4 Decision log (v1.4)**
+## **15.4 Decision log (v1.5)**
 
 Code and other documents refer to these IDs.
 
@@ -719,3 +747,4 @@ Code and other documents refer to these IDs.
 | **D-19** | Damage scale | Basic weapon 10 damage (15 in Frenzy), common enemy 15 health, breakable block 10 health. New enemies use multiples of 15. Non-lethal hits show feedback. Stomps still kill at once. Player health keeps its own scale (Lead, 9 December 2026, FP-07). | Established | 3.4, 3.8 |
 | **D-20** | Shops and power-up rooms | Shops sell consumables only (3 random items, priced in units of about a quarter of a biome's gems); upgrades come only from power-up rooms (pick 1 of 3, free, once per run each). Each biome: 1 shop in its second half, 1–2 power-up rooms, 0–3 huge gem veins (Lead, 9 December 2026, FP-07). | Established | 3.8, 3.9, 3.10 |
 | **D-21** | Unlocks | Gems count toward a lifetime total even after death; 4–5 milestones unlock cosmetic palettes; finishing the campaign unlocks hard mode; no permanent stats, no play styles (Lead, 9 December 2026, FP-07). | Established | Core decisions, 3.8, 3.11 |
+| **D-22** | Upgrade list | 13 run upgrades in five categories (offensive, projectile, defensive, mobility, utility), most adapted from Downwell; 9 built for the vertical slice; the two corpse upgrades wait for a corpse mechanic; no plain damage, max ammo or max health upgrades (Lead, 10 December 2026, FP-07c). | Established | 3.9 |

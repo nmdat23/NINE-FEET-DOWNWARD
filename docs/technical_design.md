@@ -302,7 +302,7 @@ class_name WeaponData extends Resource
 | Resource | Contents |
 |---|---|
 | `WeaponData` | Damage, fire rate, speed, recoil, ammo (GDD 3.3, D-03, D-04). Projectile count and spread are added when a weapon needs them. |
-| `UpgradeData` | Category (offensive / projectile / defensive / mobility, GDD 3.9), and an `apply(run_state)` method |
+| `UpgradeData` | Category (offensive / projectile / defensive / mobility / utility, GDD 3.9, D-22), and an `apply(run_state)` method. The upgrade list is in GDD 3.9 |
 | `BiomeData` | Palette, music, enemy pool, chunk list. Adding a biome means adding a file. |
 
 ---
