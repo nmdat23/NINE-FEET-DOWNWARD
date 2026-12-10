@@ -5,7 +5,7 @@ extends Resource
 ## Display name of the biome.
 @export var biome_name: String = ""
 ## Fixed starting chunk placed at the top of the biome.
-@export var intro_chunk: PackedScene
+@export var begin_chunk: PackedScene
 ## Pool of standard gameplay chunks filling the middle slots.
 @export var regular_chunks: Array[PackedScene] = []
 ## Pool of shop chunks (guaranteed once in the second half).

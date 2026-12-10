@@ -16,7 +16,7 @@
 [resource]
 script = ExtResource("1_4blar")
 biome_name = "Upper Caverns"
-intro_chunk = ExtResource("1_26j17")
+begin_chunk = ExtResource("1_26j17")
 regular_chunks = Array[PackedScene]([ExtResource("2_4hiog"), ExtResource("3_psur0"), ExtResource("4_ijlh8"), ExtResource("5_48i5c")])
 shop_chunks = Array[PackedScene]([ExtResource("11_wswtl")])
 power_up_chunks = Array[PackedScene]([ExtResource("9_07rex"), ExtResource("10_ow6xt")])
