@@ -22,6 +22,6 @@ signal gem_collected(amount: int)
 signal player_health_changed(current: int, maximum: int)
 
 ## An enemy died (FP-05). Only PatrolEnemy emits it, once per enemy.
-## game.gd shakes the camera; later: score, combo, Frenzy (FP-07).
+## game.gd shakes the camera. There is no score (GDD D-09), and Frenzy counts gems, not kills.
 @warning_ignore("unused_signal")
 signal enemy_killed(position: Vector2)
