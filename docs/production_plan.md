@@ -200,3 +200,126 @@ Trình tự code của từng người. Cột "Mở khóa" cho biết ai đang c
 Nếu FP-04 chưa xong khi làm tới bước 3, Systems Programmer làm FP-12 trước bằng cách tạm sinh gem dưới node cha của đồ vật, rồi đổi sang `Pickups` khi có FP-04.
 
 Đường dài nhất lúc kickoff là: kickoff → FP-04a → FP-04 → gem rơi vào `Pickups` (FP-11) → đồ vật phá được (FP-12) → Level Designer đặt vào màn mở đầu → playtest. Các bước tới FP-12 đã xong (05-12-2026). **Đường dài nhất hiện tại (07-12-2026): FP-21 màn mở đầu → FP-23 → playtest (mục 3.6).** Ghép lại phần 2 đã xong. FP-22 (đặt đồ vật phá được và quái vào chunk thường) làm song song, không được làm chậm FP-21.
+
+---
+
+## 4. Giai đoạn 2: Vertical Slice
+
+Mục tiêu (GDD 12.3, 12.4): chứng minh **một biome** vui, đọc được tình huống và trông đúng art bản cuối. Mọi việc xoay quanh ba giả thuyết H-03 (gem và Frenzy có phản hồi dễ hiểu), H-04 (upgrade làm các run khác nhau), H-05 (camera cho thấy đủ phía dưới).
+
+Mã task `VS-xx`, dải số theo vai trò như Giai đoạn 1: Lead 0x, Systems Programmer 1x, Level Designer 2x, Artist 3x.
+
+### 4.1. Phạm vi
+
+**Biome 1 (Tầng hang trên) trong vertical slice** (Lead, 10-12-2026). Một biome có 3 zone, độ khó tăng dần, zone sau thêm thứ mới so với zone trước:
+
+```
+ intro          chunk cố định, dạy chơi (FP-21)
+ ── Zone 1 ──   kho chunk zone 1, dùng chung cho zone 1 của mọi biome
+   power-up     ★ chắc chắn có, ở ranh giới zone 1 và zone 2
+ ── Zone 2 ──   kho zone 2 của biome 1
+   shop         ★ ở ranh giới zone 2 và zone 3 (nửa sau biome, D-20)
+ ── Zone 3 ──   kho zone 3 của biome 1
+ end            qua biome: run kết thúc với kết quả thắng (D-24)
+```
+
+Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh giới zone, không chèn vào giữa zone. Cách chia zone chi tiết là việc của Level Designer (VS-20).
+
+| Mức | Nội dung |
+| :-- | :-- |
+| **Bắt buộc** | Gem streak và Frenzy (D-09), phòng power-up với 9 upgrade đánh dấu VS ở GDD 3.9 (D-22), shop (D-20), ghép chunk ngẫu nhiên theo zone, khoảng 12 chunk thường cho biome 1, gai địa hình (D-23), qua biome thì thắng (D-24), main menu, pause, settings, art bản cuối biome 1, SFX, chữ trong game bằng tiếng Anh (D-25) |
+| **Nên có** | Streak dai và Thẻ hội viên (làm khi Frenzy và shop đã xong), icon các upgrade đã lấy trên HUD, nhãn zone ("1-2") trên HUD, `MusicPlayer` và nhạc biome 1 |
+| **Chưa làm** (Giai đoạn 3 trở đi) | Biome 2–4, boss, unlock và hard mode (D-21), weapon module, Xác bom và Ăn xác (cần cơ chế xác quái), drone, đổi phím, chọn ngôn ngữ |
+
+### 4.2. Kickoff: quyết định của Lead
+
+**Đã chốt 10-12-2026:**
+
+- **Hazard biome 1 (D-23):** gai cố định trên địa hình. Đáp lên thì mất 1 máu và bị hất lên, không nạp đạn, như mặt trên quái gai (D-17). Dùng lại logic `SpikeTop`.
+- **Qua biome (D-24):** chạm chunk `end` thì `game.gd` phát `Events.run_ended(&"biome_cleared")`. Run Results hiện kết quả thắng, gem vẫn cộng vào tổng. Giai đoạn 3 đổi chỗ này thành chunk chuyển sang biome sau.
+- **Ngôn ngữ trong game (D-25):** tiếng Anh. Docs của team vẫn viết tiếng Việt.
+- **Signal (TDD 2.4):** `Events` thêm `frenzy_started()` và `frenzy_ended()`. `RunState` giữ streak: `streak_changed(streak)`, `streak_time_left` (HUD đọc mỗi frame), `add_upgrade(data)`, `has_upgrade(id)`, `upgrades_changed()`. `run_ended` thêm giá trị `&"biome_cleared"`.
+- **Kiến trúc upgrade (TDD 8):** `RunState` tạo bản sao `WeaponData` và `PlayerTuning` mỗi run. Upgrade đổi số sửa bản sao trong `apply()`, upgrade thêm hành vi được hỏi bằng `RunState.has_upgrade(id)` tại đúng chỗ dùng. Có contract test: `.tres` gốc không đổi sau một run có upgrade.
+- **Menu tối thiểu:** main menu (Play, Settings, Quit). Pause (Resume, Restart, Quit to menu): R giữa run chuyển vào đây. Settings: bật/tắt screen shake (thay F4), âm lượng SFX, toàn màn hình, lưu qua `SaveData`.
+
+**Còn mở:**
+
+| Việc | Ai chốt | Chặn |
+| :-- | :-- | :-- |
+| Chunk zone 1 dùng chung cho mọi biome thì đổi tileset theo biome thế nào | Level Designer, cùng Systems Programmer | VS-15 |
+| Độ dài zone đo bằng số chunk hay bằng tổng chiều cao (chunk cao 1 và cao 2) | Level Designer, cùng Systems Programmer | VS-15 |
+| Người chơi chọn upgrade trong phòng power-up bằng cách nào (game chỉ có một nút) | Systems Programmer đề xuất trong PR VS-12, Lead duyệt | VS-12 |
+| Số gem của một đơn vị giá (GDD 3.8) | Lead, sau playtest có chunk đủ quái | Giá shop bản cuối. Trong lúc chờ, VS-14 dùng số tạm |
+
+### 4.3. Task
+
+**Lead**
+
+| ID | Việc | Chi tiết |
+| :-- | :-- | :-- |
+| **VS-01** | Ghép chunk ngẫu nhiên vào `game.tscn` | Thay danh sách cố định ở mục 3.5 bằng `ChunkLoader` với `upper_caverns.tres`. Làm được ngay với kho zone 1, sang zone khi có VS-15 |
+| **VS-02** | Qua biome và chữ tiếng Anh | D-24: `run_ended(&"biome_cleared")` từ chunk `end`, Run Results hiện kết quả thắng. Chuyển chữ của Run Results (`run_results.gd`, `run_results.tscn`) và HUD sang tiếng Anh (D-25) |
+| **VS-03** | Gai địa hình | D-23. Scene gai đặt được vào chunk, có test. Báo Level Designer cách đặt (`level_metrics.md`) |
+| **VS-04** | Main menu, pause, settings | Theo mục 4.2. Đổi main scene trong `project.godot`. Settings lưu qua `SaveData` |
+| **VS-05** | HUD streak và Frenzy | Streak và thời gian còn lại (GDD 3.8, 8.1). Nghe `RunState.streak_changed`, `Events.frenzy_started` và `frenzy_ended`. Cần VS-10 |
+| **VS-06** | Chốt đơn vị giá | Sau playtest có chunk đủ quái. Ghi vào GDD 3.8 |
+| **VS-07** | Review PR | Như FP-08 |
+
+**Systems Programmer**
+
+| ID | Việc | Chi tiết |
+| :-- | :-- | :-- |
+| **VS-10** | Gem streak và Frenzy | D-09: streak 30 gem, timer 5 s, mỗi gem reset timer. `WeaponData` thêm damage khi Frenzy (súng thường 15). Đạn to và sáng hơn khi Frenzy, hitbox không đổi. Phát `Events.frenzy_started` và `frenzy_ended` |
+| **VS-11** | Kiến trúc upgrade | Theo mục 4.2 và TDD 8: bản sao tuning, `UpgradeData`, `RunState.add_upgrade()` và `has_upgrade()`, contract test |
+| **VS-12** | Phòng power-up | Chọn 1 trong 3, miễn phí, mỗi món một lần mỗi run (D-20). Cách chọn đề xuất trong PR. Cần VS-11 |
+| **VS-13** | 9 upgrade cho vertical slice | Các món đánh dấu VS ở GDD 3.9, mỗi món một `.tres` trong `resources/upgrades/`, mỗi món có test. Cần VS-11 |
+| **VS-14** | Shop | GDD 3.8: 4 món tiêu hao, hiện 3 món ngẫu nhiên, ô 1 là món rẻ (là +1 máu khi còn ≤ 1 máu). Giá theo đơn vị tạm cho tới VS-06 |
+| **VS-15** | `ChunkLoader` theo zone | Kho chunk theo zone, phòng đặc biệt ở ranh giới zone (mục 4.1). Sửa `BiomeData`, cập nhật TDD 7 và test. Cần VS-20 |
+
+**Level Designer**
+
+| ID | Việc | Chi tiết |
+| :-- | :-- | :-- |
+| **VS-20** | Chốt cách chia zone | Hai việc còn mở ở mục 4.2 (tileset theo biome, độ dài zone), cùng Systems Programmer. Ghi vào `level_metrics.md` |
+| **VS-21** | Hoàn thiện kho zone 1 | Đặt quái và `breakable_block.tscn` vào 4 chunk hiện có (phần còn lại của FP-22). Thang D-19: 2 phát mỗi quái, một băng đạn khoảng 4 quái |
+| **VS-22** | Kho zone 2 và zone 3 của biome 1 | Khoảng 4 chunk mỗi zone, trộn chunk cao 1 và cao 2. Zone 2 thêm quái gai và gai địa hình, zone 3 trộn tất cả và dày hơn |
+| **VS-23** | Chunk đặc biệt | Shop, power-up, gem lớn (đã có file trong `upper_caverns/`) chứa đúng vật cần có khi VS-12, VS-14 xong |
+| **VS-24** | Checklist | Như FP-23 cho mọi chunk mới |
+
+**Artist**
+
+| ID | Việc | Chi tiết |
+| :-- | :-- | :-- |
+| **VS-30** | Tileset bản cuối biome 1 | Đúng lưới, thay texture trong `resources/tilesets/grey_box.tres` (mục 3.7). Có ô gai địa hình |
+| **VS-31** | Sprite bản cuối | Mèo, quái thường, quái gai, gem, khối phá được, đạn (kèm bản Frenzy), gai. Đọc rõ khi rơi ở tốc độ tối đa |
+| **VS-32** | Art UI | HUD (máu, đạn, gem, streak), menu, icon 9 upgrade, shop |
+| **VS-33** | SFX | Chọn file theo FP-07a. Người làm tính năng nào thì gắn SFX cho tính năng đó |
+
+FP-30 đến FP-33 (style guide, bảng kích thước, thử độ dễ đọc, danh sách asset) là đầu vào của VS-30 đến VS-32. Chưa xong thì làm trước.
+
+### 4.4. Điều kiện qua
+
+**Bắt buộc:**
+
+- [ ] 3–5 người chưa từng chơi chơi trọn biome 1 trên build Windows. Quan sát được: họ tự hiểu streak và Frenzy (H-03), hai run với upgrade khác nhau cho cảm giác khác nhau (H-04), họ thấy kịp nguy hiểm phía dưới (H-05).
+- [ ] Từ main menu chơi được tới lúc chết hoặc qua biome, rồi chơi lại (GDD 12.3).
+- [ ] Art bản cuối của biome 1 đọc rõ khi rơi ở tốc độ tối đa.
+- [ ] Đơn vị giá đã chốt (VS-06).
+- [ ] Test tự động chạy qua hết.
+
+**Nên có:** nhạc biome 1, các việc "Nên có" ở mục 4.1.
+
+### 4.5. Thứ tự phụ thuộc
+
+```
+Lead:      VS-01 (làm ngay) ── VS-02 ── VS-03 ── VS-04 ── VS-05 (sau VS-10) ── VS-06 (sau playtest)
+Systems:   VS-10 ─► VS-11 ─┬─► VS-12 ─┐
+                           └─► VS-13 ─┼─► VS-14 ── VS-15 (sau VS-20)
+Level:     VS-20 ─► VS-15 (Systems)
+           VS-21 (làm ngay) ─► VS-22 ─► VS-23 (sau VS-12, VS-14) ─► VS-24
+Artist:    FP-30..33 ─► VS-30, VS-31, VS-32 ; VS-33 song song
+```
+
+Đường dài nhất dự kiến: **Level Designer** (VS-21 → VS-22 → VS-23 → VS-24) và **art bản cuối** (VS-30 → VS-31). Playtest mục 4.4 cần cả hai xong.
+
+Điều kiện qua Giai đoạn 1 (mục 3.6) vẫn phải đạt. Các task VS bắt đầu song song được, nhưng playtest màn mở đầu và các ca QA ở 3.6 không được bỏ.

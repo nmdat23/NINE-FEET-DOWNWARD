@@ -81,12 +81,15 @@ Code must only use these action names — never raw key codes or `ui_*` actions 
 | Signal | Only emitter | Listeners | Notes |
 |---|---|---|---|
 | `run_started` | `game.gd` (FP-04) | `RunState.reset()` (FP-13) | Emitted once in `Game._ready()`, so again after every restart |
-| `run_ended(cause)` | `game.gd`, on `player.died` (FP-04a) | `SaveData` (FP-17), Run Results (FP-15) | `player.gd` only emits `died`. Only cause so far: `&"health"` |
+| `run_ended(cause)` | `game.gd`, on `player.died` (FP-04a) | `SaveData` (FP-17), Run Results (FP-15) | `player.gd` only emits `died`. Causes: `&"health"`; `&"biome_cleared"` when the player reaches the bottom of the biome (GDD D-24, approved 10-12-2026, VS-02) |
 | `gem_collected(amount)` | `gem.gd` (FP-10) | `RunState` (FP-13) | |
 | `player_health_changed(current, maximum)` | `player.gd` | HUD (FP-14), debug overlay | `WellFrame` no longer listens since FP-14 (4.2) |
+| `frenzy_started()`, `frenzy_ended()` | `RunState` (VS-10) | Weapon (Frenzy damage, bigger bullets), HUD (VS-05), audio, camera | **Approved 10-12-2026, not built yet.** GDD D-09: Frenzy starts when the gem streak reaches the threshold and ends when the streak timer runs out |
 | `enemy_killed(position)` | `patrol_enemy.gd`, once per enemy in `die()` (FP-05) | `game.gd` (light camera shake) | No score (GDD D-09). Frenzy is driven by gems, not kills. Later: combo, if one is added |
 
 `RunState` is the only writer of the run's gem count (`RunState.gems`, read only from outside). It emits its own `gems_changed(total)` signal (not on `Events`). The HUD and the debug overlay listen to that, not to `gem_collected`, so they never read the count before `RunState` has updated it.
+
+**Planned for the vertical slice (approved 10-12-2026).** `RunState` also owns the gem streak and the run's upgrades, with local signals like `gems_changed`: `streak_changed(streak)`, `streak_time_left` (the HUD reads it every frame to draw the timer, no per-frame signal), `add_upgrade(data)`, `has_upgrade(id)` and `upgrades_changed()`. The power-up room calls `RunState.add_upgrade()` directly; there is no global upgrade signal. Architecture in 8.
 
 **Start-of-run order (decided 29-11-2026).** Godot runs `_ready()` children first, so `Game._ready()` (and `run_started`) comes after the `_ready()` of every node in `game.tscn`. Autoloads survive `reload_current_scene()`, so during those child `_ready()` calls `RunState` still holds the previous run's data. Rules for FP-13 and later:
 
@@ -305,6 +308,15 @@ class_name WeaponData extends Resource
 | `UpgradeData` | Category (offensive / projectile / defensive / mobility / utility, GDD 3.9, D-22), and an `apply(run_state)` method. The upgrade list is in GDD 3.9 |
 | `BiomeData` | Palette, music, enemy pool, chunk list. Adding a biome means adding a file. |
 
+**Run upgrades (approved 10-12-2026, VS-11).**
+
+* **Copies per run.** On `run_started`, `RunState` makes `duplicate()` copies of the player's `WeaponData` and `PlayerTuning`. The player and the weapon use these copies. Upgrades change only the copies, never the `.tres` files, so an upgrade never carries over to the next run or into the editor.
+* **`UpgradeData`** (one `.tres` per upgrade in `resources/upgrades/`): `id: StringName`, `category`, `display_name`, `description` (English, GDD D-25), `icon`, and `apply(run_state)`, which does nothing by default.
+* **Stat upgrades** override `apply()` to change the copies (Spring legs, Gem reload, Long streak, Extra choice).
+* **Behaviour upgrades** are checked where they act: for example the stomp code asks `RunState.has_upgrade(&"blast_stomp")`. Each upgrade hooks into exactly one place, and all of them are listed in one place, `RunState`, instead of global flags.
+* **Order.** Taking an upgrade calls `RunState.add_upgrade()`, which calls `apply()` and then emits `upgrades_changed`. Nodes that need the new numbers read them from the copies. Nodes in `game.tscn` still never read `RunState` in `_ready()` (2.4).
+* **Contract test:** after a run with a stat upgrade and a new `run_started`, the `.tres` values are unchanged.
+
 ---
 
 ## 9. Run Flow and Saving (Proposed)
@@ -399,3 +411,4 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
 | v0.16 | 08-12-2026 | FP-05: hit feedback, `Events.enemy_killed` (2.4), F4 `toggle_screen_shake` (2.2), camera only moves down (10), camera recenters on the floor. |
 | v0.17 | 08-12-2026 | `DescentCamera` follows the player up and down like Downwell, with a fixed offset and no look-ahead from fall speed (10). |
 | v0.18 | 09-12-2026 | Docs synced with the code: `player_health_changed` listeners (2.4), chunk list wording (7). File ownership dropped (production plan 3.7). |
+| v0.19 | 10-12-2026 | Vertical slice plan: approved `Events.frenzy_started` / `frenzy_ended` and the `&"biome_cleared"` cause (2.4), `RunState` streak and upgrade API (2.4), run upgrade architecture (8). |

@@ -3,9 +3,9 @@
 **GAME DESIGN DOCUMENT**
 
 Prepared by: Wawa Cat  
-Document version: v1.5  
+Document version: v1.6  
 Last updated: 10-12-2026  
-Status: Final design, with decisions D-01 to D-12 from the post-v1.0 review, D-13 to D-17 from the mechanics prototype D-18 from First Playable D-19 to D-21 from the economy design (FP-07) and D-22 from the upgrade list (FP-07c) merged in (see 15.4). Open questions are tracked in 15.1.
+Status: Final design, with decisions D-01 to D-12 from the post-v1.0 review, D-13 to D-17 from the mechanics prototype D-18 from First Playable D-19 to D-21 from the economy design (FP-07) D-22 from the upgrade list (FP-07c) and D-23 to D-25 from the vertical slice plan merged in (see 15.4). Open questions are tracked in 15.1.
 
 Document Control & Purpose
 
@@ -87,6 +87,8 @@ Descend through the four underground biomes.
 Defeat the final boss in The Nest.
 
 Rescue the owner and escape to the surface.
+
+In the vertical slice, which has only one biome, reaching the bottom of the biome ends the run as a win (D-24).
 
 **Failure conditions**  
 Health Depletion: health reaches zero from enemy attacks, hazards or other damage.
@@ -344,7 +346,7 @@ The first playable begins in a relatively safe part of The Upper Caverns. It int
 **LVL-01 — The Upper Caverns**  
 The entrance to the underground world. The environment is open and readable, with simple platforms, basic creatures and the first breakable objects. The goal is to teach the core controls and establish the descent.
 
-Introduces: movement, jumping, downward shooting, stomping, gems, breakable objects, and the first shop or upgrade. Enemies: bats, alien jellies, turtles, crawlers and giant spiked snails (see 6.3), which teach when to shoot and when to stomp.
+Introduces: movement, jumping, downward shooting, stomping, gems, breakable objects, and the first shop or upgrade. Hazard: fixed spikes on the terrain; landing on them costs 1 health and knocks the cat up without refilling ammo, like the top of the spiked enemy (D-23). Enemies: bats, alien jellies, turtles, crawlers and giant spiked snails (see 6.3), which teach when to shoot and when to stomp.
 
 **LVL-02 — The Occupied Depth**  
 A region where alien flora and fauna are spreading through the caves. The terrain is trickier, with spike traps and more varied alien creatures.
@@ -517,7 +519,7 @@ The UI clearly communicates insufficient currency, successful purchases, damage 
 
 ## **8.7 Localization**
 
-Launch language is to be confirmed. Text is kept separate from art so more languages can be added later.
+All in-game text is in English (D-25). Text is kept separate from art so more languages can be added later.
 
 # **9\. Audio, Music & Dialogue**
 
@@ -719,8 +721,9 @@ Shooting downward to brake, the one-button jump and fire, and refilling ammo by 
 | **v1.3** | 9 December 2026 | D-18: the camera follows the cat up and down with a fixed offset, no look-ahead by fall speed (Core decisions, 5.3, 12.5). Recoil cap 35 px/s in 3.3. |
 | **v1.4** | 9 December 2026 | Economy (FP-07): no score, Frenzy triggered by a gem streak and boosting weapon damage (D-09); damage scale 10/15 with 15-health enemies (D-19, D-17 updated); shops sell consumables, power-up rooms give upgrades (D-20); cosmetic unlocks and hard mode (D-21). Q-02, Q-03, Q-07 closed. |
 | **v1.5** | 10 December 2026 | Upgrade list (FP-07c, D-22): 13 upgrades in five categories, adding utility; 9 marked for the vertical slice (3.9). |
+| **v1.6** | 10 December 2026 | Vertical slice plan: spike hazard in The Upper Caverns (D-23), reaching the bottom of the biome wins the vertical slice run (D-24), English in-game text (D-25). |
 
-## **15.4 Decision log (v1.5)**
+## **15.4 Decision log (v1.6)**
 
 Code and other documents refer to these IDs.
 
@@ -748,3 +751,6 @@ Code and other documents refer to these IDs.
 | **D-20** | Shops and power-up rooms | Shops sell consumables only (3 random items, priced in units of about a quarter of a biome's gems); upgrades come only from power-up rooms (pick 1 of 3, free, once per run each). Each biome: 1 shop in its second half, 1–2 power-up rooms, 0–3 huge gem veins (Lead, 9 December 2026, FP-07). | Established | 3.8, 3.9, 3.10 |
 | **D-21** | Unlocks | Gems count toward a lifetime total even after death; 4–5 milestones unlock cosmetic palettes; finishing the campaign unlocks hard mode; no permanent stats, no play styles (Lead, 9 December 2026, FP-07). | Established | Core decisions, 3.8, 3.11 |
 | **D-22** | Upgrade list | 13 run upgrades in five categories (offensive, projectile, defensive, mobility, utility), most adapted from Downwell; 9 built for the vertical slice; the two corpse upgrades wait for a corpse mechanic; no plain damage, max ammo or max health upgrades (Lead, 10 December 2026, FP-07c). | Established | 3.9 |
+| **D-23** | Biome 1 hazard | Fixed spikes on the terrain: landing on them costs 1 health and knocks the cat up without a refill, like the spiked enemy's top (D-17) (Lead, 10 December 2026). | Established | 4.3 |
+| **D-24** | End of the vertical slice | Reaching the bottom of the biome ends the run as a win: the results screen shows it and the run's gems are banked. In content production this becomes the transition to the next biome (Lead, 10 December 2026). | Established | 2.1 |
+| **D-25** | Language | All in-game text is in English; team documents stay in Vietnamese (Lead, 10 December 2026). | Established | 8.7 |
