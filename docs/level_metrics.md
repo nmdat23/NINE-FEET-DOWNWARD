@@ -144,7 +144,7 @@ Shop1 (LevelChunk)
 
 ## 7. Màn mở đầu (FP-21)
 
-Chốt 07-12-2026. Đặc tả cho `intro.tscn` (GDD 4.2). Màn này là chunk cố định đầu tiên của Upper Caverns, nên vẫn theo đủ quy chuẩn mục 6.
+Chốt 07-12-2026, nới lỏng 13-12-2026: chỉ giữ mục tiêu và thứ tự dạy, không quy định chiều cao, số khối hay số hàng. Đặc tả cho `intro.tscn` (GDD 4.2). Màn này là chunk cố định đầu tiên của Upper Caverns, nên vẫn theo đủ quy chuẩn mục 6.
 
 ### 7.1. Mục tiêu
 
@@ -154,25 +154,25 @@ Người mới chơi làm được các task 1, 2, 3 và 6 ở GDD 13.2 **mà kh
 
 - **Không có chữ hướng dẫn ở Giai đoạn 1.** Màn dạy hoàn toàn bằng cách bố trí. Nếu playtest cho thấy người chơi bị kẹt thì thêm chữ ở Giai đoạn 2 (GDD 8.4).
 - **Không có bước upgrade hay mua đồ** như GDD 4.2 ghi, vì shop để sang Giai đoạn 2.
-- **Cao 3 đơn vị** (66 hàng, 1056 px).
+- **Chiều cao và số đồ vật phá được do Level Designer quyết**, miễn chiều cao là số nguyên đơn vị (mục 6.2). Playtest cho biết màn có quá dài khi phải chơi lại ở mỗi run không.
 - **Mỗi đoạn dạy đúng một kỹ năng mới.** Kỹ năng cũ được dùng lại nhưng không kèm nguy hiểm mới.
 - Bậc cao **tối đa 2 ô**, khoảng trống phải nhảy qua **tối đa 4 ô** (mục 2).
-- Cả màn có **2 quái** (1 quái tuần tra, 1 quái gai) và khoảng **4–8 đồ vật phá được**.
+- Ít quái, để người mới học từng loại một: hiện có 1 quái tuần tra và 1 quái gai.
 - **Không có sát thương bắt buộc** (GDD 3.10): đoạn nào cũng có cách qua mà không mất máu.
 
 Lưu ý điều khiển: chỉ có một nút hành động. Đứng trên đất thì bấm là nhảy, đang trên không thì bấm thêm lần nữa là bắn xuống. Người chơi chỉ bắn được sau khi đã nhảy hoặc rơi, nên màn dạy nhảy trước bắn.
 
 ### 7.3. Các đoạn, từ trên xuống
 
-Số hàng chỉ là gợi ý. Level Designer tự thiết kế hình dạng, miễn mỗi đoạn đạt mục tiêu.
+Bố trí chỉ là gợi ý. Level Designer tự thiết kế hình dạng và độ dài từng đoạn, miễn giữ thứ tự dạy và mỗi đoạn đạt mục tiêu.
 
-| # | Hàng | Dạy | Bố trí | Đạt khi |
-| :-- | :-- | :-- | :-- | :-- |
-| 0 | 0–7 | Chỗ xuất phát | Hàng 0–3 trống (mục 6.3). Một sàn đặc để player đứng lúc bắt đầu. `game.tscn` hiện đặt player ở (56, 104), tức sàn ở hàng 7 khoảng cột 1–4. Dựng sàn chỗ khác thì báo Lead dời điểm xuất phát | |
-| 1 | 4–15 | Đi, nhảy | Lối xuống nằm phía xa chỗ xuất phát, giữa hai bên có một bức tường thấp 2 ô phải nhảy qua. Không quái, không đồ vật phá được | Qua được bức tường |
-| 2 | 16–29 | Bắn quái | Rơi xuống một sàn an toàn. Phía trước là 1 quái tuần tra đứng cạnh lối xuống, đi tiếp thì phải qua chỗ nó. Quãng tuần tra cách chỗ đáp ít nhất 3 ô. **Không bắt buộc giết quái**, nhưng bố trí sao cho bắn hoặc dẫm là cách tự nhiên nhất để qua | Quái chết, rơi 3 gem: lần đầu thấy gem và lực hút |
-| 3 | 30–41 | Gem, đồ vật phá được | Một sàn chắn ngang giếng. Lối xuống **duy nhất** là một đoạn 2–4 đồ vật phá được: phải nhảy rồi bắn xuống. Có thể thêm 1–2 đồ vật phá được trên một mỏm phụ làm phần thưởng | Phá được khối, nhặt gem, rơi qua lỗ |
-| 4 | 42–65 | Bắn để hãm, chọn chỗ đáp | Một giếng thẳng cao khoảng 16–18 ô (cần ≥ 8 ô để đạt tốc độ rơi tối đa, mục 3). Đáy là sàn lối ra, có 1 quái gai tuần tra ở giữa, ngay dưới chỗ rơi. Hai bên quái có chỗ đáp an toàn nhìn thấy được trong tầm camera (mục 4). Quái gai chết khi bị bắn: dạy "quái gai thì bắn, không dẫm" | Đáp xuống không mất máu: hãm rồi lách sang bên, hoặc bắn chết quái gai |
+| # | Dạy | Bố trí | Đạt khi |
+| :-- | :-- | :-- | :-- |
+| 0 | Chỗ xuất phát | Hàng 0–3 trống (mục 6.3). Một sàn đặc để player đứng lúc bắt đầu. `game.tscn` hiện đặt player ở (56, 104), tức sàn ở hàng 7 khoảng cột 1–4. Dựng sàn chỗ khác thì báo Lead dời điểm xuất phát | |
+| 1 | Đi, nhảy | Lối xuống nằm phía xa chỗ xuất phát, giữa hai bên có một bức tường thấp 2 ô phải nhảy qua. Không quái, không đồ vật phá được | Qua được bức tường |
+| 2 | Bắn quái | Rơi xuống một sàn an toàn. Phía trước là 1 quái tuần tra đứng cạnh lối xuống, đi tiếp thì phải qua chỗ nó. Quãng tuần tra cách chỗ đáp ít nhất 3 ô. **Không bắt buộc giết quái**, nhưng bố trí sao cho bắn hoặc dẫm là cách tự nhiên nhất để qua | Quái chết, rơi 3 gem: lần đầu thấy gem và lực hút |
+| 3 | Gem, đồ vật phá được | Một sàn chắn ngang giếng. Lối xuống **duy nhất** là qua đồ vật phá được: phải nhảy rồi bắn xuống. Có thể thêm 1–2 đồ vật phá được trên một mỏm phụ làm phần thưởng | Phá được khối, nhặt gem, rơi qua lỗ |
+| 4 | Bắn để hãm, chọn chỗ đáp | Một giếng thẳng đủ cao (cần ≥ 8 ô để đạt tốc độ rơi tối đa, mục 3). Đáy là sàn lối ra, có 1 quái gai tuần tra ở giữa, ngay dưới chỗ rơi. Hai bên quái có chỗ đáp an toàn nhìn thấy được trong tầm camera (mục 4). Quái gai chết khi bị bắn: dạy "quái gai thì bắn, không dẫm" | Đáp xuống không mất máu: hãm rồi lách sang bên, hoặc bắn chết quái gai |
 
 ### 7.4. Kiểm tra
 

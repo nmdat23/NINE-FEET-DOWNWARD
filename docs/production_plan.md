@@ -1,6 +1,6 @@
 # Kế hoạch sản xuất
 
-Cập nhật: 09-12-2026. Tài liệu liên quan: `Nine_Feet_Downward_GDD_v1.0.md` (GDD v1.2), `technical_design.md`, `prototype_parameters.md`, `level_metrics.md`.
+Cập nhật: 13-12-2026. Tài liệu liên quan: `Nine_Feet_Downward_GDD_v1.0.md` (GDD v1.2), `technical_design.md`, `prototype_parameters.md`, `level_metrics.md`.
 
 Dự án không có deadline cho từng mốc, nên mỗi giai đoạn chỉ kết thúc khi đạt **điều kiện qua**, không theo ngày. Mỗi giai đoạn vẫn nên tự đặt một timebox nội bộ, vì scope phình to là rủi ro lớn nhất (GDD 12.5). Hết timebox mà chưa qua thì cắt phần **nên có** trước, không kéo dài phần bắt buộc.
 
@@ -80,7 +80,7 @@ FP-02 đã chọn: quái và đồ vật **đặt thẳng trong chunk**, như c�
 | **FP-04** | Lead | `game.tscn` **bản tối thiểu** | **Xong 28-11-2026** (`scenes/game/game.tscn`; từ 07-12-2026 `LevelChunks` là `ChunkStack` xếp các chunk trong `upper_caverns/`, mục 3.5). Dựng theo cây scene ở TDD mục 4 (World / LevelChunks / Player / Enemies / Projectiles / Pickups / Camera / HUD), chưa cần HUD thật. `game.gd` là nơi duy nhất phát `Events.run_ended` khi nhận `player.died`. Đặt làm main scene. `World/Projectiles` và `World/Pickups` có group theo TDD 4.1, kèm test kiểm mỗi group có đúng một node. FP-11 cần node `Pickups`, FP-14 và FP-16 cần `game.gd` và `LevelChunks` |
 | **FP-06** | Lead | Quái rơi gem | Gắn `GemDropper` vào `patrol_enemy.tscn`. **Xong 06-12-2026.** Đã chốt: 3 gem mỗi con, bắn chết hay stomp đều rơi. Quái gai (`spiked_enemy.tscn`) cũng rơi 3 gem (`prototype_parameters.md` 1.6) |
 | **FP-20** | Level Designer | Làm quen công cụ | **Xong 07-12-2026.** Nhân bản `chunk_template.tscn`, vẽ bằng `TileMapLayer` với tileset `grey_box`, chạy `test_chunk_standard` (`level_metrics.md` mục 6.1) |
-| **FP-21** | Level Designer | **Màn mở đầu** theo GDD 4.2 | Chunk cố định `intro.tscn` theo quy chuẩn ở `level_metrics.md` mục 6. Dạy theo thứ tự: di chuyển và nhảy, bắn một quái đơn giản, gem và đồ vật phá được, cuối cùng là một đoạn rơi dài có quái gai bên dưới, dạy bắn để hãm và chọn chỗ đáp. Bỏ qua phần upgrade và mua đồ, vì shop để sang Giai đoạn 2. **Đặc tả chi tiết (chốt 07-12-2026): `level_metrics.md` mục 7**: không có chữ hướng dẫn, cao 3 đơn vị, 4 đoạn, đoạn 2 không bắt buộc giết quái, đoạn 3 bắt buộc phá khối |
+| **FP-21** | Level Designer | **Màn mở đầu** theo GDD 4.2 | Chunk cố định `intro.tscn` theo quy chuẩn ở `level_metrics.md` mục 6. Dạy theo thứ tự: di chuyển và nhảy, bắn một quái đơn giản, gem và đồ vật phá được, cuối cùng là một đoạn rơi dài có quái gai bên dưới, dạy bắn để hãm và chọn chỗ đáp. Bỏ qua phần upgrade và mua đồ, vì shop để sang Giai đoạn 2. **Đặc tả chi tiết (chốt 07-12-2026): `level_metrics.md` mục 7**: không có chữ hướng dẫn, chiều cao do Level Designer quyết, 4 đoạn, đoạn 2 không bắt buộc giết quái, đoạn 3 bắt buộc phá khối |
 | **FP-23** | Level Designer | Checklist cho màn (GDD 3.10) | Chỉ những thứ phải chơi thử mới biết (`level_metrics.md` mục 6.5): không có sát thương bắt buộc, không có cú rơi bất khả thi. Luật hình học đã có `test_chunk_standard` kiểm |
 | **FP-08** | Lead | Review PR | Mỗi PR có test trong `tests/unit/` và chạy qua hết test |
 
@@ -106,7 +106,7 @@ Thứ tự trong bảng là thứ tự ưu tiên.
 | **FP-05** | Lead | Phản hồi theo GDD 2.7 | **Xong 08-12-2026.** Quái nháy và khựng khi trúng đạn, player phản ứng khi mất máu, hiệu ứng khi đáp lên gai. Screen shake có nút tắt (GDD 8.6). Lúc làm FP-05 quái chỉ 1 máu nên "trúng đạn" là lúc chết: nháy trắng 0,08 s rồi mới biến mất. Từ FP-07b quái 15 máu, trúng mà chưa chết thì nháy 0,06 s và đứng yên. Mất máu thì cả game dừng 0,1 s và rung mạnh, giết quái rung nhẹ, không rung khi bắn. F4 bật/tắt rung, giữ qua R; màn settings Giai đoạn 2 thay F4 và lưu qua `SaveData`. Camera đi theo player cả lên lẫn xuống như Downwell, lệch cố định 40 px, không nhìn trước theo tốc độ rơi (TDD 10, Lead chốt 08-12-2026). Thêm `Events.enemy_killed` (TDD 2.4). | Playtest đánh giá cảm giác chính xác hơn |
 | **FP-17** | Systems Programmer | `SaveData` | **Xong 05-12-2026.** Đọc và ghi `user://save.cfg` có trường `version`. Cộng tổng gem **trước khi** hiện màn kết quả (TDD mục 9). Bấm R giữa run là bỏ run: không có `run_ended`, không cộng gem (TDD 2.4) | Làm được ngay phần gem của QA-RESET-01 |
 | **FP-16** | Systems Programmer | Ghép chunk theo thứ tự cố định | **Xong 05-12-2026.** `LevelChunks` nhận một danh sách chunk rồi xếp chồng theo chiều dọc bằng `LevelChunk.height_px()`, đúng quy chuẩn FP-02. Tự chỉnh `limit_bottom` của camera | Sang Giai đoạn 2 chỉ cần đổi sang chọn ngẫu nhiên |
-| **FP-22** | Level Designer | 3–5 chunk thường | **Đang làm.** Đã có địa hình 4 chunk (`chunk_1_1`, `chunk_1_2`, `chunk_2_1`, `chunk_2_2`), còn thay ô `breakable_marker` bằng `breakable_block.tscn` và đặt quái (`level_metrics.md` 6.4, 5). Theo quy chuẩn FP-02, qua checklist FP-23 | Thử quy chuẩn chunk, có sẵn vật liệu để ghép ngẫu nhiên |
+| **FP-22** | Level Designer | 3–5 chunk thường | **Xong, đã chơi thử** (ghi nhận 13-12-2026, PR #25): 7 chunk (`chunk_1_1` đến `chunk_1_4`, `chunk_2_1` đến `chunk_2_3`), đều có quái, 6 chunk có đồ vật phá được (trừ `chunk_2_2`) | Thử quy chuẩn chunk, có sẵn vật liệu để ghép ngẫu nhiên |
 | **FP-33** | Artist | Danh sách asset (GDD 7.4) | Mỗi asset có ID và tên file | Dùng để lên kế hoạch art cho Giai đoạn 2 |
 | **FP-09** | Systems Programmer | Build Windows | **Xong 05-12-2026.** Tạo export preset (TDD mục 10). Chuyển từ Lead sang để giảm tải cho Lead, Lead chỉ duyệt phần sửa `project.godot` / `export_presets.cfg` | Cho người ngoài nhóm chơi thử dễ hơn |
 
@@ -114,7 +114,7 @@ Artist xuất file vào `assets/` theo quy ước đặt tên. Artist hoặc ng�
 
 ### 3.5. Ghép lại
 
-Lead ghép màn mở đầu, gem và đồ vật phá được vào `game.tscn` (FP-04). **Phần 1 xong 06-12-2026** (PR #15): HUD và màn Run Results đã gắn vào `game.tscn`. **Phần 2 xong 07-12-2026:** `World/LevelChunks` là `ChunkStack` với danh sách cố định `intro` → `chunk_1_1` → `chunk_1_2` → `chunk_2_1` → `chunk_2_2` → `end` (TDD 7), thay cho các section của prototype. Level Designer sửa chunk nào thì `game.tscn` tự dùng bản mới. Chunk shop, power-up và gem lớn chưa có trong danh sách vì các vật đó chưa có. **Đáy màn (chốt 07-12-2026):** chunk `end` vẫn giữ lỗ thoát theo quy chuẩn, nên `game.gd` đặt sàn `World/LevelFloor` ngay dưới chunk cuối (TDD 7). Player đáp xuống đó và đứng lại, bấm R để chơi lại. Tới đáy **không** kết thúc run trong First Playable.
+Lead ghép màn mở đầu, gem và đồ vật phá được vào `game.tscn` (FP-04). **Phần 1 xong 06-12-2026** (PR #15): HUD và màn Run Results đã gắn vào `game.tscn`. **Phần 2 xong 07-12-2026:** `World/LevelChunks` là `ChunkStack` với danh sách cố định `intro` → `chunk_1_1` → `chunk_1_3` → `chunk_2_3` → `chunk_2_2` → `end` (TDD 7, đổi 11-12-2026 ở PR #25), thay cho các section của prototype. Level Designer sửa chunk nào thì `game.tscn` tự dùng bản mới. Chunk shop, power-up và gem lớn chưa có trong danh sách vì các vật đó chưa có. **Đáy màn (chốt 07-12-2026):** chunk `end` vẫn giữ lỗ thoát theo quy chuẩn, nên `game.gd` đặt sàn `World/LevelFloor` ngay dưới chunk cuối (TDD 7). Player đáp xuống đó và đứng lại, bấm R để chơi lại. Tới đáy **không** kết thúc run trong First Playable.
 
 **Đã chốt 07-12-2026:** không dựng lại các section của prototype thành chunk, vì Level Designer đã dựng bộ chunk mới trong `upper_caverns/`. Sau phần 2, Lead xóa `scenes/levels/sections/` và `prototype_level.tscn` (**xong 07-12-2026**). `test_level.tscn` giữ lại làm phòng thử nhanh.
 
@@ -281,7 +281,7 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
 | ID | Việc | Chi tiết |
 | :-- | :-- | :-- |
 | **VS-20** | Chốt cách chia zone | Hai việc còn mở ở mục 4.2 (tileset theo biome, độ dài zone), cùng Systems Programmer. Ghi vào `level_metrics.md` |
-| **VS-21** | Hoàn thiện kho zone 1 | Đặt quái và `breakable_block.tscn` vào 4 chunk hiện có (phần còn lại của FP-22). Thang D-19: 2 phát mỗi quái, một băng đạn khoảng 4 quái |
+| **VS-21** | Hoàn thiện kho zone 1 | **Xong, đã chơi thử** (ghi nhận 13-12-2026): quái và `breakable_block.tscn` đã đặt vào 7 chunk (FP-22, PR #25). Thang D-19: 2 phát mỗi quái, một băng đạn khoảng 4 quái |
 | **VS-22** | Kho zone 2 và zone 3 của biome 1 | Khoảng 4 chunk mỗi zone, trộn chunk cao 1 và cao 2. Zone 2 thêm quái gai và gai địa hình, zone 3 trộn tất cả và dày hơn |
 | **VS-23** | Chunk đặc biệt | Shop, power-up, gem lớn (đã có file trong `upper_caverns/`) chứa đúng vật cần có khi VS-12, VS-14 xong |
 | **VS-24** | Checklist | Như FP-23 cho mọi chunk mới |
