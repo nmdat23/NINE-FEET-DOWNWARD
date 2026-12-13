@@ -5,7 +5,8 @@ extends Node2D
 ## Builds a new random level from `biome` on every run (VS-01, TDD 7).
 ## Wires the hit feedback (FP-05): losing health freezes the game (HitStop) and
 ## shakes the camera hard, an enemy kill shakes it lightly.
-## The only emitter of Events.run_started and Events.run_ended (TDD 2.4).
+## The only emitter of Events.run_started and Events.run_ended (TDD 2.4). A run ends once:
+## when the player dies, or wins by landing on `World/LevelFloor` (D-24), whichever is first.
 ## Handles the `restart` action until main.tscn exists (Phase 2).
 ## Closes the bottom of the level with `World/LevelFloor`, because the last chunk
 ## may be open at the bottom like any other (level_metrics.md 6.3).
@@ -19,6 +20,9 @@ extends Node2D
 ## Camera shake 0..1 when an enemy dies (FP-05).
 @export var kill_shake: float = 0.35
 
+var _run_over: bool = false
+
+@onready var _world: Node2D = $World
 @onready var _player: Player = $World/Player
 @onready var _level_chunks: ChunkStack = $World/LevelChunks
 @onready var _level_floor: StaticBody2D = $World/LevelFloor
@@ -34,6 +38,7 @@ func _ready() -> void:
 	ChunkLoader.populate_stack(_level_chunks, biome)
 	_place_level_floor()
 	_player.died.connect(_on_player_died)
+	_player.landed.connect(_on_player_landed)
 	# Ammo has no global signal (TDD 4.2). WeaponMount sends its first update
 	# deferred, so connecting here still catches the starting ammo.
 	_player.ammo_changed.connect(_hud.set_ammo)
@@ -62,6 +67,14 @@ func _place_level_floor() -> void:
 	_level_floor.position = Vector2(width / 2.0, float(_level_chunks.bottom_y()) + thickness / 2.0)
 
 
+## SaveData banks the gems on every run_ended, so a second one would count them twice.
+func _end_run(cause: StringName) -> void:
+	if _run_over:
+		return
+	_run_over = true
+	Events.run_ended.emit(cause)
+
+
 func _exit_tree() -> void:
 	HitStop.reset()
 
@@ -76,5 +89,14 @@ func _on_enemy_killed(_position: Vector2) -> void:
 
 
 func _on_player_died(cause: StringName) -> void:
-	# Player.die() ignores repeat calls, so this runs once per run.
-	Events.run_ended.emit(cause)
+	_end_run(cause)
+
+
+func _on_player_landed(_impact_speed: float) -> void:
+	# Only LevelFloor is this low: anything else the player can stand on is a tile higher.
+	if _player.global_position.y < float(_level_chunks.bottom_y() - LevelChunk.TILE):
+		return
+	_end_run(&"biome_cleared")
+	# The player is still alive, so stop it and everything else behind Run Results.
+	# Deferred: this runs inside the player's physics step.
+	_world.set_deferred("process_mode", Node.PROCESS_MODE_DISABLED)

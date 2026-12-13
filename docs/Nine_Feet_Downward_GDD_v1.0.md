@@ -492,7 +492,7 @@ The gameplay HUD should prioritize the player's health, ammo (D-04), current gem
 
 * Main Menu: Start Run, Settings, Credits and Quit.  
 * Pause Menu: Resume, Settings and Return to Main Menu.  
-* Game Over / Run Results: show cause of death, gems collected, unlock progress and options to retry or return to the menu.  
+* Game Over / Run Results: show "Game over" or the win (D-24), gems collected, unlock progress and options to retry or return to the menu.  
 * Ending: rescue, escape sequence and credits.
 
 ## **8.3 Input mapping**
@@ -728,7 +728,7 @@ Shooting downward to brake, the one-button jump and fire, and refilling ammo by 
 | **v1.4** | 9 December 2026 | Economy (FP-07): no score, Frenzy triggered by a gem streak and boosting weapon damage (D-09); damage scale 10/15 with 15-health enemies (D-19, D-17 updated); shops sell consumables, power-up rooms give upgrades (D-20); cosmetic unlocks and hard mode (D-21). Q-02, Q-03, Q-07 closed. |
 | **v1.5** | 10 December 2026 | Upgrade list (FP-07c, D-22): 13 upgrades in five categories, adding utility; 9 marked for the vertical slice (3.9). |
 | **v1.6** | 10 December 2026 | Vertical slice plan: spike hazard in The Upper Caverns (D-23), reaching the bottom of the biome wins the vertical slice run (D-24), English in-game text (D-25). |
-| **v1.7** | 13 December 2026 | Choice panel for shops and power-up rooms (D-26), spent gems still count toward unlocks (D-27), huge gem vein values (D-28), working price unit of 60 gems (3.8). Terrain spikes hurt from any side and ignore shots (D-23). |
+| **v1.7** | 13 December 2026 | Choice panel for shops and power-up rooms (D-26), spent gems still count toward unlocks (D-27), huge gem vein values (D-28), working price unit of 60 gems (3.8). Terrain spikes hurt from any side and ignore shots (D-23). The results screen says "Game over" without a cause of death (8.2). |
 
 ## **15.4 Decision log (v1.7)**
 

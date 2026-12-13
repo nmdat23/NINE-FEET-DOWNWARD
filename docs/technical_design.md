@@ -1,6 +1,6 @@
 # Nine Feet Downward — Technical Design Document
 
-Document version: v0.18 — Draft
+Document version: v0.21 — Draft
 Last updated: 09-12-2026
 Companion to: [Game Design Document v1.0](Nine_Feet_Downward_GDD_v1.0.md)
 
@@ -81,7 +81,7 @@ Code must only use these action names — never raw key codes or `ui_*` actions 
 | Signal | Only emitter | Listeners | Notes |
 |---|---|---|---|
 | `run_started` | `game.gd` (FP-04) | `RunState.reset()` (FP-13) | Emitted once in `Game._ready()`, so again after every restart |
-| `run_ended(cause)` | `game.gd`, on `player.died` (FP-04a) | `SaveData` (FP-17), Run Results (FP-15) | `player.gd` only emits `died`. Causes: `&"health"`; `&"biome_cleared"` when the player reaches the bottom of the biome (GDD D-24, approved 10-12-2026, VS-02) |
+| `run_ended(cause)` | `game.gd`, once per run: on `player.died` (FP-04a), or when the player lands on `LevelFloor` (VS-02) | `SaveData` (FP-17), Run Results (FP-15) | `player.gd` only emits `died`. Causes: `&"health"`; `&"biome_cleared"` when the player lands on `LevelFloor`, the bottom of the biome (GDD D-24, VS-02) |
 | `gem_collected(amount)` | `gem.gd` (FP-10) | `RunState` (FP-13) | |
 | `player_health_changed(current, maximum)` | `player.gd` | HUD (FP-14), debug overlay | `WellFrame` no longer listens since FP-14 (4.2) |
 | `frenzy_started()`, `frenzy_ended()` | `RunState` (VS-10) | Weapon (Frenzy damage, bigger bullets), HUD (VS-05), audio, camera | **Approved 10-12-2026, not built yet.** GDD D-09: Frenzy starts when the gem streak reaches the threshold and ends when the streak timer runs out |
@@ -98,7 +98,7 @@ Code must only use these action names — never raw key codes or `ui_*` actions 
 * `RunState.reset()` emits `gems_changed(0)` after clearing, like any other change.
 * Nodes inside `game.tscn` (HUD, debug overlay, anything else) never read `RunState` in their `_ready()`. They show run data only from `RunState` signals.
 
-**Restart mid-run (decided 29-11-2026).** Pressing `restart` during a run abandons it: `game.gd` reloads the scene **without** emitting `run_ended`, so the run's gems are not added to `SaveData` and no Run Results screen is shown. Only death ends a run (9). Can be revisited when restart moves to the PauseMenu (Phase 2).
+**Restart mid-run (decided 29-11-2026).** Pressing `restart` during a run abandons it: `game.gd` reloads the scene **without** emitting `run_ended`, so the run's gems are not added to `SaveData` and no Run Results screen is shown. Only death or reaching the bottom ends a run (9). Can be revisited when restart moves to the PauseMenu (Phase 2).
 
 ### 2.5 Audio buses
 
@@ -176,11 +176,11 @@ Rules:
 
 `scenes/ui/run_results.tscn`, script `scripts/ui/run_results.gd` (`class_name RunResults`, a `CanvasLayer` on layer 20, hidden until the run ends). Until `main.tscn` exists (Phase 2) it is a child of `game.tscn`.
 
-* **Shows:** the cause in plain words (`RunResults.cause_text()`: `&"health"` is "Hết máu"; a cause without text shows a generic line, never the raw id), the gems of this run (`RunState.gems`), the total (`SaveData.total_gems`) and a "Chơi lại" button. The button has focus, so Enter works.
+* **Shows:** "Biome cleared!" for `&"biome_cleared"`, "Game over" for every other cause (`RunResults.cause_text()`; the screen does not say why the run was lost, Lead, 13-12-2026), the gems of this run (`RunState.gems`), the total (`SaveData.total_gems`) and a "Retry" button. The button is disabled for `input_lock_time` (0.5 s of real time, proposed), because Space both fires and presses it; then it gets focus, so Enter and Space work.
 * **Trigger:** it listens to `Events.run_ended`. `SaveData` must add the run's gems to `total_gems` before this screen reads it (9, FP-17): both listen to `run_ended`, and the `SaveData` autoload connects first. Until FP-17 the total does not yet include the run just ended.
 * **Retry:** the screen emits `retry_requested` and does nothing else (call down, signal up).
 * **Wiring (done 06-12-2026):** `game.tscn` instances `run_results.tscn` as `RunResults`, and `game.gd` connects its `retry_requested` to `_restart()`, the same reload as the `restart` action. `test_game.gd` checks both.
-* **New causes:** add a line to `RunResults.CAUSE_TEXT` when something other than health ends a run.
+* **New causes:** add a line to `RunResults.CAUSE_TEXT` when a run ends in a way that is not a plain loss.
 
 ---
 
@@ -289,7 +289,7 @@ Biome = [intro chunk] + N × [random chunk from pool] + [special chunk?] + [tran
 * **Scene:** root `LevelChunk` (`scripts/levels/level_chunk.gd`, `@export height_units`, `height_px()`), with children `Terrain` (`TileMapLayer`, tileset `resources/tilesets/grey_box.tres` on layer `world`), `Enemies` and `Breakables`. Enemies and breakables are placed directly as scene instances. `Hazards` (Node2D) is optional and holds `TerrainSpikes` (5.6, VS-03); the chunk standard test checks their placement. A chunk that will hold a shop, power-up or big gem may also have a `Markers` Node2D whose `Marker2D` children (`Shop`, `PowerUp`, `BigGem`) mark where those objects go (`docs/level_metrics.md` 6.6); the chunk standard test ignores it. Random enemy spawn points and hand-placed gems are Phase 2.
 * New chunks start from `scenes/levels/chunk_template.tscn`. `tests/unit/test_chunk_standard.gd` checks every chunk in `scenes/levels/upper_caverns/` against the standard.
 * The chunk loader (FP-16) places chunk *n* at the sum of `height_px()` of the chunks above it.
-* **Chunk stack (FP-16):** `scripts/levels/chunk_stack.gd` (`class_name ChunkStack`, a `Node2D`) on `World/LevelChunks`. `@export chunks` is the top-to-bottom list of chunk scenes, `@export camera` gets its `limit_bottom` set to the bottom of the stack (`bottom_y()`). It skips an entry that is empty or not a `LevelChunk`, with `push_error()`. **In `game.tscn` (random since VS-01, 13-12-2026):** `Game` has `@export biome` = `resources/biomes/upper_caverns.tres`. In `_ready()`, before it places the floor, `game.gd` calls `ChunkLoader.populate_stack()`, which picks the chunk list from the `BiomeData` pools and rebuilds the stack. Every run, including after R, gets a new order: `begin_chunk`, `total_middle_chunks` random chunks, `transition_chunk`. `World/LevelChunks` has the script, an empty `chunks` list, and `camera` = `DescentCamera`, whose `limit_bottom` is not set in the scene. The prototype `Headroom` and `Sections` are gone. `tests/unit/test_game.gd` checks that the intro comes first, `end` comes last, runs differ, every entry is an `upper_caverns` chunk, and the camera stops at the bottom of the stack. Which chunks can appear is set in the biome's `.tres`; the content of each chunk lives in its own file. **Bottom of the level (decided 07-12-2026):** the last chunk may be open at the bottom like any other, so `game.gd` places `World/LevelFloor` (a `StaticBody2D` on the `world` layer, one tile thick, as wide as the well) with its top edge at `bottom_y()`. Reaching the bottom does not end the run in First Playable: the player stands there and presses R. `test_game.gd` checks the floor's position and width.
+* **Chunk stack (FP-16):** `scripts/levels/chunk_stack.gd` (`class_name ChunkStack`, a `Node2D`) on `World/LevelChunks`. `@export chunks` is the top-to-bottom list of chunk scenes, `@export camera` gets its `limit_bottom` set to the bottom of the stack (`bottom_y()`). It skips an entry that is empty or not a `LevelChunk`, with `push_error()`. **In `game.tscn` (random since VS-01, 13-12-2026):** `Game` has `@export biome` = `resources/biomes/upper_caverns.tres`. In `_ready()`, before it places the floor, `game.gd` calls `ChunkLoader.populate_stack()`, which picks the chunk list from the `BiomeData` pools and rebuilds the stack. Every run, including after R, gets a new order: `begin_chunk`, `total_middle_chunks` random chunks, `transition_chunk`. `World/LevelChunks` has the script, an empty `chunks` list, and `camera` = `DescentCamera`, whose `limit_bottom` is not set in the scene. The prototype `Headroom` and `Sections` are gone. `tests/unit/test_game.gd` checks that the intro comes first, `end` comes last, runs differ, every entry is an `upper_caverns` chunk, and the camera stops at the bottom of the stack. Which chunks can appear is set in the biome's `.tres`; the content of each chunk lives in its own file. **Bottom of the level (decided 07-12-2026):** the last chunk may be open at the bottom like any other, so `game.gd` places `World/LevelFloor` (a `StaticBody2D` on the `world` layer, one tile thick, as wide as the well) with its top edge at `bottom_y()`. Landing on it wins the run (D-24, VS-02): `game.gd` emits `run_ended(&"biome_cleared")` and disables `World`, so nothing moves behind Run Results. Entering the last chunk is not enough. `test_game.gd` checks the floor's position and width and the win.
 * Every chunk is designed and tested by hand, so any combination is beatable.
 * One chunk = one file. Level designers can work in parallel without merge conflicts on a single huge level scene.
 * Chunks live in `scenes/levels/<biome>/`.
@@ -337,7 +337,8 @@ MainMenu ─Start─► RunState.reset() ─► Game
 Game:  gem collected ─► Events.gem_collected ─► RunState gems += n ─► HUD updates
 Death: Events.run_ended("health")
        ─► SaveData gem tally += RunState gems ─► SaveData.save_data()
-       ─► RunResults screen (shows cause of death, GDD 8.2)
+       ─► RunResults screen ("Game over", GDD 8.2)
+Win:   player lands on LevelFloor ─► Events.run_ended("biome_cleared") ─► same steps, "Biome cleared!"
 ```
 
 * Restart (`R`) mid-run is not a death: no `run_ended`, no banking, no results screen (2.4).
@@ -425,3 +426,4 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
 | v0.18 | 09-12-2026 | Docs synced with the code: `player_health_changed` listeners (2.4), chunk list wording (7). File ownership dropped (production plan 3.7). |
 | v0.19 | 10-12-2026 | Vertical slice plan: approved `Events.frenzy_started` / `frenzy_ended` and the `&"biome_cleared"` cause (2.4), `RunState` streak and upgrade API (2.4), run upgrade architecture (8). |
 | v0.20 | 13-12-2026 | Chunk exit rule dropped with its tests and `LevelChunk.EXIT_COLUMNS`: where a chunk opens at the bottom is up to the Level Designer (7). Gems held and gems collected are separate counts, streak timer pauses in the choice panel (2.4, 9). |
+| v0.21 | 13-12-2026 | VS-03: terrain spikes (5.6) and the optional `Hazards` node (7). VS-02: landing on `LevelFloor` wins the run (2.4, 7, 9), English Run Results with a short input lock (4.3). |
