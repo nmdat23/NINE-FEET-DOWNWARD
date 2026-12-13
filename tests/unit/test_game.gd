@@ -102,8 +102,8 @@ func test_camera_stops_at_the_bottom_of_the_last_chunk() -> void:
 	check_eq(camera.limit_bottom, stack.bottom_y(), "camera limit_bottom is the bottom of the stack")
 
 
-func test_floor_closes_the_exit_hole_of_the_last_chunk() -> void:
-	# Every chunk keeps its exit hole (level_metrics.md 6), the last one too, so game.gd
+func test_floor_closes_the_bottom_of_the_last_chunk() -> void:
+	# The last chunk may be open at the bottom like any other (level_metrics.md 6.3), so game.gd
 	# puts a floor under the stack: the player stops at the bottom instead of falling forever.
 	var game: Game = _spawn()
 	var stack: ChunkStack = game.get_node("World/LevelChunks") as ChunkStack

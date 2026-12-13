@@ -3,9 +3,9 @@
 **GAME DESIGN DOCUMENT**
 
 Prepared by: Wawa Cat  
-Document version: v1.6  
-Last updated: 10-12-2026  
-Status: Final design, with decisions D-01 to D-12 from the post-v1.0 review, D-13 to D-17 from the mechanics prototype D-18 from First Playable D-19 to D-21 from the economy design (FP-07) D-22 from the upgrade list (FP-07c) and D-23 to D-25 from the vertical slice plan merged in (see 15.4). Open questions are tracked in 15.1.
+Document version: v1.7  
+Last updated: 13-12-2026  
+Status: Final design, with decisions D-01 to D-12 from the post-v1.0 review, D-13 to D-17 from the mechanics prototype D-18 from First Playable D-19 to D-21 from the economy design (FP-07) D-22 from the upgrade list (FP-07c) D-23 to D-25 from the vertical slice plan and D-26 to D-28 from the shop and gem vein decisions merged in (see 15.4). Open questions are tracked in 15.1.
 
 Document Control & Purpose
 
@@ -231,7 +231,7 @@ Gems come from eligible breakable objects and defeated enemies, as pickups the p
 
 * fills the Gem High meter;  
 * is currency for shop purchases during the run (D-08);  
-* counts toward persistent unlock progress, even if the run ends (D-21). This unlock tally is separate from temporary gameplay upgrades.
+* counts toward persistent unlock progress, even if the run ends (D-21). This unlock tally is separate from temporary gameplay upgrades, and gems spent in shops still count toward it (D-27).
 
 There is **no score system** (D-09). Gems are the only resource the player counts.
 
@@ -241,7 +241,7 @@ Each system has one job, so players can tell them apart (12.5): **shops sell rec
 
 * A shop sells **consumables only**, never upgrades. Each shop shows 3 items picked at random from the list below, without repeats.  
 * Slot 1 always holds a cheap item (1×). If the cat has 1 health or less, slot 1 is always "+1 health".  
-* Prices are given in price units (1×). One unit is about **one quarter of the gems an average player collects in a biome**. The number of gems is set after the first playtest with filled chunks (to be determined). Prices rise in each later biome.
+* Prices are given in price units (1×). One unit is about **one quarter of the gems an average player collects in a biome**. The working value is **1× = 60 gems** (60 / 100 / 60 / 180 for the items below), replaced after the first playtest with filled chunks. Prices rise in each later biome.
 
 | Item | Effect | Price |
 | :---- | :---- | :---- |
@@ -250,11 +250,17 @@ Each system has one job, so players can tell them apart (12.5): **shops sell rec
 | Extra magazine | +1 max ammo for the rest of the run | 1× |
 | Armour plate | +1 max health, and heals 1 | 3× |
 
+**Choosing in shops and power-up rooms (D-26)**
+
+* While the cat stands still on the ground at a shop or power-up room, the one button (D-14) opens a choice panel instead of jumping.  
+* Left and right move the selection; the button buys or takes the selected item. The shop panel also has an exit slot. The power-up panel has none, because the upgrade is free.  
+* The gem streak timer stops while the panel is open, so choosing never costs the player their Frenzy.
+
 **Placement of special chunks (D-20)**
 
 * Every biome has exactly **1 shop**, placed in the second half of the biome.  
 * Every biome has **1–2 power-up rooms**, spaced apart, so no biome leaves the player without an upgrade.  
-* A huge gem vein yields many gems when broken. A biome has 0–3 of them, spaced apart.  
+* A huge gem vein has 30 health and drops 30 gems when broken (D-28), enough to start Frenzy if all are collected in time. A biome has 0–3 of them, spaced apart.  
 * The spacing values live in the biome data and are tuned in playtests.
 
 **Unlocks (D-21)**
@@ -722,8 +728,9 @@ Shooting downward to brake, the one-button jump and fire, and refilling ammo by 
 | **v1.4** | 9 December 2026 | Economy (FP-07): no score, Frenzy triggered by a gem streak and boosting weapon damage (D-09); damage scale 10/15 with 15-health enemies (D-19, D-17 updated); shops sell consumables, power-up rooms give upgrades (D-20); cosmetic unlocks and hard mode (D-21). Q-02, Q-03, Q-07 closed. |
 | **v1.5** | 10 December 2026 | Upgrade list (FP-07c, D-22): 13 upgrades in five categories, adding utility; 9 marked for the vertical slice (3.9). |
 | **v1.6** | 10 December 2026 | Vertical slice plan: spike hazard in The Upper Caverns (D-23), reaching the bottom of the biome wins the vertical slice run (D-24), English in-game text (D-25). |
+| **v1.7** | 13 December 2026 | Choice panel for shops and power-up rooms (D-26), spent gems still count toward unlocks (D-27), huge gem vein values (D-28), working price unit of 60 gems (3.8). |
 
-## **15.4 Decision log (v1.6)**
+## **15.4 Decision log (v1.7)**
 
 Code and other documents refer to these IDs.
 
@@ -754,3 +761,6 @@ Code and other documents refer to these IDs.
 | **D-23** | Biome 1 hazard | Fixed spikes on the terrain: landing on them costs 1 health and knocks the cat up without a refill, like the spiked enemy's top (D-17) (Lead, 10 December 2026). | Established | 4.3 |
 | **D-24** | End of the vertical slice | Reaching the bottom of the biome ends the run as a win: the results screen shows it and the run's gems are banked. In content production this becomes the transition to the next biome (Lead, 10 December 2026). | Established | 2.1 |
 | **D-25** | Language | All in-game text is in English; team documents stay in Vietnamese (Lead, 10 December 2026). | Established | 8.7 |
+| **D-26** | Choice panel | At a shop or power-up room, standing still on the ground turns the one button into "open the panel"; left/right select, the button confirms. The shop has an exit slot, the power-up room does not. The gem streak timer stops while the panel is open (Lead, 13 December 2026). | Established | 3.8 |
+| **D-27** | Spent gems and unlocks | The run keeps two counts: gems held (spent in shops) and gems collected. Only gems collected are added to the lifetime total, so buying never slows unlocks (Lead, 13 December 2026). | Established | 3.8 |
+| **D-28** | Huge gem vein | 30 health (three basic shots), drops 30 gems, the Frenzy threshold (D-09). Starting values, tuned in playtests (Lead, 13 December 2026). | Established | 3.8 |

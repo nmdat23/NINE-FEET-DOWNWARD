@@ -15,8 +15,6 @@ const TILE: int = 16
 const COLUMNS: int = 14
 ## Rows at the top that stay empty so any chunk can follow any other.
 const ENTRY_ROWS: int = 4
-## First and last column (inclusive) of the hole in the bottom row.
-const EXIT_COLUMNS: Vector2i = Vector2i(1, 3)
 
 ## Height of this chunk in units of ROWS_PER_UNIT rows. Regular chunks use 1 or 2.
 @export var height_units: int = 1

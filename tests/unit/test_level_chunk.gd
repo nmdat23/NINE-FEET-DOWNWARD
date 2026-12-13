@@ -15,4 +15,3 @@ func test_standard_constants() -> void:
 	check_eq(LevelChunk.TILE, 16, "tile size")
 	check_eq(LevelChunk.COLUMNS, 14, "well is 14 columns, walls at 0 and 13")
 	check_eq(LevelChunk.ENTRY_ROWS, 4, "entry zone is 4 rows")
-	check_eq(LevelChunk.EXIT_COLUMNS, Vector2i(1, 3), "exit hole is columns 1..3")
