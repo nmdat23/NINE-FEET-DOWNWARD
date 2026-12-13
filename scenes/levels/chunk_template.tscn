@@ -13,3 +13,5 @@ tile_set = ExtResource("2_kkjjk")
 [node name="Enemies" type="Node2D" parent="." unique_id=1163695366]
 
 [node name="Breakables" type="Node2D" parent="." unique_id=877276855]
+
+[node name="Hazards" type="Node2D" parent="."]

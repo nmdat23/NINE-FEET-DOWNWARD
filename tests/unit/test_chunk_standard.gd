@@ -8,7 +8,9 @@ const TEMPLATE_PATH: String = "res://scenes/levels/chunk_template.tscn"
 const TILESET: TileSet = preload("res://resources/tilesets/grey_box.tres")
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
 const PATROL_SCENE: PackedScene = preload("res://scenes/enemies/patrol_enemy.tscn")
+const SPIKES_SCENE: PackedScene = preload("res://scenes/hazards/terrain_spikes.tscn")
 const ROCK: Vector2i = Vector2i(0, 0)
+const LEDGE: Vector2i = Vector2i(1, 0)
 const MARKER: Vector2i = Vector2i(2, 0)
 const GREY_BOX_PATH: String = "res://resources/tilesets/grey_box.tres"
 
@@ -183,6 +185,115 @@ func test_enemy_centre_must_be_8_px_above_a_tile_top() -> void:
 	chunk.free()
 
 
+func test_template_has_a_hazards_node() -> void:
+	var root: Node = (load(TEMPLATE_PATH) as PackedScene).instantiate()
+	check(root.get_node_or_null("Hazards") is Node2D, "the template has a Node2D named Hazards (VS-03)")
+	root.free()
+
+
+func test_spikes_on_ground_are_valid() -> void:
+	var chunk: LevelChunk = _chunk_with_ledge()
+	_terrain(chunk).set_cell(Vector2i(5, 12), 0, LEDGE)
+	_add_spikes(chunk, Vector2i(5, 11))
+	_add_spikes(chunk, Vector2i(6, 11))
+	_add_spikes(chunk, Vector2i(12, 20))
+	check_eq(_violations(chunk), [] as Array[String], "spikes on ledge and rock")
+	chunk.free()
+
+
+func test_hazards_must_be_a_node2d() -> void:
+	var chunk: LevelChunk = _valid_chunk(1)
+	var hazards: Node = Node.new()
+	hazards.name = "Hazards"
+	chunk.add_child(hazards)
+	_expect_one(_violations(chunk), "Hazards must be a Node2D")
+	chunk.free()
+
+
+func test_hazards_must_stay_out_of_entry_zone() -> void:
+	var chunk: LevelChunk = _valid_chunk(1)
+	var hazard: Node2D = Node2D.new()
+	hazard.name = "Trap"
+	hazard.position = Vector2(100, 40)
+	_hazards(chunk).add_child(hazard)
+	_expect_one(_violations(chunk), "Hazards/Trap is inside the entry zone")
+	chunk.free()
+
+
+func test_spikes_must_be_centred_on_a_tile() -> void:
+	var chunk: LevelChunk = _valid_chunk(1)
+	_add_spikes(chunk, Vector2i(6, 20)).position.x += 3.0
+	_expect_one(_violations(chunk), "Hazards/Spikes must be at the centre of a tile")
+	chunk.free()
+
+
+func test_spikes_must_not_be_rotated_or_scaled() -> void:
+	for change: String in ["rotation", "scale"]:
+		var chunk: LevelChunk = _valid_chunk(1)
+		var spikes: TerrainSpikes = _add_spikes(chunk, Vector2i(6, 20))
+		if change == "rotation":
+			spikes.rotation_degrees = 90.0
+		else:
+			spikes.scale = Vector2(2, 1)
+		_expect_one(_violations(chunk), "Hazards/Spikes must not be rotated or scaled")
+		chunk.free()
+
+
+func test_spikes_must_not_float() -> void:
+	var chunk: LevelChunk = _valid_chunk(1)
+	_add_spikes(chunk, Vector2i(6, 10))
+	_expect_one(_violations(chunk), "Hazards/Spikes is not on rock or ledge at row 11 col 6")
+	chunk.free()
+
+
+func test_spikes_must_not_stand_on_breakable_marker() -> void:
+	var chunk: LevelChunk = _chunk_with_ledge()
+	_terrain(chunk).set_cell(Vector2i(7, 12), 0, MARKER)
+	_add_spikes(chunk, Vector2i(7, 11))
+	_expect_one(_violations(chunk), "Hazards/Spikes is not on rock or ledge at row 12 col 7")
+	chunk.free()
+
+
+func test_spikes_must_not_stand_on_a_breakable() -> void:
+	var chunk: LevelChunk = _valid_chunk(1)
+	_add_breakable(chunk, Vector2(120, 200))
+	_add_spikes(chunk, Vector2i(7, 11))
+	_expect_one(_violations(chunk), "Hazards/Spikes is not on rock or ledge at row 12 col 7")
+	chunk.free()
+
+
+func test_spikes_must_not_overlap_terrain() -> void:
+	var chunk: LevelChunk = _valid_chunk(1)
+	_terrain(chunk).set_cell(Vector2i(6, 20), 0, ROCK)
+	_add_spikes(chunk, Vector2i(6, 20))
+	_expect_one(_violations(chunk), "Hazards/Spikes overlaps terrain, a breakable or other spikes at row 20 col 6")
+	chunk.free()
+
+
+func test_spikes_must_not_overlap_a_breakable() -> void:
+	var chunk: LevelChunk = _valid_chunk(1)
+	_add_breakable(chunk, Vector2(120, 328))
+	_add_spikes(chunk, Vector2i(7, 20))
+	_expect_one(_violations(chunk), "overlaps terrain, a breakable or other spikes at row 20 col 7")
+	chunk.free()
+
+
+func test_spikes_must_not_overlap_other_spikes() -> void:
+	var chunk: LevelChunk = _valid_chunk(1)
+	_add_spikes(chunk, Vector2i(7, 20))
+	_add_spikes(chunk, Vector2i(7, 20))
+	_expect_one(_violations(chunk), "overlaps terrain, a breakable or other spikes at row 20 col 7")
+	chunk.free()
+
+
+func test_enemy_must_not_patrol_through_spikes() -> void:
+	var chunk: LevelChunk = _valid_chunk(1)
+	_add_spikes(chunk, Vector2i(9, 20))
+	_add_enemy(chunk, Vector2(136, 328), 32.0)
+	_expect_one(_violations(chunk), "Enemies/Walker walks through spikes at row 20 col 9")
+	chunk.free()
+
+
 func test_player_stands_on_template_floor() -> void:
 	var chunk: LevelChunk = (load(TEMPLATE_PATH) as PackedScene).instantiate() as LevelChunk
 	add_child(chunk)
@@ -214,6 +325,11 @@ static func _violations(root: Node) -> Array[String]:
 	for child_name: String in ["Enemies", "Breakables"]:
 		if not chunk.get_node_or_null(child_name) is Node2D:
 			out.append("needs a Node2D child named %s" % child_name)
+	# Optional (VS-03): only chunks with hazards have this node.
+	var hazards_node: Node = chunk.get_node_or_null("Hazards")
+	var hazards: Node2D = hazards_node as Node2D
+	if hazards_node != null and hazards == null:
+		out.append("Hazards must be a Node2D")
 	if not out.is_empty():
 		return out
 
@@ -239,8 +355,10 @@ static func _violations(root: Node) -> Array[String]:
 			out.append("row %d col %d is outside the chunk" % [cell.y, cell.x])
 
 	var entry_bottom: float = float(LevelChunk.ENTRY_ROWS * LevelChunk.TILE)
-	for child_name: String in ["Enemies", "Breakables"]:
-		var container: Node2D = chunk.get_node(child_name) as Node2D
+	for child_name: String in ["Enemies", "Breakables", "Hazards"]:
+		var container: Node2D = chunk.get_node_or_null(child_name) as Node2D
+		if container == null:
+			continue
 		for child: Node in container.get_children():
 			var item: Node2D = child as Node2D
 			if item != null and container.position.y + item.position.y < entry_bottom:
@@ -252,11 +370,19 @@ static func _violations(root: Node) -> Array[String]:
 		var block: Node2D = child as Node2D
 		if block != null:
 			breakable_cells[_cell_at(breakables.position + block.position)] = true
+	var spike_cells: Dictionary[Vector2i, bool] = {}
+	if hazards != null:
+		for child: Node in hazards.get_children():
+			var spikes: TerrainSpikes = child as TerrainSpikes
+			if spikes != null:
+				out.append_array(_spikes_violations(terrain, breakable_cells, spike_cells, spikes,
+						hazards.position + spikes.position))
+				spike_cells[_cell_at(hazards.position + spikes.position)] = true
 	var enemies: Node2D = chunk.get_node("Enemies") as Node2D
 	for child: Node in enemies.get_children():
 		var enemy: PatrolEnemy = child as PatrolEnemy
 		if enemy != null:
-			out.append_array(_enemy_violations(terrain, breakable_cells, enemy.name,
+			out.append_array(_enemy_violations(terrain, breakable_cells, spike_cells, enemy.name,
 					enemies.position + enemy.position, enemy.patrol_distance))
 	return out
 
@@ -264,9 +390,9 @@ static func _violations(root: Node) -> Array[String]:
 ## PatrolEnemy does not collide with the world (level_metrics.md 5): its centre
 ## must sit 8 px above a tile top, and over its whole patrol (x ± patrol_distance,
 ## body 16 px wide) it must stand on rock or ledge and its body must not overlap a
-## tile or a breakable. A breakable is not ground: once shot, the enemy would float.
+## tile, a breakable or spikes. A breakable is not ground: once shot, the enemy would float.
 static func _enemy_violations(terrain: TileMapLayer, breakable_cells: Dictionary[Vector2i, bool],
-		enemy_name: String, pos: Vector2, patrol_distance: float) -> Array[String]:
+		spike_cells: Dictionary[Vector2i, bool], enemy_name: String, pos: Vector2, patrol_distance: float) -> Array[String]:
 	var out: Array[String] = []
 	var tile: float = float(LevelChunk.TILE)
 	var feet: float = pos.y + tile / 2.0
@@ -289,6 +415,32 @@ static func _enemy_violations(terrain: TileMapLayer, breakable_cells: Dictionary
 			out.append("Enemies/%s overlaps terrain or a breakable at row %d col %d"
 					% [enemy_name, ground_row - 1, col])
 			break
+	for col: int in range(first_col, last_col + 1):
+		if spike_cells.has(Vector2i(col, ground_row - 1)):
+			out.append("Enemies/%s walks through spikes at row %d col %d" % [enemy_name, ground_row - 1, col])
+			break
+	return out
+
+
+## Terrain spikes (VS-03) fill one tile and stand on rock or ledge. Not on a breakable:
+## once shot, the spikes would float.
+static func _spikes_violations(terrain: TileMapLayer, breakable_cells: Dictionary[Vector2i, bool],
+		spike_cells: Dictionary[Vector2i, bool], spikes: TerrainSpikes, pos: Vector2) -> Array[String]:
+	var out: Array[String] = []
+	if not is_zero_approx(spikes.rotation) or not spikes.scale.is_equal_approx(Vector2.ONE):
+		out.append("Hazards/%s must not be rotated or scaled" % spikes.name)
+	var cell: Vector2i = _cell_at(pos)
+	var centre: Vector2 = (Vector2(cell) + Vector2(0.5, 0.5)) * LevelChunk.TILE
+	if not pos.is_equal_approx(centre):
+		out.append("Hazards/%s must be at the centre of a tile (16 * n + 8), got %s" % [spikes.name, str(pos)])
+		return out
+	if _solid(terrain, cell.x, cell.y) or breakable_cells.has(cell) or spike_cells.has(cell):
+		out.append("Hazards/%s overlaps terrain, a breakable or other spikes at row %d col %d"
+				% [spikes.name, cell.y, cell.x])
+	var ground: Vector2i = cell + Vector2i.DOWN
+	if not _solid(terrain, ground.x, ground.y) or _is_marker(terrain, ground.x, ground.y) \
+			or breakable_cells.has(ground):
+		out.append("Hazards/%s is not on rock or ledge at row %d col %d" % [spikes.name, ground.y, ground.x])
 	return out
 
 
@@ -347,6 +499,24 @@ func _add_breakable(chunk: LevelChunk, pos: Vector2) -> void:
 	block.name = "Crate"
 	block.position = pos
 	chunk.get_node("Breakables").add_child(block)
+
+
+## Puts spikes in the middle of `cell`, adding the optional Hazards node if needed.
+func _add_spikes(chunk: LevelChunk, cell: Vector2i) -> TerrainSpikes:
+	var spikes: TerrainSpikes = SPIKES_SCENE.instantiate() as TerrainSpikes
+	spikes.name = "Spikes"
+	spikes.position = Vector2(cell * LevelChunk.TILE) + Vector2.ONE * (LevelChunk.TILE / 2.0)
+	_hazards(chunk).add_child(spikes)
+	return spikes
+
+
+func _hazards(chunk: LevelChunk) -> Node2D:
+	var hazards: Node2D = chunk.get_node_or_null("Hazards") as Node2D
+	if hazards == null:
+		hazards = Node2D.new()
+		hazards.name = "Hazards"
+		chunk.add_child(hazards)
+	return hazards
 
 
 func _terrain(chunk: LevelChunk) -> TileMapLayer:

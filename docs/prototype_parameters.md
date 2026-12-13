@@ -1,6 +1,6 @@
 # Thông số Mechanics Prototype
 
-Cập nhật: 09-12-2026. Đây là nơi duy nhất ghi giá trị thông số của prototype. Đổi giá trị nào thì sửa bảng tương ứng và ghi vào nhật ký ở mục 4.
+Cập nhật: 13-12-2026. Đây là nơi duy nhất ghi giá trị thông số của prototype. Đổi giá trị nào thì sửa bảng tương ứng và ghi vào nhật ký ở mục 4.
 
 **Cách đổi:** chọn file `.tres` trong FileSystem, sửa trong Inspector, lưu rồi chạy lại game. Debug overlay hiện vận tốc, đạn, máu, tốc độ tiếp đất gần nhất, `jump_cut` và lực nảy đang dùng.
 
@@ -59,12 +59,13 @@ Cập nhật: 09-12-2026. Đây là nơi duy nhất ghi giá trị thông số c
 | Điều khiển | Nhảy và bắn | Space hoặc Shift (action `jump`), joypad A |
 | Project Settings | Resolution, tile | 640×360, 16×16 |
 
-### 1.5. `SpikeTop` (trong `spiked_enemy.tscn`)
+### 1.5. `SpikeTop` (trong `spiked_enemy.tscn` và `terrain_spikes.tscn`)
 
 | Thông số | Giá trị | Ý nghĩa |
 | :-- | :-- | :-- |
-| `damage` | 1 | Máu mất khi đáp lên gai từ trên xuống (D-17) |
-| `bounce_force` | 165 | Vận tốc hất lên (px/s). Nhả nút không cắt cú nảy này, không nạp lại đạn, quái không chết |
+| `damage` | 1 | Máu mất khi đáp lên quái gai từ trên xuống (D-17), hoặc chạm gai địa hình từ bất kỳ hướng nào (D-23) |
+| `bounce_force` | 165 | Vận tốc hất lên (px/s). Nhả nút không cắt cú nảy này, không nạp lại đạn, quái hay gai không mất |
+| Vùng gai của `terrain_spikes.tscn` | 12×16 px | Rộng 12 px là đề xuất, chỉnh sau khi chơi thử. Cao 16 px là bắt buộc để không nạp đạn (TDD 5.6) |
 
 ### 1.6. Gem (FP-10, Resource trong `resources/pickups/`)
 

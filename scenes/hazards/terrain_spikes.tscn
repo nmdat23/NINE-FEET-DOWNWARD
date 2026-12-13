@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/hazards/terrain_spikes.gd" id="1_spikes"]
+[ext_resource type="Script" uid="uid://caybht6d4tfkk" path="res://scripts/components/spike_top.gd" id="2_top"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_spikes"]
+size = Vector2(12, 16)
+
+[node name="TerrainSpikes" type="Node2D"]
+process_physics_priority = -1
+script = ExtResource("1_spikes")
+
+[node name="Placeholder" type="Polygon2D" parent="."]
+color = Color(0.9019608, 0.8509804, 1, 1)
+polygon = PackedVector2Array(-8, 8, -5, -8, -3, 4, 0, -8, 3, 4, 5, -8, 8, 8)
+
+[node name="SpikeTop" type="Area2D" parent="."]
+collision_layer = 32
+collision_mask = 2
+monitorable = false
+script = ExtResource("2_top")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SpikeTop"]
+shape = SubResource("RectangleShape2D_spikes")
+
+[node name="Sparks" type="CPUParticles2D" parent="SpikeTop"]
+position = Vector2(0, -8)
+emitting = false
+amount = 8
+lifetime = 0.25
+one_shot = true
+explosiveness = 1.0
+direction = Vector2(0, -1)
+spread = 60.0
+gravity = Vector2(0, 300)
+initial_velocity_min = 60.0
+initial_velocity_max = 120.0
+scale_amount_min = 2.0
+scale_amount_max = 2.0
+color = Color(1, 0.9, 0.4, 1)
