@@ -1,6 +1,6 @@
 # Metrics sheet (dựng màn và vẽ)
 
-Cập nhật: 08-12-2026. Dành cho Level Designer và Artist. Tài liệu liên quan: `production_plan.md` (FP-01, FP-02), `prototype_parameters.md`.
+Cập nhật: 13-12-2026. Dành cho Level Designer và Artist. Tài liệu liên quan: `production_plan.md` (FP-01, FP-02), `prototype_parameters.md`.
 
 **Trạng thái:** đã chốt cho Giai đoạn 1. Còn chờ playtest H-01/H-02 với người lạ (GDD 13), kết quả có thể làm đổi số liệu.
 
@@ -44,8 +44,9 @@ Cập nhật: 08-12-2026. Dành cho Level Designer và Artist. Tài liệu liên
 | Hết đạn, mỗi lần bấm | hãm được khoảng 26 px |
 | Tiếp đất | luôn an toàn ở mọi độ cao (D-13) |
 | Đáp lên quái gai | mất 1 máu, bị hất lên, không nạp đạn (D-17) |
+| Chạm gai địa hình, từ bất kỳ hướng nào | mất 1 máu, bị hất lên (khoảng 1 tile), không nạp đạn (D-23). Đạn bắn xuyên qua, gai không vỡ |
 
-Vì tiếp đất luôn an toàn nên **không có cú rơi nào nguy hiểm tự thân**. Nguy hiểm chỉ đến từ chỗ đáp, ví dụ quái gai ở bên dưới.
+Vì tiếp đất luôn an toàn nên **không có cú rơi nào nguy hiểm tự thân**. Nguy hiểm chỉ đến từ chỗ đáp, ví dụ quái gai hoặc gai địa hình ở bên dưới.
 
 ## 4. Camera
 
@@ -54,7 +55,7 @@ Vì tiếp đất luôn an toàn nên **không có cú rơi nào nguy hiểm t�
 | Tầm nhìn dưới chân khi rơi ở tốc độ tối đa | khoảng 144 px (9 tile), tức khoảng 0,3 s để phản ứng |
 | Tầm nhìn dưới chân khi đứng yên | khoảng 212 px (13 tile) |
 
-Luật: camera nhìn xuống được khoảng 9 tile dưới chân khi rơi hết tốc độ (13 tile khi đứng yên). Vì vậy thứ gì player phải tránh sau một cú rơi dài thì phải để lại cho player một lối tránh mà họ **nhìn thấy trong tầm đó**: trong 9 tile phía dưới phải có chỗ để di chuyển sang bên hoặc hãm lại. Không bao giờ đặt quái gai ngay dưới một cú rơi mà player không có lối nào để lách sang (GDD 3.10).
+Luật: camera nhìn xuống được khoảng 9 tile dưới chân khi rơi hết tốc độ (13 tile khi đứng yên). Vì vậy thứ gì player phải tránh sau một cú rơi dài thì phải để lại cho player một lối tránh mà họ **nhìn thấy trong tầm đó**: trong 9 tile phía dưới phải có chỗ để di chuyển sang bên hoặc hãm lại. Không bao giờ đặt quái gai hay gai địa hình ngay dưới một cú rơi mà player không có lối nào để lách sang (GDD 3.10).
 
 ## 5. Quái và vật thể
 
@@ -63,20 +64,21 @@ Luật: camera nhìn xuống được khoảng 9 tile dưới chân khi rơi h�
 | Quái tuần tra, quái gai | hurtbox (vùng nhận đạn) 16×16 px | Tâm quái cao hơn mặt platform 8 px |
 | Quái tuần tra, quái gai | hitbox gây sát thương 14×10 px | Tâm thấp hơn tâm quái 3 px |
 | Quái tuần tra, quái gai | vùng dẫm / vùng gai 18×8 px | Tâm cao hơn tâm quái 6 px |
+| Gai địa hình | hình 16×16 px (một ô), vùng gây sát thương 12×16 px | `scenes/hazards/terrain_spikes.tscn` (VS-03): đặt thẳng dưới `Hazards`, tâm nằm giữa ô. Hở 2 px mỗi bên nên đứng ở ô bên cạnh không bị trúng, nhưng giữa hai gai liền nhau không có chỗ lọt |
 | Đạn của player | 4×8 px | |
 | Gem | thân va chạm 8×8 px, hình thoi 8×10 px màu cyan (placeholder). Vùng nhặt là hình tròn bán kính 8 px, vùng hút bán kính 48 px (`GemTuning.magnet_radius`) | |
 | Đồ vật phá được | 16×16 px (một ô), tâm nằm giữa ô | `scenes/breakables/breakable_block.tscn`: đặt thẳng dưới `Breakables`, thay cho ô `breakable_marker`. Màu cam có vết nứt, khác tường xám. Player đứng lên được, một phát súng thường là vỡ (10 máu, D-19), rơi 2 gem |
 
 ## 6. Quy chuẩn chunk
 
-Mỗi biome ghép từ nhiều chunk dựng tay (GDD 3.10, D-10). Theo đúng quy chuẩn thì chunk nào ghép với chunk nào cũng được. Test `tests/unit/test_chunk_standard.gd` tự kiểm các luật 6.2 và 6.3 (gồm cả chỗ đặt quái), nên chạy test là biết chunk có đúng chuẩn không.
+Mỗi biome ghép từ nhiều chunk dựng tay (GDD 3.10, D-10). Theo đúng quy chuẩn thì chunk nào ghép với chunk nào cũng được. Test `tests/unit/test_chunk_standard.gd` tự kiểm các luật 6.2 và 6.3 (gồm cả chỗ đặt quái và gai), nên chạy test là biết chunk có đúng chuẩn không.
 
 ### 6.1. Tạo chunk mới
 
 1. Trong FileSystem, nhân bản `scenes/levels/chunk_template.tscn` (chuột phải, Duplicate) vào `scenes/levels/upper_caverns/`.
 2. Đặt tên `chunk_<NN>_<mô_tả>.tscn`, ví dụ `chunk_01_zigzag.tscn`. Màn mở đầu là `intro.tscn`.
 3. Đổi tên node gốc cho khớp. Chunk cao 2 đơn vị thì đặt `height_units` = 2 ở node gốc, rồi vẽ thêm tường và dời hàng đáy xuống hàng 43.
-4. Vẽ địa hình trên node `Terrain` bằng tileset `grey_box`. Chunk chỉ có đúng một `TileMapLayer` tên `Terrain`, giữ ở (0, 0), không dời hay co giãn. Quái đặt thẳng dưới `Enemies`, đồ vật phá được đặt thẳng dưới `Breakables`, không tạo node gom nhóm. Chunk có shop, power-up hay gem lớn thì đánh dấu chỗ đặt theo mục 6.6 (test chỉ xét con trực tiếp, và chỉ xét file nằm ngay trong `upper_caverns/`, không xét thư mục con).
+4. Vẽ địa hình trên node `Terrain` bằng tileset `grey_box`. Chunk chỉ có đúng một `TileMapLayer` tên `Terrain`, giữ ở (0, 0), không dời hay co giãn. Quái đặt thẳng dưới `Enemies`, đồ vật phá được đặt thẳng dưới `Breakables`, gai địa hình đặt thẳng dưới `Hazards`, không tạo node gom nhóm. Chunk mẫu đã có `Hazards`; chunk cũ muốn đặt gai thì thêm một `Node2D` tên `Hazards` dưới node gốc, không có gai thì không cần. Chunk có shop, power-up hay gem lớn thì đánh dấu chỗ đặt theo mục 6.6 (test chỉ xét con trực tiếp, và chỉ xét file nằm ngay trong `upper_caverns/`, không xét thư mục con).
 5. Chạy test (README, "Running Tests"). Nếu test báo lỗi, thông báo sẽ ghi tên chunk và tọa độ tile cần sửa.
 
 ### 6.2. Kích thước
@@ -100,12 +102,19 @@ hàng 3 █ . . . . . . . . . . . . █  ┘
 
 - **Tường:** cột 0 và 13 kín từ hàng 0 tới hàng cuối.
 - **Tường chỉ dùng `rock` hoặc `ledge`**, không dùng `breakable_marker`.
-- **Lối vào:** hàng 0..3, cột 1..12 trống. Không có quái hay đồ vật nào có tâm ở y < 64 px.
+- **Lối vào:** hàng 0..3, cột 1..12 trống. Không có quái, đồ vật hay gai nào có tâm ở y < 64 px.
 - **Quái tuần tra và quái gai** không va chạm với địa hình (mục 5), nên test kiểm chỗ đặt (chốt 07-12-2026):
   - Tâm quái cao hơn mặt ô 8 px, tức y = 16 × hàng − 8.
   - Suốt quãng tuần tra (x ± `patrol_distance`, thân rộng 16 px), mọi ô bên dưới phải là `rock` hoặc `ledge`. Không đứng trên `breakable_marker` hay đồ vật phá được, vì khi khối vỡ thì quái lơ lửng.
   - Hàng ngay trên mặt đứng phải trống suốt quãng tuần tra: thân quái không chồng lên tile hay đồ vật phá được.
   - Đặt sai thì test báo tên chunk, tên quái và ô bị lỗi, ví dụ `chunk_2_1.tscn: Enemies/PatrolEnemy2 walks off rock or ledge at row 30 col 6`.
+- **Gai địa hình** (VS-03, 13-12-2026), test kiểm chỗ đặt:
+  - Tâm gai ở giữa ô: x = 16 × cột + 8, y = 16 × hàng + 8. Không xoay, không co giãn.
+  - Ô ngay bên dưới phải là `rock` hoặc `ledge`. Không đặt trên `breakable_marker` hay đồ vật phá được, vì khi khối vỡ thì gai lơ lửng.
+  - Ô của gai không có tile, đồ vật phá được hay gai khác.
+  - Quái không được tuần tra qua ô có gai.
+  - Đặt sai thì test báo tên chunk, tên gai và ô bị lỗi, ví dụ `chunk_2_1.tscn: Hazards/TerrainSpikes2 is not on rock or ledge at row 31 col 6`.
+  - Test không kiểm độ dài: khuyên **tối đa 4 gai liền nhau** (đề xuất), và bắt đầu zone 2 bằng cụm 1–2 gai.
 - **Lối ra không có luật** (Lead bỏ 13-12-2026): vị trí, độ rộng, số lỗ và việc chắn lỗ bằng đồ vật phá được do Level Designer tự quyết theo cảm giác chơi. Test không kiểm hàng cuối, nên phải chơi thử (mục 6.5).
 - Vì vậy player có thể rơi vào chunk tiếp theo ở bất kỳ cột nào từ 1 đến 12. Chỗ đáp đầu tiên của chunk phải ổn với mọi vị trí rơi vào.
 

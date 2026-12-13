@@ -3,9 +3,10 @@ extends Node2D
 ## Root of a hand-made level chunk (FP-02, docs/level_metrics.md).
 ##
 ## Children: `Terrain` (TileMapLayer, grey_box tileset), `Enemies` and
-## `Breakables` (Node2D). The origin is the chunk's top-left corner. The chunk
-## loader (FP-16) stacks chunks by `height_px()`. This script holds no logic:
-## the geometry rules are checked by tests/unit/test_chunk_standard.gd.
+## `Breakables` (Node2D), and optionally `Hazards` (Node2D, VS-03). The origin
+## is the chunk's top-left corner. The chunk loader (FP-16) stacks chunks by
+## `height_px()`. This script holds no logic: the geometry rules are checked by
+## tests/unit/test_chunk_standard.gd.
 
 ## Rows of 16 px tiles in one height unit (352 px).
 const ROWS_PER_UNIT: int = 22

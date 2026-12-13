@@ -194,7 +194,7 @@ Rules:
 | `Hitbox` | Area2D | **Deals** damage (bullets, spikes, enemy bodies). |
 | `Hurtbox` | Area2D | **Receives** damage and forwards it to `HealthComponent`. |
 | `StompBox` | Area2D on top of an enemy | Detects the player landing on it from above. |
-| `SpikeTop` | Area2D on top of an enemy | Detects the player landing on it from above, then costs 1 health and knocks the cat up (`damage`, `bounce_force`). Used by the spiked enemy (D-17). |
+| `SpikeTop` | Area2D on top of an enemy | Detects the player landing on it from above, then costs 1 health and knocks the cat up (`damage`, `bounce_force`). Used by the spiked enemy (D-17) and by `TerrainSpikes` (5.6). |
 | `GemDropper` | Node2D | Spawns `count` gems at its own position when its `HealthComponent` (set through `@export health`) emits `died`. Gems go into the group `pickups` container, never under the dying node. Spawning is deferred one frame. Without a container it calls `push_error()` and drops nothing (4.1). |
 
 `PatrolEnemy` takes `StompBox` or `SpikeTop` as optional children. These live in `scripts/components/`. Each one is a small script with `class_name` so it can be added as a node in any scene.
@@ -243,6 +243,15 @@ Movement behaviour (tracking, horizontal patrol, wall crawling) is a separate sc
 * **Components:** `Health` (`HealthComponent`, 1 hit) and `GemDropper` (`count` 2, a proposal for the Lead to tune). The block frees itself on `Health.died`. Nothing calls `queue_free()` to break it directly.
 * **Placing:** level designers put instances straight under a chunk's `Breakables` node, at the centre of a tile, in place of the `breakable_marker` tile (`level_metrics.md` 6.4).
 
+### 5.6 Terrain spikes (VS-03)
+
+`scenes/hazards/terrain_spikes.tscn`, script `scripts/hazards/terrain_spikes.gd` (`class_name TerrainSpikes`, a `Node2D`). One tile (16×16), origin at the tile centre (D-23).
+
+* **Components:** one `SpikeTop` child on layer `hazard`, mask `player` (5.3), with its `damage`, `bounce_force` and `Sparks`. Player bullets do not mask `hazard`, so they pass through.
+* **Touch rule:** any contact counts (landing, walking in, jumping in sideways), unlike the spiked enemy, so `TerrainSpikes` calls `SpikeTop.apply_spike()` itself instead of `try_spike()`. It skips only a player who is both rising and invulnerable, which is the moment after a knock up. An invulnerable player on the floor is still knocked up without damage.
+* **No refill, guaranteed:** the area is a full tile tall and the scene sets `process_physics_priority = -1`, so the spikes react before the player's feet reach the floor and refill the gun. Changing either one, or raising `max_fall_speed` above 480 px/s, can break this. `test_terrain_spikes.gd` checks 241 fall heights.
+* **Placing:** straight under a chunk's `Hazards` node (7), rules in `level_metrics.md` 6.3.
+
 ---
 
 ## 6. Player (Proposed)
@@ -276,8 +285,8 @@ Biome = [intro chunk] + N × [random chunk from pool] + [special chunk?] + [tran
                                                         (shop / huge gem vein / weapon module)
 ```
 
-* **Chunk standard** (FP-02, full rules for designers in `docs/level_metrics.md` section 6): 14 columns of 16 px tiles (walls at columns 0 and 13); height in units of 22 rows (352 px); rows 0–3 empty in columns 1–12 with no enemies or breakables; the bottom row has no rule, so where a chunk opens is up to the Level Designer (exit rule dropped 13-12-2026); walls never use the `breakable_marker` tile.
-* **Scene:** root `LevelChunk` (`scripts/levels/level_chunk.gd`, `@export height_units`, `height_px()`), with children `Terrain` (`TileMapLayer`, tileset `resources/tilesets/grey_box.tres` on layer `world`), `Enemies` and `Breakables`. Enemies and breakables are placed directly as scene instances. A chunk that will hold a shop, power-up or big gem may also have a `Markers` Node2D whose `Marker2D` children (`Shop`, `PowerUp`, `BigGem`) mark where those objects go (`docs/level_metrics.md` 6.6); the chunk standard test ignores it. Random enemy spawn points and hand-placed gems are Phase 2.
+* **Chunk standard** (FP-02, full rules for designers in `docs/level_metrics.md` section 6): 14 columns of 16 px tiles (walls at columns 0 and 13); height in units of 22 rows (352 px); rows 0–3 empty in columns 1–12 with no enemies, breakables or hazards; the bottom row has no rule, so where a chunk opens is up to the Level Designer (exit rule dropped 13-12-2026); walls never use the `breakable_marker` tile.
+* **Scene:** root `LevelChunk` (`scripts/levels/level_chunk.gd`, `@export height_units`, `height_px()`), with children `Terrain` (`TileMapLayer`, tileset `resources/tilesets/grey_box.tres` on layer `world`), `Enemies` and `Breakables`. Enemies and breakables are placed directly as scene instances. `Hazards` (Node2D) is optional and holds `TerrainSpikes` (5.6, VS-03); the chunk standard test checks their placement. A chunk that will hold a shop, power-up or big gem may also have a `Markers` Node2D whose `Marker2D` children (`Shop`, `PowerUp`, `BigGem`) mark where those objects go (`docs/level_metrics.md` 6.6); the chunk standard test ignores it. Random enemy spawn points and hand-placed gems are Phase 2.
 * New chunks start from `scenes/levels/chunk_template.tscn`. `tests/unit/test_chunk_standard.gd` checks every chunk in `scenes/levels/upper_caverns/` against the standard.
 * The chunk loader (FP-16) places chunk *n* at the sum of `height_px()` of the chunks above it.
 * **Chunk stack (FP-16):** `scripts/levels/chunk_stack.gd` (`class_name ChunkStack`, a `Node2D`) on `World/LevelChunks`. `@export chunks` is the top-to-bottom list of chunk scenes, `@export camera` gets its `limit_bottom` set to the bottom of the stack (`bottom_y()`). It skips an entry that is empty or not a `LevelChunk`, with `push_error()`. **In `game.tscn` (random since VS-01, 13-12-2026):** `Game` has `@export biome` = `resources/biomes/upper_caverns.tres`. In `_ready()`, before it places the floor, `game.gd` calls `ChunkLoader.populate_stack()`, which picks the chunk list from the `BiomeData` pools and rebuilds the stack. Every run, including after R, gets a new order: `begin_chunk`, `total_middle_chunks` random chunks, `transition_chunk`. `World/LevelChunks` has the script, an empty `chunks` list, and `camera` = `DescentCamera`, whose `limit_bottom` is not set in the scene. The prototype `Headroom` and `Sections` are gone. `tests/unit/test_game.gd` checks that the intro comes first, `end` comes last, runs differ, every entry is an `upper_caverns` chunk, and the camera stops at the bottom of the stack. Which chunks can appear is set in the biome's `.tres`; the content of each chunk lives in its own file. **Bottom of the level (decided 07-12-2026):** the last chunk may be open at the bottom like any other, so `game.gd` places `World/LevelFloor` (a `StaticBody2D` on the `world` layer, one tile thick, as wide as the well) with its top edge at `bottom_y()`. Reaching the bottom does not end the run in First Playable: the player stands there and presses R. `test_game.gd` checks the floor's position and width.

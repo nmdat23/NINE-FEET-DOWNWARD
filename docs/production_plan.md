@@ -235,7 +235,7 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
 
 **Đã chốt 10-12-2026:**
 
-- **Hazard biome 1 (D-23):** gai cố định trên địa hình. Đáp lên thì mất 1 máu và bị hất lên, không nạp đạn, như mặt trên quái gai (D-17). Dùng lại logic `SpikeTop`.
+- **Hazard biome 1 (D-23):** gai cố định trên địa hình. Chạm từ hướng nào cũng mất 1 máu và bị hất lên, không nạp đạn (Lead mở rộng 13-12-2026, trước đó chỉ tính lúc đáp lên). Dùng lại `SpikeTop` của quái gai (D-17).
 - **Qua biome (D-24):** chạm chunk `end` thì `game.gd` phát `Events.run_ended(&"biome_cleared")`. Run Results hiện kết quả thắng, gem vẫn cộng vào tổng. Giai đoạn 3 đổi chỗ này thành chunk chuyển sang biome sau.
 - **Ngôn ngữ trong game (D-25):** tiếng Anh. Docs của team vẫn viết tiếng Việt.
 - **Signal (TDD 2.4):** `Events` thêm `frenzy_started()` và `frenzy_ended()`. `RunState` giữ streak: `streak_changed(streak)`, `streak_time_left` (HUD đọc mỗi frame), `add_upgrade(data)`, `has_upgrade(id)`, `upgrades_changed()`. `run_ended` thêm giá trị `&"biome_cleared"`.
@@ -269,7 +269,7 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
 | :-- | :-- | :-- |
 | **VS-01** | Ghép chunk ngẫu nhiên vào `game.tscn` | **Xong 13-12-2026.** `game.gd` gọi `ChunkLoader` với `upper_caverns.tres` mỗi run, thay danh sách cố định ở mục 3.5 (TDD 7). Đang dùng một kho chung, sang zone khi có VS-15. Phòng shop và power-up đã xuất hiện trong màn nhưng còn trống cho tới VS-12, VS-14 |
 | **VS-02** | Qua biome và chữ tiếng Anh | D-24: `run_ended(&"biome_cleared")` từ chunk `end`, Run Results hiện kết quả thắng. Chuyển chữ của Run Results (`run_results.gd`, `run_results.tscn`) và HUD sang tiếng Anh (D-25) |
-| **VS-03** | Gai địa hình | D-23. Scene gai đặt được vào chunk, có test. Báo Level Designer cách đặt (`level_metrics.md`) |
+| **VS-03** | Gai địa hình | **Xong 13-12-2026.** D-23. `scenes/hazards/terrain_spikes.tscn`, đặt dưới node `Hazards` của chunk (TDD 5.6). Cách đặt: `level_metrics.md` mục 5, 6.1, 6.3. Test chuẩn chunk kiểm chỗ đặt |
 | **VS-04** | Main menu, pause, settings | Theo mục 4.2. Đổi main scene trong `project.godot`. Settings lưu qua `SaveData` |
 | **VS-05** | HUD streak và Frenzy | Streak và thời gian còn lại (GDD 3.8, 8.1). Nghe `RunState.streak_changed`, `Events.frenzy_started` và `frenzy_ended`. Cần VS-10 |
 | **VS-06** | Chốt đơn vị giá | Sau playtest có chunk đủ quái. Ghi vào GDD 3.8 |
@@ -301,7 +301,7 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
 
 | ID | Việc | Chi tiết |
 | :-- | :-- | :-- |
-| **VS-30** | Tileset bản cuối biome 1 | Đúng lưới, thay texture trong `resources/tilesets/grey_box.tres` (mục 3.7). Có ô gai địa hình |
+| **VS-30** | Tileset bản cuối biome 1 | Đúng lưới, thay texture trong `resources/tilesets/grey_box.tres` (mục 3.7). Không có ô gai: gai là scene riêng (VS-03), hình làm ở VS-31 |
 | **VS-31** | Sprite bản cuối | Mèo, quái thường, quái gai, gem, khối phá được, đạn (kèm bản Frenzy), gai. Đọc rõ khi rơi ở tốc độ tối đa |
 | **VS-32** | Art UI | HUD (máu, đạn, gem, streak), menu, icon 9 upgrade, shop |
 | **VS-33** | SFX | Chọn file theo FP-07a. Người làm tính năng nào thì gắn SFX cho tính năng đó |
