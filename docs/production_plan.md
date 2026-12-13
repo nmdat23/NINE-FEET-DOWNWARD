@@ -292,7 +292,7 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
 | **VS-15** | `ChunkLoader` theo zone | **Level Designer làm cả code lẫn dữ liệu** (Lead, 13-12-2026). `BiomeData` có kho chunk riêng cho từng zone, `ChunkLoader` bốc theo zone, đặt phòng đặc biệt ở ranh giới zone (mục 4.1) và không để hai chunk giống nhau liền nhau. Chia chunk vào các kho trong `upper_caverns.tres`. Cập nhật TDD 7 và test. Cần VS-20 |
 | **VS-21** | Hoàn thiện kho zone 1 | **Xong, đã chơi thử** (ghi nhận 13-12-2026): quái và `breakable_block.tscn` đã đặt vào 7 chunk (FP-22, PR #25). Thang D-19: 2 phát mỗi quái, một băng đạn khoảng 4 quái |
 | **VS-22** | Kho zone 2 và zone 3 của biome 1 | Khoảng 4 chunk mỗi zone, trộn chunk cao 1 và cao 2. Zone 2 thêm quái gai và gai địa hình, zone 3 trộn tất cả và dày hơn |
-| **VS-23** | Chunk đặc biệt | Shop, power-up, gem lớn (đã có file trong `upper_caverns/`) chứa đúng vật cần có khi VS-12, VS-14, VS-16 xong. Sửa `power_1`: rơi xuống hố thì phải nhảy 3 ô mới thoát, quá giới hạn 2 ô (việc sửa này làm ngay được) |
+| **VS-23** | Chunk đặc biệt | Shop, power-up, gem lớn (đã có file trong `upper_caverns/`) chứa đúng vật cần có khi VS-12, VS-14, VS-16 xong. |
 | **VS-24** | Checklist | Như FP-23 cho mọi chunk mới |
 
 **Artist**
