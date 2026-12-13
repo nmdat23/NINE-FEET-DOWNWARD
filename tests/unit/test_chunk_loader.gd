@@ -13,7 +13,7 @@ func _dummy_chunk(units: int = 1) -> PackedScene:
 
 func _sample_biome() -> BiomeData:
 	var biome: BiomeData = BiomeData.new()
-	biome.intro_chunk = _dummy_chunk(1)
+	biome.begin_chunk = _dummy_chunk(1)
 	biome.transition_chunk = _dummy_chunk(1)
 	biome.regular_chunks = [_dummy_chunk(1)] as Array[PackedScene]
 	biome.shop_chunks = [_dummy_chunk(1)] as Array[PackedScene]
@@ -32,13 +32,13 @@ func test_sequence_has_intro_middle_and_transition() -> void:
 	rng.seed = 42
 	var seq: Array[PackedScene] = ChunkLoader.build_sequence(biome, rng)
 	check_eq(seq.size(), 14, "1 intro + 12 middle + 1 transition = 14 chunks")
-	check_eq(seq[0], biome.intro_chunk, "first chunk is intro")
+	check_eq(seq[0], biome.begin_chunk, "first chunk is intro")
 	check_eq(seq[-1], biome.transition_chunk, "last chunk is transition")
 
 
 func test_placement_rules_hold_across_seeds() -> void:
 	var biome: BiomeData = _sample_biome()
-	var intro: PackedScene = biome.intro_chunk
+	var intro: PackedScene = biome.begin_chunk
 	var transition: PackedScene = biome.transition_chunk
 	var shop: PackedScene = biome.shop_chunks[0]
 	var power: PackedScene = biome.power_up_chunks[0]

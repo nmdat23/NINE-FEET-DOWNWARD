@@ -69,10 +69,10 @@ static func build_sequence(biome: BiomeData, rng: RandomNumberGenerator = null) 
 			if slots[i] == null:
 				slots[i] = _pick_random(biome.regular_chunks, generator)
 
-	# 5. Assemble final sequence: Intro -> middle chunks -> Transition.
+	# 5. Assemble final sequence: Begin -> middle chunks -> Transition.
 	var out: Array[PackedScene] = []
-	if biome.intro_chunk != null:
-		out.append(biome.intro_chunk)
+	if biome.begin_chunk != null:
+		out.append(biome.begin_chunk)
 	for scene: PackedScene in slots:
 		if scene != null:
 			out.append(scene)
