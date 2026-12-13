@@ -2,6 +2,7 @@ class_name Game
 extends Node2D
 ## Root of one run (scenes/game/game.tscn, TDD 4).
 ##
+## Builds a new random level from `biome` on every run (VS-01, TDD 7).
 ## Wires the hit feedback (FP-05): losing health freezes the game (HitStop) and
 ## shakes the camera hard, an enemy kill shakes it lightly.
 ## The only emitter of Events.run_started and Events.run_ended (TDD 2.4).
@@ -9,6 +10,8 @@ extends Node2D
 ## Closes the bottom of the level with `World/LevelFloor`, because the last chunk keeps
 ## its exit hole like every chunk (level_metrics.md 6).
 
+## Biome whose chunks make up the level, in a new random order each run.
+@export var biome: BiomeData
 ## Seconds the game freezes when the player loses health (FP-05).
 @export var hurt_hitstop: float = 0.1
 ## Camera shake 0..1 when the player loses health (FP-05).
@@ -27,7 +30,8 @@ extends Node2D
 func _ready() -> void:
 	# A restart (R) during a freeze must not start the new run frozen.
 	HitStop.reset()
-	# ChunkStack builds the level in its own _ready, which runs before this one.
+	# Before the floor: it sits under the last chunk.
+	ChunkLoader.populate_stack(_level_chunks, biome)
 	_place_level_floor()
 	_player.died.connect(_on_player_died)
 	# Ammo has no global signal (TDD 4.2). WeaponMount sends its first update

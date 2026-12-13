@@ -257,7 +257,7 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
 
 | ID | Việc | Chi tiết |
 | :-- | :-- | :-- |
-| **VS-01** | Ghép chunk ngẫu nhiên vào `game.tscn` | Thay danh sách cố định ở mục 3.5 bằng `ChunkLoader` với `upper_caverns.tres`. Làm được ngay với kho zone 1, sang zone khi có VS-15 |
+| **VS-01** | Ghép chunk ngẫu nhiên vào `game.tscn` | **Xong 13-12-2026.** `game.gd` gọi `ChunkLoader` với `upper_caverns.tres` mỗi run, thay danh sách cố định ở mục 3.5 (TDD 7). Đang dùng một kho chung, sang zone khi có VS-15. Phòng shop và power-up đã xuất hiện trong màn nhưng còn trống cho tới VS-12, VS-14 |
 | **VS-02** | Qua biome và chữ tiếng Anh | D-24: `run_ended(&"biome_cleared")` từ chunk `end`, Run Results hiện kết quả thắng. Chuyển chữ của Run Results (`run_results.gd`, `run_results.tscn`) và HUD sang tiếng Anh (D-25) |
 | **VS-03** | Gai địa hình | D-23. Scene gai đặt được vào chunk, có test. Báo Level Designer cách đặt (`level_metrics.md`) |
 | **VS-04** | Main menu, pause, settings | Theo mục 4.2. Đổi main scene trong `project.godot`. Settings lưu qua `SaveData` |

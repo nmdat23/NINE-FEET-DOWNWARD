@@ -5,6 +5,7 @@ extends TestCase
 const GAME_PATH: String = "res://scenes/game/game.tscn"
 const CHUNK_DIR: String = "res://scenes/levels/upper_caverns/"
 const INTRO_PATH: String = "res://scenes/levels/upper_caverns/intro.tscn"
+const BIOME_PATH: String = "res://resources/biomes/upper_caverns.tres"
 
 var _run_started: int = 0
 var _run_ended: Array[StringName] = []
@@ -25,6 +26,15 @@ func _spawn() -> Game:
 	var game: Game = (load(GAME_PATH) as PackedScene).instantiate() as Game
 	add_child(game)
 	return game
+
+
+## Chunk list of one fresh game.tscn, freed again at once.
+func _level_of_a_new_run() -> Array[PackedScene]:
+	var game: Game = (load(GAME_PATH) as PackedScene).instantiate() as Game
+	add_child(game)
+	var chunks: Array[PackedScene] = (game.get_node("World/LevelChunks") as ChunkStack).chunks.duplicate()
+	game.free()
+	return chunks
 
 
 func _on_run_started() -> void:
@@ -57,6 +67,28 @@ func test_level_is_a_chunk_stack_that_starts_with_the_intro() -> void:
 	for child: Node in stack.get_children():
 		check(child is LevelChunk, "%s under LevelChunks is a LevelChunk" % child.name)
 	check_eq(stack.get_child_count(), stack.chunks.size(), "every listed chunk is built")
+
+
+func test_level_is_generated_from_the_upper_caverns_biome() -> void:
+	var game: Game = _spawn()
+	check(game.biome != null, "game.tscn has a biome (VS-01)")
+	if game.biome == null:
+		return
+	check_eq(game.biome.resource_path, BIOME_PATH, "the biome is Upper Caverns")
+	var stack: ChunkStack = game.get_node("World/LevelChunks") as ChunkStack
+	check_eq(stack.chunks.size(), game.biome.total_middle_chunks + 2, "intro, the middle chunks and end")
+	check_eq(stack.chunks[-1], game.biome.transition_chunk, "the last chunk is the biome's transition chunk")
+
+
+func test_runs_get_different_levels() -> void:
+	var first: Array[PackedScene] = _level_of_a_new_run()
+	var differs: bool = false
+	# Two random levels can match by chance, so try a few before failing.
+	for i: int in 5:
+		if _level_of_a_new_run() != first:
+			differs = true
+			break
+	check(differs, "a new run does not repeat the same chunk order")
 
 
 func test_camera_stops_at_the_bottom_of_the_last_chunk() -> void:
