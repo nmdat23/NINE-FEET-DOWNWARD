@@ -114,7 +114,7 @@ Artist xuất file vào `assets/` theo quy ước đặt tên. Artist hoặc ng�
 
 ### 3.5. Ghép lại
 
-Lead ghép màn mở đầu, gem và đồ vật phá được vào `game.tscn` (FP-04). **Phần 1 xong 06-12-2026** (PR #15): HUD và màn Run Results đã gắn vào `game.tscn`. **Phần 2 xong 07-12-2026:** `World/LevelChunks` là `ChunkStack` với danh sách cố định `intro` → `chunk_1_1` → `chunk_1_3` → `chunk_2_3` → `chunk_2_2` → `end` (TDD 7, đổi 11-12-2026 ở PR #25), thay cho các section của prototype. Level Designer sửa chunk nào thì `game.tscn` tự dùng bản mới. Chunk shop, power-up và gem lớn chưa có trong danh sách vì các vật đó chưa có. **Đáy màn (chốt 07-12-2026):** chunk `end` vẫn giữ lỗ thoát theo quy chuẩn, nên `game.gd` đặt sàn `World/LevelFloor` ngay dưới chunk cuối (TDD 7). Player đáp xuống đó và đứng lại, bấm R để chơi lại. Tới đáy **không** kết thúc run trong First Playable.
+Lead ghép màn mở đầu, gem và đồ vật phá được vào `game.tscn` (FP-04). **Phần 1 xong 06-12-2026** (PR #15): HUD và màn Run Results đã gắn vào `game.tscn`. **Phần 2 xong 07-12-2026:** `World/LevelChunks` là `ChunkStack` với danh sách cố định `intro` → `chunk_1_1` → `chunk_1_3` → `chunk_2_3` → `chunk_2_2` → `end` (TDD 7, đổi 11-12-2026 ở PR #25), thay cho các section của prototype. Level Designer sửa chunk nào thì `game.tscn` tự dùng bản mới. Chunk shop, power-up và gem lớn chưa có trong danh sách vì các vật đó chưa có. **Đáy màn (chốt 07-12-2026):** chunk `end` vẫn giữ lỗ thoát theo quy chuẩn, nên `game.gd` đặt sàn `World/LevelFloor` ngay dưới chunk cuối (TDD 7). Player đáp xuống đó và đứng lại, bấm R để chơi lại. Tới đáy **không** kết thúc run trong First Playable; từ VS-02 (13-12-2026) thì đáp xuống đáy là thắng (D-24).
 
 **Đã chốt 07-12-2026:** không dựng lại các section của prototype thành chunk, vì Level Designer đã dựng bộ chunk mới trong `upper_caverns/`. Sau phần 2, Lead xóa `scenes/levels/sections/` và `prototype_level.tscn` (**xong 07-12-2026**). `test_level.tscn` giữ lại làm phòng thử nhanh.
 
@@ -135,7 +135,7 @@ Lead ghép màn mở đầu, gem và đồ vật phá được vào `game.tscn` 
 **Nên có** (không chặn việc qua giai đoạn, phần nào chưa xong thì chuyển sang Giai đoạn 2):
 
 - [x] FP-07 (economy) đã ghi vào GDD (09-12-2026). Phần này **chặn việc bắt đầu shop** ở Giai đoạn 2.
-- [ ] HUD thay được debug overlay, màn kết quả ghi đúng lý do chết.
+- [ ] HUD thay được debug overlay, màn kết quả hiện đúng thua hay thắng.
 - [ ] Phần gem của QA-RESET-01: tắt game ngay ở màn kết quả, mở lại thì tổng gem vẫn còn.
 - [ ] Sprite bản đầu đọc rõ khi đang rơi ở tốc độ tối đa.
 - [ ] Build Windows chạy được trên máy khác.
@@ -236,7 +236,7 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
 **Đã chốt 10-12-2026:**
 
 - **Hazard biome 1 (D-23):** gai cố định trên địa hình. Chạm từ hướng nào cũng mất 1 máu và bị hất lên, không nạp đạn (Lead mở rộng 13-12-2026, trước đó chỉ tính lúc đáp lên). Dùng lại `SpikeTop` của quái gai (D-17).
-- **Qua biome (D-24):** chạm chunk `end` thì `game.gd` phát `Events.run_ended(&"biome_cleared")`. Run Results hiện kết quả thắng, gem vẫn cộng vào tổng. Giai đoạn 3 đổi chỗ này thành chunk chuyển sang biome sau.
+- **Qua biome (D-24):** đáp xuống đáy biome (`World/LevelFloor`, dưới chunk `end`) thì `game.gd` phát `Events.run_ended(&"biome_cleared")`. Run Results hiện kết quả thắng, gem vẫn cộng vào tổng. Giai đoạn 3 đổi chỗ này thành chunk chuyển sang biome sau.
 - **Ngôn ngữ trong game (D-25):** tiếng Anh. Docs của team vẫn viết tiếng Việt.
 - **Signal (TDD 2.4):** `Events` thêm `frenzy_started()` và `frenzy_ended()`. `RunState` giữ streak: `streak_changed(streak)`, `streak_time_left` (HUD đọc mỗi frame), `add_upgrade(data)`, `has_upgrade(id)`, `upgrades_changed()`. `run_ended` thêm giá trị `&"biome_cleared"`.
 - **Kiến trúc upgrade (TDD 8):** `RunState` tạo bản sao `WeaponData` và `PlayerTuning` mỗi run. Upgrade đổi số sửa bản sao trong `apply()`, upgrade thêm hành vi được hỏi bằng `RunState.has_upgrade(id)` tại đúng chỗ dùng. Có contract test: `.tres` gốc không đổi sau một run có upgrade.
@@ -268,7 +268,7 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
 | ID | Việc | Chi tiết |
 | :-- | :-- | :-- |
 | **VS-01** | Ghép chunk ngẫu nhiên vào `game.tscn` | **Xong 13-12-2026.** `game.gd` gọi `ChunkLoader` với `upper_caverns.tres` mỗi run, thay danh sách cố định ở mục 3.5 (TDD 7). Đang dùng một kho chung, sang zone khi có VS-15. Phòng shop và power-up đã xuất hiện trong màn nhưng còn trống cho tới VS-12, VS-14 |
-| **VS-02** | Qua biome và chữ tiếng Anh | D-24: `run_ended(&"biome_cleared")` từ chunk `end`, Run Results hiện kết quả thắng. Chuyển chữ của Run Results (`run_results.gd`, `run_results.tscn`) và HUD sang tiếng Anh (D-25) |
+| **VS-02** | Qua biome và chữ tiếng Anh | **Xong 13-12-2026.** D-24: đáp xuống đáy biome thì `run_ended(&"biome_cleared")`, Run Results hiện "Biome cleared!". Chết thì chỉ hiện "Game over", không nêu lý do. Run Results đã sang tiếng Anh (D-25), HUD vốn đã là tiếng Anh. Nút Retry khóa 0,5 s đầu (đề xuất) để bấm bắn liên tục không bỏ qua màn kết quả (TDD 4.3) |
 | **VS-03** | Gai địa hình | **Xong 13-12-2026.** D-23. `scenes/hazards/terrain_spikes.tscn`, đặt dưới node `Hazards` của chunk (TDD 5.6). Cách đặt: `level_metrics.md` mục 5, 6.1, 6.3. Test chuẩn chunk kiểm chỗ đặt |
 | **VS-04** | Main menu, pause, settings | Theo mục 4.2. Đổi main scene trong `project.godot`. Settings lưu qua `SaveData` |
 | **VS-05** | HUD streak và Frenzy | Streak và thời gian còn lại (GDD 3.8, 8.1). Nghe `RunState.streak_changed`, `Events.frenzy_started` và `frenzy_ended`. Cần VS-10 |

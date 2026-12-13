@@ -37,6 +37,20 @@ func _level_of_a_new_run() -> Array[PackedScene]:
 	return chunks
 
 
+## A game with the player just above LevelFloor. The chunks are removed, so the test does
+## not depend on how the last one is drawn.
+func _spawn_above_the_bottom() -> Game:
+	var game: Game = _spawn()
+	for chunk: Node in game.get_node("World/LevelChunks").get_children():
+		chunk.free()
+	(game.get_node("World/Player") as Player).position = Vector2(112, _bottom_of(game) - 60.0)
+	return game
+
+
+func _bottom_of(game: Game) -> float:
+	return float((game.get_node("World/LevelChunks") as ChunkStack).bottom_y())
+
+
 func _on_run_started() -> void:
 	_run_started += 1
 
@@ -162,6 +176,52 @@ func test_player_death_ends_the_run_once() -> void:
 	player.die(&"health")
 	check_eq(_run_ended.size(), 1, "run_ended once")
 	check_eq(_run_ended[0] if _run_ended.size() > 0 else &"", &"health", "cause is health")
+
+
+func test_landing_at_the_bottom_wins_once_and_stops_the_world() -> void:
+	var game: Game = _spawn_above_the_bottom()
+	var player: Player = game.get_node("World/Player") as Player
+	for frame: int in 30:
+		await get_tree().physics_frame
+	check_eq(_run_ended, [&"biome_cleared"] as Array[StringName], "landing on LevelFloor wins once (D-24)")
+	check((game.get_node("RunResults") as RunResults).visible, "Run Results shows")
+	check(not player.can_process(), "the world stops behind the results")
+
+
+func test_landing_above_the_bottom_does_not_win() -> void:
+	var game: Game = _spawn_above_the_bottom()
+	var ledge: Block = Block.new()
+	ledge.size = Vector2(224, 16)
+	# One tile above the floor: the closest a player can stand without being at the bottom.
+	ledge.position = Vector2(112, _bottom_of(game) - 8.0)
+	game.get_node("World").add_child(ledge)
+	var player: Player = game.get_node("World/Player") as Player
+	for frame: int in 30:
+		await get_tree().physics_frame
+	check(player.is_on_floor(), "the player landed on the ledge")
+	check(_run_ended.is_empty(), "the run goes on until the very bottom")
+
+
+func test_a_won_run_cannot_end_again() -> void:
+	var saved_total: int = SaveData.total_gems
+	var game: Game = _spawn_above_the_bottom()
+	var player: Player = game.get_node("World/Player") as Player
+	Events.gem_collected.emit(3)
+	for frame: int in 30:
+		await get_tree().physics_frame
+	player.die(&"health")
+	check_eq(_run_ended, [&"biome_cleared"] as Array[StringName], "dying after the win changes nothing")
+	check_eq(SaveData.total_gems, saved_total + 3, "gems are banked once")
+	SaveData.total_gems = saved_total
+	RunState.reset()
+
+
+func test_a_dead_player_cannot_win() -> void:
+	var game: Game = _spawn_above_the_bottom()
+	(game.get_node("World/Player") as Player).die(&"health")
+	for frame: int in 30:
+		await get_tree().physics_frame
+	check_eq(_run_ended, [&"health"] as Array[StringName], "death came first")
 
 
 func test_shot_lands_in_world_projectiles() -> void:
