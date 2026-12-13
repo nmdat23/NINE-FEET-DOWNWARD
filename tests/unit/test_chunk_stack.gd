@@ -93,11 +93,11 @@ func test_an_empty_list_entry_is_skipped_with_an_error() -> void:
 
 
 func test_player_falls_from_one_chunk_into_the_next() -> void:
-	# The exit hole of chunk n lines up with the entry of chunk n + 1 (level_metrics 6.3).
+	# The template opens at the bottom left, above the empty entry rows of the next chunk.
 	_loader([TEMPLATE, TEMPLATE] as Array[PackedScene])
 	var player: Player = PLAYER_SCENE.instantiate() as Player
 	player.position = Vector2(40, 20)
 	add_child(player)
 	for i: int in 120:
 		await get_tree().physics_frame
-	check(player.global_position.y > UNIT_PX + 16.0, "the player passed through the exit hole into the second chunk: y = %f" % player.global_position.y)
+	check(player.global_position.y > UNIT_PX + 16.0, "the player fell into the second chunk: y = %f" % player.global_position.y)

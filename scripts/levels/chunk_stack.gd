@@ -3,8 +3,8 @@ extends Node2D
 ## Builds the level by stacking hand-made chunks in the order of `chunks` (FP-16, TDD 7).
 ##
 ## Attach it to `World/LevelChunks` and fill `chunks` from top to bottom. Chunk n sits at
-## x 0 and at the summed `height_px()` of the chunks above it, so the exit hole of one lines up
-## with the entry of the next (level_metrics.md 6.3). It also sets the camera's bottom limit
+## x 0 and at the summed `height_px()` of the chunks above it, so the player falls
+## out of one into the empty entry rows of the next (level_metrics.md 6.3). It also sets the camera's bottom limit
 ## to the bottom of the last chunk. In game.tscn the list is empty: ChunkLoader fills it each run.
 ## It does not look inside a chunk: the chunk standard is checked by test_chunk_standard.gd.
 

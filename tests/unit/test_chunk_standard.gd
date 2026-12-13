@@ -73,20 +73,6 @@ func test_entry_zone_must_be_empty() -> void:
 	chunk.free()
 
 
-# func test_exit_hole_must_be_open() -> void:
-# 	var chunk: LevelChunk = _valid_chunk(1)
-# 	_terrain(chunk).set_cell(Vector2i(2, 21), 0, ROCK)
-# 	_expect_one(_violations(chunk), "row 21 col 2 must be empty (exit hole)")
-# 	chunk.free()
-
-
-# func test_exit_floor_must_be_solid() -> void:
-# 	var chunk: LevelChunk = _valid_chunk(1)
-# 	_terrain(chunk).erase_cell(Vector2i(8, 21))
-# 	_expect_one(_violations(chunk), "row 21 col 8 must be solid (exit floor)")
-# 	chunk.free()
-
-
 func test_tiles_must_stay_inside_chunk() -> void:
 	var chunk: LevelChunk = _valid_chunk(1)
 	_terrain(chunk).set_cell(Vector2i(14, 10), 0, ROCK)
@@ -102,13 +88,6 @@ func test_enemies_must_stay_out_of_entry_zone() -> void:
 	chunk.get_node("Enemies").add_child(enemy)
 	_expect_one(_violations(chunk), "Enemies/Bat is inside the entry zone")
 	chunk.free()
-
-
-# func test_exit_floor_must_not_use_breakable_marker() -> void:
-# 	var chunk: LevelChunk = _valid_chunk(1)
-# 	_terrain(chunk).set_cell(Vector2i(8, 21), 0, MARKER)
-# 	_expect_one(_violations(chunk), "row 21 col 8 must be rock or ledge, not breakable_marker")
-# 	chunk.free()
 
 
 func test_wall_must_not_use_breakable_marker() -> void:
@@ -145,7 +124,7 @@ func test_breakables_must_stay_out_of_entry_zone() -> void:
 func test_enemy_on_the_floor_is_valid() -> void:
 	var chunk: LevelChunk = _valid_chunk(1)
 	_add_enemy(chunk, Vector2(136, 328), 32.0)
-	check_eq(_violations(chunk), [] as Array[String], "enemy patrolling the exit floor")
+	check_eq(_violations(chunk), [] as Array[String], "enemy patrolling the bottom floor")
 	chunk.free()
 
 
@@ -158,7 +137,7 @@ func test_enemy_must_stand_on_ground() -> void:
 
 func test_enemy_must_not_patrol_past_the_edge() -> void:
 	var chunk: LevelChunk = _valid_chunk(1)
-	# x 88 +- 32 sweeps columns 3..7; column 3 is the exit hole.
+	# x 88 +- 32 sweeps columns 3..7; column 3 is open in _valid_chunk().
 	_add_enemy(chunk, Vector2(88, 328), 32.0)
 	_expect_one(_violations(chunk), "walks off rock or ledge at row 21 col 3")
 	chunk.free()
@@ -204,20 +183,6 @@ func test_enemy_centre_must_be_8_px_above_a_tile_top() -> void:
 	chunk.free()
 
 
-func test_player_drops_through_template_exit() -> void:
-	var chunk: LevelChunk = (load(TEMPLATE_PATH) as PackedScene).instantiate() as LevelChunk
-	add_child(chunk)
-	var player: Player = PLAYER_SCENE.instantiate() as Player
-	player.position = Vector2(40, 32)
-	add_child(player)
-	var bottom: float = float(chunk.height_px() + LevelChunk.TILE)
-	for i: int in 180:
-		await get_tree().physics_frame
-		if player.position.y > bottom:
-			break
-	check(player.position.y > bottom, "player falls out through the exit hole, y = %f" % player.position.y)
-
-
 func test_player_stands_on_template_floor() -> void:
 	var chunk: LevelChunk = (load(TEMPLATE_PATH) as PackedScene).instantiate() as LevelChunk
 	add_child(chunk)
@@ -228,7 +193,7 @@ func test_player_stands_on_template_floor() -> void:
 		await get_tree().physics_frame
 		if player.is_on_floor():
 			break
-	check(player.is_on_floor(), "player lands on the exit floor")
+	check(player.is_on_floor(), "player lands on the template floor")
 	# Floor top is row 21 (y 336); the player body is 16 px tall.
 	check(absf(player.position.y - 328.0) < 1.0, "player stands on row 21, y = %f" % player.position.y)
 
@@ -269,15 +234,6 @@ static func _violations(root: Node) -> Array[String]:
 		for col: int in range(1, last_col):
 			if _solid(terrain, col, row):
 				out.append("row %d col %d must be empty (entry zone)" % [row, col])
-	# var exit_row: int = rows - 1
-	# for col: int in range(1, last_col):
-	# 	var in_hole: bool = col >= LevelChunk.EXIT_COLUMNS.x and col <= LevelChunk.EXIT_COLUMNS.y
-	# 	if in_hole and _solid(terrain, col, exit_row):
-	# 		out.append("row %d col %d must be empty (exit hole)" % [exit_row, col])
-	# 	elif not in_hole and not _solid(terrain, col, exit_row):
-	# 		out.append("row %d col %d must be solid (exit floor)" % [exit_row, col])
-	# 	elif not in_hole and _is_marker(terrain, col, exit_row):
-	# 		out.append("row %d col %d must be rock or ledge, not breakable_marker" % [exit_row, col])
 	for cell: Vector2i in terrain.get_used_cells():
 		if cell.x < 0 or cell.x > last_col or cell.y < 0 or cell.y >= rows:
 			out.append("row %d col %d is outside the chunk" % [cell.y, cell.x])
@@ -348,7 +304,8 @@ static func _is_marker(terrain: TileMapLayer, col: int, row: int) -> bool:
 	return terrain.get_cell_atlas_coords(Vector2i(col, row)) == MARKER
 
 
-## A chunk built in code that follows every rule.
+## A chunk built in code that follows every rule. Its bottom row is open at columns 1..3;
+## where a real chunk opens is up to the Level Designer (level_metrics.md 6.3).
 func _valid_chunk(units: int) -> LevelChunk:
 	var chunk: LevelChunk = LevelChunk.new()
 	chunk.height_units = units
@@ -364,7 +321,7 @@ func _valid_chunk(units: int) -> LevelChunk:
 	for row: int in rows:
 		terrain.set_cell(Vector2i(0, row), 0, ROCK)
 		terrain.set_cell(Vector2i(LevelChunk.COLUMNS - 1, row), 0, ROCK)
-	for col: int in range(LevelChunk.EXIT_COLUMNS.y + 1, LevelChunk.COLUMNS - 1):
+	for col: int in range(4, LevelChunk.COLUMNS - 1):
 		terrain.set_cell(Vector2i(col, rows - 1), 0, ROCK)
 	return chunk
 

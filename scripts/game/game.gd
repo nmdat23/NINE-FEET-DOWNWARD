@@ -7,8 +7,8 @@ extends Node2D
 ## shakes the camera hard, an enemy kill shakes it lightly.
 ## The only emitter of Events.run_started and Events.run_ended (TDD 2.4).
 ## Handles the `restart` action until main.tscn exists (Phase 2).
-## Closes the bottom of the level with `World/LevelFloor`, because the last chunk keeps
-## its exit hole like every chunk (level_metrics.md 6).
+## Closes the bottom of the level with `World/LevelFloor`, because the last chunk
+## may be open at the bottom like any other (level_metrics.md 6.3).
 
 ## Biome whose chunks make up the level, in a new random order each run.
 @export var biome: BiomeData

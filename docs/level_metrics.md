@@ -95,19 +95,19 @@ hàng 1 █ . . . . . . . . . . . . █  │ lối vào: 4 hàng trống,
 hàng 2 █ . . . . . . . . . . . . █  │ không quái, không đồ vật
 hàng 3 █ . . . . . . . . . . . . █  ┘
        █        (tự do)        █
-    21 █ . . . █ █ █ █ █ █ █ █ █ █  ← lối ra: lỗ ở cột 1..3
+    21 █        (tự do)        █  ← lối ra: Level Designer tự quyết
 ```
 
 - **Tường:** cột 0 và 13 kín từ hàng 0 tới hàng cuối.
-- **Tường và sàn lối ra chỉ dùng `rock` hoặc `ledge`**, không dùng `breakable_marker`. Nếu không, đồ vật phá được có thể mở toang sàn và player rơi ra ngoài x 16..64.
+- **Tường chỉ dùng `rock` hoặc `ledge`**, không dùng `breakable_marker`.
 - **Lối vào:** hàng 0..3, cột 1..12 trống. Không có quái hay đồ vật nào có tâm ở y < 64 px.
 - **Quái tuần tra và quái gai** không va chạm với địa hình (mục 5), nên test kiểm chỗ đặt (chốt 07-12-2026):
   - Tâm quái cao hơn mặt ô 8 px, tức y = 16 × hàng − 8.
   - Suốt quãng tuần tra (x ± `patrol_distance`, thân rộng 16 px), mọi ô bên dưới phải là `rock` hoặc `ledge`. Không đứng trên `breakable_marker` hay đồ vật phá được, vì khi khối vỡ thì quái lơ lửng.
   - Hàng ngay trên mặt đứng phải trống suốt quãng tuần tra: thân quái không chồng lên tile hay đồ vật phá được.
   - Đặt sai thì test báo tên chunk, tên quái và ô bị lỗi, ví dụ `chunk_2_1.tscn: Enemies/PatrolEnemy2 walks off rock or ledge at row 30 col 6`.
-- **Lối ra:** hàng cuối đặc ở cột 4..12 và trống ở cột 1..3 (x 16..64).
-- Nhờ vậy player luôn rơi vào chunk tiếp theo ở khoảng x 16..64. Chỗ đáp đầu tiên của chunk nên đặt dựa trên điều này.
+- **Lối ra không có luật** (Lead bỏ 13-12-2026): vị trí, độ rộng, số lỗ và việc chắn lỗ bằng đồ vật phá được do Level Designer tự quyết theo cảm giác chơi. Test không kiểm hàng cuối, nên phải chơi thử (mục 6.5).
+- Vì vậy player có thể rơi vào chunk tiếp theo ở bất kỳ cột nào từ 1 đến 12. Chỗ đáp đầu tiên của chunk phải ổn với mọi vị trí rơi vào.
 
 ### 6.4. Tileset `grey_box`
 
@@ -117,11 +117,11 @@ hàng 3 █ . . . . . . . . . . . . █  ┘
 | `ledge` (sáng) | Platform |
 | `breakable_marker` (cam) | Ô tạm, **không dùng cho chunk mới**. FP-12 đã xong (05-12-2026): đặt thẳng `breakable_block.tscn` dưới `Breakables` (mục 5). Chunk nào còn ô cam thì thay bằng khối thật, mỗi ô một khối, tâm khối ở giữa ô |
 
-Cả 3 ô đều đặc, nhưng `breakable_marker` không được dùng ở tường và sàn lối ra (mục 6.3). Giai đoạn 1 chưa có gem đặt sẵn trong chunk: gem chỉ rơi ra từ quái và đồ vật phá được.
+Cả 3 ô đều đặc, nhưng `breakable_marker` không được dùng ở tường (mục 6.3). Giai đoạn 1 chưa có gem đặt sẵn trong chunk: gem chỉ rơi ra từ quái và đồ vật phá được.
 
 ### 6.5. Những gì máy không kiểm
 
-Phần này kiểm bằng cách chơi thử, theo checklist FP-23: không có sát thương bắt buộc, không có chỗ đáp bất khả thi, nguy hiểm nhìn thấy được từ trước (mục 4), và các bậc nhảy hay khoảng trống nằm trong giới hạn ở mục 2.
+Phần này kiểm bằng cách chơi thử, theo checklist FP-23: không có sát thương bắt buộc, không có chỗ đáp bất khả thi, luôn xuống được chunk tiếp theo (lối ra, mục 6.3), nguy hiểm nhìn thấy được từ trước (mục 4), và các bậc nhảy hay khoảng trống nằm trong giới hạn ở mục 2.
 
 ### 6.6. Đánh dấu shop, power-up và gem lớn
 
@@ -140,7 +140,7 @@ Shop1 (LevelChunk)
 - Mỗi chỗ đặt là một `Marker2D` nằm thẳng dưới `Markers`, tên theo loại: `Shop`, `PowerUp`, `BigGem`. Nhiều chỗ cùng loại thì thêm số: `BigGem2`.
 - Vị trí của marker là tâm của vật sẽ đặt vào. Chừa trống quanh chỗ đó, không vẽ tile để đánh dấu.
 - Giống quái và đồ vật, marker không có tâm ở y < 64 px (vùng lối vào, mục 6.3).
-- Khi có vật thật ở Giai đoạn 2, hệ thống đặt vật đọc các marker này. Gem lớn là đồ vật phá được: khi có scene thì đặt thẳng dưới `Breakables` và bỏ marker. Kích thước từng vật ghi vào mục 5 khi chốt.
+- Khi có vật thật ở Giai đoạn 2, hệ thống đặt vật đọc các marker này. Gem lớn là đồ vật phá được: khi có scene thì đặt thẳng dưới `Breakables` và bỏ marker. Gem lớn làm ở VS-16 (30 máu, 30 gem, GDD D-28). Shop và power-up mở bảng chọn khi player đứng yên trên đất cạnh vật (GDD D-26), nên quanh marker phải có sàn để đứng. Kích thước từng vật ghi vào mục 5 khi chốt.
 
 ## 7. Màn mở đầu (FP-21)
 
@@ -172,7 +172,7 @@ Bố trí chỉ là gợi ý. Level Designer tự thiết kế hình dạng và 
 | 1 | Đi, nhảy | Lối xuống nằm phía xa chỗ xuất phát, giữa hai bên có một bức tường thấp 2 ô phải nhảy qua. Không quái, không đồ vật phá được | Qua được bức tường |
 | 2 | Bắn quái | Rơi xuống một sàn an toàn. Phía trước là 1 quái tuần tra đứng cạnh lối xuống, đi tiếp thì phải qua chỗ nó. Quãng tuần tra cách chỗ đáp ít nhất 3 ô. **Không bắt buộc giết quái**, nhưng bố trí sao cho bắn hoặc dẫm là cách tự nhiên nhất để qua | Quái chết, rơi 3 gem: lần đầu thấy gem và lực hút |
 | 3 | Gem, đồ vật phá được | Một sàn chắn ngang giếng. Lối xuống **duy nhất** là qua đồ vật phá được: phải nhảy rồi bắn xuống. Có thể thêm 1–2 đồ vật phá được trên một mỏm phụ làm phần thưởng | Phá được khối, nhặt gem, rơi qua lỗ |
-| 4 | Bắn để hãm, chọn chỗ đáp | Một giếng thẳng đủ cao (cần ≥ 8 ô để đạt tốc độ rơi tối đa, mục 3). Đáy là sàn lối ra, có 1 quái gai tuần tra ở giữa, ngay dưới chỗ rơi. Hai bên quái có chỗ đáp an toàn nhìn thấy được trong tầm camera (mục 4). Quái gai chết khi bị bắn: dạy "quái gai thì bắn, không dẫm" | Đáp xuống không mất máu: hãm rồi lách sang bên, hoặc bắn chết quái gai |
+| 4 | Bắn để hãm, chọn chỗ đáp | Một giếng thẳng đủ cao (cần ≥ 8 ô để đạt tốc độ rơi tối đa, mục 3). Đáy là một sàn, có 1 quái gai tuần tra ở giữa, ngay dưới chỗ rơi. Hai bên quái có chỗ đáp an toàn nhìn thấy được trong tầm camera (mục 4). Quái gai chết khi bị bắn: dạy "quái gai thì bắn, không dẫm" | Đáp xuống không mất máu: hãm rồi lách sang bên, hoặc bắn chết quái gai |
 
 ### 7.4. Kiểm tra
 
