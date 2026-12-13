@@ -261,7 +261,7 @@ Each system has one job, so players can tell them apart (12.5): **shops sell rec
 * Every biome has exactly **1 shop**, placed in the second half of the biome.  
 * Every biome has **1–2 power-up rooms**, spaced apart, so no biome leaves the player without an upgrade.  
 * A huge gem vein has 30 health and drops 30 gems when broken (D-28), enough to start Frenzy if all are collected in time. A biome has 0–3 of them, spaced apart.  
-* The spacing values live in the biome data and are tuned in playtests.
+* Special rooms sit only between zones, in fixed positions; the chances of the optional ones are tuned in playtests (`level_metrics.md` 6.7).
 
 **Unlocks (D-21)**
 

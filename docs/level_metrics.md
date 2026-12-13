@@ -142,6 +142,23 @@ Shop1 (LevelChunk)
 - Giống quái và đồ vật, marker không có tâm ở y < 64 px (vùng lối vào, mục 6.3).
 - Khi có vật thật ở Giai đoạn 2, hệ thống đặt vật đọc các marker này. Gem lớn là đồ vật phá được: khi có scene thì đặt thẳng dưới `Breakables` và bỏ marker. Gem lớn làm ở VS-16 (30 máu, 30 gem, GDD D-28). Shop và power-up mở bảng chọn khi player đứng yên trên đất cạnh vật (GDD D-26), nên quanh marker phải có sàn để đứng. Kích thước từng vật ghi vào mục 5 khi chốt.
 
+### 6.7. Zone và chỗ đặt phòng đặc biệt
+
+Lead chốt 13-12-2026, làm ở VS-15. Biome có 3 zone (`production_plan.md` 4.1).
+
+- **Độ dài zone đo bằng tổng chiều cao**, khoảng 5 đơn vị mỗi zone, tức 3–4 chunk thường. Phòng đặc biệt không tính vào độ dài này. Số khởi điểm, chỉnh sau khi chơi thử.
+- **Phòng đặc biệt chỉ nằm ở ranh giới zone**, theo thứ tự từ trên xuống:
+
+| Vị trí | Phòng, từ trên xuống |
+| :-- | :-- |
+| Sau intro | Gem lớn (50%) |
+| Sau zone 1 | Gem lớn (50%) → power-up (luôn có) |
+| Sau zone 2 | Gem lớn (50%) → shop (luôn có) → power-up thứ hai (50%) |
+| Sau zone 3 | Không có, tới thẳng `end` |
+
+- Gem lớn đứng trước shop để người chơi có gem mà mua.
+- Cách đặt này thay các luật khoảng cách cũ trong `BiomeData` (`min_power_up_gap`, `min_big_gem_gap`). VS-15 bỏ các luật đó và sửa test theo.
+
 ## 7. Màn mở đầu (FP-21)
 
 Chốt 07-12-2026, nới lỏng 13-12-2026: chỉ giữ mục tiêu và thứ tự dạy, không quy định chiều cao, số khối hay số hàng. Đặc tả cho `intro.tscn` (GDD 4.2). Màn này là chunk cố định đầu tiên của Upper Caverns, nên vẫn theo đủ quy chuẩn mục 6.

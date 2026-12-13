@@ -15,7 +15,8 @@ Tài liệu này không lặp lại phần cài đặt và chạy test trong `RE
 ### 1.1. Đọc task
 
 - Đọc task FP-xx trong `production_plan.md` và các mục GDD/TDD mà task dẫn tới.
-- Còn thiếu quyết định thì **hỏi Lead trước khi code**, không tự đoán. Ví dụ: một thông số chưa chốt, cần thêm signal vào `Events`, cần thêm input action hoặc physics layer.
+- Còn thiếu quyết định thì **hỏi Lead trước khi code**, không tự đoán. Ví dụ: cần thêm signal vào `Events`, cần thêm input action hoặc physics layer, hai tài liệu mâu thuẫn nhau.
+- **Riêng thông số chưa chốt thì không cần dừng** (chốt 13-12-2026): tự chọn một số khởi điểm hợp lý, để trong `.tres` hoặc `@export`, ghi "đề xuất" trong docs và trong mô tả PR. Lead duyệt khi review.
 - Task phải sửa một `.tscn` thì báo nhóm trước, để không có hai người cùng sửa một scene (`production_plan.md` 3.7).
 
 ### 1.2. Tạo nhánh

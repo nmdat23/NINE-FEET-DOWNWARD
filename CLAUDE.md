@@ -47,10 +47,11 @@ Read the FP-xx task and every GDD/TDD section it refers to **before** writing th
 
 If the task leaves open something the code has to choose, **do not guess**. Stop, state the decision that is needed, offer one recommendation, and let your user ask the Lead. Common cases:
 
-- A tuning value that has not been decided.
 - A new signal, input action, physics layer or autoload.
 - A node name, group name, signal name or path that another system will rely on, but the docs do not state yet.
 - Docs that contradict each other, or contradict the code.
+
+**Exception: tuning values.** If only a number is missing, do not stop. Pick a sensible starting value, keep it in a `.tres` or an `@export`, and mark it "đề xuất" (proposed) in the docs and the PR description. The Lead approves it in review (`code_workflow.md` 1.1). Never change a value the docs already state.
 
 Once a decision is made, record it in the docs (TDD or `production_plan.md`) in the same PR, not only in the conversation.
 
