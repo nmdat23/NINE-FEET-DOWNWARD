@@ -11,18 +11,18 @@ Cập nhật: 14-12-2026. Dành cho người vẽ art. Áp dụng cho các vật
 1. **Đơn giản như Downwell.** Đen và trắng là chính, thêm vài màu nhấn. Ít chi tiết, ít frame.
 2. **Mỗi màu một vai trò.** Đỏ nghĩa là đừng chạm, không dùng cho vật khác.
 3. **Dáng trước, màu sau** (GDD 7.3). Tô đen toàn bộ mà vẫn nhận ra vật gì thì mới đạt.
-4. **Chi tiết nằm ở mép.** Ruột đất trơn, mặt đứng được sáng rõ.
+4. **Chi tiết nằm ở mép.** Đá dày ở mép, thưa dần vào trong, ruột đất đen trơn. Mặt đứng được sáng rõ nhất.
 5. **Downwell là mẫu cho cỡ, tư thế, số frame và nhịp.** Hình thì vẽ mới trên canvas trống, theo nhân vật của mình.
 
 ## 2. Bảng màu
 
-Nạp vào Aseprite bằng file `upper_caverns.gpl`. Không dùng màu ngoài bảng.
+Nạp vào Aseprite bằng file `upper_caverns.gpl`. Không dùng màu ngoài bảng. Nền giếng hiện là màu đen trong bảng, đặt ở `default_clear_color` trong `project.godot` (Lead, 14-12-2026).
 
 | Màu | Mã | Dùng cho |
 | :-- | :-- | :-- |
 | Đen | `#0D0B14` | Nền, ruột đất, viền |
 | Trắng | `#FAF9FA` | Mèo, quái dẫm được, mặt đứng được, thân gai, điểm sáng |
-| Xám | `#6E6A7C` | Mép bên và mép dưới của đất, phần tối của vật màu trắng |
+| Xám | `#6E6A7C` | Đá ở vách, đáy và dưới mặt đứng, phần tối của vật màu trắng |
 | Đỏ | `#FF3B4E` | Quái gai, đầu nhọn của gai |
 | Xanh dương | `#3A8FF0` | Hiện chưa dùng. Không dùng cho vật khác ngoài mèo |
 | Xanh ngọc | `#35E0C0` | Gem |
@@ -39,7 +39,7 @@ Các cặp màu dễ nhầm, phải phân biệt bằng dáng:
 
 ## 3. Cách vẽ
 
-- Viền đen 1 px quanh mèo, quái, gem, đạn và gai, **nằm ngoài** kích thước hình vẽ ở mục 4. Viền này tách chân mèo khỏi mặt đất trắng. Địa hình và khối phá được không viền, để ghép ô liền nhau.
+- Viền đen 1 px quanh mèo, quái, gem, đạn và gai, **nằm ngoài** kích thước hình vẽ ở mục 4. Viền này tách chân mèo khỏi mặt đất trắng. Địa hình cũng có viền đen 1 px, nhưng **nằm trong** ô 16×16 và chỉ ở phía trống, để các ô đất vẫn liền nhau. Khối phá được không viền.
 - Mỗi vật dùng tối đa 3 màu, chưa tính viền.
 - Ánh sáng từ trên xuống: sáng ở trên, tối ở dưới.
 - Không khử răng cưa, không gradient, không pixel bán trong suốt.
@@ -62,7 +62,7 @@ Vẽ ở cỡ 1×. Tâm khung = tâm vùng va chạm. Cột "Hình vẽ" chưa t
 | Đạn Frenzy | 4×8 | 16×16 | Khoảng 8×12, vàng lõi trắng | 1 | `sprBullet1` |
 | Khối phá được | 16×16 | 16×16 | Kín ô, có vết nứt | 1 | |
 | Gai địa hình | 12×16 | 24×24 | 16×16, y từ 4 đến 20. Chân gai rộng kín ô, đầu nhọn chạm y = 4. Không viền cạnh đáy | 1 | `sprSpikeTrap` |
-| Tile | 16×16 | 16×16 | Kín ô | 16 ô | `sprTile1` |
+| Tile | 16×16 | 16×16 | Kín ô, viền nằm trong ô, chỉ vát góc và khuyết nhẹ ở đáy | 16 ô và 4 mảnh góc lõm | `sprTile2` |
 
 Hình lớn hơn vùng va chạm một chút thì được. **Hình nhỏ hơn vùng gây sát thương thì không**, vì người chơi sẽ thấy trúng oan.
 
@@ -85,7 +85,7 @@ Làm **từng vật một**: vẽ 2–3 dáng 1 frame → Lead chọn → vẽ �
 
 ### Tileset (VS-30)
 
-Level Designer vẫn chỉ đặt `rock`. Code tự chọn ô khi tạo màn, dựa vào bốn ô xung quanh (chưa có code này, cần xong trước khi thử tileset trong game). Vị trí ô là đề xuất, chốt khi viết code:
+Level Designer vẫn chỉ đặt `rock`. Code tự chọn ô khi tạo màn (`scripts/levels/terrain_art.gd`, TDD 7), dựa vào tám ô xung quanh, kể cả ở chỗ nối hai chunk. Phía ngoài giếng tính là đất, khối phá được tính là trống. Vị trí ô đã chốt theo code, đổi là hình trong game sai:
 
 | | Cột 0: trống bên trái | Cột 1: hai bên đều là đất | Cột 2: trống bên phải | Cột 3: trống cả hai bên |
 | :-- | :-- | :-- | :-- | :-- |
@@ -94,8 +94,14 @@ Level Designer vẫn chỉ đặt `rock`. Code tự chọn ô khi tạo màn, d�
 | **Hàng 2: trống phía dưới** | Góc dưới trái | **Mép dưới** | Góc dưới phải | Chân cột |
 | **Hàng 3: trống cả trên và dưới** | Đầu trái platform mỏng | Giữa platform mỏng | Đầu phải platform mỏng | Ô đơn lẻ |
 
-- Phía trên trống: dải trắng 3 px. Bên hoặc phía dưới trống: mép xám 2 px. Phía là đất: không vẽ mép.
-- Vẽ bốn ô in đậm trước, ghép thử, ổn rồi mới vẽ 12 ô còn lại.
+**Hàng 4: mảnh góc lõm**, nền trong suốt, vẽ đè lên ô đất khi hai ô kề đều là đất mà ô chéo trống. Cột 0: chéo trên trái. Cột 1: chéo trên phải. Cột 2: chéo dưới trái. Cột 3: chéo dưới phải. Một ô có thể cần nhiều mảnh cùng lúc.
+
+- **Đường bao gọn:** cạnh gần như thẳng, chỉ vát góc 1–3 px và khuyết nhỏ 1 px ở đáy. Phần khuyết để trong suốt. Mặt trên luôn phẳng, sát mép ô, để thấy rõ chỗ đáp.
+- **Phía trống:** 1 px viền đen chạy theo đường bao, rồi tới đá. Phía là đất: không vẽ gì.
+- **Họa tiết:** viên đá nhỏ, nghiêng, to nhỏ khác nhau, xếp so le thành hàng cao 4 px (3 px đá, 1 px khe đen). Mọi ô dùng chung một lưới đá nên ghép vào nhau là khớp hàng.
+- **Mặt trên:** hàng đá trên cùng màu trắng, dày 3 px, liền nhau ở cạnh trên. Từ hàng thứ hai trở xuống màu xám.
+- **Vách và đáy:** đá xám, thưa dần vào trong khoảng 7–12 px. Không dùng trắng, để mèo và quái trắng nổi lên.
+- Viền làm mặt đất nhìn thấp hơn vùng va chạm 1 px, như Downwell.
 
 ## 6. Xuất file và gắn vào game
 
