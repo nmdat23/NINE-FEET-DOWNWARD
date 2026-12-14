@@ -10,6 +10,7 @@
 [ext_resource type="Resource" path="res://resources/enemies/stomp_rules.tres" id="10_stomp_rules"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="11_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui/run_results.tscn" id="12_results"]
+[ext_resource type="Script" uid="uid://368eqqexkyve" path="res://scripts/game/fullscreen_toggle.gd" id="13_fullscreen"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
 
@@ -54,3 +55,6 @@ stomp_rules = ExtResource("10_stomp_rules")
 [node name="HUD" parent="." instance=ExtResource("11_hud")]
 
 [node name="RunResults" parent="." instance=ExtResource("12_results")]
+
+[node name="FullscreenToggle" type="Node" parent="."]
+script = ExtResource("13_fullscreen")
