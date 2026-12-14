@@ -65,9 +65,31 @@ func test_feet_touch_the_bottom_of_the_hitbox() -> void:
 		for x: int in image.get_width():
 			if image.get_pixel(x, y).get_luminance() > 0.5 and image.get_pixel(x, y).a > 0.5:
 				feet_row = y
-	# The sprite is centred, so row 24 is 8 px below the centre: half the 16 px hitbox.
+	var body: CollisionShape2D = player.get_node("CollisionShape2D") as CollisionShape2D
+	var size: Vector2 = (body.shape as RectangleShape2D).size
+	check_eq(size, Vector2(10, 14), "hitbox size")
+	# The sprite is centred on the player, so row 24 is 8 px below the origin.
+	check_eq(body.position.y + size.y / 2.0, 8.0, "the hitbox bottom is 8 px below the origin")
 	check_eq(feet_row + 1 - image.get_height() / 2, 8, "feet stand on the floor")
-	check(sprite.centered and sprite.position == Vector2.ZERO, "frame centre is the hitbox centre")
+	check(sprite.centered and sprite.position == Vector2.ZERO, "frame centre is the player origin")
+
+
+func test_hitbox_is_not_taller_than_the_cat() -> void:
+	_spawn(false)
+	var body: CollisionShape2D = player.get_node("CollisionShape2D") as CollisionShape2D
+	var image: Image = sprite.sprite_frames.get_frame_texture(&"idle", 0).get_image()
+	var hitbox_top: float = body.position.y - (body.shape as RectangleShape2D).size.y / 2.0
+	var cat_top: float = image.get_used_rect().position.y - image.get_height() / 2.0
+	check(hitbox_top >= cat_top, "hitbox top %f, cat top %f" % [hitbox_top, cat_top])
+
+
+func test_cat_is_shorter_than_a_tile() -> void:
+	_spawn(false)
+	for animation: StringName in [&"idle", &"fall", &"shoot"]:
+		for frame: int in sprite.sprite_frames.get_frame_count(animation):
+			var image: Image = sprite.sprite_frames.get_frame_texture(animation, frame).get_image()
+			var height: int = image.get_used_rect().size.y
+			check(height > 0 and height < 16, "%s %d is %d px tall" % [animation, frame, height])
 
 
 func test_falls_in_the_air_and_idles_on_the_floor() -> void:

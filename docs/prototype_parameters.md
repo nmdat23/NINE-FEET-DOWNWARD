@@ -137,3 +137,4 @@ Số gem rơi ra mỗi lần chết là `count` của node `GemDropper` trong t�
 | 08-12-2026 | `max_recoil_rise` | 40 → 35 | Lead: giữ nút bắn giữa không trung thì chìm thêm một chút. Mỗi phát chìm thực 2,3 → 3,0 px, 8 phát 18 → 24 px |
 | 09-12-2026 | `damage` của súng thường, `max_health` của quái và khối | 1 → 10, 1 → 15, 1 → 10 | Lead (FP-07b, D-19): súng thường không được giết quái bằng một phát. Frenzy tăng damage lên 15 nên quái thường chỉ còn 1 phát. Thang theo Downwell (súng 9 damage, quái phổ biến 15 máu) |
 | 09-12-2026 | `hit_flash_time` | mới, 0,06 s | Quái giờ sống qua phát đầu, cần phản hồi khi trúng mà chưa chết (GDD 2.7, 3.4) |
+| 14-12-2026 | Hitbox của player | 10×16 → 10×14 | Lead: mèo vẽ lại thấp hơn 1 tile như Downwell, hitbox không được cao hơn hình. Giữ nguyên đáy nên chân, súng và tiếp đất không đổi |

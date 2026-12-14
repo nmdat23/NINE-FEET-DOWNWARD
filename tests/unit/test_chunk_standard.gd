@@ -305,7 +305,7 @@ func test_player_stands_on_template_floor() -> void:
 		if player.is_on_floor():
 			break
 	check(player.is_on_floor(), "player lands on the template floor")
-	# Floor top is row 21 (y 336); the player body is 16 px tall.
+	# Floor top is row 21 (y 336); the player's feet are 8 px below its origin.
 	check(absf(player.position.y - 328.0) < 1.0, "player stands on row 21, y = %f" % player.position.y)
 
 

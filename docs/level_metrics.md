@@ -1,6 +1,6 @@
 # Metrics sheet (dựng màn và vẽ)
 
-Cập nhật: 13-12-2026. Dành cho Level Designer và Artist. Tài liệu liên quan: `production_plan.md` (FP-01, FP-02), `prototype_parameters.md`.
+Cập nhật: 14-12-2026. Dành cho Level Designer và Artist. Tài liệu liên quan: `production_plan.md` (FP-01, FP-02), `prototype_parameters.md`.
 
 **Trạng thái:** đã chốt cho Giai đoạn 1. Còn chờ playtest H-01/H-02 với người lạ (GDD 13), kết quả có thể làm đổi số liệu.
 
@@ -22,7 +22,7 @@ Cập nhật: 13-12-2026. Dành cho Level Designer và Artist. Tài liệu liên
 
 | Số liệu | Giá trị | Luật dựng màn |
 | :-- | :-- | :-- |
-| Hitbox | 10×16 px | Khe dọc rộng **≥ 1 tile**, khuyên 2 tile. Khe ngang cao **≥ 2 tile** |
+| Hitbox | 10×14 px, đáy ở 8 px dưới gốc của player (tâm lệch xuống 1 px) | Khe dọc rộng **≥ 1 tile**, khuyên 2 tile. Khe ngang cao **≥ 2 tile** |
 | Nhảy cao (giữ nút) | khoảng 58 px (3,6 tile) | Bậc cao **tối đa 3 tile**. Ở màn mở đầu khuyên ≤ 2 tile |
 | Nhảy cụt (nhả nút ngay) | khoảng 19 px (1 tile) | |
 | Nhảy xa, cùng độ cao, chạy hết tốc | khoảng 105 px (6,5 tile) | Khoảng trống phải nhảy qua **tối đa 5 tile** |
