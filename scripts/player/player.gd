@@ -17,7 +17,6 @@ signal dry_braked
 signal ammo_changed(current: int, maximum: int)
 signal died(cause: StringName)
 
-const DEAD_COLOR: Color = Color(0.45, 0.45, 0.45, 1.0)
 ## Blinks per second while invulnerable after a hit (readable damage reaction, GDD 3.6).
 const HURT_BLINK_HZ: float = 10.0
 ## A stomp up to this many physics frames after a floor landing still counts
@@ -41,7 +40,7 @@ var _dry_brake_cooldown_left: float = 0.0
 
 ## Read only from outside. Deal damage through take_damage().
 @onready var health: HealthComponent = $Health
-@onready var _placeholder: Polygon2D = $Placeholder
+@onready var _visual: PlayerVisual = $Visual
 @onready var _weapon: WeaponMount = $WeaponMount
 
 
@@ -83,6 +82,7 @@ func _physics_process(delta: float) -> void:
 		_dry_brake_cooldown_left = 0.0
 		landed.emit(last_fall_speed)
 		_weapon.refill()
+	_visual.update_pose(is_on_floor())
 
 
 ## Pushes the player up by `force` px/s without ever rising faster than `max_rise`.
@@ -142,8 +142,7 @@ func die(cause: StringName) -> void:
 		return
 	is_dead = true
 	velocity = Vector2.ZERO
-	_placeholder.color = DEAD_COLOR
-	_placeholder.visible = true
+	_visual.show_dead()
 	died.emit(cause)
 
 
@@ -193,6 +192,7 @@ func _try_dry_brake() -> void:
 
 func _apply_horizontal(delta: float, on_floor: bool) -> void:
 	var direction: float = Input.get_axis("move_left", "move_right")
+	_visual.face(direction)
 	var target_speed: float = direction * tuning.run_speed
 	var accel: float = tuning.air_accel
 	if on_floor:
@@ -202,10 +202,10 @@ func _apply_horizontal(delta: float, on_floor: bool) -> void:
 
 func _update_hurt_blink() -> void:
 	if is_dead or not health.is_invulnerable():
-		_placeholder.visible = true
+		_visual.visible = true
 		return
 	var phase: float = fmod(Time.get_ticks_msec() / 1000.0 * HURT_BLINK_HZ, 1.0)
-	_placeholder.visible = phase < 0.5
+	_visual.visible = phase < 0.5
 
 
 func _on_weapon_fired(recoil: float, max_rise: float) -> void:
@@ -214,6 +214,7 @@ func _on_weapon_fired(recoil: float, max_rise: float) -> void:
 	# braking needs a new press once the gun is empty.
 	if _weapon.is_empty():
 		_fire_armed = false
+	_visual.play_shoot()
 	shot_fired.emit()
 
 
