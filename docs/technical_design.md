@@ -307,7 +307,7 @@ Biome = [intro chunk] + N × [random chunk from pool] + [special chunk?] + [tran
 * Every chunk is designed and tested by hand, so any combination is beatable.
 * One chunk = one file. Level designers can work in parallel without merge conflicts on a single huge level scene.
 * Chunks live in `scenes/levels/<biome>/`.
-* Phase 2 art: the artist redraws the atlas on the same 16 px grid and tile positions, so chunks never need rebuilding.
+* **Terrain art (VS-30):** chunks are drawn with `grey_box` only. `BiomeData.tileset_atlas` holds the biome's atlas, `ChunkLoader.populate_stack()` passes it to `ChunkStack.tileset_atlas`, and `build()` adds one `TerrainArt` node (`scripts/levels/terrain_art.gd`) per chunk, right after `Terrain`. `Terrain` is hidden but keeps the collision. Tiles are picked from the solid cells of the whole stack, so edges match across two chunks. Everything outside columns 0–13 counts as rock, the first and last rows continue past the ends of the stack, and breakables and spikes count as empty. `ledge` is drawn like `rock`. Without an atlas the grey boxes stay. The atlas layout (4 × 5 tiles: 16 tiles and 4 inner corner pieces) is in `docs/art/style_guide.md` section 5. Tests: `tests/unit/test_terrain_art.gd`.
 
 ---
 
@@ -331,7 +331,7 @@ class_name WeaponData extends Resource
 |---|---|
 | `WeaponData` | Damage, fire rate, speed, recoil, ammo (GDD 3.3, D-03, D-04). Projectile count and spread are added when a weapon needs them. |
 | `UpgradeData` | Category (offensive / projectile / defensive / mobility / utility, GDD 3.9, D-22), and an `apply(run_state)` method. The upgrade list is in GDD 3.9 |
-| `BiomeData` | Palette, music, enemy pool, chunk list, and one tileset atlas that the code applies when it builds the level (approved 14-12-2026, not built yet). Chunks are still drawn with the `grey_box` tiles, so biomes can share them. Adding a biome means adding a file. |
+| `BiomeData` | Palette, music, enemy pool, chunk list, and one tileset atlas (`tileset_atlas`) that the code applies when it builds the level (VS-30, section 7). Chunks are still drawn with the `grey_box` tiles, so biomes can share them. Adding a biome means adding a file. |
 
 **Run upgrades (approved 10-12-2026, VS-11).**
 
@@ -444,3 +444,4 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
 | v0.21 | 13-12-2026 | VS-03: terrain spikes (5.6) and the optional `Hazards` node (7). VS-02: landing on `LevelFloor` wins the run (2.4, 7, 9), English Run Results with a short input lock (4.3). |
 | v0.22 | 14-12-2026 | The game pauses while the choice panel is open (2.4). `game.gd` hands the run's stat copies to the player and the weapon, one tileset atlas per biome (8). |
 | v0.23 | 14-12-2026 | FP-32: the player is drawn by `PlayerVisual` instead of a placeholder polygon (6.3). |
+| v0.24 | 14-12-2026 | VS-30: `TerrainArt` draws the biome tileset over the grey-box terrain (7), `BiomeData.tileset_atlas` (8). |

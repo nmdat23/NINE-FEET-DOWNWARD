@@ -15,10 +15,12 @@
 [ext_resource type="PackedScene" uid="uid://btnxdqfy2muoy" path="res://scenes/levels/upper_caverns/shop_1.tscn" id="11_wswtl"]
 [ext_resource type="PackedScene" uid="uid://bx34kap4xjkmm" path="res://scenes/levels/upper_caverns/end.tscn" id="12_j3n5t"]
 [ext_resource type="PackedScene" uid="uid://bp3ebytvs0shm" path="res://scenes/levels/upper_caverns/chunk_2_3.tscn" id="12_sp7a5"]
+[ext_resource type="Texture2D" uid="uid://b5erpdy0ru0fr" path="res://assets/tilesets/upper_caverns.png" id="13_atlas"]
 
 [resource]
 script = ExtResource("1_4blar")
 biome_name = "Upper Caverns Level 1"
+tileset_atlas = ExtResource("13_atlas")
 begin_chunk = ExtResource("1_26j17")
 regular_chunks = Array[PackedScene]([ExtResource("2_4hiog"), ExtResource("3_psur0"), ExtResource("8_ijlh8"), ExtResource("9_48i5c"), ExtResource("4_ijlh8"), ExtResource("5_48i5c"), ExtResource("12_sp7a5")])
 shop_chunks = Array[PackedScene]([ExtResource("11_wswtl")])

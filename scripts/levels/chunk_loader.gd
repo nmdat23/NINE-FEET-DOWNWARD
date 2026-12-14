@@ -86,6 +86,7 @@ static func populate_stack(stack: ChunkStack, biome: BiomeData, rng: RandomNumbe
 	if stack == null or biome == null:
 		return
 	stack.chunks = build_sequence(biome, rng)
+	stack.tileset_atlas = biome.tileset_atlas
 	stack.build()
 
 
