@@ -10,7 +10,7 @@
 [ext_resource type="SpriteFrames" path="res://resources/player/muzzle_flash_frames.tres" id="8_flash"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
-size = Vector2(10, 16)
+size = Vector2(10, 14)
 
 [node name="Player" type="CharacterBody2D" unique_id=682127499]
 collision_layer = 2
@@ -32,6 +32,7 @@ sprite_frames = ExtResource("7_frames")
 animation = &"idle"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=982446500]
+position = Vector2(0, 1)
 shape = SubResource("RectangleShape2D_body")
 
 [node name="WeaponMount" type="Node2D" parent="." unique_id=724953549]

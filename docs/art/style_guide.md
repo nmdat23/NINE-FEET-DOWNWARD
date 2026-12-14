@@ -49,11 +49,11 @@ Các cặp màu dễ nhầm, phải phân biệt bằng dáng:
 
 ## 4. Kích thước và số frame (FP-31)
 
-Vẽ ở cỡ 1×. Tâm khung = tâm vùng va chạm. Cột "Hình vẽ" chưa tính viền. Tọa độ y đếm từ 0 ở mép trên khung: "đáy chân ở y = 24" nghĩa là hàng cuối của chân là hàng 23, viền nằm ở hàng 24 và đè lên mặt đất 1 px.
+Vẽ ở cỡ 1×. Tâm khung = tâm vùng va chạm, trừ mèo. Cột "Hình vẽ" chưa tính viền. Tọa độ y đếm từ 0 ở mép trên khung: "đáy chân ở y = 24" nghĩa là hàng cuối của chân là hàng 23, viền nằm ở hàng 24 và đè lên mặt đất 1 px.
 
 | Vật | Vùng va chạm | Khung | Hình vẽ | Frame | Mẫu Downwell |
 | :-- | :-- | :-- | :-- | :-- | :-- |
-| Mèo | 10×16 | 32×32 | Khoảng 12×18 tính cả tai, đáy chân ở y = 24. Đuôi được thò ra | idle 4, rơi 3, bắn 4 | `sprPlayerAir`, `sprPlayerIdle`, `sprPlayerShoot` |
+| Mèo | 10×14, tâm thấp hơn tâm khung 1 px | 32×32 | Khoảng 9×13 tính cả tai (cao 15 px nếu tính viền, **thấp hơn 1 tile** như Downwell), đáy chân ở y = 24. Đuôi được thò ra | idle 4, rơi 3, bắn 4 | `sprPlayerAir`, `sprPlayerIdle`, `sprPlayerShoot` |
 | Quái tuần tra | nhận đạn 16×16 | 24×24 | Khoảng 16×16, đáy chân ở y = 20 | đi 4 | `sprGroundedTurtleWalk` |
 | Quái gai | nhận đạn 16×16 | 32×32 | Thân 16×16, đáy chân ở y = 24. Hàng gai rộng 18 px, nhô thêm 4 px | đi 4 | `sprCrawler` |
 | Gem | 8×8 | 16×16 | Khoảng 8×8 | xoay 4 | `sprGemS` |
