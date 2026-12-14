@@ -6,12 +6,15 @@ extends Node2D
 ## x 0 and at the summed `height_px()` of the chunks above it, so the player falls
 ## out of one into the empty entry rows of the next (level_metrics.md 6.3). It also sets the camera's bottom limit
 ## to the bottom of the last chunk. In game.tscn the list is empty: ChunkLoader fills it each run.
-## It does not look inside a chunk: the chunk standard is checked by test_chunk_standard.gd.
+## With a `tileset_atlas` it also covers each chunk's grey-box `Terrain` with TerrainArt (VS-30).
+## It does not check the chunk standard: test_chunk_standard.gd does.
 
 ## Chunk scenes from top to bottom. Each root must be a LevelChunk.
 @export var chunks: Array[PackedScene] = []
 ## Camera whose `limit_bottom` is set to the bottom of the stack. Optional.
 @export var camera: Camera2D
+## Biome tileset drawn over the grey boxes (style_guide.md section 5). None keeps the grey boxes.
+@export var tileset_atlas: Texture2D
 
 var _bottom: int = 0
 
@@ -44,6 +47,8 @@ func build() -> void:
 	for i: int in loaded.size():
 		loaded[i].position = Vector2(0.0, float(offsets[i]))
 		add_child(loaded[i])
+	if tileset_atlas != null:
+		_add_terrain_art(loaded)
 	_bottom = 0
 	if not loaded.is_empty():
 		_bottom = offsets[-1] + heights[-1]
@@ -64,3 +69,38 @@ static func stack_offsets(heights: Array[int]) -> Array[int]:
 		offsets.append(y)
 		y += height
 	return offsets
+
+
+## Reads the terrain of the whole stack first, because the tiles at the edge of a chunk
+## depend on the chunk above or below it.
+func _add_terrain_art(loaded: Array[LevelChunk]) -> void:
+	var solid: Dictionary[Vector2i, bool] = {}
+	var rows: int = 0
+	for chunk: LevelChunk in loaded:
+		var terrain: TileMapLayer = _terrain_of(chunk)
+		if terrain != null:
+			for cell: Vector2i in terrain.get_used_cells():
+				solid[cell + Vector2i(0, rows)] = true
+		rows += chunk.height_units * LevelChunk.ROWS_PER_UNIT
+	# The rock goes on past both ends of the stack, so the walls are not capped there.
+	for column: int in LevelChunk.COLUMNS:
+		if solid.has(Vector2i(column, 0)):
+			solid[Vector2i(column, -1)] = true
+		if solid.has(Vector2i(column, rows - 1)):
+			solid[Vector2i(column, rows)] = true
+	var first_row: int = 0
+	for chunk: LevelChunk in loaded:
+		var terrain: TileMapLayer = _terrain_of(chunk)
+		if terrain != null:
+			var art: TerrainArt = TerrainArt.new()
+			art.name = "TerrainArt"
+			art.setup(tileset_atlas, terrain.get_used_cells(), solid, first_row)
+			chunk.add_child(art)
+			# Same place in the draw order as the grey boxes it replaces.
+			chunk.move_child(art, terrain.get_index() + 1)
+			terrain.visible = false
+		first_row += chunk.height_units * LevelChunk.ROWS_PER_UNIT
+
+
+func _terrain_of(chunk: LevelChunk) -> TileMapLayer:
+	return chunk.get_node_or_null("Terrain") as TileMapLayer

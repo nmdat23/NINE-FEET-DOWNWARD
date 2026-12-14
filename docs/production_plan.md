@@ -302,7 +302,7 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
 
 | ID | Việc | Chi tiết |
 | :-- | :-- | :-- |
-| **VS-30** | Tileset bản cuối biome 1 | Atlas 16 ô `assets/tilesets/upper_caverns.png` (`docs/art/style_guide.md` mục 5), vẽ theo thứ tự của FP-32. Cần thêm code tự chọn ô theo các ô xung quanh, kể cả ở chỗ nối hai chunk, kèm test (Lead chốt cách làm 13-12-2026, chưa phân công người viết). Không có ô gai: gai là scene riêng (VS-03), hình làm ở VS-31 |
+| **VS-30** | Tileset bản cuối biome 1 | Atlas 16 ô và 4 mảnh góc lõm `assets/tilesets/upper_caverns.png` (`docs/art/style_guide.md` mục 5). Code tự chọn ô theo các ô xung quanh, kể cả ở chỗ nối hai chunk: `TerrainArt` (TDD 7), test `test_terrain_art.gd`. Không có ô gai: gai là scene riêng (VS-03), hình làm ở VS-31 |
 | **VS-31** | Sprite bản cuối | Mèo, quái thường, quái gai, gem, khối phá được, đạn (kèm bản Frenzy), gai. Đọc rõ khi rơi ở tốc độ tối đa |
 | **VS-32** | Art UI | HUD (máu, đạn, gem, streak), menu, icon 9 upgrade, shop |
 | **VS-33** | SFX | Chọn file theo FP-07a. Người làm tính năng nào thì gắn SFX cho tính năng đó |
