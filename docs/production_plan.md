@@ -245,20 +245,21 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
 **Đã chốt 13-12-2026:**
 
 - **Chọn upgrade và mua đồ bằng một nút (D-26):** đứng yên trên đất cạnh phòng power-up hoặc shop thì nút nhảy thành nút mở bảng chọn. Trái/phải để chọn, bấm nút để lấy hoặc mua. Shop có ô thoát, power-up thì không. Hai phòng dùng chung một bảng chọn.
-- **Timer gem streak dừng** khi bảng chọn đang mở (D-26), để đứng chọn đồ không làm mất Frenzy.
+- **Cả game dừng** khi bảng chọn đang mở (D-26, Lead 14-12-2026): quái, đạn và timer gem streak đứng yên tới khi đóng bảng, nên người chơi không bị đánh và không mất Frenzy lúc đang chọn.
 - **Gem đã tiêu vẫn tính vào tổng tích lũy (D-27):** `RunState` giữ hai số, gem đang có (để mua) và gem đã nhặt trong run. `SaveData` và Run Results dùng số đã nhặt (TDD 2.4, 9).
 - **Gem lớn (D-28):** 30 máu, vỡ ra 30 gem, đủ để bật Frenzy nếu nhặt hết kịp giờ. Làm ở VS-16.
 - **Giá tạm của shop:** 1× = 60 gem, tức 60 / 100 / 60 / 180 cho bốn món ở GDD 3.8. Ước tính từ khoảng 500 gem có trong một màn (chưa tính intro), giả định người chơi nhặt được một nửa. VS-06 chốt lại sau playtest.
 - **VS-15 do Level Designer làm hết.** Luật lối ra của chunk đã bỏ, Level Designer tự quyết (`level_metrics.md` 6.3).
 - **Zone và phòng đặc biệt:** mỗi zone cao khoảng 5 đơn vị, phòng đặc biệt có chỗ cố định ở ranh giới zone (`level_metrics.md` 6.7).
 - **Số khởi điểm:** docs thiếu một thông số thì Systems Programmer và Level Designer tự chọn số khởi điểm, ghi "đề xuất" trong docs và trong mô tả PR. Lead duyệt khi review (`code_workflow.md` 1.1).
+- **Tileset theo biome** (Lead, 14-12-2026): mỗi `BiomeData` chỉ định một atlas tileset, code dùng atlas đó khi tạo màn. Chunk vẫn vẽ bằng các ô của `grey_box`, nên chunk zone 1 dùng chung cho mọi biome mà không phải dựng lại. Vertical slice chỉ có một biome nên chỉ cần một atlas, VS-15 không phải làm phần này.
+- **`game.gd` đưa bản sao chỉ số xuống** cho player và súng khi run bắt đầu (Lead, 14-12-2026, TDD 8).
 - **Lộ trình 2 chặng** ở mục 4.5.
 
 **Còn mở:**
 
 | Việc | Ai chốt | Chặn |
 | :-- | :-- | :-- |
-| Chunk zone 1 dùng chung cho mọi biome thì đổi tileset theo biome thế nào | Level Designer | VS-15 |
 | Số gem của một đơn vị giá (GDD 3.8) | Lead, sau playtest có chunk đủ quái | Giá shop bản cuối. Trong lúc chờ, VS-14 dùng số tạm 1× = 60 gem |
 
 ### 4.3. Task
@@ -280,7 +281,7 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
 | ID | Việc | Chi tiết |
 | :-- | :-- | :-- |
 | **VS-10** | Gem streak và Frenzy | D-09: streak 30 gem, timer 5 s, mỗi gem reset timer. `WeaponData` thêm damage khi Frenzy (súng thường 15). Đạn to và sáng hơn khi Frenzy, hitbox không đổi. Phát `Events.frenzy_started` và `frenzy_ended`. Timer streak phải tạm dừng được, cho VS-12 và VS-14 (D-26) |
-| **VS-11** | Kiến trúc upgrade | Theo mục 4.2 và TDD 8: bản sao tuning, `UpgradeData`, `RunState.add_upgrade()` và `has_upgrade()`, contract test |
+| **VS-11** | Kiến trúc upgrade | Theo mục 4.2 và TDD 8: bản sao tuning (`game.gd` đưa xuống cho player và súng), `UpgradeData`, `RunState.add_upgrade()` và `has_upgrade()`, contract test |
 | **VS-12** | Phòng power-up | Chọn 1 trong 3, miễn phí, mỗi món một lần mỗi run (D-20). Làm bảng chọn dùng chung với shop (D-26). Cần VS-11 |
 | **VS-13** | 9 upgrade cho vertical slice | Các món đánh dấu VS ở GDD 3.9, mỗi món một `.tres` trong `resources/upgrades/`, mỗi món có test. Chặng 1 làm 4 món: Blast stomp, Spring legs, Gem reload, Jet brake. Chặng 2 làm 5 món còn lại. Cần VS-11 |
 | **VS-14** | Shop | GDD 3.8: 4 món tiêu hao, hiện 3 món ngẫu nhiên, ô 1 là món rẻ (là +1 máu khi còn ≤ 1 máu). Giá tạm 1× = 60 gem cho tới VS-06, để trong `.tres`. Dùng lại bảng chọn của VS-12. Tách gem đang có và gem đã nhặt trong `RunState`, `SaveData` (D-27). Cần VS-12 |
@@ -290,7 +291,7 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
 
 | ID | Việc | Chi tiết |
 | :-- | :-- | :-- |
-| **VS-20** | Chốt cách chia zone | Việc còn mở ở mục 4.2 (tileset theo biome), và cách đặt tên chunk theo zone (số đầu trong `chunk_2_1` hiện là chiều cao, dễ nhầm với zone 2). Ghi vào `level_metrics.md` |
+| **VS-20** | Chốt cách chia zone | Cách đặt tên chunk theo zone (số đầu trong `chunk_2_1` hiện là chiều cao, dễ nhầm với zone 2). Ghi vào `level_metrics.md` |
 | **VS-15** | `ChunkLoader` theo zone | **Level Designer làm cả code lẫn dữ liệu** (Lead, 13-12-2026). `BiomeData` có kho chunk riêng cho từng zone, `ChunkLoader` bốc theo zone, đặt phòng đặc biệt ở ranh giới zone (mục 4.1) và không để hai chunk giống nhau liền nhau. Độ dài zone và chỗ đặt phòng theo `level_metrics.md` 6.7. Chia chunk vào các kho trong `upper_caverns.tres`; khi chưa có chunk của VS-22 thì chia tạm 7 chunk hiện có vào 3 zone. Cập nhật TDD 7 và test. Cần VS-20 |
 | **VS-21** | Hoàn thiện kho zone 1 | **Xong, đã chơi thử** (ghi nhận 13-12-2026): quái và `breakable_block.tscn` đã đặt vào 7 chunk (FP-22, PR #25). Thang D-19: 2 phát mỗi quái, một băng đạn khoảng 4 quái |
 | **VS-22** | Kho zone 2 và zone 3 của biome 1 | Khoảng 4 chunk mỗi zone, trộn chunk cao 1 và cao 2. Zone 2 thêm quái gai và gai địa hình, zone 3 trộn tất cả và dày hơn |

@@ -91,7 +91,7 @@ Code must only use these action names — never raw key codes or `ui_*` actions 
 
 **Planned for the vertical slice (approved 10-12-2026).** `RunState` also owns the gem streak and the run's upgrades, with local signals like `gems_changed`: `streak_changed(streak)`, `streak_time_left` (the HUD reads it every frame to draw the timer, no per-frame signal), `add_upgrade(data)`, `has_upgrade(id)` and `upgrades_changed()`. The power-up room calls `RunState.add_upgrade()` directly; there is no global upgrade signal. Architecture in 8.
 
-**Gems held and gems collected (approved 13-12-2026, GDD D-27, built in VS-14).** `RunState.gems` stays the gems the player holds: shops subtract from it, and the HUD shows it through `gems_changed`. A second count, `RunState.gems_collected`, only grows. `SaveData` banks `gems_collected` and Run Results shows it. Only `RunState` writes either count, so a shop asks `RunState` to spend gems and never changes `gems` itself. The gem streak timer can be paused, and it stays paused while a shop or power-up panel is open (D-26).
+**Gems held and gems collected (approved 13-12-2026, GDD D-27, built in VS-14).** `RunState.gems` stays the gems the player holds: shops subtract from it, and the HUD shows it through `gems_changed`. A second count, `RunState.gems_collected`, only grows. `SaveData` banks `gems_collected` and Run Results shows it. Only `RunState` writes either count, so a shop asks `RunState` to spend gems and never changes `gems` itself. The whole game pauses while a shop or power-up panel is open (D-26), so the gem streak timer must stop with it: it may not run on real time or keep processing while the tree is paused.
 
 **Start-of-run order (decided 29-11-2026).** Godot runs `_ready()` children first, so `Game._ready()` (and `run_started`) comes after the `_ready()` of every node in `game.tscn`. Autoloads survive `reload_current_scene()`, so during those child `_ready()` calls `RunState` still holds the previous run's data. Rules for FP-13 and later:
 
@@ -317,11 +317,12 @@ class_name WeaponData extends Resource
 |---|---|
 | `WeaponData` | Damage, fire rate, speed, recoil, ammo (GDD 3.3, D-03, D-04). Projectile count and spread are added when a weapon needs them. |
 | `UpgradeData` | Category (offensive / projectile / defensive / mobility / utility, GDD 3.9, D-22), and an `apply(run_state)` method. The upgrade list is in GDD 3.9 |
-| `BiomeData` | Palette, music, enemy pool, chunk list. Adding a biome means adding a file. |
+| `BiomeData` | Palette, music, enemy pool, chunk list, and one tileset atlas that the code applies when it builds the level (approved 14-12-2026, not built yet). Chunks are still drawn with the `grey_box` tiles, so biomes can share them. Adding a biome means adding a file. |
 
 **Run upgrades (approved 10-12-2026, VS-11).**
 
 * **Copies per run.** On `run_started`, `RunState` makes `duplicate()` copies of the player's `WeaponData` and `PlayerTuning`. The player and the weapon use these copies. Upgrades change only the copies, never the `.tres` files, so an upgrade never carries over to the next run or into the editor.
+* **Handing them down (approved 14-12-2026).** Right after it emits `run_started`, `game.gd` passes the copies to the player and the weapon. They never fetch the copies from `RunState` themselves (call down, signal up).
 * **`UpgradeData`** (one `.tres` per upgrade in `resources/upgrades/`): `id: StringName`, `category`, `display_name`, `description` (English, GDD D-25), `icon`, and `apply(run_state)`, which does nothing by default.
 * **Stat upgrades** override `apply()` to change the copies (Spring legs, Gem reload, Long streak, Extra choice).
 * **Behaviour upgrades** are checked where they act: for example the stomp code asks `RunState.has_upgrade(&"blast_stomp")`. Each upgrade hooks into exactly one place, and all of them are listed in one place, `RunState`, instead of global flags.
@@ -427,3 +428,4 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
 | v0.19 | 10-12-2026 | Vertical slice plan: approved `Events.frenzy_started` / `frenzy_ended` and the `&"biome_cleared"` cause (2.4), `RunState` streak and upgrade API (2.4), run upgrade architecture (8). |
 | v0.20 | 13-12-2026 | Chunk exit rule dropped with its tests and `LevelChunk.EXIT_COLUMNS`: where a chunk opens at the bottom is up to the Level Designer (7). Gems held and gems collected are separate counts, streak timer pauses in the choice panel (2.4, 9). |
 | v0.21 | 13-12-2026 | VS-03: terrain spikes (5.6) and the optional `Hazards` node (7). VS-02: landing on `LevelFloor` wins the run (2.4, 7, 9), English Run Results with a short input lock (4.3). |
+| v0.22 | 14-12-2026 | The game pauses while the choice panel is open (2.4). `game.gd` hands the run's stat copies to the player and the weapon, one tileset atlas per biome (8). |
