@@ -210,4 +210,4 @@ Bố trí chỉ là gợi ý. Level Designer tự thiết kế hình dạng và 
 
 - Tile 16×16 px. Độ phân giải 640×360, giếng rộng 224 px ở giữa (D-15).
 - Kích thước va chạm ở mục 2 và 5. Tỷ lệ sprite so với hitbox thuộc FP-31.
-- **Thay art cho tileset:** vẽ atlas mới theo đúng lưới 16 px và đúng vị trí ô như `assets/tilesets/grey_box.png` (`rock`, `ledge`, `breakable_marker` từ trái sang phải), xuất vào `assets/tilesets/`, rồi báo Lead để đổi texture trong `resources/tilesets/grey_box.tres`. Giữ đúng vị trí ô thì các chunk không phải dựng lại.
+- **Art cho tileset (VS-30):** atlas 16 ô `assets/tilesets/upper_caverns.png`, vị trí ô theo `docs/art/style_guide.md` mục 5. Code tự chọn ô khi tạo màn (Lead, 13-12-2026, chưa có code), nên chunk vẫn dựng bằng `rock` của `grey_box` và không phải dựng lại. Không ghi đè `assets/tilesets/grey_box.png`.

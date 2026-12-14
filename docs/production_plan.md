@@ -100,7 +100,7 @@ Thứ tự trong bảng là thứ tự ưu tiên.
 | **FP-07a** | Lead | Quyết định âm thanh | **Xong 07-12-2026:** Artist phụ trách, dùng asset miễn phí CC0/CC-BY, người phụ trách tính năng tự gắn (mục 1) | **Phải xong trước Giai đoạn 2** (GDD 2.7) |
 | **FP-30** | Artist | Style guide | Palette biome 1 và màu của các vật quan trọng với gameplay (player, quái, đạn, gem, hazard). Quy tắc viền. Quy tắc dễ đọc theo GDD 7.3: phân biệt bằng hình dạng, không chỉ bằng màu | Art là khâu dài nhất của Giai đoạn 2. Làm được ngay, không phụ thuộc gì |
 | **FP-31** | Artist | Bảng kích thước | Sprite so với hitbox của player, quái, gem, đạn, tile 16 px. Dựa trên D-15 (640×360, giếng 224 px) và TDD 11.2 | Tránh vẽ sai kích thước rồi phải vẽ lại |
-| **FP-32** | Artist | Thử độ dễ đọc | Vẽ mockup 640×360 cảnh đang rơi nhanh, sau đó làm sprite bản đầu cho player (idle, fall, shoot), quái tuần tra, gem, đồ vật phá được, vài tile | Phát hiện sớm nếu sprite khó đọc khi rơi nhanh |
+| **FP-32** | Artist | Thử độ dễ đọc | Không làm mockup (Lead, 13-12-2026). Vẽ và thử trong game từng vật một, theo thứ tự ở `docs/art/style_guide.md` mục 5 (Lead, 14-12-2026) | Phát hiện sớm nếu sprite khó đọc khi rơi nhanh |
 | **FP-14** | Systems Programmer | HUD (`scenes/ui/hud.tscn`, cần FP-04) | **Xong 05-12-2026.** Máu (nghe `Events.player_health_changed`), ammo (`game.gd` nối `player.ammo_changed` vào HUD), gem. Không che mất phía dưới màn hình. Debug overlay vẫn giữ, bật tắt bằng một phím | Người chơi thử không phải đọc debug overlay |
 | **FP-15** | Systems Programmer | Màn Run Results | **Xong 05-12-2026.** Lý do chết viết dễ hiểu ("Hết máu"), gem của run này, tổng gem, nút chơi lại | Giúp người chơi hiểu vì sao mình chết (rủi ro ở GDD 12.5) |
 | **FP-05** | Lead | Phản hồi theo GDD 2.7 | **Xong 08-12-2026.** Quái nháy và khựng khi trúng đạn, player phản ứng khi mất máu, hiệu ứng khi đáp lên gai. Screen shake có nút tắt (GDD 8.6). Lúc làm FP-05 quái chỉ 1 máu nên "trúng đạn" là lúc chết: nháy trắng 0,08 s rồi mới biến mất. Từ FP-07b quái 15 máu, trúng mà chưa chết thì nháy 0,06 s và đứng yên. Mất máu thì cả game dừng 0,1 s và rung mạnh, giết quái rung nhẹ, không rung khi bắn. F4 bật/tắt rung, giữ qua R; màn settings Giai đoạn 2 thay F4 và lưu qua `SaveData`. Camera đi theo player cả lên lẫn xuống như Downwell, lệch cố định 40 px, không nhìn trước theo tốc độ rơi (TDD 10, Lead chốt 08-12-2026). Thêm `Events.enemy_killed` (TDD 2.4). | Playtest đánh giá cảm giác chính xác hơn |
@@ -151,7 +151,7 @@ Những gì vẫn giữ:
 - **Hợp đồng giữa các hệ thống cần Lead duyệt:** thêm signal vào `Events` (FP-03), thêm input action, physics layer hay autoload (`project.godot`), đổi quy chuẩn chunk (`level_chunk.gd`, `chunk_template.tscn`, `test_chunk_standard.gd`).
 - **Test hợp đồng:** không sửa test hợp đồng để code của mình pass. Test fail nghĩa là code đang phá hợp đồng: sửa code, hoặc hỏi Lead.
 - **`tests/unit/`:** ai viết code thì viết test cho code đó. Mỗi file test đặt theo tên script được test (`test_<script>.gd`).
-- **Tileset:** Giai đoạn 2, Artist giao atlas mới trong `assets/tilesets/` đúng lưới rồi đổi texture trong `resources/tilesets/grey_box.tres`.
+- **Tileset:** Giai đoạn 2, Artist giao atlas 16 ô `assets/tilesets/upper_caverns.png` (`docs/art/style_guide.md` mục 5). Code tự chọn ô khi tạo màn (Lead, 13-12-2026), chunk vẫn chỉ dùng `rock`.
 
 ### 3.8. Thứ tự phụ thuộc
 
@@ -302,7 +302,7 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
 
 | ID | Việc | Chi tiết |
 | :-- | :-- | :-- |
-| **VS-30** | Tileset bản cuối biome 1 | Đúng lưới, thay texture trong `resources/tilesets/grey_box.tres` (mục 3.7). Không có ô gai: gai là scene riêng (VS-03), hình làm ở VS-31 |
+| **VS-30** | Tileset bản cuối biome 1 | Atlas 16 ô `assets/tilesets/upper_caverns.png` (`docs/art/style_guide.md` mục 5), vẽ theo thứ tự của FP-32. Cần thêm code tự chọn ô theo các ô xung quanh, kể cả ở chỗ nối hai chunk, kèm test (Lead chốt cách làm 13-12-2026, chưa phân công người viết). Không có ô gai: gai là scene riêng (VS-03), hình làm ở VS-31 |
 | **VS-31** | Sprite bản cuối | Mèo, quái thường, quái gai, gem, khối phá được, đạn (kèm bản Frenzy), gai. Đọc rõ khi rơi ở tốc độ tối đa |
 | **VS-32** | Art UI | HUD (máu, đạn, gem, streak), menu, icon 9 upgrade, shop |
 | **VS-33** | SFX | Chọn file theo FP-07a. Người làm tính năng nào thì gắn SFX cho tính năng đó |

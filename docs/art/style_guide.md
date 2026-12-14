@@ -1,0 +1,109 @@
+# Style guide (FP-30, FP-31)
+
+Cập nhật: 14-12-2026. Dành cho người vẽ art. Áp dụng cho các vật trong lúc chơi ở biome 1, The Upper Caverns. UI, icon upgrade và nền giếng chưa có ở đây.
+
+**Đã chốt (Lead, 14-12-2026):** hướng hình ảnh, cỡ mèo, cách làm từng vật. **Đề xuất, chốt sau khi thử trong game:** mã màu, số frame, độ dày mép đất. Vùng va chạm, cỡ tile và độ phân giải theo D-15 và `level_metrics.md`.
+
+---
+
+## 1. Nguyên tắc
+
+1. **Đơn giản như Downwell.** Đen và trắng là chính, thêm vài màu nhấn. Ít chi tiết, ít frame.
+2. **Mỗi màu một vai trò.** Đỏ nghĩa là đừng chạm, không dùng cho vật khác.
+3. **Dáng trước, màu sau** (GDD 7.3). Tô đen toàn bộ mà vẫn nhận ra vật gì thì mới đạt.
+4. **Chi tiết nằm ở mép.** Ruột đất trơn, mặt đứng được sáng rõ.
+5. **Downwell là mẫu cho cỡ, tư thế, số frame và nhịp.** Hình thì vẽ mới trên canvas trống, theo nhân vật của mình.
+
+## 2. Bảng màu
+
+Nạp vào Aseprite bằng file `upper_caverns.gpl`. Không dùng màu ngoài bảng.
+
+| Màu | Mã | Dùng cho |
+| :-- | :-- | :-- |
+| Đen | `#0D0B14` | Nền, ruột đất, viền |
+| Trắng | `#FAF9FA` | Mèo, quái dẫm được, mặt đứng được, thân gai, điểm sáng |
+| Xám | `#6E6A7C` | Mép bên và mép dưới của đất, phần tối của vật màu trắng |
+| Đỏ | `#FF3B4E` | Quái gai, đầu nhọn của gai |
+| Xanh dương | `#3A8FF0` | Hiện chưa dùng. Không dùng cho vật khác ngoài mèo |
+| Xanh ngọc | `#35E0C0` | Gem |
+| Vàng | `#FFE14D` | Đạn, khối phá được |
+
+Các cặp màu dễ nhầm, phải phân biệt bằng dáng:
+
+| Cặp | Dễ nhầm khi | Phân biệt bằng |
+| :-- | :-- | :-- |
+| Trắng và xanh ngọc | mù màu đỏ hoặc lục | Gem là hình thoi nhỏ, xoay |
+| Trắng và vàng | mù màu lam, bản xám | Đạn là vạch dọc nhỏ. Khối phá được vuông, có vết nứt |
+
+Đổi màu nào thì xem lại ở bản xám và bản mù màu trước khi chốt.
+
+## 3. Cách vẽ
+
+- Viền đen 1 px quanh mèo, quái, gem, đạn và gai, **nằm ngoài** kích thước hình vẽ ở mục 4. Viền này tách chân mèo khỏi mặt đất trắng. Địa hình và khối phá được không viền, để ghép ô liền nhau.
+- Mỗi vật dùng tối đa 3 màu, chưa tính viền.
+- Ánh sáng từ trên xuống: sáng ở trên, tối ở dưới.
+- Không khử răng cưa, không gradient, không pixel bán trong suốt.
+- **Mèo:** trắng hoàn toàn, đầu to, hai tai, đuôi, mắt và mũi đen. Không cầm súng. Khi bắn thì co rúm người rồi duỗi dần ra, dáng lệch một bên. Lửa dưới chân là sprite riêng, không vẽ dính vào mèo.
+- **Quái dẫm được:** trắng, tròn, thấp, đỉnh nhẵn.
+- **Quái gai:** đỏ toàn thân, góc cạnh, khoảng 3 gai to trên đỉnh. Tô đen vẫn phải khác hẳn quái dẫm được.
+
+## 4. Kích thước và số frame (FP-31)
+
+Vẽ ở cỡ 1×. Tâm khung = tâm vùng va chạm. Cột "Hình vẽ" chưa tính viền. Tọa độ y đếm từ 0 ở mép trên khung: "đáy chân ở y = 24" nghĩa là hàng cuối của chân là hàng 23, viền nằm ở hàng 24 và đè lên mặt đất 1 px.
+
+| Vật | Vùng va chạm | Khung | Hình vẽ | Frame | Mẫu Downwell |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| Mèo | 10×16 | 32×32 | Khoảng 12×18 tính cả tai, đáy chân ở y = 24. Đuôi được thò ra | idle 4, rơi 3, bắn 4 | `sprPlayerAir`, `sprPlayerIdle`, `sprPlayerShoot` |
+| Quái tuần tra | nhận đạn 16×16 | 24×24 | Khoảng 16×16, đáy chân ở y = 20 | đi 4 | `sprGroundedTurtleWalk` |
+| Quái gai | nhận đạn 16×16 | 32×32 | Thân 16×16, đáy chân ở y = 24. Hàng gai rộng 18 px, nhô thêm 4 px | đi 4 | `sprCrawler` |
+| Gem | 8×8 | 16×16 | Khoảng 8×8 | xoay 4 | `sprGemS` |
+| Lửa khi bắn | không có | 16×16 | Khoảng 14×10, vàng lõi trắng, không viền | chớp 3 | `sprMuzzleflash1` |
+| Đạn | 4×8 | 8×16 | Khoảng 4×8 | 1 | `sprBullet1` |
+| Đạn Frenzy | 4×8 | 16×16 | Khoảng 8×12, vàng lõi trắng | 1 | `sprBullet1` |
+| Khối phá được | 16×16 | 16×16 | Kín ô, có vết nứt | 1 | |
+| Gai địa hình | 12×16 | 24×24 | 16×16, y từ 4 đến 20. Chân gai rộng kín ô, đầu nhọn chạm y = 4. Không viền cạnh đáy | 1 | `sprSpikeTrap` |
+| Tile | 16×16 | 16×16 | Kín ô | 16 ô | `sprTile1` |
+
+Hình lớn hơn vùng va chạm một chút thì được. **Hình nhỏ hơn vùng gây sát thương thì không**, vì người chơi sẽ thấy trúng oan.
+
+## 5. Cách làm và thứ tự
+
+Làm **từng vật một**: vẽ 2–3 dáng 1 frame → Lead chọn → vẽ đủ frame → gắn vào game → rơi thử → sang vật tiếp theo.
+
+| # | Vật | File |
+| :-- | :-- | :-- |
+| 1 | Mèo (**đã gắn vào game**) | `assets/sprites/player/player_idle.png`, `player_fall.png`, `player_shoot.png`, `assets/sprites/fx/muzzle_flash.png` |
+| 2 | Tileset | `assets/tilesets/upper_caverns.png` |
+| 3 | Quái tuần tra | `assets/sprites/enemies/patrol_walk.png` |
+| 4 | Quái gai | `assets/sprites/enemies/spiked_walk.png` |
+| 5 | Gem | `assets/sprites/pickups/gem.png` |
+| 6 | Gai, khối phá được, đạn | `assets/sprites/hazards/terrain_spikes.png`, `assets/sprites/breakables/breakable_block.png`, `assets/sprites/projectiles/bullet.png`, `bullet_frenzy.png` |
+
+Động tác chạy, nhảy, trúng đòn và chết của mèo làm sau (VS-31).
+
+**Đạt khi:** rơi ở tốc độ tối đa mà vẫn nhận ra ngay chỗ đáp, quái nào dẫm được và gem ở đâu.
+
+### Tileset (VS-30)
+
+Level Designer vẫn chỉ đặt `rock`. Code tự chọn ô khi tạo màn, dựa vào bốn ô xung quanh (chưa có code này, cần xong trước khi thử tileset trong game). Vị trí ô là đề xuất, chốt khi viết code:
+
+| | Cột 0: trống bên trái | Cột 1: hai bên đều là đất | Cột 2: trống bên phải | Cột 3: trống cả hai bên |
+| :-- | :-- | :-- | :-- | :-- |
+| **Hàng 0: trống phía trên** | Góc trên trái | **Mặt trên** | Góc trên phải | Đỉnh cột |
+| **Hàng 1: trên dưới đều là đất** | **Mép trái** | **Ruột đất** | Mép phải | Thân cột |
+| **Hàng 2: trống phía dưới** | Góc dưới trái | **Mép dưới** | Góc dưới phải | Chân cột |
+| **Hàng 3: trống cả trên và dưới** | Đầu trái platform mỏng | Giữa platform mỏng | Đầu phải platform mỏng | Ô đơn lẻ |
+
+- Phía trên trống: dải trắng 3 px. Bên hoặc phía dưới trống: mép xám 2 px. Phía là đất: không vẽ mép.
+- Vẽ bốn ô in đậm trước, ghép thử, ổn rồi mới vẽ 12 ô còn lại.
+
+## 6. Xuất file và gắn vào game
+
+- PNG nền trong suốt, cỡ 1×. Nhiều frame thì xếp một hàng ngang, khung bằng nhau, không chừa khoảng giữa.
+- Tên file chữ thường: `<vật>_<động tác>.png`. File `.aseprite` để cạnh, cùng tên.
+- Chạy `git lfs install` một lần trước khi commit ảnh. Commit kèm file `.import`.
+- Không ghi đè `assets/tilesets/grey_box.png`: mọi chunk đang dùng nó.
+- Mèo và quái vẽ quay sang **phải**. Mèo đã có code lật hình khi đi sang trái, quái thì chưa, phải thêm khi gắn.
+- Quái tuần tra màu trắng nên nháy trắng sẽ không thấy. Khi gắn, đổi `hit_flash_color` và `death_flash_color` của nó sang vàng.
+- **Nhịp của mèo** (ms mỗi frame): idle 320, 180, 320, 180 (lặp). Rơi 80, 100, 80 (lặp). Bắn 60, 65, 70, 90 (không lặp, giữ frame cuối). Lửa 40, 35, 35 (một lần rồi tắt).
+- Mỗi phát bắn phải chạy lại dáng bắn và lửa từ frame 1, kể cả khi lần trước chưa xong.
