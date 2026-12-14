@@ -1,0 +1,32 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" uid="uid://ckald6np5ubjw" path="res://assets/sprites/fx/muzzle_flash.png" id="1_flash"]
+
+[sub_resource type="AtlasTexture" id="flash_0"]
+atlas = ExtResource("1_flash")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="flash_1"]
+atlas = ExtResource("1_flash")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="flash_2"]
+atlas = ExtResource("1_flash")
+region = Rect2(32, 0, 16, 16)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 4.0,
+"texture": SubResource("flash_0")
+}, {
+"duration": 3.5,
+"texture": SubResource("flash_1")
+}, {
+"duration": 3.5,
+"texture": SubResource("flash_2")
+}],
+"loop": false,
+"name": &"flash",
+"speed": 100.0
+}]

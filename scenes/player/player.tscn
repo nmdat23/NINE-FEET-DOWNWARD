@@ -5,6 +5,9 @@
 [ext_resource type="Script" uid="uid://4gnfd4ej610k" path="res://scripts/weapons/weapon_mount.gd" id="3_weapon_mount"]
 [ext_resource type="Resource" path="res://resources/weapons/basic_blaster.tres" id="4_blaster"]
 [ext_resource type="Script" uid="uid://ykso5egtemq4" path="res://scripts/components/health_component.gd" id="5_health"]
+[ext_resource type="Script" path="res://scripts/player/player_visual.gd" id="6_visual"]
+[ext_resource type="SpriteFrames" path="res://resources/player/player_frames.tres" id="7_frames"]
+[ext_resource type="SpriteFrames" path="res://resources/player/muzzle_flash_frames.tres" id="8_flash"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(10, 16)
@@ -15,9 +18,18 @@ collision_mask = 129
 script = ExtResource("1_player")
 tuning = ExtResource("2_tuning")
 
-[node name="Placeholder" type="Polygon2D" parent="." unique_id=1080389448]
-color = Color(0.36, 0.75, 0.95, 1)
-polygon = PackedVector2Array(-5, -8, 5, -8, 5, 8, -5, 8)
+[node name="Visual" type="Node2D" parent="."]
+script = ExtResource("6_visual")
+
+[node name="MuzzleFlash" type="AnimatedSprite2D" parent="Visual"]
+visible = false
+position = Vector2(0, 9)
+sprite_frames = ExtResource("8_flash")
+animation = &"flash"
+
+[node name="Sprite" type="AnimatedSprite2D" parent="Visual"]
+sprite_frames = ExtResource("7_frames")
+animation = &"idle"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=982446500]
 shape = SubResource("RectangleShape2D_body")

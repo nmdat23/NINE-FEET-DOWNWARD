@@ -274,6 +274,20 @@ A `WeaponMount` child node fires downward using a `WeaponData` resource (see 8).
 
 Implemented in `scripts/weapons/weapon_mount.gd`. The player calls `try_fire(shooter_vy)` and `refill()`; the mount reports recoil through its `fired(recoil, max_rise)` signal. Values: `docs/prototype_parameters.md`.
 
+### 6.3 Visual (FP-32)
+
+`Player/Visual` (`PlayerVisual`, `scripts/player/player_visual.gd`) draws the cat. It holds two `AnimatedSprite2D` nodes, `Sprite` and `MuzzleFlash`. It never reads input or changes the player: `player.gd` calls down to it.
+
+| Player state | Call | Shown |
+| :-- | :-- | :-- |
+| On the floor | `update_pose(true)` | `idle` (also while running, until VS-31 adds a run animation) |
+| In the air | `update_pose(false)` | `fall` (also while rising, until VS-31 adds a jump animation) |
+| Each shot | `play_shoot()` | `shoot` and the flash start over from frame 1. `shoot` holds its last frame until landing |
+| Horizontal input | `face(direction)` | Flips the sprite. No input keeps the current side |
+| Dead | `show_dead()` | The current frame, darker |
+
+Player also toggles `Visual.visible` to blink while invulnerable. Frame timing lives in `resources/player/player_frames.tres` and `muzzle_flash_frames.tres`: the speed is 100 FPS, so a frame `duration` of 1 is 10 ms.
+
 ---
 
 ## 7. Level Structure (Established for Phase 1)
@@ -429,3 +443,4 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
 | v0.20 | 13-12-2026 | Chunk exit rule dropped with its tests and `LevelChunk.EXIT_COLUMNS`: where a chunk opens at the bottom is up to the Level Designer (7). Gems held and gems collected are separate counts, streak timer pauses in the choice panel (2.4, 9). |
 | v0.21 | 13-12-2026 | VS-03: terrain spikes (5.6) and the optional `Hazards` node (7). VS-02: landing on `LevelFloor` wins the run (2.4, 7, 9), English Run Results with a short input lock (4.3). |
 | v0.22 | 14-12-2026 | The game pauses while the choice panel is open (2.4). `game.gd` hands the run's stat copies to the player and the weapon, one tileset atlas per biome (8). |
+| v0.23 | 14-12-2026 | FP-32: the player is drawn by `PlayerVisual` instead of a placeholder polygon (6.3). |
