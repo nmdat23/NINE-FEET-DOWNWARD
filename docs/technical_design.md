@@ -52,6 +52,7 @@ Code must only use these action names — never raw key codes or `ui_*` actions 
 | `restart` | R (prototype only) | — |
 | `toggle_debug` | F3. Shows or hides the debug overlay (4.2) | — |
 | `toggle_screen_shake` | F4. Turns screen shake on or off (GDD 8.6, FP-05). Replaced by the settings screen in Phase 2 | — |
+| `toggle_fullscreen` | F11. Switches between a window and full screen (`FullscreenToggle`, 4). Replaced by the settings screen in Phase 2 | — |
 
 ### 2.3 Physics layers
 
@@ -137,6 +138,7 @@ Game (scenes/game/game.tscn, scripts/game/game.gd)
 ├── DebugOverlay (CanvasLayer)
 ├── HUD (CanvasLayer)            ← hud.tscn (FP-14, 4.2)
 ├── RunResults (CanvasLayer)     ← run_results.tscn (FP-15, 4.3), until main.tscn exists
+├── FullscreenToggle (Node)     ← F11 (2.2), also works while paused
 └── PauseMenu (CanvasLayer, process_mode = Always)   ← Phase 2
 ```
 
@@ -445,3 +447,4 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
 | v0.22 | 14-12-2026 | The game pauses while the choice panel is open (2.4). `game.gd` hands the run's stat copies to the player and the weapon, one tileset atlas per biome (8). |
 | v0.23 | 14-12-2026 | FP-32: the player is drawn by `PlayerVisual` instead of a placeholder polygon (6.3). |
 | v0.24 | 14-12-2026 | VS-30: `TerrainArt` draws the biome tileset over the grey-box terrain (7), `BiomeData.tileset_atlas` (8). |
+| v0.25 | 14-12-2026 | F11 `toggle_fullscreen` (2.2) and the `FullscreenToggle` node in `game.tscn` (4). |
