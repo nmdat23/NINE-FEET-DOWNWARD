@@ -229,7 +229,7 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
 | :-- | :-- |
 | **Bắt buộc** | Gem streak và Frenzy (D-09), phòng power-up với 9 upgrade đánh dấu VS ở GDD 3.9 (D-22), shop (D-20), ghép chunk ngẫu nhiên theo zone, khoảng 12 chunk thường cho biome 1, gai địa hình (D-23), qua biome thì thắng (D-24), main menu, pause, settings, art bản cuối biome 1, SFX, chữ trong game bằng tiếng Anh (D-25) |
 | **Nên có** | Streak dai và Thẻ hội viên (làm khi Frenzy và shop đã xong), icon các upgrade đã lấy trên HUD, nhãn zone ("1-2") trên HUD, `MusicPlayer` và nhạc biome 1 |
-| **Chưa làm** (Giai đoạn 3 trở đi) | Biome 2–4, boss, unlock và hard mode (D-21), weapon module, Xác bom và Ăn xác (cần cơ chế xác quái), drone, đổi phím, chọn ngôn ngữ |
+| **Chưa làm** (Giai đoạn 3 trở đi) | Biome 2–4, boss, unlock và hard mode (D-21), weapon module, Xác bom và Ăn xác (cần cơ chế xác quái), drone, đổi phím, chọn ngôn ngữ. Dơi, sứa, ốc gai khổng lồ và Crawler bò vách (D-29) |
 
 ### 4.2. Kickoff: quyết định của Lead
 
@@ -256,6 +256,13 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
 - **`game.gd` đưa bản sao chỉ số xuống** cho player và súng khi run bắt đầu (Lead, 14-12-2026, TDD 8).
 - **Lộ trình 2 chặng** ở mục 4.5.
 
+**Đã chốt 15-12-2026 (D-29):**
+
+- **Rùa chỉ dẫm được** (GDD 6.3). Quái tuần tra là rùa: đạn chạm vào thì vỡ trên mai, có tia lửa và tiếng "keng", rùa không mất máu. Frenzy không có tác dụng với rùa. Code làm ở VS-08. Tới lúc đó game vẫn cho bắn chết rùa.
+- **Quái gai (D-17) là Crawler** của GDD 6.3. Vertical slice chỉ làm bản đi ngang trên platform, bò vách để sau.
+- **Vertical slice chỉ có hai quái:** rùa và quái gai. Dơi, sứa và ốc gai khổng lồ để sang Giai đoạn 3 (mục 4.1).
+- **Màn mở đầu:** đoạn 2 dạy dẫm bằng rùa, đoạn 3 dạy bắn bằng đồ vật phá được, đoạn 4 dạy bắn và hãm trên quái gai (`level_metrics.md` mục 7.3). Level Designer sửa ở VS-25.
+
 **Còn mở:**
 
 | Việc | Ai chốt | Chặn |
@@ -275,6 +282,7 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
 | **VS-05** | HUD streak và Frenzy | Streak và thời gian còn lại (GDD 3.8, 8.1). Nghe `RunState.streak_changed`, `Events.frenzy_started` và `frenzy_ended`. Cần VS-10 |
 | **VS-06** | Chốt đơn vị giá | Sau playtest có chunk đủ quái. Ghi vào GDD 3.8 |
 | **VS-07** | Review PR | Như FP-08 |
+| **VS-08** | Rùa chỉ dẫm được (D-29) | Đạn chạm rùa thì vỡ, có tia lửa và tiếng "keng", rùa không mất máu. Quái gai vẫn bắn được như cũ. Đây là hợp đồng giữa các vai trò, phải có test. Cách làm (cờ trên `Hurtbox` hay vùng chặn đạn riêng) chốt khi làm, ghi vào TDD 5.1–5.3. Sửa `test_patrol_enemy.gd` (bỏ giả định bắn 2 phát là chết), `prototype_parameters.md`, `level_metrics.md` mục 5. Tia lửa và tiếng dùng placeholder, bản cuối thuộc VS-31 và VS-33. Nhánh `feature/` riêng |
 
 **Systems Programmer**
 
@@ -293,17 +301,18 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
 | :-- | :-- | :-- |
 | **VS-20** | Chốt cách chia zone | Cách đặt tên chunk theo zone (số đầu trong `chunk_2_1` hiện là chiều cao, dễ nhầm với zone 2). Ghi vào `level_metrics.md` |
 | **VS-15** | `ChunkLoader` theo zone | **Level Designer làm cả code lẫn dữ liệu** (Lead, 13-12-2026). `BiomeData` có kho chunk riêng cho từng zone, `ChunkLoader` bốc theo zone, đặt phòng đặc biệt ở ranh giới zone (mục 4.1) và không để hai chunk giống nhau liền nhau. Độ dài zone và chỗ đặt phòng theo `level_metrics.md` 6.7. Chia chunk vào các kho trong `upper_caverns.tres`; khi chưa có chunk của VS-22 thì chia tạm 7 chunk hiện có vào 3 zone. Cập nhật TDD 7 và test. Cần VS-20 |
-| **VS-21** | Hoàn thiện kho zone 1 | **Xong, đã chơi thử** (ghi nhận 13-12-2026): quái và `breakable_block.tscn` đã đặt vào 7 chunk (FP-22, PR #25). Thang D-19: 2 phát mỗi quái, một băng đạn khoảng 4 quái |
+| **VS-21** | Hoàn thiện kho zone 1 | **Xong, đã chơi thử** (ghi nhận 13-12-2026): quái và `breakable_block.tscn` đã đặt vào 7 chunk (FP-22, PR #25). Thang D-19: 2 phát mỗi quái, một băng đạn khoảng 4 quái. Từ D-29 rùa chỉ dẫm được, nên các chunk soát lại ở VS-25 |
 | **VS-22** | Kho zone 2 và zone 3 của biome 1 | Khoảng 4 chunk mỗi zone, trộn chunk cao 1 và cao 2. Zone 2 thêm quái gai và gai địa hình, zone 3 trộn tất cả và dày hơn |
 | **VS-23** | Chunk đặc biệt | Shop, power-up, gem lớn (đã có file trong `upper_caverns/`) chứa đúng vật cần có khi VS-12, VS-14, VS-16 xong. |
 | **VS-24** | Checklist | Như FP-23 cho mọi chunk mới |
+| **VS-25** | Soát màn theo D-29 | Rùa chỉ dẫm được. Sửa đoạn 2 của `intro.tscn` theo `level_metrics.md` mục 7.3 (dạy dẫm rùa). Soát mọi chunk: rùa nào cũng dẫm được, tức có chỗ để rơi hoặc nhảy xuống đầu nó, và không chặn đường đi duy nhất mà chỉ bắn mới qua được. Chơi thử lại nhịp đạn. Cần VS-08 |
 
 **Artist**
 
 | ID | Việc | Chi tiết |
 | :-- | :-- | :-- |
 | **VS-30** | Tileset bản cuối biome 1 | Atlas 16 ô và 4 mảnh góc lõm `assets/tilesets/upper_caverns.png` (`docs/art/style_guide.md` mục 5). Code tự chọn ô theo các ô xung quanh, kể cả ở chỗ nối hai chunk: `TerrainArt` (TDD 7), test `test_terrain_art.gd`. Không có ô gai: gai là scene riêng (VS-03), hình làm ở VS-31 |
-| **VS-31** | Sprite bản cuối | Mèo, quái thường, quái gai, gem, khối phá được, đạn (kèm bản Frenzy), gai. Đọc rõ khi rơi ở tốc độ tối đa |
+| **VS-31** | Sprite bản cuối | Mèo, quái thường, quái gai, gem, khối phá được, đạn (kèm bản Frenzy), gai. Đọc rõ khi rơi ở tốc độ tối đa. **Quái tuần tra xong 15-12-2026:** rùa theo GDD 6.3, `patrol_walk.png`, đi 4 frame, nháy vàng. Rùa chỉ dẫm được (D-29), code đổi ở VS-08. **Quái gai xong 15-12-2026:** cua cỡ `sprCrawler`, `spiked_walk.png`, đi 4 frame. Ba vùng va chạm thu nhỏ theo hình (`level_metrics.md` mục 5) |
 | **VS-32** | Art UI | HUD (máu, đạn, gem, streak), menu, icon 9 upgrade, shop |
 | **VS-33** | SFX | Chọn file theo FP-07a. Người làm tính năng nào thì gắn SFX cho tính năng đó |
 
@@ -327,9 +336,9 @@ Lead chốt 13-12-2026. Chặng 1 chứng minh game vui, chặng 2 hoàn thiện
 
 | | Chặng 1: Lõi gameplay | Chặng 2: Hoàn thiện |
 | :-- | :-- | :-- |
-| **Lead** | VS-03 → VS-02 → VS-05 (sau VS-10) | VS-06 → VS-04 |
+| **Lead** | VS-03 → VS-02 → VS-08 → VS-05 (sau VS-10) | VS-06 → VS-04 |
 | **Systems Programmer** | VS-10 → VS-11 → VS-12 → VS-13 (4 món đầu) | VS-16 → VS-14 → VS-13 (5 món còn lại) → build Windows |
-| **Level Designer** | VS-20 → VS-15 → VS-22 (zone 2 cần VS-03) | VS-23 (sau VS-12, VS-14, VS-16) → VS-24 |
+| **Level Designer** | VS-20 → VS-15 → VS-22 (zone 2 cần VS-03), VS-25 (sau VS-08) | VS-23 (sau VS-12, VS-14, VS-16) → VS-24 |
 | **Artist** | FP-30 đến FP-33 → VS-30 | VS-31, VS-32, VS-33 |
 | **Cuối chặng** | Cả nhóm chơi: Frenzy có vui không, hai run có khác nhau không, zone có khó dần không | Playtest với người lạ theo mục 4.4 |
 

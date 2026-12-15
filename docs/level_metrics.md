@@ -39,7 +39,7 @@ Cập nhật: 15-12-2026. Dành cho Level Designer và Artist. Tài liệu liên
 | Rơi qua một đơn vị chunk (22 hàng) ở tốc độ tối đa | khoảng 0,73 s |
 | Một phát bắn khi đang rơi | cắt hết tốc độ rơi, nhấc nhẹ lên |
 | Số đạn | 8, nạp lại khi tiếp đất hoặc dẫm quái |
-| Bắn chết quái thường (15 máu) | 2 phát súng thường, 1 phát khi Frenzy (D-19). Một băng đạn giết được khoảng 4 quái nếu không trượt phát nào. Dẫm thì chết ngay |
+| Bắn chết quái thường (15 máu) | 2 phát súng thường, 1 phát khi Frenzy (D-19). Một băng đạn giết được khoảng 4 quái nếu không trượt phát nào. Dẫm thì chết ngay. **Rùa (quái tuần tra) chỉ dẫm được** (D-29): đạn vỡ trên mai, không mất máu. Dẫm thì nạp lại đạn, nên rùa không tốn đạn |
 | Phá khối (10 máu) | 1 phát |
 | Hết đạn, mỗi lần bấm | hãm được khoảng 26 px |
 | Tiếp đất | luôn an toàn ở mọi độ cao (D-13) |
@@ -61,9 +61,12 @@ Luật: camera nhìn xuống được khoảng 9 tile dưới chân khi rơi h�
 
 | Vật | Kích thước va chạm | Ghi chú |
 | :-- | :-- | :-- |
-| Quái tuần tra, quái gai | hurtbox (vùng nhận đạn) 16×16 px | Tâm quái cao hơn mặt platform 8 px |
-| Quái tuần tra, quái gai | hitbox gây sát thương 14×10 px | Tâm thấp hơn tâm quái 3 px |
-| Quái tuần tra, quái gai | vùng dẫm / vùng gai 18×8 px | Tâm cao hơn tâm quái 6 px |
+| Quái tuần tra | hurtbox (vùng nhận đạn) 16×16 px | Tâm quái cao hơn mặt platform 8 px |
+| Quái tuần tra | hitbox gây sát thương 14×10 px | Tâm thấp hơn tâm quái 3 px |
+| Quái tuần tra | vùng dẫm 18×8 px | Tâm cao hơn tâm quái 6 px |
+| Quái gai | hurtbox 14×12 px | Tâm quái cao hơn mặt platform 8 px. Tâm hurtbox thấp hơn tâm quái 2 px |
+| Quái gai | hitbox gây sát thương 10×6 px | Tâm thấp hơn tâm quái 5 px |
+| Quái gai | vùng gai 12×6 px | Tâm cao hơn tâm quái 2 px. Quái gai nhỏ cỡ `sprCrawler` của Downwell, nên ba vùng thu nhỏ theo hình (Lead, 15-12-2026, VS-31). Số cụ thể là đề xuất. Thân vẫn tính rộng 16 px khi kiểm chỗ đặt (mục 6.3) |
 | Gai địa hình | hình 16×16 px (một ô), vùng gây sát thương 12×16 px | `scenes/hazards/terrain_spikes.tscn` (VS-03): đặt thẳng dưới `Hazards`, tâm nằm giữa ô. Hở 2 px mỗi bên nên đứng ở ô bên cạnh không bị trúng, nhưng giữa hai gai liền nhau không có chỗ lọt |
 | Đạn của player | 4×8 px | |
 | Gem | thân va chạm 8×8 px, hình thoi 8×10 px màu cyan (placeholder). Vùng nhặt là hình tròn bán kính 8 px, vùng hút bán kính 48 px (`GemTuning.magnet_radius`) | |
@@ -107,6 +110,7 @@ hàng 3 █ . . . . . . . . . . . . █  ┘
 - **Lối vào:** hàng 0..3, cột 1..12 trống. Không có quái, đồ vật hay gai nào có tâm ở y < 64 px.
 - **Quái tuần tra và quái gai** không va chạm với địa hình (mục 5), nên test kiểm chỗ đặt (chốt 07-12-2026):
   - Tâm quái cao hơn mặt ô 8 px, tức y = 16 × hàng − 8.
+  - Muốn quái đứng canh một chỗ thì đặt `patrol_distance` = 0: quái đứng yên, quay mặt sang phải.
   - Suốt quãng tuần tra (x ± `patrol_distance`, thân rộng 16 px), mọi ô bên dưới phải là `rock` hoặc `ledge`. Không đứng trên `breakable_marker` hay đồ vật phá được, vì khi khối vỡ thì quái lơ lửng.
   - Hàng ngay trên mặt đứng phải trống suốt quãng tuần tra: thân quái không chồng lên tile hay đồ vật phá được.
   - Đặt sai thì test báo tên chunk, tên quái và ô bị lỗi, ví dụ `chunk_2_1.tscn: Enemies/PatrolEnemy2 walks off rock or ledge at row 30 col 6`.
@@ -176,7 +180,7 @@ Chốt 07-12-2026, nới lỏng 13-12-2026: chỉ giữ mục tiêu và thứ t�
 
 ### 7.1. Mục tiêu
 
-Người mới chơi làm được các task 1, 2, 3 và 6 ở GDD 13.2 **mà không cần ai giải thích** (`production_plan.md` 3.6): đi và nhảy, diệt quái bằng cách bắn xuống, nhặt gem từ quái hoặc đồ vật phá được, rơi từ nhiều độ cao và bắn để hãm.
+Người mới chơi làm được các task 1, 2, 3 và 6 ở GDD 13.2 **mà không cần ai giải thích** (`production_plan.md` 3.6): đi và nhảy, diệt quái (dẫm rùa ở đoạn 2, bắn quái gai ở đoạn 4), nhặt gem từ quái hoặc đồ vật phá được, rơi từ nhiều độ cao và bắn để hãm.
 
 ### 7.2. Đã chốt
 
@@ -185,7 +189,7 @@ Người mới chơi làm được các task 1, 2, 3 và 6 ở GDD 13.2 **mà kh
 - **Chiều cao và số đồ vật phá được do Level Designer quyết**, miễn chiều cao là số nguyên đơn vị (mục 6.2). Playtest cho biết màn có quá dài khi phải chơi lại ở mỗi run không.
 - **Mỗi đoạn dạy đúng một kỹ năng mới.** Kỹ năng cũ được dùng lại nhưng không kèm nguy hiểm mới.
 - Bậc cao **tối đa 2 ô**, khoảng trống phải nhảy qua **tối đa 4 ô** (mục 2).
-- Ít quái, để người mới học từng loại một: hiện có 1 quái tuần tra và 1 quái gai.
+- Ít quái, để người mới học từng loại một: 1 rùa (quái tuần tra, chỉ dẫm được) và 1 quái gai (chỉ bắn được), theo D-29 (Lead, 15-12-2026).
 - **Không có sát thương bắt buộc** (GDD 3.10): đoạn nào cũng có cách qua mà không mất máu.
 
 Lưu ý điều khiển: chỉ có một nút hành động. Đứng trên đất thì bấm là nhảy, đang trên không thì bấm thêm lần nữa là bắn xuống. Người chơi chỉ bắn được sau khi đã nhảy hoặc rơi, nên màn dạy nhảy trước bắn.
@@ -198,9 +202,9 @@ Bố trí chỉ là gợi ý. Level Designer tự thiết kế hình dạng và 
 | :-- | :-- | :-- | :-- |
 | 0 | Chỗ xuất phát | Hàng 0–3 trống (mục 6.3). Một sàn đặc để player đứng lúc bắt đầu. `game.tscn` hiện đặt player ở (56, 104), tức sàn ở hàng 7 khoảng cột 1–4. Dựng sàn chỗ khác thì báo Lead dời điểm xuất phát | |
 | 1 | Đi, nhảy | Lối xuống nằm phía xa chỗ xuất phát, giữa hai bên có một bức tường thấp 2 ô phải nhảy qua. Không quái, không đồ vật phá được | Qua được bức tường |
-| 2 | Bắn quái | Rơi xuống một sàn an toàn. Phía trước là 1 quái tuần tra đứng cạnh lối xuống, đi tiếp thì phải qua chỗ nó. Quãng tuần tra cách chỗ đáp ít nhất 3 ô. **Không bắt buộc giết quái**, nhưng bố trí sao cho bắn hoặc dẫm là cách tự nhiên nhất để qua | Quái chết, rơi 3 gem: lần đầu thấy gem và lực hút |
-| 3 | Gem, đồ vật phá được | Một sàn chắn ngang giếng. Lối xuống **duy nhất** là qua đồ vật phá được: phải nhảy rồi bắn xuống. Có thể thêm 1–2 đồ vật phá được trên một mỏm phụ làm phần thưởng | Phá được khối, nhặt gem, rơi qua lỗ |
-| 4 | Bắn để hãm, chọn chỗ đáp | Một giếng thẳng đủ cao (cần ≥ 8 ô để đạt tốc độ rơi tối đa, mục 3). Đáy là một sàn, có 1 quái gai tuần tra ở giữa, ngay dưới chỗ rơi. Hai bên quái có chỗ đáp an toàn nhìn thấy được trong tầm camera (mục 4). Quái gai chết khi bị bắn: dạy "quái gai thì bắn, không dẫm" | Đáp xuống không mất máu: hãm rồi lách sang bên, hoặc bắn chết quái gai |
+| 2 | Dẫm quái | Rơi xuống một sàn an toàn. Phía trước là 1 rùa đứng cạnh lối xuống, đi tiếp thì phải qua chỗ nó. Quãng tuần tra cách chỗ đáp ít nhất 3 ô. **Không bắt buộc giết quái**, nhưng bố trí sao cho nhảy lên rồi đáp xuống đầu rùa là cách tự nhiên nhất để qua. Rùa chỉ dẫm được (D-29): bắn thì đạn vỡ trên mai, người chơi thấy ngay bắn không ăn thua | Rùa chết, rơi 3 gem: lần đầu thấy gem và lực hút. Cú dẫm hất mèo lên |
+| 3 | Bắn xuống, đồ vật phá được | Một sàn chắn ngang giếng. Lối xuống **duy nhất** là qua đồ vật phá được: phải nhảy rồi bắn xuống. Có thể thêm 1–2 đồ vật phá được trên một mỏm phụ làm phần thưởng | Phá được khối, nhặt gem, rơi qua lỗ |
+| 4 | Bắn để hãm, chọn chỗ đáp | Một giếng thẳng đủ cao (cần ≥ 8 ô để đạt tốc độ rơi tối đa, mục 3). Đáy là một sàn, có 1 quái gai tuần tra ở giữa, ngay dưới chỗ rơi. Hai bên quái có chỗ đáp an toàn nhìn thấy được trong tầm camera (mục 4). Quái gai chết khi bị bắn: dạy "quái gai thì bắn, không dẫm", ngược với rùa ở đoạn 2 | Đáp xuống không mất máu: hãm rồi lách sang bên, hoặc bắn chết quái gai |
 
 ### 7.4. Kiểm tra
 

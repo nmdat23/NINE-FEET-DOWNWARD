@@ -189,3 +189,61 @@ func test_dying_enemy_turns_off_its_areas() -> void:
 		var area: Area2D = enemy.get_node(path) as Area2D
 		check(not area.monitoring and not area.monitorable,
 				"%s is off, so bullets pass through and it hurts no one" % path)
+
+
+func test_sprite_plays_the_four_frame_walk() -> void:
+	var enemy: PatrolEnemy = _spawn_enemy()
+	var sprite: AnimatedSprite2D = enemy.get_node_or_null("Sprite") as AnimatedSprite2D
+	check(sprite != null, "patrol enemy has a Sprite (VS-31)")
+	if sprite == null:
+		return
+	check_eq(sprite.sprite_frames.get_frame_count(&"walk"), 4, "walk has 4 frames (style guide 4)")
+	check(sprite.sprite_frames.get_animation_loop(&"walk"), "walk loops")
+	check(sprite.is_playing() and sprite.animation == &"walk", "walk plays from the start")
+
+
+func test_sprite_faces_the_way_it_walks() -> void:
+	var enemy: PatrolEnemy = _spawn_enemy()
+	var sprite: AnimatedSprite2D = enemy.get_node_or_null("Sprite") as AnimatedSprite2D
+	check(sprite != null, "patrol enemy has a Sprite (VS-31)")
+	if sprite == null:
+		return
+	check(not sprite.flip_h, "drawn facing right, and it starts walking right")
+	enemy.speed = 400.0
+	enemy.patrol_distance = 10.0
+	var last_x: float = enemy.position.x
+	var turned_left: bool = false
+	for i: int in 30:
+		await get_tree().physics_frame
+		if enemy.position.x < last_x:
+			turned_left = true
+			check(sprite.flip_h, "flipped while walking left")
+			break
+		last_x = enemy.position.x
+	check(turned_left, "turned around within 30 ticks")
+
+
+func test_flashes_show_on_a_white_sprite() -> void:
+	# White on white does not show, so the white turtle flashes yellow (style guide 6).
+	var enemy: PatrolEnemy = _spawn_enemy()
+	check(enemy.hit_flash_color.b < 0.5, "hit flash is yellow, not white")
+	check(enemy.death_flash_color.b < 0.5, "death flash is yellow, not white")
+
+
+func test_zero_patrol_distance_stands_still_facing_one_way() -> void:
+	# Level Designers set patrol_distance = 0 for an enemy that guards one spot.
+	var enemy: PatrolEnemy = _spawn_enemy()
+	enemy.patrol_distance = 0.0
+	var sprite: AnimatedSprite2D = enemy.get_node_or_null("Sprite") as AnimatedSprite2D
+	var x: float = enemy.position.x
+	var flips: int = 0
+	var was_flipped: bool = sprite != null and sprite.flip_h
+	for i: int in 10:
+		await get_tree().physics_frame
+		if sprite != null and sprite.flip_h != was_flipped:
+			flips += 1
+			was_flipped = sprite.flip_h
+	check_eq(enemy.position.x, x, "does not move")
+	check_eq(flips, 0, "does not turn back and forth every tick")
+	if sprite != null:
+		check(not sprite.is_playing(), "does not walk on the spot")

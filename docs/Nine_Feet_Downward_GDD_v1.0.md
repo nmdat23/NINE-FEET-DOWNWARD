@@ -3,9 +3,9 @@
 **GAME DESIGN DOCUMENT**
 
 Prepared by: Wawa Cat  
-Document version: v1.8  
-Last updated: 14-12-2026  
-Status: Final design, with decisions D-01 to D-12 from the post-v1.0 review, D-13 to D-17 from the mechanics prototype D-18 from First Playable D-19 to D-21 from the economy design (FP-07) D-22 from the upgrade list (FP-07c) D-23 to D-25 from the vertical slice plan and D-26 to D-28 from the shop and gem vein decisions merged in (see 15.4). Open questions are tracked in 15.1.
+Document version: v1.9  
+Last updated: 15-12-2026  
+Status: Final design, with decisions D-01 to D-12 from the post-v1.0 review, D-13 to D-17 from the mechanics prototype D-18 from First Playable D-19 to D-21 from the economy design (FP-07) D-22 from the upgrade list (FP-07c) D-23 to D-25 from the vertical slice plan and D-26 to D-28 from the shop and gem vein decisions and D-29 from the enemy roster review merged in (see 15.4). Open questions are tracked in 15.1.
 
 Document Control & Purpose
 
@@ -200,9 +200,12 @@ Enemy roster is listed in section 6.3. Enemies are defeated by shooting, stompin
 * Rule for new enemies: give them health in **multiples of 15** (15, 30, 45…), so Frenzy always saves at least one shot.  
 * Getting hit without dying must show clear feedback (2.7): a short flash or freeze on every hit, not only on death.  
 * A stomp still defeats an enemy at once, whatever its health (D-06).  
+* Stomp-only enemies such as the turtle ignore bullets, so this scale and Frenzy do not apply to them (D-29).  
 * The player's health uses its own small scale (3 health, an enemy hit costs 1). It does not follow the weapon damage scale.
 
-The spiked enemy (D-17) is a patrol enemy with a spiked top. Two shots kill it (one in Frenzy), but landing on it costs 1 health and knocks the cat up without refilling ammo, so the player has to brake and choose where to land.
+The spiked enemy (D-17) is a patrol enemy with a spiked top. Two shots kill it (one in Frenzy), but landing on it costs 1 health and knocks the cat up without refilling ammo, so the player has to brake and choose where to land. It is the crawler of 6.3 (D-29).
+
+The turtle can only be stomped (6.3, D-29). A bullet that hits it breaks on its shell with a spark and a clang and deals no damage, so the player sees at once that shooting does not work. Together, the turtle and the crawler teach when to stomp and when to shoot.
 
 **Stomp rules (D-06)**
 
@@ -345,7 +348,7 @@ The campaign is a sequential downward journey through several underground biomes
 | 4 | The Nest | Final biome; ends with the boss fight, then a playable jetpack ascent to the surface. |
 
 **4.2 Tutorial / first playable**  
-The first playable begins in a relatively safe part of The Upper Caverns. It introduces movement and jumping first, then downward shooting against a simple enemy, then gems and a breakable object, then an upgrade or purchase opportunity. A shaft at the end teaches braking and hovering by shooting. It succeeds if a new player can do all of this without external explanation.
+The first playable begins in a relatively safe part of The Upper Caverns. It introduces movement and jumping first, then stomping a simple enemy (the turtle, D-29), then downward shooting, gems and a breakable object, then an upgrade or purchase opportunity. A shaft at the end teaches braking and hovering by shooting, over a crawler that can only be shot. It succeeds if a new player can do all of this without external explanation.
 
 **4.3 Biome synopsis and objectives**
 
@@ -430,8 +433,8 @@ The owner's kidnapping motivates the descent. The owner is introduced early thro
 | :---- | :---- |
 | **Bat (Upper Caverns)** | Fast; tracks the player's movement. Can be shot or stomped. |
 | **Alien Jelly (Upper Caverns)** | Very slow; tracks the player's movement. Can be shot or stomped. |
-| **Turtle (Upper Caverns)** | Moves horizontally along a platform. Can only be stomped. |
-| **Crawler (Upper Caverns)** | Moves horizontally and vertically along platforms and walls, faster than the turtle. Can only be shot. |
+| **Turtle (Upper Caverns)** | Moves horizontally along a platform. Can only be stomped: bullets break on its shell without damage (D-29). |
+| **Crawler (Upper Caverns)** | Moves horizontally and vertically along platforms and walls, faster than the turtle. Can only be shot: landing on it costs 1 health and knocks the cat up (D-17). The vertical slice uses the spiked enemy, a crawler that stays on its platform; wall crawling comes in content production (D-29). |
 | **Giant Spiked Snail (Upper Caverns)** | Moves vertically along walls only; large health. Can only be shot. |
 | **Spiked Platform (Occupied Depth)** | Static hazard that damages the player on contact. |
 | **Flying Eyeball (Occupied Depth)** | Tracks the player like the bat, but faster. Can be shot or stomped. |
@@ -444,6 +447,8 @@ The owner's kidnapping motivates the descent. The owner is introduced early thro
 | **Matured Alien Jelly (The CORE)** | Shoots slow-moving projectiles. Can be shot or stomped. |
 | **Enemy mix (the CORE)** | Enemies from earlier zones appear in combination (final roster to be confirmed). |
 | **Final boss (The Nest)** | Major encounter that tests the player's mastery of descent and combat (see 4.4). |
+
+**Vertical slice roster (D-29):** the turtle and the crawler only. The bat, the alien jelly and the giant spiked snail come in content production.
 
 Each zone adds new behaviors on top of the previous one. Detection ranges, movement speeds, attack intervals, health and damage are to be defined per enemy once the first combat prototype is available.
 
@@ -573,7 +578,7 @@ The first playable should contain one grey-box underground section, the cat/mech
 
 ## **12.3 Vertical slice**
 
-The vertical slice should contain one short, representative biome with final-target art direction, one or two enemy types, the gem and upgrade loop, a shop or upgrade opportunity, environmental hazards, a complete start-to-exit section and a tested game-over/restart flow.
+The vertical slice should contain one short, representative biome with final-target art direction, two enemy types (the turtle and the crawler, D-29), the gem and upgrade loop, a shop or upgrade opportunity, environmental hazards, a complete start-to-exit section and a tested game-over/restart flow.
 
 ## **12.4 Milestones**
 
@@ -606,7 +611,7 @@ The vertical slice should contain one short, representative biome with final-tar
 * Downward shooting on one button (Space or Shift, D-14), with recoil cancelling the fall; ammo refills on landing or stomping.  
 * Variable jump height; landing is always safe (D-13).  
 * Health; the run ends at zero health.  
-* Two enemy types: the patrol enemy (patrols back and forth, dies to a shot or a stomp) and the spiked patrol enemy (dies to a shot only; landing on it costs health and knocks the cat up, D-17).  
+* Two enemy types: the patrol enemy (patrols back and forth, dies to a shot or a stomp; it became the stomp-only turtle in D-29) and the spiked patrol enemy (dies to a shot only; landing on it costs health and knocks the cat up, D-17).  
 * One hand-built grey-box level with short drops, long drops, platforms and enemies.  
 * A camera that follows downward with look-ahead (replaced in First Playable by D-18).  
 * R restarts from the beginning.
@@ -730,8 +735,9 @@ Shooting downward to brake, the one-button jump and fire, and refilling ammo by 
 | **v1.6** | 10 December 2026 | Vertical slice plan: spike hazard in The Upper Caverns (D-23), reaching the bottom of the biome wins the vertical slice run (D-24), English in-game text (D-25). |
 | **v1.7** | 13 December 2026 | Choice panel for shops and power-up rooms (D-26), spent gems still count toward unlocks (D-27), huge gem vein values (D-28), working price unit of 60 gems (3.8). Terrain spikes hurt from any side and ignore shots (D-23). The results screen says "Game over" without a cause of death (8.2). |
 | **v1.8** | 14 December 2026 | The whole game pauses while the choice panel is open (D-26). |
+| **v1.9** | 15 December 2026 | Enemy roster (D-29): the turtle can only be stomped and bullets break on its shell; the spiked enemy (D-17) is the crawler; the vertical slice has these two enemies only; the tutorial teaches stomping on the turtle (3.4, 4.2, 6.3, 12.3). |
 
-## **15.4 Decision log (v1.8)**
+## **15.4 Decision log (v1.9)**
 
 Code and other documents refer to these IDs.
 
@@ -753,7 +759,7 @@ Code and other documents refer to these IDs.
 | **D-14** | Controls | One button: jump on the ground, fire in the air (Space or Shift). | Established | 3.3, 8.3 |
 | **D-15** | Playfield | 224 px well centred in 640×360, HUD in the side strips. | Established | 3.2, 8.1 |
 | **D-16** | Dry brake | With no ammo, an in-air press (held: repeated, at most every 0.35 s) brakes slightly instead of firing. | Established | 3.3 |
-| **D-17** | Spiked enemy | A patrol enemy with a spiked top: dies to two shots (one in Frenzy, D-19); landing on it costs 1 health and knocks the cat up (165 px/s) without a refill. Gives players a reason to brake and choose where to land (H-02). | Established | 3.4, 12.6 |
+| **D-17** | Spiked enemy | A patrol enemy with a spiked top: dies to two shots (one in Frenzy, D-19); landing on it costs 1 health and knocks the cat up (165 px/s) without a refill. Gives players a reason to brake and choose where to land (H-02). It is the crawler of 6.3 (D-29). | Established | 3.4, 12.6 |
 | **D-18** | Camera | The camera follows the cat up and down with a fixed offset below it and no look-ahead by fall speed, like Downwell, so a braking shot never jerks the view (Lead, 8 December 2026, FP-05). | Established | Core decisions, 5.3 |
 | **D-19** | Damage scale | Basic weapon 10 damage (15 in Frenzy), common enemy 15 health, breakable block 10 health. New enemies use multiples of 15. Non-lethal hits show feedback. Stomps still kill at once. Player health keeps its own scale (Lead, 9 December 2026, FP-07). | Established | 3.4, 3.8 |
 | **D-20** | Shops and power-up rooms | Shops sell consumables only (3 random items, priced in units of about a quarter of a biome's gems); upgrades come only from power-up rooms (pick 1 of 3, free, once per run each). Each biome: 1 shop in its second half, 1–2 power-up rooms, 0–3 huge gem veins (Lead, 9 December 2026, FP-07). | Established | 3.8, 3.9, 3.10 |
@@ -765,3 +771,4 @@ Code and other documents refer to these IDs.
 | **D-26** | Choice panel | At a shop or power-up room, standing still on the ground turns the one button into "open the panel"; left/right select, the button confirms. The shop has an exit slot, the power-up room does not. The whole game pauses while the panel is open, including the gem streak timer (Lead, 13 and 14 December 2026). | Established | 3.8 |
 | **D-27** | Spent gems and unlocks | The run keeps two counts: gems held (spent in shops) and gems collected. Only gems collected are added to the lifetime total, so buying never slows unlocks (Lead, 13 December 2026). | Established | 3.8 |
 | **D-28** | Huge gem vein | 30 health (three basic shots), drops 30 gems, the Frenzy threshold (D-09). Starting values, tuned in playtests (Lead, 13 December 2026). | Established | 3.8 |
+| **D-29** | Enemy roster | The turtle (the patrol enemy) can only be stomped: a bullet breaks on its shell with a spark and a clang and deals no damage, so Frenzy does not help against it. The spiked enemy (D-17) is the crawler of 6.3; in the vertical slice it stays on its platform, wall crawling comes later. The vertical slice has these two enemies only; the bat, the alien jelly and the giant spiked snail come in content production. The tutorial teaches stomping on the turtle and shooting on the crawler (Lead, 15 December 2026). | Established | 3.4, 4.2, 6.3, 12.3 |
