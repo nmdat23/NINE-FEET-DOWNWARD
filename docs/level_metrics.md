@@ -61,9 +61,12 @@ Luật: camera nhìn xuống được khoảng 9 tile dưới chân khi rơi h�
 
 | Vật | Kích thước va chạm | Ghi chú |
 | :-- | :-- | :-- |
-| Quái tuần tra, quái gai | hurtbox (vùng nhận đạn) 16×16 px | Tâm quái cao hơn mặt platform 8 px |
-| Quái tuần tra, quái gai | hitbox gây sát thương 14×10 px | Tâm thấp hơn tâm quái 3 px |
-| Quái tuần tra, quái gai | vùng dẫm / vùng gai 18×8 px | Tâm cao hơn tâm quái 6 px |
+| Quái tuần tra | hurtbox (vùng nhận đạn) 16×16 px | Tâm quái cao hơn mặt platform 8 px |
+| Quái tuần tra | hitbox gây sát thương 14×10 px | Tâm thấp hơn tâm quái 3 px |
+| Quái tuần tra | vùng dẫm 18×8 px | Tâm cao hơn tâm quái 6 px |
+| Quái gai | hurtbox 14×12 px | Tâm quái cao hơn mặt platform 8 px. Tâm hurtbox thấp hơn tâm quái 2 px |
+| Quái gai | hitbox gây sát thương 10×6 px | Tâm thấp hơn tâm quái 5 px |
+| Quái gai | vùng gai 12×6 px | Tâm cao hơn tâm quái 2 px. Quái gai nhỏ cỡ `sprCrawler` của Downwell, nên ba vùng thu nhỏ theo hình (Lead, 15-12-2026, VS-31). Số cụ thể là đề xuất. Thân vẫn tính rộng 16 px khi kiểm chỗ đặt (mục 6.3) |
 | Gai địa hình | hình 16×16 px (một ô), vùng gây sát thương 12×16 px | `scenes/hazards/terrain_spikes.tscn` (VS-03): đặt thẳng dưới `Hazards`, tâm nằm giữa ô. Hở 2 px mỗi bên nên đứng ở ô bên cạnh không bị trúng, nhưng giữa hai gai liền nhau không có chỗ lọt |
 | Đạn của player | 4×8 px | |
 | Gem | thân va chạm 8×8 px, hình thoi 8×10 px màu cyan (placeholder). Vùng nhặt là hình tròn bán kính 8 px, vùng hút bán kính 48 px (`GemTuning.magnet_radius`) | |
