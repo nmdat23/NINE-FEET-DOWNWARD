@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://bfn27rw6wly82" path="res://scenes/enemies/spiked_enemy.tscn" id="4_my5yb"]
 [ext_resource type="PackedScene" path="res://scenes/breakables/breakable_block.tscn" id="5_n3y4r"]
 
-[node name="Chunk 2_4" type="Node2D" unique_id=1350652943]
+[node name="ChunkZ32Base1" type="Node2D" unique_id=1350652943]
 script = ExtResource("1_jupao")
 height_units = 2
 

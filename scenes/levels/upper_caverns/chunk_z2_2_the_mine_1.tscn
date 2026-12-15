@@ -7,7 +7,7 @@
 [ext_resource type="PackedScene" path="res://scenes/breakables/breakable_block.tscn" id="5_ibyek"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/terrain_spikes.tscn" id="6_0vmcg"]
 
-[node name="Chunk_2_1" type="Node2D" unique_id=1350652943]
+[node name="ChunkZ22TheMine1" type="Node2D" unique_id=1350652943]
 script = ExtResource("1_0av8n")
 height_units = 2
 

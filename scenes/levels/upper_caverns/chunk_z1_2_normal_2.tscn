@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/breakables/breakable_block.tscn" id="4_hpqc6"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/terrain_spikes.tscn" id="4_pl0ac"]
 
-[node name="Chunk_2_1" type="Node2D" unique_id=1350652943]
+[node name="ChunkZ12Normal2" type="Node2D" unique_id=1350652943]
 script = ExtResource("1_pl0ac")
 height_units = 2
 
@@ -23,7 +23,7 @@ patrol_distance = 20.0
 
 [node name="SpikedEnemy2" parent="Enemies" unique_id=1662080078 instance=ExtResource("3_pl0ac")]
 position = Vector2(152, 584)
-speed = 5.0
+speed = 15.0
 patrol_distance = 16.0
 
 [node name="Breakables" type="Node2D" parent="." unique_id=877276855]

@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" path="res://scenes/breakables/breakable_block.tscn" id="3_2mqo1"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/patrol_enemy.tscn" id="4_c8s3c"]
 
-[node name="Chunk_2_1" type="Node2D" unique_id=1350652943]
+[node name="ChunkZ12Normal1" type="Node2D" unique_id=1350652943]
 script = ExtResource("1_iwib0")
 height_units = 2
 
@@ -17,22 +17,22 @@ tile_set = ExtResource("2_kkjjk")
 
 [node name="PatrolEnemy1" parent="Enemies" unique_id=1180435819 instance=ExtResource("4_c8s3c")]
 position = Vector2(56, 488)
-speed = 5.0
+speed = 10.0
 patrol_distance = 16.0
 
 [node name="PatrolEnemy2" parent="Enemies" unique_id=1406660544 instance=ExtResource("4_c8s3c")]
 position = Vector2(160, 408)
-speed = 5.0
+speed = 10.0
 patrol_distance = 8.0
 
 [node name="PatrolEnemy3" parent="Enemies" unique_id=220349342 instance=ExtResource("4_c8s3c")]
 position = Vector2(80, 280)
-speed = 5.0
+speed = 10.0
 patrol_distance = 8.0
 
 [node name="PatrolEnemy4" parent="Enemies" unique_id=472960059 instance=ExtResource("4_c8s3c")]
 position = Vector2(128, 200)
-speed = 5.0
+speed = 10.0
 patrol_distance = 8.0
 
 [node name="Breakables" type="Node2D" parent="." unique_id=877276855]
