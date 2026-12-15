@@ -72,7 +72,7 @@ func _physics_process(delta: float) -> void:
 	if not was_on_floor:
 		velocity.y += tuning.gravity * delta
 
-	_apply_action_button(was_on_floor)
+	_apply_action_button(was_on_floor, delta)
 
 	velocity.y = minf(velocity.y, tuning.max_fall_speed)
 
@@ -114,7 +114,7 @@ func apply_recoil(force: float, max_rise: float) -> void:
 func bounce(force: float) -> void:
 	if is_dead:
 		return
-	velocity.y = -force
+	velocity.y = -force * tuning.bounce_scale
 	_jump_cuttable = true
 	_fire_armed = false
 
@@ -189,7 +189,7 @@ static func recoil_velocity(vy: float, recoil: float, max_rise: float) -> float:
 
 ## The one button (D-14). Jumps on the floor. In the air: cuts a rising
 ## jump or bounce when let go, and fires while held after an in-air press.
-func _apply_action_button(on_floor: bool) -> void:
+func _apply_action_button(on_floor: bool, delta: float) -> void:
 	var pressed: bool = Input.is_action_just_pressed("jump")
 	var held: bool = Input.is_action_pressed("jump")
 	if on_floor:
@@ -213,7 +213,10 @@ func _apply_action_button(on_floor: bool) -> void:
 			_jump_cuttable = false
 	if _fire_armed and (held or pressed):
 		if _weapon.is_empty():
-			_try_dry_brake()
+			if RunState.has_upgrade(&"jet_brake"):
+				_jet_brake(delta)
+			else:
+				_try_dry_brake()
 		else:
 			# On success the weapon emits `fired`, which applies recoil right away.
 			_weapon.try_fire(velocity.y)
@@ -226,6 +229,12 @@ func _try_dry_brake() -> void:
 	_dry_brake_cooldown_left = tuning.dry_brake_cooldown
 	apply_recoil(tuning.dry_brake, tuning.dry_brake_max_rise)
 	dry_braked.emit()
+
+
+## Jet brake upgrade: with no ammo the held button brakes the fall every tick, like a jetpack,
+## instead of the small repeated dry brake. Same cap logic as recoil (GDD 3.9, D-16).
+func _jet_brake(delta: float) -> void:
+	apply_recoil(tuning.jet_brake_decel * delta, tuning.jet_brake_max_rise)
 
 
 func _apply_horizontal(delta: float, on_floor: bool) -> void:

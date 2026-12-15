@@ -19,3 +19,8 @@ extends Resource
 
 @export_group("Ammo")
 @export var max_ammo: int = 8
+
+@export_group("Gem reload")
+## Ammo refilled per gem collected. 0 = gems do not refill ammo. The Gem reload upgrade (GDD 3.9)
+## sets it to 0.5, so 2 gems give back 1 shot.
+@export var gem_reload_ratio: float = 0.0

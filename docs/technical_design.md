@@ -297,6 +297,7 @@ Jetpack                            ← escape sequence only (GDD 4.4)
 * **Escape sequence (GDD 4.4)** inverts the rules (thrust up, camera scrolls up). It is a separate `Jetpack` state, not `if is_escaping` checks scattered through the code.
 
 * **Interaction (VS-12, D-26):** the one button opens a room or shop panel instead of jumping when `can_interact()` is true (5.7). Elsewhere it works as before. In the air nothing changes.
+* **Jet brake (VS-13):** with no ammo, if `RunState.has_upgrade(&"jet_brake")`, a held button (after a press in the air, like firing) calls `apply_recoil(jet_brake_decel * delta, jet_brake_max_rise)` every tick instead of the small dry brake (D-16).
 
 ### 6.2 Weapon
 
@@ -373,6 +374,16 @@ class_name WeaponData extends Resource
 * **Behaviour upgrades** are checked where they act: for example the stomp code asks `RunState.has_upgrade(&"blast_stomp")`. Each upgrade hooks into exactly one place, and all of them are listed in one place, `RunState`, instead of global flags.
 * **Once per run.** `RunState.add_upgrade(data)` returns false and does nothing if the run already has an upgrade with that `id` (D-20), so a panel can never hand out one twice.
 * **Order.** Taking an upgrade calls `RunState.add_upgrade()`, which calls `apply()` and then emits `upgrades_changed`. Nodes that need the new numbers read them from the copies. Nodes in `game.tscn` still never read `RunState` in `_ready()` (2.4).
+* **The first four upgrades (VS-13):**
+
+| id | File | Kind | What it does | Hooks into |
+|---|---|---|---|---|
+| `blast_stomp` | `blast_stomp.tres` (`UpgradeData`) | behaviour | A stomp hurts other enemies within `StompRules.blast_radius` (24 px) for `blast_damage` (15) through `take_hit()`; the stomped enemy is skipped | `StompBox.apply_stomp()` asks `has_upgrade` |
+| `spring_legs` | `spring_legs.tres` (`SpringLegsUpgrade`) | stat | Jumps and stomp bounces 15% higher: `jump_velocity` and `bounce_scale` times sqrt(1.15), because height grows with the square of the speed | the run's `PlayerTuning`; `Player.bounce()` multiplies by `bounce_scale` |
+| `gem_reload` | `gem_reload.tres` (`GemReloadUpgrade`) | stat | `WeaponData.gem_reload_ratio` becomes 0.5: every 2 gems refill 1 shot, remainders carry over, a full magazine banks nothing | `WeaponMount` listens to `Events.gem_collected` |
+| `jet_brake` | `jet_brake.tres` (`UpgradeData`) | behaviour | See 6.1 | `Player` asks `has_upgrade` |
+
+  Numbers are in `docs/prototype_parameters.md` 1.8. All four are in `resources/upgrades/upgrade_pool.tres`. Tests: `test_upgrade_blast_stomp.gd`, `test_upgrade_spring_legs.gd`, `test_upgrade_gem_reload.gd`, `test_upgrade_jet_brake.gd`, `test_upgrade_files.gd`.
 * **Contract tests:** `test_run_state_upgrades.gd` (after a run with a stat upgrade and a new `run_started`, the `.tres` values are unchanged and the new run has fresh copies) and `test_game.gd` (the player and the weapon of a real `game.tscn` use the copies, not the files).
 
 ---
@@ -483,3 +494,4 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
 | v0.28 | 15-12-2026 | VS-10: gem streak and Frenzy in `RunState` (2.4), `StreakTuning`, `WeaponData.frenzy_damage` and Frenzy bullets (6.2). |
 | v0.29 | 15-12-2026 | VS-11: run copies of `PlayerTuning` and `WeaponData` in `RunState`, `UpgradeData`, `add_upgrade()` / `has_upgrade()` / `upgrades_changed`; `game.gd` gives the copies to the player (8). |
 | v0.30 | 15-12-2026 | VS-12: `ChoicePanel` (4.4), `PowerUpStation` (5.7), `Player.interact_requested` and `can_interact()` (6.1), `Groups.CHOICE_PANEL`, `ChoicePanel` added to `game.tscn` (4). |
+| v0.31 | 15-12-2026 | VS-13: Blast stomp, Spring legs, Gem reload and Jet brake with `UpgradePool` (8), `PlayerTuning.bounce_scale` and jet brake numbers, `WeaponData.gem_reload_ratio`, `StompRules.blast_*`. |
