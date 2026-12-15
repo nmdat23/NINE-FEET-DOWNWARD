@@ -3,7 +3,8 @@ extends CharacterBody2D
 ## The cat in its mech suit. Public API: the signals and public methods below.
 ##
 ## One button (action `jump`, D-14): on the floor it jumps, in the air it
-## fires while held, but only after a press that started in the air.
+## fires while held, but only after a press that started in the air. Standing still next to
+## a power-up room or shop, it opens that room's panel instead (D-26).
 ## Touching down is always safe (D-13): it only refills ammo.
 ## With no ammo, the held button brakes a little instead, at most once per dry_brake_cooldown (D-16).
 ##
@@ -15,6 +16,9 @@ signal shot_fired
 ## Emitted when an in-air press with no ammo brakes instead of firing (D-16).
 signal dry_braked
 signal ammo_changed(current: int, maximum: int)
+## The button was pressed while the cat stands still on the ground next to a room or shop (D-26).
+## The room that registered with enter_interact_zone() opens its panel; the cat does not jump.
+signal interact_requested
 signal died(cause: StringName)
 
 ## Blinks per second while invulnerable after a hit (readable damage reaction, GDD 3.6).
@@ -37,6 +41,8 @@ var _fire_armed: bool = false
 var _jump_cuttable: bool = false
 ## Seconds until the next dry brake is allowed (D-16).
 var _dry_brake_cooldown_left: float = 0.0
+## How many rooms or shops the cat is next to. While above 0, the button can open a panel (D-26).
+var _interact_zones: int = 0
 
 ## Read only from outside. Deal damage through take_damage().
 @onready var health: HealthComponent = $Health
@@ -123,6 +129,23 @@ func hurt_bounce(force: float) -> void:
 	_fire_armed = false
 
 
+## A power-up room or shop calls this when the cat steps next to it, and exit_interact_zone()
+## when it leaves. Counted, so two rooms side by side cannot cancel each other.
+func enter_interact_zone() -> void:
+	_interact_zones += 1
+
+
+func exit_interact_zone() -> void:
+	_interact_zones = maxi(_interact_zones - 1, 0)
+
+
+## True when a button press would open a panel instead of jumping (D-26): next to a room or shop,
+## on the ground and standing still.
+func can_interact() -> bool:
+	return not is_dead and _interact_zones > 0 and is_on_floor() \
+			and absf(velocity.x) <= tuning.interact_max_speed
+
+
 func refill_ammo() -> void:
 	_weapon.refill()
 
@@ -171,6 +194,9 @@ func _apply_action_button(on_floor: bool) -> void:
 	var held: bool = Input.is_action_pressed("jump")
 	if on_floor:
 		_fire_armed = false
+		if pressed and can_interact():
+			interact_requested.emit()
+			return
 		if pressed:
 			velocity.y = -tuning.jump_velocity
 			_jump_cuttable = true

@@ -29,3 +29,9 @@ extends Resource
 ## Seconds between two brakes while the button is held. The first press after
 ## the last bullet brakes at once.
 @export var dry_brake_cooldown: float = 0.35
+
+@export_group("Interaction")
+## The button opens a power-up room or shop panel instead of jumping only while the cat stands
+## this still, px/s (D-26). Wide enough to ignore the last bit of sliding after the cat lets go
+## of the run keys, narrow enough that a running cat still jumps past the room.
+@export var interact_max_speed: float = 10.0

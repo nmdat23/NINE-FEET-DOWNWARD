@@ -335,3 +335,12 @@ func test_an_upgrade_taken_in_a_run_never_changes_the_resource_files() -> void:
 	RunState.player_tuning.jump_velocity *= 3.0
 	check_eq(player.tuning.jump_velocity, jump * 3.0, "the player sees the change in its run copy")
 	check_eq(base_tuning.jump_velocity, jump, "the .tres keeps its value (TDD 8)")
+
+
+func test_the_game_has_one_choice_panel_in_its_group() -> void:
+	# Power-up rooms and shops find the panel by group (TDD 4.1, 4.4).
+	_spawn()
+	var panels: Array[Node] = get_tree().get_nodes_in_group(Groups.CHOICE_PANEL)
+	check_eq(panels.size(), 1, "exactly one node in group choice_panel")
+	check(panels.size() == 1 and panels[0] is ChoicePanel, "it is the ChoicePanel")
+	check(panels.size() == 1 and not (panels[0] as ChoicePanel).visible, "closed at the start of a run")

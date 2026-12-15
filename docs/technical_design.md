@@ -140,6 +140,7 @@ Game (scenes/game/game.tscn, scripts/game/game.gd)
 ├── DebugOverlay (CanvasLayer)
 ├── HUD (CanvasLayer)            ← hud.tscn (FP-14, 4.2)
 ├── RunResults (CanvasLayer)     ← run_results.tscn (FP-15, 4.3), until main.tscn exists
+├── ChoicePanel (CanvasLayer)    ← choice_panel.tscn (VS-12, 4.4), group `choice_panel`, process_mode = Always
 ├── FullscreenToggle (Node)     ← F11 (2.2), also works while paused
 └── PauseMenu (CanvasLayer, process_mode = Always)   ← Phase 2
 ```
@@ -185,6 +186,17 @@ Rules:
 * **Retry:** the screen emits `retry_requested` and does nothing else (call down, signal up).
 * **Wiring (done 06-12-2026):** `game.tscn` instances `run_results.tscn` as `RunResults`, and `game.gd` connects its `retry_requested` to `_restart()`, the same reload as the `restart` action. `test_game.gd` checks both.
 * **New causes:** add a line to `RunResults.CAUSE_TEXT` when a run ends in a way that is not a plain loss.
+
+### 4.4 Choice panel (VS-12)
+
+`scenes/ui/choice_panel.tscn`, script `scripts/ui/choice_panel.gd` (`class_name ChoicePanel`, a `CanvasLayer` on layer 10, hidden, `process_mode` Always, in group `Groups.CHOICE_PANEL`). One instance lives in `game.tscn`. Power-up rooms and the shop (VS-14) share it (GDD D-26).
+
+* **API:** `open(title, entries: Array[ChoiceEntry], allow_exit = false)`, `close()`, `move_selection(step)`, `confirm()`. Signals: `chosen(index)` and `exited`. `ChoiceEntry` (`scripts/ui/choice_entry.gd`, a `RefCounted`) is only what the player sees: `title`, `description`, `icon`, `cost_text` (empty = free) and `enabled` (false greys the slot out and refuses it). The panel knows nothing about upgrades or prices: the room that opened it keeps its own list and acts on the index.
+* **Input:** only the existing actions. `move_left` and `move_right` move the selection (wrapping), `jump` takes the selected slot. It handles input itself and marks it handled. `allow_exit` adds one last slot, "Leave": a shop passes it, a power-up room does not (the upgrade is free).
+* **Pause (D-26):** `open()` sets `get_tree().paused = true`, `close()` clears it. Enemies, bullets, the player and the gem streak timer (`RunState._process`, 2.4) all stand still; the panel and `FullscreenToggle` keep working. `_exit_tree()` clears the pause if the panel is freed while open. A pause menu (VS-04) must not share the same flag without checking it first.
+* **The opening press cannot take a slot:** `confirm()` does nothing for `confirm_lock` seconds after opening (0.25 s of real time, proposed). On closing, the panel releases the `jump` action so the press that took a slot does not also jump the cat.
+* **Layout:** a dim background, a title, one `PanelContainer` per slot (`slot_width` 140 px, so four slots still fit 640 px), and a hint line. Slots are built in code from the entries, the selected one is bright. Placeholder look until VS-32.
+* **Tests:** `tests/unit/test_choice_panel.gd`, and `test_game.gd` checks that `game.tscn` holds exactly one `ChoicePanel` in the group.
 
 ---
 
@@ -258,6 +270,18 @@ Movement behaviour (tracking, horizontal patrol, wall crawling) is a separate sc
 
 ---
 
+### 5.7 Power-up station (VS-12)
+
+`scenes/rooms/power_up_station.tscn`, script `scripts/rooms/power_up_station.gd` (`class_name PowerUpStation`, an `Area2D`). The object of a power-up room (GDD 3.9, D-20, D-26): a 16×16 placeholder box, a "JUMP" prompt while the cat is next to it, and a detection zone of 64×32 px centred on it (layer none, mask `player`).
+
+* **Opening:** the station calls `Player.enter_interact_zone()` when the cat enters its zone and connects to `Player.interact_requested`. The player emits that signal instead of jumping when the button is pressed on the ground while standing still next to a room or shop (`Player.can_interact()`: zone count above 0, on the floor, `abs(velocity.x) <= PlayerTuning.interact_max_speed`, 10 px/s proposed). The station then draws `choice_count` (3) upgrades with `UpgradePool.pick()` (random, no repeats, never one the run already has) and opens the panel (4.4) without an exit slot. The panel is found by group; without one the station logs `push_error()` and does nothing.
+* **Taking one:** `RunState.add_upgrade()` applies it, the station turns grey and is spent for the run. A spent station no longer takes over the button, so the cat jumps past it. A pool with fewer than `choice_count` upgrades left offers fewer; an empty one opens nothing.
+* **Pool:** `@export pool` is an `UpgradePool` (`resources/upgrades/upgrade_pool.tres`, the four upgrades of stage 1). Stage 2 adds the other five VS upgrades to it.
+* **Placing it:** instance the scene at the `PowerUp` marker of a power-up chunk (VS-23, `level_metrics.md` 6.6). The cat needs floor to stand on next to it. Nothing places it automatically yet.
+* **Tests:** `test_power_up_station.gd`, `test_player_interact.gd`, `test_upgrade_pool.gd`.
+
+---
+
 ## 6. Player (Proposed)
 
 ### 6.1 State machine
@@ -271,6 +295,8 @@ Jetpack                            ← escape sequence only (GDD 4.4)
 * **Landing:** store `velocity.y` **before** `move_and_slide()` (it resets to 0 on landing) and emit `landed(speed)`. Landing is always safe and refills ammo (GDD D-13). `Player.stomp_speed()` uses the stored touchdown speed when a stomp happens in the landing frame.
 * **Maximum fall speed:** clamp `velocity.y` to a terminal velocity. Besides game feel, this prevents tunnelling: at 60 physics ticks per second, a 16 px tall body moving faster than ~960 px/s can pass through thin platforms.
 * **Escape sequence (GDD 4.4)** inverts the rules (thrust up, camera scrolls up). It is a separate `Jetpack` state, not `if is_escaping` checks scattered through the code.
+
+* **Interaction (VS-12, D-26):** the one button opens a room or shop panel instead of jumping when `can_interact()` is true (5.7). Elsewhere it works as before. In the air nothing changes.
 
 ### 6.2 Weapon
 
@@ -456,3 +482,4 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
 | v0.27 | 15-12-2026 | VS-31: optional `Sprite` child of `PatrolEnemy` plays `walk` and faces the walking direction (5.2). |
 | v0.28 | 15-12-2026 | VS-10: gem streak and Frenzy in `RunState` (2.4), `StreakTuning`, `WeaponData.frenzy_damage` and Frenzy bullets (6.2). |
 | v0.29 | 15-12-2026 | VS-11: run copies of `PlayerTuning` and `WeaponData` in `RunState`, `UpgradeData`, `add_upgrade()` / `has_upgrade()` / `upgrades_changed`; `game.gd` gives the copies to the player (8). |
+| v0.30 | 15-12-2026 | VS-12: `ChoicePanel` (4.4), `PowerUpStation` (5.7), `Player.interact_requested` and `can_interact()` (6.1), `Groups.CHOICE_PANEL`, `ChoicePanel` added to `game.tscn` (4). |
