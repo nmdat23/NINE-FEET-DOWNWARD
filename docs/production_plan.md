@@ -288,7 +288,7 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
 
 | ID | Việc | Chi tiết |
 | :-- | :-- | :-- |
-| **VS-10** | Gem streak và Frenzy | D-09: streak 30 gem, timer 5 s, mỗi gem reset timer. `WeaponData` thêm damage khi Frenzy (súng thường 15). Đạn to và sáng hơn khi Frenzy, hitbox không đổi. Phát `Events.frenzy_started` và `frenzy_ended`. Timer streak phải tạm dừng được, cho VS-12 và VS-14 (D-26) |
+| **VS-10** | Gem streak và Frenzy | D-09: streak 30 gem, timer 5 s, mỗi gem reset timer. `WeaponData` thêm damage khi Frenzy (súng thường 15). Đạn to và sáng hơn khi Frenzy, hitbox không đổi. Phát `Events.frenzy_started` và `frenzy_ended`. Timer streak phải tạm dừng được, cho VS-12 và VS-14 (D-26). **Code xong 15-12-2026, chờ review:** `StreakTuning` (30 gem, 5 s), streak nằm trong `RunState`, `Events.frenzy_started/ended`, `WeaponData.frenzy_damage`, đạn Frenzy to và sáng hơn (TDD 2.4, 6.2) |
 | **VS-11** | Kiến trúc upgrade | Theo mục 4.2 và TDD 8: bản sao tuning (`game.gd` đưa xuống cho player và súng), `UpgradeData`, `RunState.add_upgrade()` và `has_upgrade()`, contract test |
 | **VS-12** | Phòng power-up | Chọn 1 trong 3, miễn phí, mỗi món một lần mỗi run (D-20). Làm bảng chọn dùng chung với shop (D-26). Cần VS-11 |
 | **VS-13** | 9 upgrade cho vertical slice | Các món đánh dấu VS ở GDD 3.9, mỗi món một `.tres` trong `resources/upgrades/`, mỗi món có test. Chặng 1 làm 4 món: Blast stomp, Spring legs, Gem reload, Jet brake. Chặng 2 làm 5 món còn lại. Cần VS-11 |

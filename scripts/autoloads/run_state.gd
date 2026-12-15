@@ -2,20 +2,33 @@ extends Node
 ## State of the CURRENT run (autoload: RunState).
 ##
 ## Everything here is temporary and is cleared when a new run starts (GDD 3.6, 3.11):
-## gems collected this run, and later health, run upgrades, current weapon, etc.
+## gems collected this run, the gem streak and Frenzy, and later run upgrades.
 ## Persistent data (total gems, unlocks, settings) belongs in SaveData, NOT here.
 ##
-## RunState is the only writer of the run's gem count (TDD 2.4). It listens to
-## `Events.gem_collected` and `Events.run_started`. UI listens to `gems_changed`,
-## never to `gem_collected`, so it cannot read the count before it has been updated.
+## RunState is the only writer of the run's gem count and of the gem streak (TDD 2.4).
+## It listens to `Events.gem_collected` and `Events.run_started`. UI listens to its own
+## signals, never to `gem_collected`, so it cannot read a value before it was updated.
 ## Nodes inside game.tscn must not read RunState in `_ready()`: it still holds the
 ## previous run until `run_started` (TDD 2.4, start-of-run order).
+##
+## The streak timer counts in `_process(delta)`, so it stops while the tree is paused
+## (choice panels, D-26) and while HitStop freezes the game (time scale 0).
 
 ## Emitted after every change of `gems`, including the reset to 0.
 signal gems_changed(total: int)
+## Emitted after every change of `streak`, including the drop to 0.
+signal streak_changed(streak: int)
 
 ## Gems collected in this run. Read only from outside.
 var gems: int = 0
+## Gems collected in a row without the timer running out (GDD 3.8, D-09). Read only from outside.
+var streak: int = 0
+## Seconds left before the streak drops to 0. 0 when there is no streak. The HUD reads it every frame.
+var streak_time_left: float = 0.0
+## True from the gem that reaches the threshold until the streak timer runs out.
+var is_frenzy: bool = false
+## Streak and Frenzy numbers. Tests may swap it for a smaller one.
+var streak_tuning: StreakTuning = preload("res://resources/game/streak_tuning.tres")
 
 
 func _ready() -> void:
@@ -23,10 +36,25 @@ func _ready() -> void:
 	Events.gem_collected.connect(_on_gem_collected)
 
 
+func _process(delta: float) -> void:
+	advance_streak(delta)
+
+
 ## Clears all run-only state. Called on `Events.run_started` (new run, including after R or death).
 func reset() -> void:
 	gems = 0
 	gems_changed.emit(gems)
+	_end_streak()
+
+
+## Runs the streak timer by `delta` seconds. Called every frame by `_process`, which does not
+## run while the game is paused. Does nothing without a streak.
+func advance_streak(delta: float) -> void:
+	if streak <= 0:
+		return
+	streak_time_left -= delta
+	if streak_time_left <= 0.0:
+		_end_streak()
 
 
 func _on_gem_collected(amount: int) -> void:
@@ -34,3 +62,25 @@ func _on_gem_collected(amount: int) -> void:
 		return
 	gems += amount
 	gems_changed.emit(gems)
+	_add_to_streak(amount)
+
+
+func _add_to_streak(amount: int) -> void:
+	streak += amount
+	streak_time_left = streak_tuning.streak_time
+	streak_changed.emit(streak)
+	if not is_frenzy and streak >= streak_tuning.frenzy_threshold:
+		is_frenzy = true
+		Events.frenzy_started.emit()
+
+
+## Drops the streak to 0 and ends Frenzy if it was on. Announces only real changes.
+func _end_streak() -> void:
+	var had_streak: bool = streak != 0
+	streak = 0
+	streak_time_left = 0.0
+	if had_streak:
+		streak_changed.emit(streak)
+	if is_frenzy:
+		is_frenzy = false
+		Events.frenzy_ended.emit()
