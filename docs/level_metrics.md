@@ -1,6 +1,6 @@
 # Metrics sheet (dựng màn và vẽ)
 
-Cập nhật: 14-12-2026. Dành cho Level Designer và Artist. Tài liệu liên quan: `production_plan.md` (FP-01, FP-02), `prototype_parameters.md`.
+Cập nhật: 15-12-2026. Dành cho Level Designer và Artist. Tài liệu liên quan: `production_plan.md` (FP-01, FP-02), `prototype_parameters.md`.
 
 **Trạng thái:** đã chốt cho Giai đoạn 1. Còn chờ playtest H-01/H-02 với người lạ (GDD 13), kết quả có thể làm đổi số liệu.
 
@@ -76,8 +76,10 @@ Mỗi biome ghép từ nhiều chunk dựng tay (GDD 3.10, D-10). Theo đúng qu
 ### 6.1. Tạo chunk mới
 
 1. Trong FileSystem, nhân bản `scenes/levels/chunk_template.tscn` (chuột phải, Duplicate) vào `scenes/levels/upper_caverns/`.
-2. Đặt tên `chunk_<NN>_<mô_tả>.tscn`, ví dụ `chunk_01_zigzag.tscn`. Màn mở đầu là `intro.tscn`.
-3. Đổi tên node gốc cho khớp. Chunk cao 2 đơn vị thì đặt `height_units` = 2 ở node gốc, rồi vẽ thêm tường và dời hàng đáy xuống hàng 43.
+2. Đặt tên theo quy chuẩn từng loại chunk (VS-20):
+   * **Chunk thường theo zone:** `chunk_z<zone>_<height>_<mô_tả>.tscn` (ví dụ: `chunk_z2_1_spike_ledge.tscn` cho chunk Zone 2 cao 1 đơn vị; `chunk_z3_2_gauntlet.tscn` cho chunk Zone 3 cao 2 đơn vị). Thêm tiền tố `z` trước số zone để không nhầm với chiều cao và không trùng tên các chunk cũ (`chunk_1_1`..`chunk_2_3`).
+   * **Chunk cố định & đặc biệt:** `intro.tscn`, `end.tscn`, `shop_<N>.tscn`, `power_<N>.tscn`, `big_gem_<N>.tscn`.
+3. Đổi tên node gốc sang PascalCase cho khớp với tên file (ví dụ `ChunkZ21SpikeLedge`). Chunk cao 2 đơn vị thì đặt `height_units = 2` ở node gốc, rồi vẽ thêm tường và dời hàng đáy xuống hàng 43.
 4. Vẽ địa hình trên node `Terrain` bằng tileset `grey_box`. Chunk chỉ có đúng một `TileMapLayer` tên `Terrain`, giữ ở (0, 0), không dời hay co giãn. Quái đặt thẳng dưới `Enemies`, đồ vật phá được đặt thẳng dưới `Breakables`, gai địa hình đặt thẳng dưới `Hazards`, không tạo node gom nhóm. Chunk mẫu đã có `Hazards`; chunk cũ muốn đặt gai thì thêm một `Node2D` tên `Hazards` dưới node gốc, không có gai thì không cần. Chunk có shop, power-up hay gem lớn thì đánh dấu chỗ đặt theo mục 6.6 (test chỉ xét con trực tiếp, và chỉ xét file nằm ngay trong `upper_caverns/`, không xét thư mục con).
 5. Chạy test (README, "Running Tests"). Nếu test báo lỗi, thông báo sẽ ghi tên chunk và tọa độ tile cần sửa.
 

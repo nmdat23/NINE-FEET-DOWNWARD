@@ -90,7 +90,8 @@ func test_level_is_generated_from_the_upper_caverns_biome() -> void:
 		return
 	check_eq(game.biome.resource_path, BIOME_PATH, "the biome is Upper Caverns")
 	var stack: ChunkStack = game.get_node("World/LevelChunks") as ChunkStack
-	check_eq(stack.chunks.size(), game.biome.total_middle_chunks + 2, "intro, the middle chunks and end")
+	check(stack.chunks.size() >= 7, "begin, 3 zones, required boundary rooms and transition")
+	check_eq(stack.chunks[0], game.biome.begin_chunk, "the first chunk is the biome's begin chunk")
 	check_eq(stack.chunks[-1], game.biome.transition_chunk, "the last chunk is the biome's transition chunk")
 
 
