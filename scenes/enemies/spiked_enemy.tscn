@@ -6,22 +6,23 @@
 [ext_resource type="Script" uid="uid://dvcv3j2238qy8" path="res://scripts/components/hitbox.gd" id="4_oc1qq"]
 [ext_resource type="Script" uid="uid://caybht6d4tfkk" path="res://scripts/components/spike_top.gd" id="5_nvfxf"]
 [ext_resource type="Script" path="res://scripts/components/gem_dropper.gd" id="6_dropper"]
+[ext_resource type="SpriteFrames" path="res://resources/enemies/spiked_frames.tres" id="7_frames"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hurtbox"]
-size = Vector2(16, 16)
+size = Vector2(14, 12)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hitbox"]
-size = Vector2(14, 10)
+size = Vector2(10, 6)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_8fw7b"]
-size = Vector2(18, 8)
+size = Vector2(12, 6)
 
 [node name="SpikedEnemy" type="Node2D" unique_id=2021127370]
 script = ExtResource("1_8fw7b")
 
-[node name="Placeholder" type="Polygon2D" parent="." unique_id=1588955331]
-color = Color(0.61960787, 0.34901962, 0.9019608, 1)
-polygon = PackedVector2Array(-8, 8, -8, -2, -4, -8, 4, -8, 8, -2, 8, 8)
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("7_frames")
+animation = &"walk"
 
 [node name="Health" type="Node" parent="." unique_id=710687936]
 script = ExtResource("2_bhu1p")
@@ -41,6 +42,7 @@ script = ExtResource("3_kidqs")
 health = NodePath("../Health")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox" unique_id=1004838145]
+position = Vector2(0, 2)
 shape = SubResource("RectangleShape2D_hurtbox")
 
 [node name="Hitbox" type="Area2D" parent="." unique_id=304276924]
@@ -50,12 +52,8 @@ monitorable = false
 script = ExtResource("4_oc1qq")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=1802101243]
-position = Vector2(0, 3)
+position = Vector2(0, 5)
 shape = SubResource("RectangleShape2D_hitbox")
-
-[node name="Spikes" type="Polygon2D" parent="." unique_id=1920231130]
-color = Color(0.9019608, 0.8509804, 1, 1)
-polygon = PackedVector2Array(-8, -8, -6, -13, -4, -8, -2, -13, 0, -8, 2, -13, 4, -8, 6, -13, 8, -8)
 
 [node name="SpikeTop" type="Area2D" parent="." unique_id=1808559281]
 collision_layer = 0
@@ -64,11 +62,11 @@ monitorable = false
 script = ExtResource("5_nvfxf")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="SpikeTop" unique_id=1072841358]
-position = Vector2(0, -6)
+position = Vector2(0, -2)
 shape = SubResource("RectangleShape2D_8fw7b")
 
 [node name="Sparks" type="CPUParticles2D" parent="SpikeTop" unique_id=1437002291]
-position = Vector2(0, -10)
+position = Vector2(0, -3)
 emitting = false
 amount = 8
 lifetime = 0.25
