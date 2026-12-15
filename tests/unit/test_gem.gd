@@ -146,3 +146,41 @@ func test_dead_player_does_not_collect() -> void:
 	await _frames(30)
 	check_eq(collected.size(), 0, "a dead player picks nothing up")
 	Events.gem_collected.disconnect(_on_gem_collected)
+
+
+func test_sprite_plays_the_four_frame_spin() -> void:
+	var gem: Gem = _add_gem(Vector2.ZERO)
+	var sprite: AnimatedSprite2D = gem.get_node_or_null("Sprite") as AnimatedSprite2D
+	check(sprite != null, "gem has a Sprite (VS-31)")
+	if sprite == null:
+		return
+	check_eq(sprite.sprite_frames.get_frame_count(&"spin"), 4, "spin has 4 frames (style guide 4)")
+	check(sprite.sprite_frames.get_animation_loop(&"spin"), "spin loops")
+	check(sprite.is_playing() and sprite.animation == &"spin", "spin plays from the start")
+	check(not gem.has_node("Placeholder"), "the grey-box polygon is gone")
+
+
+func test_drawing_fits_the_body() -> void:
+	# The gem is Downwell-sized (Lead, 15-12-2026): 6x6 plus the outline fills the 8x8 body
+	# exactly when upright, and no spin frame reaches past it.
+	var gem: Gem = _add_gem(Vector2.ZERO)
+	var sprite: AnimatedSprite2D = gem.get_node_or_null("Sprite") as AnimatedSprite2D
+	check(sprite != null, "gem has a Sprite (VS-31)")
+	if sprite == null:
+		return
+	var shape_node: CollisionShape2D = gem.get_node("CollisionShape2D") as CollisionShape2D
+	var size: Vector2 = (shape_node.shape as RectangleShape2D).size
+	var body: Rect2i = Rect2i(Vector2i(shape_node.position - size / 2.0), Vector2i(size))
+	check_eq(_drawn_rect(sprite, 0), body, "the upright frame fills the 8x8 body")
+	for i: int in sprite.sprite_frames.get_frame_count(&"spin"):
+		var drawn: Rect2i = _drawn_rect(sprite, i)
+		check(body.encloses(drawn), "spin frame %d %s stays inside the body %s" % [i, drawn, body])
+
+
+## The opaque pixels of one spin frame, in the gem's local pixels (sprite is centred).
+func _drawn_rect(sprite: AnimatedSprite2D, frame: int) -> Rect2i:
+	var texture: Texture2D = sprite.sprite_frames.get_frame_texture(&"spin", frame)
+	var image: Image = texture.get_image()
+	var used: Rect2i = image.get_used_rect()
+	var half: Vector2i = Vector2i(image.get_size() / 2)
+	return Rect2i(used.position - half + Vector2i(sprite.offset), used.size)
