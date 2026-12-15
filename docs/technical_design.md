@@ -85,12 +85,14 @@ Code must only use these action names — never raw key codes or `ui_*` actions 
 | `run_ended(cause)` | `game.gd`, once per run: on `player.died` (FP-04a), or when the player lands on `LevelFloor` (VS-02) | `SaveData` (FP-17), Run Results (FP-15) | `player.gd` only emits `died`. Causes: `&"health"`; `&"biome_cleared"` when the player lands on `LevelFloor`, the bottom of the biome (GDD D-24, VS-02) |
 | `gem_collected(amount)` | `gem.gd` (FP-10) | `RunState` (FP-13) | |
 | `player_health_changed(current, maximum)` | `player.gd` | HUD (FP-14), debug overlay | `WellFrame` no longer listens since FP-14 (4.2) |
-| `frenzy_started()`, `frenzy_ended()` | `RunState` (VS-10) | Weapon (Frenzy damage, bigger bullets), HUD (VS-05), audio, camera | **Approved 10-12-2026, not built yet.** GDD D-09: Frenzy starts when the gem streak reaches the threshold and ends when the streak timer runs out |
+| `frenzy_started()`, `frenzy_ended()` | `RunState` (VS-10) | `WeaponMount` (Frenzy damage, bigger bullets), HUD (VS-05), audio, camera | **Built in VS-10.** GDD D-09: Frenzy starts when the gem streak reaches the threshold and ends when the streak timer runs out. `RunState.reset()` also emits `frenzy_ended` if Frenzy was on |
 | `enemy_killed(position)` | `patrol_enemy.gd`, once per enemy in `die()` (FP-05) | `game.gd` (light camera shake) | No score (GDD D-09). Frenzy is driven by gems, not kills. Later: combo, if one is added |
 
 `RunState` is the only writer of the run's gem count (`RunState.gems`, read only from outside). It emits its own `gems_changed(total)` signal (not on `Events`). The HUD and the debug overlay listen to that, not to `gem_collected`, so they never read the count before `RunState` has updated it.
 
-**Planned for the vertical slice (approved 10-12-2026).** `RunState` also owns the gem streak and the run's upgrades, with local signals like `gems_changed`: `streak_changed(streak)`, `streak_time_left` (the HUD reads it every frame to draw the timer, no per-frame signal), `add_upgrade(data)`, `has_upgrade(id)` and `upgrades_changed()`. The power-up room calls `RunState.add_upgrade()` directly; there is no global upgrade signal. Architecture in 8.
+**Gem streak and Frenzy (VS-10).** `RunState` owns the streak: `streak`, `streak_time_left`, `is_frenzy` and the signal `streak_changed(streak)` (local, like `gems_changed`). The HUD reads `streak_time_left` every frame to draw the timer, so there is no per-frame signal. Each gem adds its `amount` to the streak and restarts the timer; reaching `StreakTuning.frenzy_threshold` emits `Events.frenzy_started` once, and the timer running out drops the streak to 0, emitting `Events.frenzy_ended` if Frenzy was on. Numbers: `resources/game/streak_tuning.tres` (30 gems, 5 s). The timer counts in `RunState._process(delta)`, so it stops by itself while the tree is paused and while HitStop freezes time. A test pauses the tree to keep it that way.
+
+**Planned for the vertical slice (approved 10-12-2026).** `RunState` also owns the run's upgrades: `add_upgrade(data)`, `has_upgrade(id)` and `upgrades_changed()`. The power-up room calls `RunState.add_upgrade()` directly; there is no global upgrade signal. Architecture in 8.
 
 **Gems held and gems collected (approved 13-12-2026, GDD D-27, built in VS-14).** `RunState.gems` stays the gems the player holds: shops subtract from it, and the HUD shows it through `gems_changed`. A second count, `RunState.gems_collected`, only grows. `SaveData` banks `gems_collected` and Run Results shows it. Only `RunState` writes either count, so a shop asks `RunState` to spend gems and never changes `gems` itself. The whole game pauses while a shop or power-up panel is open (D-26), so the gem streak timer must stop with it: it may not run on real time or keep processing while the tree is paused.
 
@@ -274,7 +276,7 @@ Jetpack                            ← escape sequence only (GDD 4.4)
 
 A `WeaponMount` child node fires downward using a `WeaponData` resource (see 8). Weapon modules (GDD 3.9) swap or modify that resource.
 
-Implemented in `scripts/weapons/weapon_mount.gd`. The player calls `try_fire(shooter_vy)` and `refill()`; the mount reports recoil through its `fired(recoil, max_rise)` signal. Values: `docs/prototype_parameters.md`.
+Implemented in `scripts/weapons/weapon_mount.gd`. In Frenzy (`Events.frenzy_started` to `frenzy_ended`, D-09) the mount fires bullets with `WeaponData.frenzy_damage` and sets `PlayerBullet.frenzy`, which draws the bullet bigger and brighter. Hitbox, fire rate and recoil stay the same. The player calls `try_fire(shooter_vy)` and `refill()`; the mount reports recoil through its `fired(recoil, max_rise)` signal. Values: `docs/prototype_parameters.md`.
 
 ### 6.3 Visual (FP-32)
 
@@ -450,3 +452,4 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
 | v0.25 | 14-12-2026 | F11 `toggle_fullscreen` (2.2) and the `FullscreenToggle` node in `game.tscn` (4). |
 | v0.26 | 15-12-2026 | VS-20, VS-15: zone-based chunk naming (`chunk_z<zone>_<height>_<desc>`), `BiomeData` 3-zone pools and height-measured `ChunkLoader` with boundary special rooms (7). |
 | v0.27 | 15-12-2026 | VS-31: optional `Sprite` child of `PatrolEnemy` plays `walk` and faces the walking direction (5.2). |
+| v0.28 | 15-12-2026 | VS-10: gem streak and Frenzy in `RunState` (2.4), `StreakTuning`, `WeaponData.frenzy_damage` and Frenzy bullets (6.2). |

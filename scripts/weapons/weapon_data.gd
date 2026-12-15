@@ -3,6 +3,8 @@ extends Resource
 ## Stats of one weapon (TDD 8). Recoil and ammo follow GDD decisions D-03 and D-04 (GDD 15.4).
 
 @export var damage: int = 1
+## Damage per bullet during Frenzy (GDD 3.8, D-09). Each weapon declares its own.
+@export var frenzy_damage: int = 1
 ## Shots per second. The cooldown between shots is 1 / fire_rate.
 @export var fire_rate: float = 8.0
 ## Base bullet speed in px/s. The shooter's falling speed is added on top.

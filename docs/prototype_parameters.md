@@ -27,6 +27,7 @@ Cập nhật: 13-12-2026. Đây là nơi duy nhất ghi giá trị thông số c
 
 | Thông số | Giá trị | Ý nghĩa |
 | :-- | :-- | :-- |
+| `frenzy_damage` | 15 | Sát thương mỗi viên khi đang Frenzy (D-09). Đủ giết quái thường 15 máu bằng một phát |
 | `damage` | 10 | Sát thương mỗi viên. Thang damage theo D-19: quái thường 15 máu (2 phát), khối 10 máu (1 phát) |
 | `fire_rate` | 8 | Phát mỗi giây |
 | `projectile_speed` | 600 | Tốc độ đạn cơ bản (px/s), cộng thêm tốc độ rơi lúc bắn |
@@ -90,6 +91,19 @@ Số gem rơi ra mỗi lần chết là `count` của node `GemDropper` trong t�
 | `spiked_enemy.tscn` | 3 | Lead chốt 06-12-2026 (FP-06). Chỉ bắn chết được (D-17) |
 | `breakable_block.tscn` | 2 (đề xuất) | Systems Programmer đặt trong PR FP-12, chờ Lead duyệt |
 
+### 1.7. Gem streak và Frenzy (VS-10, `StreakTuning` trong `resources/game/streak_tuning.tres`)
+
+Số khởi điểm theo GDD 3.8 (D-09), chỉnh sau playtest.
+
+| Thông số | Giá trị | Ý nghĩa |
+| :-- | :-- | :-- |
+| `frenzy_threshold` | 30 gem | Nhặt đủ chừng này gem liên tiếp thì Frenzy tự bật (khoảng 10 quái giết liền) |
+| `streak_time` | 5 s | Mỗi gem nhặt reset đồng hồ về giá trị này. Hết giờ thì streak về 0 và Frenzy tắt |
+| `PlayerBullet.frenzy_scale` | 1,6 (đề xuất) | Đạn Frenzy vẽ to gấp chừng này. Hitbox không đổi |
+| `PlayerBullet.frenzy_color` | `Color(1, 1, 0.8)` (đề xuất) | Đạn Frenzy sáng hơn đạn thường (vàng `Color(1, 0.85, 0.3)`). Chỉ áp dụng cho hình placeholder `Placeholder`; khi Artist thay bằng sprite (VS-31) thì đổi theo |
+
+Các dòng "đề xuất" do Systems Programmer đặt trong PR VS-10, chờ Lead duyệt. Tốc độ bắn và recoil không đổi trong Frenzy (D-03).
+
 ---
 
 ## 2. Con số suy ra từ giá trị hiện tại
@@ -140,3 +154,4 @@ Số gem rơi ra mỗi lần chết là `count` của node `GemDropper` trong t�
 | 15-12-2026 | `speed` của quái tuần tra (`patrol_enemy.tscn`) | 40 → 15 px/s | Lead: rùa đi nhanh quá. Theo rùa cạn của Downwell (`enmGroundTurtle`: 0,25 px mỗi khung, 60 khung/s). Quái gai và các quái đã tự đặt `speed` trong chunk không đổi |
 | 15-12-2026 | `hit_flash_color`, `death_flash_color` của quái tuần tra | trắng → vàng `Color(1, 0.88, 0.3)` | Quái tuần tra giờ là rùa trắng (VS-31), nháy trắng sẽ không thấy (style guide mục 6) |
 | 14-12-2026 | Hitbox của player | 10×16 → 10×14 | Lead: mèo vẽ lại thấp hơn 1 tile như Downwell, hitbox không được cao hơn hình. Giữ nguyên đáy nên chân, súng và tiếp đất không đổi |
+| 15-12-2026 | `frenzy_damage`, `frenzy_threshold`, `streak_time` | mới, 15, 30, 5 s | VS-10: số khởi điểm theo GDD 3.8 (D-09). `frenzy_scale` 1,6 và `frenzy_color` do Systems Programmer đề xuất |
