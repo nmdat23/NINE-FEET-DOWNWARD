@@ -11,6 +11,12 @@ extends Node2D
 ##
 ## It does not collide with the world: place it on a platform by hand, with its
 ## centre 8 px above the platform top, and keep patrol_distance inside the platform.
+##
+## An optional AnimatedSprite2D child named Sprite plays "walk" and faces the way the
+## enemy walks. The art is drawn facing right (style guide 6).
+
+## Walk frame shown while the enemy stands still: legs together (VS-31).
+const STANDING_FRAME: int = 1
 
 @export var speed: float = 40.0
 ## Distance in px it walks to each side of its start position.
@@ -34,6 +40,7 @@ var _normal_modulate: Color = Color.WHITE
 @onready var _hitbox: Hitbox = $Hitbox
 @onready var _stomp_box: StompBox = get_node_or_null("StompBox") as StompBox
 @onready var _spike_top: SpikeTop = get_node_or_null("SpikeTop") as SpikeTop
+@onready var _sprite: AnimatedSprite2D = get_node_or_null("Sprite") as AnimatedSprite2D
 
 
 func _ready() -> void:
@@ -41,6 +48,8 @@ func _ready() -> void:
 	_normal_modulate = modulate
 	_health.damaged.connect(_on_damaged)
 	_health.died.connect(die)
+	if _sprite != null:
+		_sprite.play(&"walk")
 
 
 func _physics_process(delta: float) -> void:
@@ -95,8 +104,17 @@ func _on_damaged(_amount: int) -> void:
 
 
 func _patrol(delta: float) -> void:
+	# patrol_distance 0 (or speed 0) means the enemy guards one spot: it stands
+	# still and keeps facing one way, instead of turning around every tick.
+	if patrol_distance <= 0.0 or speed <= 0.0:
+		if _sprite != null and _sprite.is_playing():
+			_sprite.stop()
+			_sprite.frame = STANDING_FRAME
+		return
 	position.x += _direction * speed * delta
 	var offset: float = position.x - _origin_x
 	if absf(offset) >= patrol_distance:
 		position.x = _origin_x + signf(offset) * patrol_distance
 		_direction = -_direction
+	if _sprite != null:
+		_sprite.flip_h = _direction < 0.0

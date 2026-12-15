@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/components/stomp_box.gd" id="5_stomp_box"]
 [ext_resource type="Resource" path="res://resources/enemies/stomp_rules.tres" id="6_stomp_rules"]
 [ext_resource type="Script" path="res://scripts/components/gem_dropper.gd" id="7_dropper"]
+[ext_resource type="SpriteFrames" path="res://resources/enemies/patrol_frames.tres" id="8_frames"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hurtbox"]
 size = Vector2(16, 16)
@@ -19,10 +20,13 @@ size = Vector2(18, 8)
 
 [node name="PatrolEnemy" type="Node2D"]
 script = ExtResource("1_enemy")
+speed = 15.0
+death_flash_color = Color(1, 0.88235295, 0.3019608, 1)
+hit_flash_color = Color(1, 0.88235295, 0.3019608, 1)
 
-[node name="Placeholder" type="Polygon2D" parent="."]
-color = Color(0.9, 0.35, 0.35, 1)
-polygon = PackedVector2Array(-8, 8, -8, -2, -4, -8, 4, -8, 8, -2, 8, 8)
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("8_frames")
+animation = &"walk"
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("2_health")
