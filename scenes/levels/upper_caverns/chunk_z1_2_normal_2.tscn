@@ -1,0 +1,139 @@
+[gd_scene format=4 uid="uid://db31b6618ryuc"]
+
+[ext_resource type="Script" uid="uid://cvt2w304tpsmv" path="res://scripts/levels/level_chunk.gd" id="1_pl0ac"]
+[ext_resource type="TileSet" uid="uid://kuuq35btviis" path="res://resources/tilesets/grey_box.tres" id="2_034n7"]
+[ext_resource type="PackedScene" uid="uid://bfn27rw6wly82" path="res://scenes/enemies/spiked_enemy.tscn" id="3_pl0ac"]
+[ext_resource type="PackedScene" path="res://scenes/breakables/breakable_block.tscn" id="4_hpqc6"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/terrain_spikes.tscn" id="4_pl0ac"]
+
+[node name="Chunk_2_1" type="Node2D" unique_id=1350652943]
+script = ExtResource("1_pl0ac")
+height_units = 2
+
+[node name="Terrain" type="TileMapLayer" parent="." unique_id=2075410208]
+tile_map_data = PackedByteArray("AAAAAAAAAAAAAAAAAAANAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAANAAEAAAAAAAAAAAAAAAIAAAAAAAAAAAANAAIAAAAAAAAAAAAAAAMAAAAAAAAAAAANAAMAAAAAAAAAAAAAAAQAAAAAAAAAAAANAAQAAAAAAAAAAAANAAUAAAAAAAAAAAAAAAYAAAAAAAAAAAANAAYAAAAAAAAAAAAAAAcAAAAAAAAAAAANAAcAAAAAAAAAAAAAAAgAAAAAAAAAAAANAAgAAAAAAAAAAAAAAAkAAAAAAAAAAAANAAkAAAAAAAAAAAAAAAoAAAAAAAAAAAANAAoAAAAAAAAAAAAAAAsAAAAAAAAAAAANAAsAAAAAAAAAAAAAAAwAAAAAAAAAAAANAAwAAAAAAAAAAAAAAA0AAAAAAAAAAAANAA0AAAAAAAAAAAAAAA4AAAAAAAAAAAANAA4AAAAAAAAAAAAAAA8AAAAAAAAAAAANAA8AAAAAAAAAAAAAABAAAAAAAAAAAAANABAAAAAAAAAAAAAAABEAAAAAAAAAAAANABEAAAAAAAAAAAAAABIAAAAAAAAAAAANABIAAAAAAAAAAAAAABMAAAAAAAAAAAANABMAAAAAAAAAAAAAABQAAAAAAAAAAAANABQAAAAAAAAAAAAAABUAAAAAAAAAAAANABUAAAAAAAAAAAAAABYAAAAAAAAAAAAAABcAAAAAAAAAAAAAABgAAAAAAAAAAAAAABkAAAAAAAAAAAAAABoAAAAAAAAAAAAAABsAAAAAAAAAAAAAABwAAAAAAAAAAAAAAB0AAAAAAAAAAAAAAB4AAAAAAAAAAAAAAB8AAAAAAAAAAAAAACAAAAAAAAAAAAAAACEAAAAAAAAAAAAAACIAAAAAAAAAAAAAACMAAAAAAAAAAAAAACQAAAAAAAAAAAAAACUAAAAAAAAAAAAAACYAAAAAAAAAAAAAACcAAAAAAAAAAAAAACgAAAAAAAAAAAAAACkAAAAAAAAAAAAAACoAAAAAAAAAAAAAACsAAAAAAAAAAAANACsAAAAAAAAAAAANABYAAAAAAAAAAAANABcAAAAAAAAAAAANABgAAAAAAAAAAAANABkAAAAAAAAAAAANABoAAAAAAAAAAAANABsAAAAAAAAAAAANABwAAAAAAAAAAAANAB0AAAAAAAAAAAANAB4AAAAAAAAAAAANAB8AAAAAAAAAAAANACAAAAAAAAAAAAANACEAAAAAAAAAAAANACIAAAAAAAAAAAANACMAAAAAAAAAAAANACQAAAAAAAAAAAANACUAAAAAAAAAAAANACYAAAAAAAAAAAANACcAAAAAAAAAAAANACgAAAAAAAAAAAANACkAAAAAAAAAAAANACoAAAAAAAAAAAAAAAUAAAAAAAAAAAABAAcAAAAAAAAAAAABAAgAAAAAAAAAAAACAAkAAAAAAAAAAAACAAoAAAAAAAAAAAACAAsAAAAAAAAAAAACAAwAAAAAAAAAAAACAA0AAAAAAAAAAAACAA4AAAAAAAAAAAACAA8AAAAAAAAAAAACABAAAAAAAAAAAAACABEAAAAAAAAAAAABABEAAAAAAAAAAAABABIAAAAAAAAAAAABAAkAAAAAAAAAAAABAAoAAAAAAAAAAAABAAsAAAAAAAAAAAABAAwAAAAAAAAAAAABAA0AAAAAAAAAAAABAA4AAAAAAAAAAAABAA8AAAAAAAAAAAABABAAAAAAAAAAAAADAAsAAAAAAAAAAAADAAwAAAAAAAAAAAADAA0AAAAAAAAAAAADAA4AAAAAAAAAAAAMAAgAAAAAAAAAAAAMAAkAAAAAAAAAAAALAAoAAAAAAAAAAAALAAsAAAAAAAAAAAALAAwAAAAAAAAAAAAKAAwAAAAAAAAAAAAKAA0AAAAAAAAAAAAKAA4AAAAAAAAAAAAKAA8AAAAAAAAAAAAKABAAAAAAAAAAAAAKABEAAAAAAAAAAAAKABIAAAAAAAAAAAAKABMAAAAAAAAAAAAKABQAAAAAAAAAAAAKABUAAAAAAAAAAAAKABYAAAAAAAAAAAAKABcAAAAAAAAAAAALABcAAAAAAAAAAAALABgAAAAAAAAAAAALABkAAAAAAAAAAAALABoAAAAAAAAAAAAMABoAAAAAAAAAAAAMABkAAAAAAAAAAAAMABgAAAAAAAAAAAAMABcAAAAAAAAAAAAMABYAAAAAAAAAAAALABYAAAAAAAAAAAALABUAAAAAAAAAAAALABQAAAAAAAAAAAALABMAAAAAAAAAAAALABIAAAAAAAAAAAALABEAAAAAAAAAAAALABAAAAAAAAAAAAALAA8AAAAAAAAAAAALAA4AAAAAAAAAAAALAA0AAAAAAAAAAAAMAAwAAAAAAAAAAAAMAAsAAAAAAAAAAAAMAAoAAAAAAAAAAAAMAA0AAAAAAAAAAAAMAA4AAAAAAAAAAAAMAA8AAAAAAAAAAAAMABAAAAAAAAAAAAAMABEAAAAAAAAAAAAMABIAAAAAAAAAAAAMABMAAAAAAAAAAAAMABQAAAAAAAAAAAAMABUAAAAAAAAAAAABABsAAAAAAAAAAAACABsAAAAAAAAAAAADABsAAAAAAAAAAAAEABsAAAAAAAAAAAAFABwAAAAAAAAAAAAGABwAAAAAAAAAAAAGAB0AAAAAAAAAAAAGAB4AAAAAAAAAAAAHAB4AAAAAAAAAAAAHAB8AAAAAAAAAAAAHACAAAAAAAAAAAAAGACAAAAAAAAAAAAAGACEAAAAAAAAAAAAFACEAAAAAAAAAAAAEACEAAAAAAAAAAAADACEAAAAAAAAAAAACACEAAAAAAAAAAAABACEAAAAAAAAAAAABACAAAAAAAAAAAAABAB8AAAAAAAAAAAABAB4AAAAAAAAAAAABAB0AAAAAAAAAAAABABwAAAAAAAAAAAACABwAAAAAAAAAAAADABwAAAAAAAAAAAAEABwAAAAAAAAAAAAEAB0AAAAAAAAAAAAFAB0AAAAAAAAAAAAFAB4AAAAAAAAAAAAFAB8AAAAAAAAAAAAGAB8AAAAAAAAAAAAFACAAAAAAAAAAAAAEACAAAAAAAAAAAAADACAAAAAAAAAAAAACACAAAAAAAAAAAAADAB0AAAAAAAAAAAAEAB4AAAAAAAAAAAAEAB8AAAAAAAAAAAADAB8AAAAAAAAAAAADAB4AAAAAAAAAAAACAB4AAAAAAAAAAAACAB0AAAAAAAAAAAACAB8AAAAAAAAAAAAMAAUAAAAAAAAAAAALAAUAAAAAAAAAAAAGACgAAAAAAAAAAAAGACcAAAAAAAAAAAAGACYAAAAAAAAAAAAHACYAAAAAAAAAAAAIACUAAAAAAAAAAAAJACUAAAAAAAAAAAAKACUAAAAAAAAAAAAKACYAAAAAAAAAAAALACYAAAAAAAAAAAAMACYAAAAAAAAAAAAMACcAAAAAAAAAAAAMACgAAAAAAAAAAAALACcAAAAAAAAAAAAKACcAAAAAAAAAAAAJACYAAAAAAAAAAAAIACYAAAAAAAAAAAAIACcAAAAAAAAAAAAHACcAAAAAAAAAAAAHACgAAAAAAAAAAAAMACkAAAAAAAAAAAALACgAAAAAAAAAAAAJACcAAAAAAAAAAAAMACsAAAAAAAAAAAAMACoAAAAAAAAAAAAKACgAAAAAAAAAAAAJACgAAAAAAAAAAAAIACgAAAAAAAAAAAALACkAAAAAAAAAAAAKACkAAAAAAAAAAAAIACkAAAAAAAAAAAAJACkAAAAAAAAAAAALACoAAAAAAAAAAAA=")
+tile_set = ExtResource("2_034n7")
+
+[node name="Enemies" type="Node2D" parent="." unique_id=1163695366]
+
+[node name="SpikedEnemy" parent="Enemies" unique_id=2021127370 instance=ExtResource("3_pl0ac")]
+position = Vector2(48, 424)
+speed = 20.0
+patrol_distance = 20.0
+
+[node name="SpikedEnemy2" parent="Enemies" unique_id=1662080078 instance=ExtResource("3_pl0ac")]
+position = Vector2(152, 584)
+speed = 5.0
+patrol_distance = 16.0
+
+[node name="Breakables" type="Node2D" parent="." unique_id=877276855]
+
+[node name="BreakableBlock" parent="Breakables" unique_id=512855918 instance=ExtResource("4_hpqc6")]
+position = Vector2(152, 288)
+
+[node name="BreakableBlock2" parent="Breakables" unique_id=1759551245 instance=ExtResource("4_hpqc6")]
+position = Vector2(136, 288)
+
+[node name="BreakableBlock3" parent="Breakables" unique_id=1668430929 instance=ExtResource("4_hpqc6")]
+position = Vector2(152, 304)
+
+[node name="BreakableBlock4" parent="Breakables" unique_id=283397088 instance=ExtResource("4_hpqc6")]
+position = Vector2(120, 288)
+
+[node name="BreakableBlock5" parent="Breakables" unique_id=528877487 instance=ExtResource("4_hpqc6")]
+position = Vector2(136, 304)
+
+[node name="BreakableBlock6" parent="Breakables" unique_id=1964530191 instance=ExtResource("4_hpqc6")]
+position = Vector2(104, 288)
+
+[node name="BreakableBlock7" parent="Breakables" unique_id=1395165417 instance=ExtResource("4_hpqc6")]
+position = Vector2(120, 304)
+
+[node name="BreakableBlock8" parent="Breakables" unique_id=192565412 instance=ExtResource("4_hpqc6")]
+position = Vector2(152, 320)
+
+[node name="BreakableBlock9" parent="Breakables" unique_id=717464702 instance=ExtResource("4_hpqc6")]
+position = Vector2(152, 336)
+
+[node name="BreakableBlock10" parent="Breakables" unique_id=107807087 instance=ExtResource("4_hpqc6")]
+position = Vector2(136, 320)
+
+[node name="BreakableBlock11" parent="Breakables" unique_id=1634755766 instance=ExtResource("4_hpqc6")]
+position = Vector2(104, 160)
+
+[node name="BreakableBlock12" parent="Breakables" unique_id=856440081 instance=ExtResource("4_hpqc6")]
+position = Vector2(120, 160)
+
+[node name="BreakableBlock13" parent="Breakables" unique_id=497755450 instance=ExtResource("4_hpqc6")]
+position = Vector2(112, 176)
+
+[node name="BreakableBlock14" parent="Breakables" unique_id=722715741 instance=ExtResource("4_hpqc6")]
+position = Vector2(72, 88)
+
+[node name="BreakableBlock15" parent="Breakables" unique_id=306799807 instance=ExtResource("4_hpqc6")]
+position = Vector2(88, 88)
+
+[node name="BreakableBlock16" parent="Breakables" unique_id=1458210089 instance=ExtResource("4_hpqc6")]
+position = Vector2(104, 88)
+
+[node name="BreakableBlock17" parent="Breakables" unique_id=2135692873 instance=ExtResource("4_hpqc6")]
+position = Vector2(120, 88)
+
+[node name="BreakableBlock18" parent="Breakables" unique_id=526112117 instance=ExtResource("4_hpqc6")]
+position = Vector2(104, 104)
+
+[node name="BreakableBlock19" parent="Breakables" unique_id=2113691906 instance=ExtResource("4_hpqc6")]
+position = Vector2(88, 104)
+
+[node name="BreakableBlock20" parent="Breakables" unique_id=402274737 instance=ExtResource("4_hpqc6")]
+position = Vector2(88, 376)
+
+[node name="BreakableBlock21" parent="Breakables" unique_id=3404670 instance=ExtResource("4_hpqc6")]
+position = Vector2(72, 368)
+
+[node name="BreakableBlock22" parent="Breakables" unique_id=953718181 instance=ExtResource("4_hpqc6")]
+position = Vector2(56, 368)
+
+[node name="BreakableBlock23" parent="Breakables" unique_id=1382680685 instance=ExtResource("4_hpqc6")]
+position = Vector2(40, 368)
+
+[node name="BreakableBlock24" parent="Breakables" unique_id=1543795743 instance=ExtResource("4_hpqc6")]
+position = Vector2(24, 376)
+
+[node name="BreakableBlock25" parent="Breakables" unique_id=730315055 instance=ExtResource("4_hpqc6")]
+position = Vector2(200, 520)
+
+[node name="BreakableBlock31" parent="Breakables" unique_id=1033283009 instance=ExtResource("4_hpqc6")]
+position = Vector2(184, 520)
+
+[node name="BreakableBlock32" parent="Breakables" unique_id=1087204317 instance=ExtResource("4_hpqc6")]
+position = Vector2(200, 504)
+
+[node name="BreakableBlock26" parent="Breakables" unique_id=161320142 instance=ExtResource("4_hpqc6")]
+position = Vector2(40, 664)
+
+[node name="BreakableBlock27" parent="Breakables" unique_id=958756998 instance=ExtResource("4_hpqc6")]
+position = Vector2(72, 664)
+
+[node name="BreakableBlock29" parent="Breakables" unique_id=2117293473 instance=ExtResource("4_hpqc6")]
+position = Vector2(48, 680)
+
+[node name="BreakableBlock30" parent="Breakables" unique_id=1323068974 instance=ExtResource("4_hpqc6")]
+position = Vector2(64, 680)
+
+[node name="BreakableBlock28" parent="Breakables" unique_id=360239505 instance=ExtResource("4_hpqc6")]
+position = Vector2(56, 664)
+
+[node name="Hazards" type="Node2D" parent="." unique_id=895348687]
+
+[node name="TerrainSpikes" parent="Hazards" unique_id=905236225 instance=ExtResource("4_pl0ac")]
+position = Vector2(184, 152)
+
+[node name="TerrainSpikes2" parent="Hazards" unique_id=697638465 instance=ExtResource("4_pl0ac")]
+position = Vector2(120, 472)
+
+[node name="TerrainSpikes3" parent="Hazards" unique_id=1845137818 instance=ExtResource("4_pl0ac")]
+position = Vector2(200, 600)
+
+[node name="TerrainSpikes4" parent="Hazards" unique_id=1354514396 instance=ExtResource("4_pl0ac")]
+position = Vector2(184, 600)

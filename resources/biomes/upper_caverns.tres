@@ -2,29 +2,28 @@
 
 [ext_resource type="Script" uid="uid://wgehyridk385" path="res://scripts/levels/biome_data.gd" id="1_4blar"]
 [ext_resource type="PackedScene" uid="uid://cghg7auvjl8iw" path="res://scenes/levels/upper_caverns/intro.tscn" id="1_26j17"]
-[ext_resource type="PackedScene" uid="uid://bb56u1vofcc6t" path="res://scenes/levels/upper_caverns/chunk_1_1.tscn" id="2_4hiog"]
-[ext_resource type="PackedScene" uid="uid://c28a85ofkbryx" path="res://scenes/levels/upper_caverns/chunk_1_2.tscn" id="3_psur0"]
-[ext_resource type="PackedScene" uid="uid://ckrb5yg6dredv" path="res://scenes/levels/upper_caverns/chunk_2_1.tscn" id="4_ijlh8"]
-[ext_resource type="PackedScene" uid="uid://cx4qiyqj07xrp" path="res://scenes/levels/upper_caverns/chunk_2_2.tscn" id="5_48i5c"]
 [ext_resource type="PackedScene" uid="uid://c6ubvlarj27pb" path="res://scenes/levels/upper_caverns/big_gem_1.tscn" id="7_sp7a5"]
 [ext_resource type="PackedScene" uid="uid://b6mke32umjjp2" path="res://scenes/levels/upper_caverns/big_gem_2.tscn" id="8_75ufg"]
-[ext_resource type="PackedScene" uid="uid://bh8pwqtwxq4os" path="res://scenes/levels/upper_caverns/chunk_1_3.tscn" id="8_ijlh8"]
 [ext_resource type="PackedScene" uid="uid://h1i7n4ny5nx7" path="res://scenes/levels/upper_caverns/power_1.tscn" id="9_07rex"]
-[ext_resource type="PackedScene" uid="uid://1x75cv6pu2hw" path="res://scenes/levels/upper_caverns/chunk_1_4.tscn" id="9_48i5c"]
 [ext_resource type="PackedScene" uid="uid://ccefgt1j60nqr" path="res://scenes/levels/upper_caverns/power_2.tscn" id="10_ow6xt"]
+[ext_resource type="PackedScene" uid="uid://bb56u1vofcc6t" path="res://scenes/levels/upper_caverns/chunk_z1_1_normal_1.tscn" id="10_sp7a5"]
+[ext_resource type="PackedScene" uid="uid://bh8pwqtwxq4os" path="res://scenes/levels/upper_caverns/chunk_z1_1_normal_2.tscn" id="11_75ufg"]
 [ext_resource type="PackedScene" uid="uid://btnxdqfy2muoy" path="res://scenes/levels/upper_caverns/shop_1.tscn" id="11_wswtl"]
+[ext_resource type="PackedScene" uid="uid://bb5s223qt4o7i" path="res://scenes/levels/upper_caverns/chunk_z1_1_normal_3.tscn" id="12_07rex"]
 [ext_resource type="PackedScene" uid="uid://bx34kap4xjkmm" path="res://scenes/levels/upper_caverns/end.tscn" id="12_j3n5t"]
-[ext_resource type="PackedScene" uid="uid://bp3ebytvs0shm" path="res://scenes/levels/upper_caverns/chunk_2_3.tscn" id="12_sp7a5"]
 [ext_resource type="Texture2D" uid="uid://b5erpdy0ru0fr" path="res://assets/tilesets/upper_caverns.png" id="13_atlas"]
+[ext_resource type="PackedScene" uid="uid://bjydcxxdx08my" path="res://scenes/levels/upper_caverns/chunk_z1_1_normal_4.tscn" id="13_ow6xt"]
+[ext_resource type="PackedScene" uid="uid://cudfnj5qudu7j" path="res://scenes/levels/upper_caverns/chunk_z1_1_normal_5.tscn" id="14_wswtl"]
+[ext_resource type="PackedScene" uid="uid://ckrb5yg6dredv" path="res://scenes/levels/upper_caverns/chunk_z1_2_normal_1.tscn" id="15_j3n5t"]
+[ext_resource type="PackedScene" uid="uid://db31b6618ryuc" path="res://scenes/levels/upper_caverns/chunk_z1_2_normal_2.tscn" id="16_l7klt"]
+[ext_resource type="PackedScene" uid="uid://cmg8syyufyrhx" path="res://scenes/levels/upper_caverns/chunk_z1_2_trap_1.tscn" id="17_mjxfh"]
 
 [resource]
 script = ExtResource("1_4blar")
 biome_name = "Upper Caverns Level 1"
 tileset_atlas = ExtResource("13_atlas")
 begin_chunk = ExtResource("1_26j17")
-zone_1_chunks = Array[PackedScene]([ExtResource("2_4hiog"), ExtResource("3_psur0"), ExtResource("8_ijlh8"), ExtResource("9_48i5c"), ExtResource("4_ijlh8"), ExtResource("5_48i5c"), ExtResource("12_sp7a5")])
-zone_2_chunks = Array[PackedScene]([ExtResource("2_4hiog"), ExtResource("3_psur0"), ExtResource("8_ijlh8"), ExtResource("9_48i5c"), ExtResource("4_ijlh8"), ExtResource("5_48i5c"), ExtResource("12_sp7a5")])
-zone_3_chunks = Array[PackedScene]([ExtResource("2_4hiog"), ExtResource("3_psur0"), ExtResource("8_ijlh8"), ExtResource("9_48i5c"), ExtResource("4_ijlh8"), ExtResource("5_48i5c"), ExtResource("12_sp7a5")])
+zone_1_chunks = Array[PackedScene]([ExtResource("10_sp7a5"), ExtResource("11_75ufg"), ExtResource("12_07rex"), ExtResource("13_ow6xt"), ExtResource("14_wswtl"), ExtResource("15_j3n5t"), ExtResource("16_l7klt"), ExtResource("17_mjxfh")])
 shop_chunks = Array[PackedScene]([ExtResource("11_wswtl")])
 power_up_chunks = Array[PackedScene]([ExtResource("9_07rex"), ExtResource("10_ow6xt")])
 big_gem_chunks = Array[PackedScene]([ExtResource("7_sp7a5"), ExtResource("8_75ufg")])
