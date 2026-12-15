@@ -44,8 +44,8 @@ Các cặp màu dễ nhầm, phải phân biệt bằng dáng:
 - Ánh sáng từ trên xuống: sáng ở trên, tối ở dưới.
 - Không khử răng cưa, không gradient, không pixel bán trong suốt.
 - **Mèo:** trắng hoàn toàn, đầu to, hai tai, đuôi, mắt và mũi đen. Không cầm súng. Khi bắn thì co rúm người rồi duỗi dần ra, dáng lệch một bên. Lửa dưới chân là sprite riêng, không vẽ dính vào mèo.
-- **Quái tuần tra:** con rùa (GDD 6.3), theo rùa cạn của Downwell (Lead, 15-12-2026). Mai vòm trắng, giữa mai có một tấm vảy viền xám, đầu thò ra trên cổ, chân ngắn hơi xòe. Không dùng đỏ. GDD 6.3 ghi rùa chỉ dẫm được, nhưng tạm thời vẫn bắn chết được như cũ (Lead, 15-12-2026).
-- **Quái gai:** đỏ toàn thân, góc cạnh, khoảng 3 gai to trên đỉnh. Tô đen vẫn phải khác hẳn quái dẫm được.
+- **Quái tuần tra:** con rùa (GDD 6.3), theo rùa cạn của Downwell (Lead, 15-12-2026). Mai vòm trắng, giữa mai có một tấm vảy viền xám, đầu thò ra trên cổ, chân ngắn hơi xòe. Không dùng đỏ. Rùa chỉ dẫm được (GDD 6.3, D-29): mai cứng có vảy cho người chơi thấy đạn sẽ vỡ trên mai.
+- **Quái gai:** Crawler của GDD 6.3 (D-29), chỉ bắn được. Đỏ toàn thân, góc cạnh, khoảng 3 gai to trên đỉnh. Tô đen vẫn phải khác hẳn quái dẫm được.
 
 ## 4. Kích thước và số frame (FP-31)
 
