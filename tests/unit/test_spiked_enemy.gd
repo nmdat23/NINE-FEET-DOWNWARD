@@ -82,3 +82,47 @@ func test_landing_on_the_spikes_plays_sparks() -> void:
 	add_child(player)
 	spikes.apply_spike(player)
 	check(sparks.emitting, "landing on the spikes plays the sparks")
+
+
+func test_sprite_plays_the_four_frame_walk() -> void:
+	var enemy: PatrolEnemy = _spawn_enemy()
+	var sprite: AnimatedSprite2D = enemy.get_node_or_null("Sprite") as AnimatedSprite2D
+	check(sprite != null, "spiked enemy has a Sprite (VS-31)")
+	if sprite == null:
+		return
+	check_eq(sprite.sprite_frames.get_frame_count(&"walk"), 4, "walk has 4 frames (style guide 4)")
+	check(sprite.sprite_frames.get_animation_loop(&"walk"), "walk loops")
+	check(sprite.is_playing() and sprite.animation == &"walk", "walk plays from the start")
+	check(not enemy.has_node("Placeholder") and not enemy.has_node("Spikes"),
+			"the grey-box polygons are gone, the sprite draws the spikes")
+
+
+func test_damage_areas_stay_inside_the_drawing() -> void:
+	# The crab is Downwell-sized (Lead, 15-12-2026). A damage area wider or taller than
+	# the drawing hurts the player before the art touches it (style guide 4).
+	var enemy: PatrolEnemy = _spawn_enemy()
+	var sprite: AnimatedSprite2D = enemy.get_node_or_null("Sprite") as AnimatedSprite2D
+	check(sprite != null, "spiked enemy has a Sprite (VS-31)")
+	if sprite == null:
+		return
+	var areas: Array[Rect2i] = [_area_rect(enemy, "Hitbox"), _area_rect(enemy, "SpikeTop")]
+	for i: int in sprite.sprite_frames.get_frame_count(&"walk"):
+		var drawn: Rect2i = _drawn_rect(sprite, i)
+		for area: Rect2i in areas:
+			check(drawn.encloses(area), "walk frame %d: area %s inside drawing %s" % [i, area, drawn])
+
+
+## A CollisionShape2D rectangle under the named area, in the enemy's local pixels.
+func _area_rect(enemy: PatrolEnemy, area_name: String) -> Rect2i:
+	var shape_node: CollisionShape2D = enemy.get_node("%s/CollisionShape2D" % area_name) as CollisionShape2D
+	var size: Vector2 = (shape_node.shape as RectangleShape2D).size
+	return Rect2i(Vector2i(shape_node.position - size / 2.0), Vector2i(size))
+
+
+## The opaque pixels of one walk frame, in the enemy's local pixels (sprite is centred).
+func _drawn_rect(sprite: AnimatedSprite2D, frame: int) -> Rect2i:
+	var texture: Texture2D = sprite.sprite_frames.get_frame_texture(&"walk", frame)
+	var image: Image = texture.get_image()
+	var used: Rect2i = image.get_used_rect()
+	var half: Vector2i = Vector2i(image.get_size() / 2)
+	return Rect2i(used.position - half + Vector2i(sprite.offset), used.size)
