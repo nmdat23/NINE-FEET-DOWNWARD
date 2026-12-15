@@ -15,6 +15,9 @@ extends Node2D
 ## An optional AnimatedSprite2D child named Sprite plays "walk" and faces the way the
 ## enemy walks. The art is drawn facing right (style guide 6).
 
+## Walk frame shown while the enemy stands still: legs together (VS-31).
+const STANDING_FRAME: int = 1
+
 @export var speed: float = 40.0
 ## Distance in px it walks to each side of its start position.
 @export var patrol_distance: float = 32.0
@@ -26,9 +29,6 @@ extends Node2D
 @export var hit_flash_time: float = 0.06
 ## Colour of the enemy while it flashes from a hit that does not kill it.
 @export var hit_flash_color: Color = Color(4.0, 4.0, 4.0, 1.0)
-
-## Walk frame shown while the enemy stands still: legs together (VS-31).
-const STANDING_FRAME: int = 1
 
 var _origin_x: float = 0.0
 var _direction: float = 1.0
