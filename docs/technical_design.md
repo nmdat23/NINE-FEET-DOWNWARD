@@ -337,15 +337,17 @@ class_name WeaponData extends Resource
 | `UpgradeData` | Category (offensive / projectile / defensive / mobility / utility, GDD 3.9, D-22), and an `apply(run_state)` method. The upgrade list is in GDD 3.9 |
 | `BiomeData` | Palette, music, enemy pool, chunk list, and one tileset atlas (`tileset_atlas`) that the code applies when it builds the level (VS-30, section 7). Chunks are still drawn with the `grey_box` tiles, so biomes can share them. Adding a biome means adding a file. |
 
-**Run upgrades (approved 10-12-2026, VS-11).**
+**Run upgrades (approved 10-12-2026, built in VS-11).**
 
 * **Copies per run.** On `run_started`, `RunState` makes `duplicate()` copies of the player's `WeaponData` and `PlayerTuning`. The player and the weapon use these copies. Upgrades change only the copies, never the `.tres` files, so an upgrade never carries over to the next run or into the editor.
-* **Handing them down (approved 14-12-2026).** Right after it emits `run_started`, `game.gd` passes the copies to the player and the weapon. They never fetch the copies from `RunState` themselves (call down, signal up).
-* **`UpgradeData`** (one `.tres` per upgrade in `resources/upgrades/`): `id: StringName`, `category`, `display_name`, `description` (English, GDD D-25), `icon`, and `apply(run_state)`, which does nothing by default.
+* **Where the bases come from.** `RunState` has no path to the `.tres` files. Before it emits `run_started`, `game.gd` calls `RunState.set_bases(player.tuning, player.weapon_data())` with the resources the player scene already uses, and `RunState.reset()` copies them. The copies are `RunState.player_tuning` and `RunState.weapon`.
+* **Handing them down (approved 14-12-2026).** Right after it emits `run_started`, `game.gd` passes the copies to the player and the weapon. They never fetch the copies from `RunState` themselves (call down, signal up). Implemented as `Player.use_run_data(tuning, weapon)`, which gives the weapon its copy through `WeaponMount.set_data()` (this also refills the magazine and announces the ammo).
+* **`UpgradeData`** (`scripts/upgrades/upgrade_data.gd`, one `.tres` per upgrade in `resources/upgrades/`): `id: StringName`, `category`, `display_name`, `description` (English, GDD D-25), `icon`, and `apply(run_state)`, which does nothing by default.
 * **Stat upgrades** override `apply()` to change the copies (Spring legs, Gem reload, Long streak, Extra choice).
 * **Behaviour upgrades** are checked where they act: for example the stomp code asks `RunState.has_upgrade(&"blast_stomp")`. Each upgrade hooks into exactly one place, and all of them are listed in one place, `RunState`, instead of global flags.
+* **Once per run.** `RunState.add_upgrade(data)` returns false and does nothing if the run already has an upgrade with that `id` (D-20), so a panel can never hand out one twice.
 * **Order.** Taking an upgrade calls `RunState.add_upgrade()`, which calls `apply()` and then emits `upgrades_changed`. Nodes that need the new numbers read them from the copies. Nodes in `game.tscn` still never read `RunState` in `_ready()` (2.4).
-* **Contract test:** after a run with a stat upgrade and a new `run_started`, the `.tres` values are unchanged.
+* **Contract tests:** `test_run_state_upgrades.gd` (after a run with a stat upgrade and a new `run_started`, the `.tres` values are unchanged and the new run has fresh copies) and `test_game.gd` (the player and the weapon of a real `game.tscn` use the copies, not the files).
 
 ---
 
@@ -453,3 +455,4 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
 | v0.26 | 15-12-2026 | VS-20, VS-15: zone-based chunk naming (`chunk_z<zone>_<height>_<desc>`), `BiomeData` 3-zone pools and height-measured `ChunkLoader` with boundary special rooms (7). |
 | v0.27 | 15-12-2026 | VS-31: optional `Sprite` child of `PatrolEnemy` plays `walk` and faces the walking direction (5.2). |
 | v0.28 | 15-12-2026 | VS-10: gem streak and Frenzy in `RunState` (2.4), `StreakTuning`, `WeaponData.frenzy_damage` and Frenzy bullets (6.2). |
+| v0.29 | 15-12-2026 | VS-11: run copies of `PlayerTuning` and `WeaponData` in `RunState`, `UpgradeData`, `add_upgrade()` / `has_upgrade()` / `upgrades_changed`; `game.gd` gives the copies to the player (8). |

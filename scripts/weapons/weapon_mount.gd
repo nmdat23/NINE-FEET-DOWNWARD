@@ -45,6 +45,13 @@ func try_fire(shooter_vy: float) -> bool:
 	return true
 
 
+## Switches to another set of weapon stats (this run's copy, TDD 8) and fills the magazine.
+func set_data(new_data: WeaponData) -> void:
+	data = new_data
+	ammo = data.max_ammo
+	ammo_changed.emit(ammo, data.max_ammo)
+
+
 func refill() -> void:
 	if ammo == data.max_ammo:
 		return

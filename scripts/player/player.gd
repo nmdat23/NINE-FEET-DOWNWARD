@@ -85,6 +85,18 @@ func _physics_process(delta: float) -> void:
 	_visual.update_pose(is_on_floor())
 
 
+## The weapon's stats resource. game.gd reads it to give RunState the base to copy.
+func weapon_data() -> WeaponData:
+	return _weapon.data
+
+
+## Switches to this run's copies of the movement tuning and the weapon stats (TDD 8).
+## game.gd calls it once per run, right after `run_started`.
+func use_run_data(run_tuning: PlayerTuning, run_weapon: WeaponData) -> void:
+	tuning = run_tuning
+	_weapon.set_data(run_weapon)
+
+
 ## Pushes the player up by `force` px/s without ever rising faster than `max_rise`.
 func apply_recoil(force: float, max_rise: float) -> void:
 	velocity.y = recoil_velocity(velocity.y, force, max_rise)
