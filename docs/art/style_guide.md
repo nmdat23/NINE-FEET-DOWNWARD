@@ -44,7 +44,7 @@ Các cặp màu dễ nhầm, phải phân biệt bằng dáng:
 - Ánh sáng từ trên xuống: sáng ở trên, tối ở dưới.
 - Không khử răng cưa, không gradient, không pixel bán trong suốt.
 - **Mèo:** trắng hoàn toàn, đầu to, hai tai, đuôi, mắt và mũi đen. Không cầm súng. Khi bắn thì co rúm người rồi duỗi dần ra, dáng lệch một bên. Lửa dưới chân là sprite riêng, không vẽ dính vào mèo.
-- **Quái dẫm được:** trắng, tròn, thấp, đỉnh nhẵn.
+- **Quái tuần tra:** con rùa (GDD 6.3), theo rùa cạn của Downwell (Lead, 15-12-2026). Mai vòm trắng, giữa mai có một tấm vảy viền xám, đầu thò ra trên cổ, chân ngắn hơi xòe. Không dùng đỏ. GDD 6.3 ghi rùa chỉ dẫm được, nhưng tạm thời vẫn bắn chết được như cũ (Lead, 15-12-2026).
 - **Quái gai:** đỏ toàn thân, góc cạnh, khoảng 3 gai to trên đỉnh. Tô đen vẫn phải khác hẳn quái dẫm được.
 
 ## 4. Kích thước và số frame (FP-31)
@@ -54,7 +54,7 @@ Vẽ ở cỡ 1×. Tâm khung = tâm vùng va chạm, trừ mèo. Cột "Hình v
 | Vật | Vùng va chạm | Khung | Hình vẽ | Frame | Mẫu Downwell |
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | Mèo | 10×14, tâm thấp hơn tâm khung 1 px | 32×32 | Khoảng 9×13 tính cả tai (cao 15 px nếu tính viền, **thấp hơn 1 tile** như Downwell), đáy chân ở y = 24. Đuôi được thò ra | idle 4, rơi 3, bắn 4 | `sprPlayerAir`, `sprPlayerIdle`, `sprPlayerShoot` |
-| Quái tuần tra | nhận đạn 16×16 | 24×24 | Khoảng 16×16, đáy chân ở y = 20 | đi 4 | `sprGroundedTurtleWalk` |
+| Quái tuần tra | nhận đạn 16×16 | 24×24 | Rùa rộng 21, cao 10–11, đáy chân ở y = 20 | đi 4 | `sprGroundedTurtleWalk` |
 | Quái gai | nhận đạn 16×16 | 32×32 | Thân 16×16, đáy chân ở y = 24. Hàng gai rộng 18 px, nhô thêm 4 px | đi 4 | `sprCrawler` |
 | Gem | 8×8 | 16×16 | Khoảng 8×8 | xoay 4 | `sprGemS` |
 | Lửa khi bắn | không có | 16×16 | Khoảng 14×10, vàng lõi trắng, không viền | chớp 3 | `sprMuzzleflash1` |
@@ -74,7 +74,7 @@ Làm **từng vật một**: vẽ 2–3 dáng 1 frame → Lead chọn → vẽ �
 | :-- | :-- | :-- |
 | 1 | Mèo (**đã gắn vào game**) | `assets/sprites/player/player_idle.png`, `player_fall.png`, `player_shoot.png`, `assets/sprites/fx/muzzle_flash.png` |
 | 2 | Tileset | `assets/tilesets/upper_caverns.png` |
-| 3 | Quái tuần tra | `assets/sprites/enemies/patrol_walk.png` |
+| 3 | Quái tuần tra (**đã gắn vào game**) | `assets/sprites/enemies/patrol_walk.png` |
 | 4 | Quái gai | `assets/sprites/enemies/spiked_walk.png` |
 | 5 | Gem | `assets/sprites/pickups/gem.png` |
 | 6 | Gai, khối phá được, đạn | `assets/sprites/hazards/terrain_spikes.png`, `assets/sprites/breakables/breakable_block.png`, `assets/sprites/projectiles/bullet.png`, `bullet_frenzy.png` |
@@ -109,7 +109,8 @@ Level Designer vẫn chỉ đặt `rock`. Code tự chọn ô khi tạo màn (`s
 - Tên file chữ thường: `<vật>_<động tác>.png`. File `.aseprite` để cạnh, cùng tên.
 - Chạy `git lfs install` một lần trước khi commit ảnh. Commit kèm file `.import`.
 - Không ghi đè `assets/tilesets/grey_box.png`: mọi chunk đang dùng nó.
-- Mèo và quái vẽ quay sang **phải**. Mèo đã có code lật hình khi đi sang trái, quái thì chưa, phải thêm khi gắn.
-- Quái tuần tra màu trắng nên nháy trắng sẽ không thấy. Khi gắn, đổi `hit_flash_color` và `death_flash_color` của nó sang vàng.
+- Mèo và quái vẽ quay sang **phải**. Code đã lật hình khi đi sang trái. Quái gai dùng chung `patrol_enemy.gd` với quái tuần tra, nên khi gắn chỉ cần thêm node `AnimatedSprite2D` tên `Sprite` có vòng `walk`.
+- Quái tuần tra màu trắng nên nháy trắng sẽ không thấy: nó nháy vàng `#FFE14D` (`hit_flash_color`, `death_flash_color`). Quái gai màu đỏ, vẫn nháy trắng.
 - **Nhịp của mèo** (ms mỗi frame): idle 320, 180, 320, 180 (lặp). Rơi 80, 100, 80 (lặp). Bắn 60, 65, 70, 90 (không lặp, giữ frame cuối). Lửa 40, 35, 35 (một lần rồi tắt).
+- **Nhịp của quái tuần tra** (ms mỗi frame, đề xuất): đi 150, 120, 150, 120 (lặp), khớp với tốc độ 15 px/s. Frame 1 và 3 là bước dài, giữ lâu hơn frame thu chân. Quái đứng yên (`patrol_distance` = 0) dừng ở frame 2, dáng thu chân.
 - Mỗi phát bắn phải chạy lại dáng bắn và lửa từ frame 1, kể cả khi lần trước chưa xong.

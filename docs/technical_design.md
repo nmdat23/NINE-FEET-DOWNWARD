@@ -1,6 +1,6 @@
 # Nine Feet Downward — Technical Design Document
 
-Document version: v0.26 — Draft
+Document version: v0.27 — Draft
 Last updated: 15-12-2026
 Companion to: [Game Design Document v1.0](Nine_Feet_Downward_GDD_v1.0.md)
 
@@ -199,7 +199,7 @@ Rules:
 | `SpikeTop` | Area2D on top of an enemy | Detects the player landing on it from above, then costs 1 health and knocks the cat up (`damage`, `bounce_force`). Used by the spiked enemy (D-17) and by `TerrainSpikes` (5.6). |
 | `GemDropper` | Node2D | Spawns `count` gems at its own position when its `HealthComponent` (set through `@export health`) emits `died`. Gems go into the group `pickups` container, never under the dying node. Spawning is deferred one frame. Without a container it calls `push_error()` and drops nothing (4.1). |
 
-`PatrolEnemy` takes `StompBox` or `SpikeTop` as optional children. These live in `scripts/components/`. Each one is a small script with `class_name` so it can be added as a node in any scene.
+`PatrolEnemy` takes `StompBox` or `SpikeTop` as optional children. These live in `scripts/components/`. Each one is a small script with `class_name` so it can be added as a node in any scene. It also takes an optional `AnimatedSprite2D` named `Sprite`, which plays `walk` and is flipped to face the walking direction (VS-31).
 
 ### 5.2 Building the GDD enemies from components
 
@@ -449,3 +449,4 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
 | v0.24 | 14-12-2026 | VS-30: `TerrainArt` draws the biome tileset over the grey-box terrain (7), `BiomeData.tileset_atlas` (8). |
 | v0.25 | 14-12-2026 | F11 `toggle_fullscreen` (2.2) and the `FullscreenToggle` node in `game.tscn` (4). |
 | v0.26 | 15-12-2026 | VS-20, VS-15: zone-based chunk naming (`chunk_z<zone>_<height>_<desc>`), `BiomeData` 3-zone pools and height-measured `ChunkLoader` with boundary special rooms (7). |
+| v0.27 | 15-12-2026 | VS-31: optional `Sprite` child of `PatrolEnemy` plays `walk` and faces the walking direction (5.2). |

@@ -45,7 +45,7 @@ Cập nhật: 13-12-2026. Đây là nơi duy nhất ghi giá trị thông số c
 | Ở đâu | Thông số | Giá trị |
 | :-- | :-- | :-- |
 | `Health` trong `player.tscn` | `max_health`, `invulnerable_time` | 3, 1,0 s |
-| `PatrolEnemy` | `speed`, `patrol_distance` | 40 px/s, chỉnh theo từng quái |
+| `PatrolEnemy` | `speed`, `patrol_distance` | Quái tuần tra 15 px/s như rùa cạn của Downwell (0,25 px mỗi khung × 60), quái gai 40 px/s. Chỉnh theo từng quái. `patrol_distance` = 0 (hoặc `speed` = 0) là đứng yên một chỗ, quay mặt một phía |
 | `Health` trong `patrol_enemy.tscn` và `spiked_enemy.tscn` | `max_health` | 15 (2 phát súng thường, D-19). Quái mới dùng bội số của 15 |
 | `Health` trong `breakable_block.tscn` | `max_health` | 10 (1 phát súng thường, D-19) |
 | `Hitbox` của quái | `damage` | 1 (máu của player dùng thang riêng, không theo thang damage súng) |
@@ -53,8 +53,8 @@ Cập nhật: 13-12-2026. Đây là nơi duy nhất ghi giá trị thông số c
 | `DescentCamera` (instance trong `scenes/game/game.tscn`) | `fixed_x` | 112 |
 | `DescentCamera` (instance trong `scenes/game/game.tscn`) | `limit_left` / `limit_right` | −208 / 432 |
 | `DescentCamera` | `max_shake_offset`, `shake_decay` | 6 px, 2,5 /s (rung mạnh nhất tắt sau 0,4 s) |
-| `PatrolEnemy` | `death_flash_time`, `death_flash_color` | 0,08 s, `Color(4, 4, 4)` (trắng) |
-| `PatrolEnemy` | `hit_flash_time`, `hit_flash_color` | 0,06 s, `Color(4, 4, 4)` (trắng). Trúng đạn mà chưa chết thì nháy và đứng yên trong khoảng này |
+| `PatrolEnemy` | `death_flash_time`, `death_flash_color` | 0,08 s. Màu: quái tuần tra vàng `Color(1, 0.88, 0.3)`, quái gai trắng `Color(4, 4, 4)` |
+| `PatrolEnemy` | `hit_flash_time`, `hit_flash_color` | 0,06 s. Màu như `death_flash_color`. Trúng đạn mà chưa chết thì nháy và đứng yên trong khoảng này |
 | `Game` (`game.gd`) | `hurt_hitstop`, `hurt_shake`, `kill_shake` | 0,1 s, 1,0, 0,35 |
 | Điều khiển | Nhảy và bắn | Space hoặc Shift (action `jump`), joypad A |
 | Project Settings | Resolution, tile | 640×360, 16×16 |
@@ -137,4 +137,6 @@ Số gem rơi ra mỗi lần chết là `count` của node `GemDropper` trong t�
 | 08-12-2026 | `max_recoil_rise` | 40 → 35 | Lead: giữ nút bắn giữa không trung thì chìm thêm một chút. Mỗi phát chìm thực 2,3 → 3,0 px, 8 phát 18 → 24 px |
 | 09-12-2026 | `damage` của súng thường, `max_health` của quái và khối | 1 → 10, 1 → 15, 1 → 10 | Lead (FP-07b, D-19): súng thường không được giết quái bằng một phát. Frenzy tăng damage lên 15 nên quái thường chỉ còn 1 phát. Thang theo Downwell (súng 9 damage, quái phổ biến 15 máu) |
 | 09-12-2026 | `hit_flash_time` | mới, 0,06 s | Quái giờ sống qua phát đầu, cần phản hồi khi trúng mà chưa chết (GDD 2.7, 3.4) |
+| 15-12-2026 | `speed` của quái tuần tra (`patrol_enemy.tscn`) | 40 → 15 px/s | Lead: rùa đi nhanh quá. Theo rùa cạn của Downwell (`enmGroundTurtle`: 0,25 px mỗi khung, 60 khung/s). Quái gai và các quái đã tự đặt `speed` trong chunk không đổi |
+| 15-12-2026 | `hit_flash_color`, `death_flash_color` của quái tuần tra | trắng → vàng `Color(1, 0.88, 0.3)` | Quái tuần tra giờ là rùa trắng (VS-31), nháy trắng sẽ không thấy (style guide mục 6) |
 | 14-12-2026 | Hitbox của player | 10×16 → 10×14 | Lead: mèo vẽ lại thấp hơn 1 tile như Downwell, hitbox không được cao hơn hình. Giữ nguyên đáy nên chân, súng và tiếp đất không đổi |

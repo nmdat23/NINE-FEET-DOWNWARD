@@ -107,6 +107,7 @@ hàng 3 █ . . . . . . . . . . . . █  ┘
 - **Lối vào:** hàng 0..3, cột 1..12 trống. Không có quái, đồ vật hay gai nào có tâm ở y < 64 px.
 - **Quái tuần tra và quái gai** không va chạm với địa hình (mục 5), nên test kiểm chỗ đặt (chốt 07-12-2026):
   - Tâm quái cao hơn mặt ô 8 px, tức y = 16 × hàng − 8.
+  - Muốn quái đứng canh một chỗ thì đặt `patrol_distance` = 0: quái đứng yên, quay mặt sang phải.
   - Suốt quãng tuần tra (x ± `patrol_distance`, thân rộng 16 px), mọi ô bên dưới phải là `rock` hoặc `ledge`. Không đứng trên `breakable_marker` hay đồ vật phá được, vì khi khối vỡ thì quái lơ lửng.
   - Hàng ngay trên mặt đứng phải trống suốt quãng tuần tra: thân quái không chồng lên tile hay đồ vật phá được.
   - Đặt sai thì test báo tên chunk, tên quái và ô bị lỗi, ví dụ `chunk_2_1.tscn: Enemies/PatrolEnemy2 walks off rock or ledge at row 30 col 6`.
