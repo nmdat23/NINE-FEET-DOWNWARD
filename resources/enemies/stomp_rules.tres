@@ -5,3 +5,5 @@
 [resource]
 script = ExtResource("1_rules")
 bounce_force = 330.0
+blast_radius = 24.0
+blast_damage = 15

@@ -313,3 +313,34 @@ func test_a_new_run_is_never_frozen() -> void:
 	_spawn()
 	check(not HitStop.is_frozen(), "restarting during a freeze does not keep it")
 	check_eq(Engine.time_scale, 1.0, "time scale is back to 1")
+
+
+func test_the_player_and_the_weapon_use_the_runs_copies() -> void:
+	var game: Game = _spawn()
+	var player: Player = game.get_node("World/Player") as Player
+	var base_tuning: PlayerTuning = load("res://resources/player/player_tuning.tres") as PlayerTuning
+	var base_weapon: WeaponData = load("res://resources/weapons/basic_blaster.tres") as WeaponData
+	check(player.tuning == RunState.player_tuning, "the player uses RunState's tuning copy (VS-11)")
+	check(player.tuning != base_tuning, "the player does not use the .tres directly")
+	check(player.weapon_data() == RunState.weapon, "the weapon uses RunState's weapon copy")
+	check(player.weapon_data() != base_weapon, "the weapon does not use the .tres directly")
+
+
+func test_an_upgrade_taken_in_a_run_never_changes_the_resource_files() -> void:
+	var game: Game = _spawn()
+	var player: Player = game.get_node("World/Player") as Player
+	var base_tuning: PlayerTuning = load("res://resources/player/player_tuning.tres") as PlayerTuning
+	var jump: float = base_tuning.jump_velocity
+	# What a stat upgrade does: it edits the run's copy.
+	RunState.player_tuning.jump_velocity *= 3.0
+	check_eq(player.tuning.jump_velocity, jump * 3.0, "the player sees the change in its run copy")
+	check_eq(base_tuning.jump_velocity, jump, "the .tres keeps its value (TDD 8)")
+
+
+func test_the_game_has_one_choice_panel_in_its_group() -> void:
+	# Power-up rooms and shops find the panel by group (TDD 4.1, 4.4).
+	_spawn()
+	var panels: Array[Node] = get_tree().get_nodes_in_group(Groups.CHOICE_PANEL)
+	check_eq(panels.size(), 1, "exactly one node in group choice_panel")
+	check(panels.size() == 1 and panels[0] is ChoicePanel, "it is the ChoicePanel")
+	check(panels.size() == 1 and not (panels[0] as ChoicePanel).visible, "closed at the start of a run")

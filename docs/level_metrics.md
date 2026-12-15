@@ -70,6 +70,7 @@ Luật: camera nhìn xuống được khoảng 9 tile dưới chân khi rơi h�
 | Gai địa hình | hình 16×16 px (một ô), vùng gây sát thương 12×16 px | `scenes/hazards/terrain_spikes.tscn` (VS-03): đặt thẳng dưới `Hazards`, tâm nằm giữa ô. Hở 2 px mỗi bên nên đứng ở ô bên cạnh không bị trúng, nhưng giữa hai gai liền nhau không có chỗ lọt |
 | Đạn của player | 4×8 px | |
 | Gem | thân va chạm 8×8 px, hình thoi 8×10 px màu cyan (placeholder). Vùng nhặt là hình tròn bán kính 8 px, vùng hút bán kính 48 px (`GemTuning.magnet_radius`) | |
+| Trạm power-up | thân 16×16 px, tâm nằm giữa thân. Vùng nhận biết 64×32 px quanh tâm | `scenes/rooms/power_up_station.tscn` (VS-12): đặt vào chỗ của marker `PowerUp` (mục 6.6). Player đứng yên trong vùng thì nút nhảy thành nút mở bảng chọn, nên cạnh trạm phải có sàn rộng ít nhất 2 ô mỗi bên. Thân không chặn đường (không va chạm với player) |
 | Đồ vật phá được | 16×16 px (một ô), tâm nằm giữa ô | `scenes/breakables/breakable_block.tscn`: đặt thẳng dưới `Breakables`, thay cho ô `breakable_marker`. Màu cam có vết nứt, khác tường xám. Player đứng lên được, một phát súng thường là vỡ (10 máu, D-19), rơi 2 gem |
 
 ## 6. Quy chuẩn chunk

@@ -3,7 +3,8 @@ extends CharacterBody2D
 ## The cat in its mech suit. Public API: the signals and public methods below.
 ##
 ## One button (action `jump`, D-14): on the floor it jumps, in the air it
-## fires while held, but only after a press that started in the air.
+## fires while held, but only after a press that started in the air. Standing still next to
+## a power-up room or shop, it opens that room's panel instead (D-26).
 ## Touching down is always safe (D-13): it only refills ammo.
 ## With no ammo, the held button brakes a little instead, at most once per dry_brake_cooldown (D-16).
 ##
@@ -15,6 +16,9 @@ signal shot_fired
 ## Emitted when an in-air press with no ammo brakes instead of firing (D-16).
 signal dry_braked
 signal ammo_changed(current: int, maximum: int)
+## The button was pressed while the cat stands still on the ground next to a room or shop (D-26).
+## The room that registered with enter_interact_zone() opens its panel; the cat does not jump.
+signal interact_requested
 signal died(cause: StringName)
 
 ## Blinks per second while invulnerable after a hit (readable damage reaction, GDD 3.6).
@@ -37,6 +41,8 @@ var _fire_armed: bool = false
 var _jump_cuttable: bool = false
 ## Seconds until the next dry brake is allowed (D-16).
 var _dry_brake_cooldown_left: float = 0.0
+## How many rooms or shops the cat is next to. While above 0, the button can open a panel (D-26).
+var _interact_zones: int = 0
 
 ## Read only from outside. Deal damage through take_damage().
 @onready var health: HealthComponent = $Health
@@ -66,7 +72,7 @@ func _physics_process(delta: float) -> void:
 	if not was_on_floor:
 		velocity.y += tuning.gravity * delta
 
-	_apply_action_button(was_on_floor)
+	_apply_action_button(was_on_floor, delta)
 
 	velocity.y = minf(velocity.y, tuning.max_fall_speed)
 
@@ -85,6 +91,18 @@ func _physics_process(delta: float) -> void:
 	_visual.update_pose(is_on_floor())
 
 
+## The weapon's stats resource. game.gd reads it to give RunState the base to copy.
+func weapon_data() -> WeaponData:
+	return _weapon.data
+
+
+## Switches to this run's copies of the movement tuning and the weapon stats (TDD 8).
+## game.gd calls it once per run, right after `run_started`.
+func use_run_data(run_tuning: PlayerTuning, run_weapon: WeaponData) -> void:
+	tuning = run_tuning
+	_weapon.set_data(run_weapon)
+
+
 ## Pushes the player up by `force` px/s without ever rising faster than `max_rise`.
 func apply_recoil(force: float, max_rise: float) -> void:
 	velocity.y = recoil_velocity(velocity.y, force, max_rise)
@@ -96,7 +114,7 @@ func apply_recoil(force: float, max_rise: float) -> void:
 func bounce(force: float) -> void:
 	if is_dead:
 		return
-	velocity.y = -force
+	velocity.y = -force * tuning.bounce_scale
 	_jump_cuttable = true
 	_fire_armed = false
 
@@ -109,6 +127,23 @@ func hurt_bounce(force: float) -> void:
 	velocity.y = -force
 	_jump_cuttable = false
 	_fire_armed = false
+
+
+## A power-up room or shop calls this when the cat steps next to it, and exit_interact_zone()
+## when it leaves. Counted, so two rooms side by side cannot cancel each other.
+func enter_interact_zone() -> void:
+	_interact_zones += 1
+
+
+func exit_interact_zone() -> void:
+	_interact_zones = maxi(_interact_zones - 1, 0)
+
+
+## True when a button press would open a panel instead of jumping (D-26): next to a room or shop,
+## on the ground and standing still.
+func can_interact() -> bool:
+	return not is_dead and _interact_zones > 0 and is_on_floor() \
+			and absf(velocity.x) <= tuning.interact_max_speed
 
 
 func refill_ammo() -> void:
@@ -154,11 +189,14 @@ static func recoil_velocity(vy: float, recoil: float, max_rise: float) -> float:
 
 ## The one button (D-14). Jumps on the floor. In the air: cuts a rising
 ## jump or bounce when let go, and fires while held after an in-air press.
-func _apply_action_button(on_floor: bool) -> void:
+func _apply_action_button(on_floor: bool, delta: float) -> void:
 	var pressed: bool = Input.is_action_just_pressed("jump")
 	var held: bool = Input.is_action_pressed("jump")
 	if on_floor:
 		_fire_armed = false
+		if pressed and can_interact():
+			interact_requested.emit()
+			return
 		if pressed:
 			velocity.y = -tuning.jump_velocity
 			_jump_cuttable = true
@@ -175,7 +213,10 @@ func _apply_action_button(on_floor: bool) -> void:
 			_jump_cuttable = false
 	if _fire_armed and (held or pressed):
 		if _weapon.is_empty():
-			_try_dry_brake()
+			if RunState.has_upgrade(&"jet_brake"):
+				_jet_brake(delta)
+			else:
+				_try_dry_brake()
 		else:
 			# On success the weapon emits `fired`, which applies recoil right away.
 			_weapon.try_fire(velocity.y)
@@ -188,6 +229,12 @@ func _try_dry_brake() -> void:
 	_dry_brake_cooldown_left = tuning.dry_brake_cooldown
 	apply_recoil(tuning.dry_brake, tuning.dry_brake_max_rise)
 	dry_braked.emit()
+
+
+## Jet brake upgrade: with no ammo the held button brakes the fall every tick, like a jetpack,
+## instead of the small repeated dry brake. Same cap logic as recoil (GDD 3.9, D-16).
+func _jet_brake(delta: float) -> void:
+	apply_recoil(tuning.jet_brake_decel * delta, tuning.jet_brake_max_rise)
 
 
 func _apply_horizontal(delta: float, on_floor: bool) -> void:

@@ -104,6 +104,22 @@ Số khởi điểm theo GDD 3.8 (D-09), chỉnh sau playtest.
 
 Các dòng "đề xuất" do Systems Programmer đặt trong PR VS-10, chờ Lead duyệt. Tốc độ bắn và recoil không đổi trong Frenzy (D-03).
 
+### 1.8. Phòng power-up và bốn upgrade đầu (VS-12, VS-13)
+
+Số khởi điểm theo GDD 3.9 và 3.8. Các dòng "đề xuất" do Systems Programmer đặt trong PR, chờ Lead duyệt.
+
+| Thông số | Giá trị | Ý nghĩa |
+| :-- | :-- | :-- |
+| `PlayerTuning.interact_max_speed` | 10 px/s (đề xuất) | Dưới tốc độ ngang này thì tính là "đứng yên", nút nhảy mới mở bảng chọn (D-26). Chạy qua phòng vẫn nhảy được |
+| `PowerUpStation.choice_count` | 3 | Số upgrade trên bảng (GDD 3.9). Upgrade Extra choice sau này đổi thành 4 |
+| `ChoicePanel.confirm_lock` | 0,25 s thời gian thật (đề xuất) | Nút chưa lấy được món trong khoảng này sau khi mở, để cú bấm mở bảng hoặc bấm đúp nhanh không lấy nhầm |
+| Vùng nhận biết của `PowerUpStation` | 64×32 px (đề xuất) | Đứng trong vùng này thì nút nhảy thành nút mở bảng |
+| `StompRules.blast_radius`, `blast_damage` | 24 px, 15 | Blast stomp: nổ quanh quái bị dẫm, 15 damage giết một quái thường (GDD 3.9, D-19) |
+| `SpringLegsUpgrade.height_scale` | 1,15 | Spring legs: nhảy và nảy cao hơn 15%. Tốc độ bật nhân √1,15 ≈ 1,072, vì độ cao tỉ lệ với bình phương tốc độ. Nhảy giữ nút từ khoảng 58 px lên khoảng 67 px |
+| `GemReloadUpgrade.ammo_per_gem` | 0,5 | Gem reload: 2 gem hoàn 1 phát. Phần lẻ được cộng dồn, nên 3 gem của một quái thường cho 1 hoặc 2 phát. Đạn đầy thì không tích |
+| `PlayerTuning.jet_brake_decel` | 1500 px/s² (đề xuất) | Jet brake: hết đạn, giữ nút thì đẩy lên mỗi giây chừng này. Lớn hơn trọng lực (980) nên hãm được: từ tốc độ rơi tối đa 480 dừng lại sau khoảng 0,9 s |
+| `PlayerTuning.jet_brake_max_rise` | 0 px/s (đề xuất) | Jet brake chỉ giúp lơ lửng, không bay lên. Cần playtest: nếu giữ nút lơ lửng mãi quá mạnh thì giảm `jet_brake_decel` xuống sát trọng lực |
+
 ---
 
 ## 2. Con số suy ra từ giá trị hiện tại
@@ -155,3 +171,4 @@ Các dòng "đề xuất" do Systems Programmer đặt trong PR VS-10, chờ Lea
 | 15-12-2026 | `hit_flash_color`, `death_flash_color` của quái tuần tra | trắng → vàng `Color(1, 0.88, 0.3)` | Quái tuần tra giờ là rùa trắng (VS-31), nháy trắng sẽ không thấy (style guide mục 6) |
 | 14-12-2026 | Hitbox của player | 10×16 → 10×14 | Lead: mèo vẽ lại thấp hơn 1 tile như Downwell, hitbox không được cao hơn hình. Giữ nguyên đáy nên chân, súng và tiếp đất không đổi |
 | 15-12-2026 | `frenzy_damage`, `frenzy_threshold`, `streak_time` | mới, 15, 30, 5 s | VS-10: số khởi điểm theo GDD 3.8 (D-09). `frenzy_scale` 1,6 và `frenzy_color` do Systems Programmer đề xuất |
+| 15-12-2026 | `interact_max_speed`, `confirm_lock`, vùng 64×32, `jet_brake_decel`, `jet_brake_max_rise` | mới, 10 px/s, 0,25 s, 64×32 px, 1500, 0 | VS-12, VS-13: số khởi điểm do Systems Programmer đề xuất, chưa chơi thử |
