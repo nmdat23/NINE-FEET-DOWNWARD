@@ -69,7 +69,7 @@ Luật: camera nhìn xuống được khoảng 9 tile dưới chân khi rơi h�
 | Quái gai | vùng gai 12×6 px | Tâm cao hơn tâm quái 2 px. Quái gai nhỏ cỡ `sprCrawler` của Downwell, nên ba vùng thu nhỏ theo hình (Lead, 15-12-2026, VS-31). Số cụ thể là đề xuất. Thân vẫn tính rộng 16 px khi kiểm chỗ đặt (mục 6.3) |
 | Gai địa hình | hình 16×16 px (một ô), vùng gây sát thương 12×16 px | `scenes/hazards/terrain_spikes.tscn` (VS-03): đặt thẳng dưới `Hazards`, tâm nằm giữa ô. Hở 2 px mỗi bên nên đứng ở ô bên cạnh không bị trúng, nhưng giữa hai gai liền nhau không có chỗ lọt |
 | Đạn của player | 4×8 px | |
-| Gem | thân va chạm 8×8 px, hình thoi 8×10 px màu cyan (placeholder). Vùng nhặt là hình tròn bán kính 8 px, vùng hút bán kính 48 px (`GemTuning.magnet_radius`) | |
+| Gem | thân va chạm 8×8 px. Hình vẽ 6×6 px, kể cả viền là 8×8, vừa khít thân va chạm (`docs/art/style_guide.md` mục 4). Vùng nhặt là hình tròn bán kính 8 px, vùng hút bán kính 48 px (`GemTuning.magnet_radius`) | |
 | Đồ vật phá được | 16×16 px (một ô), tâm nằm giữa ô | `scenes/breakables/breakable_block.tscn`: đặt thẳng dưới `Breakables`, thay cho ô `breakable_marker`. Màu cam có vết nứt, khác tường xám. Player đứng lên được, một phát súng thường là vỡ (10 máu, D-19), rơi 2 gem |
 
 ## 6. Quy chuẩn chunk
