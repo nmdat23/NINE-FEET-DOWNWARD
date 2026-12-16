@@ -21,6 +21,10 @@ points = PackedVector2Array(-8, -3, -2, -1, -4, 3, 3, 4, 8, 1)
 width = 1.0
 default_color = Color(0.35, 0.15, 0.05, 1)
 
+[node name="GemMark" type="Polygon2D" parent="."]
+color = Color(0.35, 0.95, 0.95, 1)
+polygon = PackedVector2Array(0, -4, 3, 0, 0, 4, -3, 0)
+
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_body")
 
