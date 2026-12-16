@@ -10,6 +10,7 @@ const UPGRADES: Dictionary[StringName, int] = {
 	&"jet_brake": UpgradeData.Category.MOBILITY,
 	&"extra_choice": UpgradeData.Category.UTILITY,
 	&"piercing_rounds": UpgradeData.Category.PROJECTILE,
+	&"chain_break": UpgradeData.Category.OFFENSIVE,
 }
 const POOL_PATH: String = "res://resources/upgrades/upgrade_pool.tres"
 
