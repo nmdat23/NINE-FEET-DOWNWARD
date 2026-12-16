@@ -101,7 +101,10 @@ func _drill_stomp() -> void:
 	for i: int in get_slide_collision_count():
 		var block: Breakable = get_slide_collision(i).get_collider() as Breakable
 		if block != null:
-			block.take_hit(RunState.drill_stomp_damage)
+			# Deferred: the block frees itself when it breaks, and that must not happen before
+			# its GemDropper has queued the gems. Called here, in the middle of the physics tick, the
+			# free would win.
+			block.take_hit.call_deferred(RunState.drill_stomp_damage)
 
 
 ## The weapon's stats resource. game.gd reads it to give RunState the base to copy.
