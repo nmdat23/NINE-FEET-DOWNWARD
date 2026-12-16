@@ -25,6 +25,11 @@ extends Resource
 ## (GDD 3.9) adds 1. Blocks and walls still stop the bullet.
 @export var pierce: int = 0
 
+@export_group("Gem shot")
+## Damage of the extra bullet each gem collected fires downward. 0 = gems fire nothing. The Gem
+## shot upgrade (GDD 3.9) sets it to 10. These bullets use no ammo.
+@export var gem_shot_damage: int = 0
+
 @export_group("Gem reload")
 ## Ammo refilled per gem collected. 0 = gems do not refill ammo. The Gem reload upgrade (GDD 3.9)
 ## sets it to 0.5, so 2 gems give back 1 shot.
