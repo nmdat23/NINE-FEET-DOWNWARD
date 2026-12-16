@@ -2,6 +2,7 @@ extends TestCase
 ## FP-12: a breakable block is solid, shot to pieces by bullets, and drops gems (D-07, GDD 3.5).
 
 const BREAKABLE_SCENE: PackedScene = preload("res://scenes/breakables/breakable_block.tscn")
+const PLAIN_SCENE: PackedScene = preload("res://scenes/breakables/breakable_block_plain.tscn")
 const BULLET_SCENE: PackedScene = preload("res://scenes/projectiles/player_bullet.tscn")
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
 const BASIC_WEAPON: WeaponData = preload("res://resources/weapons/basic_blaster.tres")
@@ -91,3 +92,55 @@ func test_a_player_can_stand_on_it() -> void:
 	check(player.is_on_floor(), "the player lands and stands on the block")
 	check(is_instance_valid(block) and not block.is_queued_for_deletion(), "standing does not break it")
 	check(player.global_position.y < 0.0, "the player is above the block, not inside it")
+
+
+# --- The two kinds: the block with gems and the plain block without (GDD 3.5, D-07) ---
+
+func _spawn_plain() -> Breakable:
+	var block: Breakable = PLAIN_SCENE.instantiate() as Breakable
+	add_child(block)
+	return block
+
+
+func test_the_plain_block_is_solid_and_on_the_same_layer() -> void:
+	var block: Breakable = PLAIN_SCENE.instantiate() as Breakable
+	check(block != null, "the plain block is a Breakable too")
+	check_eq(block.collision_layer, LAYER_BREAKABLE, "same layer as the gem block (TDD 5.3)")
+	check_eq(block.collision_mask, 0, "and detects nothing")
+	block.free()
+
+
+func test_the_plain_block_has_no_gem_dropper() -> void:
+	var block: Breakable = _spawn_plain()
+	check(block.get_node_or_null("GemDropper") == null, "nothing to drop gems")
+	check((block.get_node("Health") as HealthComponent).max_health == 10, "still one basic shot (D-19)")
+
+
+func test_breaking_the_plain_block_drops_no_gems() -> void:
+	var container: Node2D = add_container(Groups.PICKUPS)
+	var block: Breakable = _spawn_plain()
+	block.take_hit(BASIC_WEAPON.damage)
+	await _frames(3)
+	check(block.is_queued_for_deletion() or not is_instance_valid(block), "it still breaks with one basic shot")
+	check_eq(_gems_in(container), 0, "but no gem comes out")
+
+
+func test_the_plain_block_needs_no_pickups_container() -> void:
+	# No GemDropper means no "no node in group 'pickups'" error when the block breaks.
+	var block: Breakable = _spawn_plain()
+	block.take_hit(BASIC_WEAPON.damage)
+	await _frames(3)
+	check(not is_instance_valid(block) or block.is_queued_for_deletion(), "it breaks without any container")
+
+
+func test_the_gem_block_shows_a_gem_and_the_plain_block_does_not() -> void:
+	# Players must tell them apart before shooting, and not by colour alone (colour-blind players).
+	var gem_block: Breakable = BREAKABLE_SCENE.instantiate() as Breakable
+	var plain_block: Breakable = PLAIN_SCENE.instantiate() as Breakable
+	check(gem_block.get_node_or_null("GemMark") != null, "the gem block carries a gem mark")
+	check(plain_block.get_node_or_null("GemMark") == null, "the plain block has none")
+	var gem_colour: Color = (gem_block.get_node("Placeholder") as Polygon2D).color
+	var plain_colour: Color = (plain_block.get_node("Placeholder") as Polygon2D).color
+	check(gem_colour != plain_colour, "and the two blocks have different colours")
+	gem_block.free()
+	plain_block.free()
