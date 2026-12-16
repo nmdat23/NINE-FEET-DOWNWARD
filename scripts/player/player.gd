@@ -41,6 +41,9 @@ var _fire_armed: bool = false
 var _jump_cuttable: bool = false
 ## Seconds until the next dry brake is allowed (D-16).
 var _dry_brake_cooldown_left: float = 0.0
+## True once the jet brake has kicked the cat up in this fall. Landing and bounces give it back,
+## so tapping the button cannot climb forever (GDD 3.9, proposed).
+var _jet_kick_used: bool = false
 ## How many rooms or shops the cat is next to. While above 0, the button can open a panel (D-26).
 var _interact_zones: int = 0
 
@@ -87,6 +90,7 @@ func _physics_process(delta: float) -> void:
 		_fire_armed = false
 		_jump_cuttable = false
 		_dry_brake_cooldown_left = 0.0
+		_jet_kick_used = false
 		landed.emit(last_fall_speed)
 		_weapon.refill()
 	_visual.update_pose(is_on_floor())
@@ -118,6 +122,7 @@ func bounce(force: float) -> void:
 	velocity.y = -force * tuning.bounce_scale
 	_jump_cuttable = true
 	_fire_armed = false
+	_jet_kick_used = false
 
 
 ## Knocks the player up after landing on spikes (D-17). Unlike bounce(),
@@ -128,6 +133,7 @@ func hurt_bounce(force: float) -> void:
 	velocity.y = -force
 	_jump_cuttable = false
 	_fire_armed = false
+	_jet_kick_used = false
 
 
 ## A power-up room or shop calls this when the cat steps next to it, and exit_interact_zone()
@@ -232,10 +238,20 @@ func _try_dry_brake() -> void:
 	dry_braked.emit()
 
 
-## Jet brake upgrade: with no ammo the held button brakes the fall every tick, like a jetpack,
-## instead of the small repeated dry brake. Same cap logic as recoil (GDD 3.9, D-16).
+## Jet brake upgrade: with no ammo the held button works like a jetpack, instead of the small
+## repeated dry brake (GDD 3.9, D-16). The first time in a fall it kicks the cat up a short way
+## (`jet_brake_lift_speed`). After that it slows the fall down to `jet_brake_fall_speed` and the cat
+## floats down at that speed: it never hovers, and it does not rise again until it lands or bounces.
 func _jet_brake(delta: float) -> void:
-	apply_recoil(tuning.jet_brake_decel * delta, tuning.jet_brake_max_rise)
+	if not _jet_kick_used:
+		_jet_kick_used = true
+		velocity.y = minf(velocity.y, -tuning.jet_brake_lift_speed)
+		_jump_cuttable = false
+		return
+	if velocity.y <= tuning.jet_brake_fall_speed:
+		return
+	velocity.y = maxf(velocity.y - tuning.jet_brake_decel * delta, tuning.jet_brake_fall_speed)
+	_jump_cuttable = false
 
 
 func _apply_horizontal(delta: float, on_floor: bool) -> void:
