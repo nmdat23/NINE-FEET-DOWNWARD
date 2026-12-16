@@ -51,6 +51,9 @@ var world_speed: float = 1.0
 ## a duration of 0 means the run does not have it. `reset()` clears both.
 var slow_moment_duration: float = 0.0
 var slow_moment_scale: float = 1.0
+## Multiplier of the gems' magnet radius (the Gem magnet upgrade). 1.0 = the radius in GemTuning.
+## Gems read it, and refresh when `upgrades_changed` fires. `reset()` clears it.
+var gem_magnet_scale: float = 1.0
 ## Streak and Frenzy numbers. Tests may swap it for a smaller one.
 var streak_tuning: StreakTuning = preload("res://resources/game/streak_tuning.tres")
 
@@ -80,6 +83,7 @@ func reset() -> void:
 	player_tuning = _base_tuning.duplicate() as PlayerTuning if _base_tuning != null else null
 	upgrades.clear()
 	extra_choices = 0
+	gem_magnet_scale = 1.0
 	world_speed = 1.0
 	slow_moment_duration = 0.0
 	slow_moment_scale = 1.0

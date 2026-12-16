@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="GemMagnetUpgrade" format=3]
+
+[ext_resource type="Script" path="res://scripts/upgrades/gem_magnet_upgrade.gd" id="1_upgrade"]
+
+[resource]
+script = ExtResource("1_upgrade")
+id = &"gem_magnet"
+category = 4
+display_name = "Gem Magnet"
+description = "Gems fly to you from twice as far away."
+radius_scale = 2.0
