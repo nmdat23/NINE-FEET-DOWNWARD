@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="DrillStompUpgrade" format=3]
+
+[ext_resource type="Script" path="res://scripts/upgrades/drill_stomp_upgrade.gd" id="1_upgrade"]
+
+[resource]
+script = ExtResource("1_upgrade")
+id = &"drill_stomp"
+category = 0
+display_name = "Drill Stomp"
+description = "Landing on a breakable block smashes it."
+damage = 100

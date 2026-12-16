@@ -54,6 +54,8 @@ var slow_moment_scale: float = 1.0
 ## Multiplier of the gems' magnet radius (the Gem magnet upgrade). 1.0 = the radius in GemTuning.
 ## Gems read it, and refresh when `upgrades_changed` fires. `reset()` clears it.
 var gem_magnet_scale: float = 1.0
+## Damage a Drill stomp deals to the block the cat lands on. Set by the upgrade, cleared by `reset()`.
+var drill_stomp_damage: int = 0
 ## Streak and Frenzy numbers. Tests may swap it for a smaller one.
 var streak_tuning: StreakTuning = preload("res://resources/game/streak_tuning.tres")
 
@@ -84,6 +86,7 @@ func reset() -> void:
 	upgrades.clear()
 	extra_choices = 0
 	gem_magnet_scale = 1.0
+	drill_stomp_damage = 0
 	world_speed = 1.0
 	slow_moment_duration = 0.0
 	slow_moment_scale = 1.0
