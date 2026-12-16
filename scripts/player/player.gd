@@ -54,6 +54,7 @@ func _ready() -> void:
 	_weapon.fired.connect(_on_weapon_fired)
 	_weapon.ammo_changed.connect(_on_weapon_ammo_changed)
 	health.health_changed.connect(_on_health_changed)
+	health.damaged.connect(_on_health_damaged)
 	health.died.connect(_on_health_died)
 
 
@@ -271,6 +272,12 @@ func _on_weapon_ammo_changed(current: int, maximum: int) -> void:
 
 func _on_health_changed(current: int, maximum: int) -> void:
 	Events.player_health_changed.emit(current, maximum)
+
+
+## A hit that does not kill starts the Slow moment, if the run has the upgrade (GDD 3.9).
+func _on_health_damaged(_amount: int) -> void:
+	if not health.is_dead():
+		RunState.start_slow_moment()
 
 
 func _on_health_died() -> void:

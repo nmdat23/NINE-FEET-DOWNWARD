@@ -43,11 +43,21 @@ var upgrades: Array[UpgradeData] = []
 ## Slots a power-up room offers on top of its own `choice_count` (the Extra choice upgrade, GDD 3.9).
 ## Read only from outside; only upgrades change it, and `reset()` clears it.
 var extra_choices: int = 0
+## How fast the world around the cat runs: 1.0 normally, `slow_moment_scale` during a Slow moment
+## (GDD 3.9). Enemies multiply their own delta by it. The cat, her bullets, gems and the camera
+## never read it, so the cat keeps her normal speed. Read only from outside.
+var world_speed: float = 1.0
+## Seconds a Slow moment lasts, and how slow the world gets. Set by the Slow moment upgrade;
+## a duration of 0 means the run does not have it. `reset()` clears both.
+var slow_moment_duration: float = 0.0
+var slow_moment_scale: float = 1.0
 ## Streak and Frenzy numbers. Tests may swap it for a smaller one.
 var streak_tuning: StreakTuning = preload("res://resources/game/streak_tuning.tres")
 
 var _base_weapon: WeaponData
 var _base_tuning: PlayerTuning
+## Seconds of Slow moment left. Counts in `_process`, so it waits out pauses and HitStop.
+var _slow_left: float = 0.0
 
 
 func _ready() -> void:
@@ -57,6 +67,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	advance_streak(delta)
+	advance_slow_moment(delta)
 
 
 ## Clears all run-only state. Called on `Events.run_started` (new run, including after R or death).
@@ -69,6 +80,10 @@ func reset() -> void:
 	player_tuning = _base_tuning.duplicate() as PlayerTuning if _base_tuning != null else null
 	upgrades.clear()
 	extra_choices = 0
+	world_speed = 1.0
+	slow_moment_duration = 0.0
+	slow_moment_scale = 1.0
+	_slow_left = 0.0
 	upgrades_changed.emit()
 
 
@@ -106,6 +121,26 @@ func advance_streak(delta: float) -> void:
 	streak_time_left -= delta
 	if streak_time_left <= 0.0:
 		_end_streak()
+
+
+## Slows the world for `slow_moment_duration` seconds. The player calls it when she is hurt but
+## still alive. Does nothing without the Slow moment upgrade. A new hit restarts the time.
+func start_slow_moment() -> void:
+	if slow_moment_duration <= 0.0:
+		return
+	world_speed = slow_moment_scale
+	_slow_left = slow_moment_duration
+
+
+## Runs the Slow moment timer by `delta` seconds. Called every frame by `_process`, which does not
+## run while the game is paused or frozen by HitStop. Does nothing outside a Slow moment.
+func advance_slow_moment(delta: float) -> void:
+	if _slow_left <= 0.0:
+		return
+	_slow_left -= delta
+	if _slow_left <= 0.0:
+		_slow_left = 0.0
+		world_speed = 1.0
 
 
 func _on_gem_collected(amount: int) -> void:

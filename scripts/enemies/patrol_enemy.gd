@@ -63,12 +63,16 @@ func _physics_process(delta: float) -> void:
 	# Spikes next: a player landing on them gets the spike reaction instead of a plain hit.
 	if _spike_top == null or not _spike_top.try_spike():
 		_hitbox.hit_overlapping()
+	# Slow moment (GDD 3.9): the world runs slower, the cat does not.
+	var world_delta: float = delta * RunState.world_speed
+	if _sprite != null:
+		_sprite.speed_scale = RunState.world_speed
 	if _hit_flash_left > 0.0:
-		_hit_flash_left -= delta
+		_hit_flash_left -= world_delta
 		if _hit_flash_left <= 0.0:
 			modulate = _normal_modulate
 		return
-	_patrol(delta)
+	_patrol(world_delta)
 
 
 ## Runs on Health.died. Kill the enemy through its HealthComponent, never by calling this.
