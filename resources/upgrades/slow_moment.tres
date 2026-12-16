@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="SlowMomentUpgrade" format=3]
+
+[ext_resource type="Script" path="res://scripts/upgrades/slow_moment_upgrade.gd" id="1_upgrade"]
+
+[resource]
+script = ExtResource("1_upgrade")
+id = &"slow_moment"
+category = 2
+display_name = "Slow Moment"
+description = "When you get hurt, the world slows down for a second. Use it to escape."
+duration = 1.0
+world_scale = 0.4
