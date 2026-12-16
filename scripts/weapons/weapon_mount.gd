@@ -89,10 +89,28 @@ func _on_frenzy_ended() -> void:
 	_frenzy = false
 
 
+## Gem shot upgrade (GDD 3.9): each gem fires one extra bullet downward, using no ammo. Deferred,
+## because gems are collected inside a physics callback, where nodes cannot be added.
+func _fire_gem_shots(count: int) -> void:
+	var container: Node = get_tree().get_first_node_in_group(Groups.PROJECTILES)
+	if container == null:
+		push_error("WeaponMount: no node in group 'projectiles' (TDD 4.1)")
+		return
+	for i: int in count:
+		var bullet: PlayerBullet = data.projectile_scene.instantiate() as PlayerBullet
+		bullet.speed = data.projectile_speed
+		bullet.damage = data.gem_shot_damage
+		bullet.pierce = data.pierce
+		container.add_child(bullet)
+		bullet.global_position = global_position
+
+
 ## Gem reload upgrade (GDD 3.9): gems refill ammo by `gem_reload_ratio` shots each. Parts of a shot
 ## are carried over, so 3 gems at 0.5 give 1 shot and then 2 on the next 3. A full magazine
 ## banks nothing.
 func _on_gem_collected(amount: int) -> void:
+	if data.gem_shot_damage > 0 and amount > 0:
+		_fire_gem_shots.call_deferred(amount)
 	if data.gem_reload_ratio <= 0.0 or amount <= 0:
 		return
 	if ammo >= data.max_ammo:
