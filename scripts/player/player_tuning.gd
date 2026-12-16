@@ -39,9 +39,12 @@ extends Resource
 @export var interact_max_speed: float = 10.0
 
 @export_group("Jet brake")
-## Jet brake upgrade (GDD 3.9): with no ammo, the held button pushes the cat up by this much
-## every second, px/s². Above `gravity` (980) it brakes the fall; the cat never rises faster than
-## `jet_brake_max_rise`. Proposed 1500: stops a full-speed fall in about 0.9 s.
+## Jet brake upgrade (GDD 3.9): with no ammo, the held button slows a fall by this much every
+## second, px/s². Above `gravity` (980), so it wins against gravity while it brakes. Proposed 1500.
 @export var jet_brake_decel: float = 1500.0
-## The jet brake never pushes the cat upward faster than this, px/s. 0 = it can hover but not climb.
-@export var jet_brake_max_rise: float = 0.0
+## The jet brake slows the fall down to this speed and no further, px/s: the cat keeps falling,
+## it does not hover. Proposed 120 (a quarter of `max_fall_speed`). A cat that is rising is not touched.
+@export var jet_brake_fall_speed: float = 120.0
+## The first jet brake in a fall kicks the cat up at this speed, px/s, before it floats down. Gravity
+## then takes the cat over the top: 200 rises about 20 px. Proposed. A faster rise is not cut.
+@export var jet_brake_lift_speed: float = 200.0
