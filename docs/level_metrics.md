@@ -181,7 +181,7 @@ Chốt 07-12-2026, nới lỏng 13-12-2026: chỉ giữ mục tiêu và thứ t�
 
 ### 7.1. Mục tiêu
 
-Người mới chơi làm được các task 1, 2, 3 và 6 ở GDD 13.2 **mà không cần ai giải thích** (`production_plan.md` 3.6): đi và nhảy, diệt quái (dẫm rùa ở đoạn 2, bắn quái gai ở đoạn 4), nhặt gem từ quái hoặc đồ vật phá được, rơi từ nhiều độ cao và bắn để hãm.
+Người mới chơi làm được các task 1, 2, 3 và 6 ở GDD 13.2 **mà không cần ai giải thích** (`production_plan.md` 4.4): đi và nhảy, diệt quái (dẫm rùa ở đoạn 2, bắn quái gai ở đoạn 4), nhặt gem từ quái hoặc đồ vật phá được, rơi từ nhiều độ cao và bắn để hãm.
 
 ### 7.2. Đã chốt
 
@@ -211,7 +211,7 @@ Bố trí chỉ là gợi ý. Level Designer tự thiết kế hình dạng và 
 
 - `test_chunk_standard` pass (mục 6).
 - Checklist FP-23 (mục 6.5), thêm: mỗi đoạn qua được mà không mất máu, và đoạn 3 không qua được nếu không phá khối.
-- Playtest qua Giai đoạn 1 (`production_plan.md` 3.6): 3–5 người mới chơi làm được hết mà không cần giải thích.
+- Buổi chơi thử cuối (`production_plan.md` 4.4): 3–5 người mới chơi làm được hết mà không cần giải thích.
 
 ## 8. Cho Artist
 

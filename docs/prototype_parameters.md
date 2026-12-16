@@ -156,7 +156,7 @@ Số khởi điểm theo GDD 3.9 và 3.8. Các dòng "đề xuất" do Systems P
 
 ## 3. Kích thước màn prototype
 
-Đã bỏ 07-12-2026: `prototype_level.tscn` và các section đã xóa (`production_plan.md` mục 3.5). Lưới, giếng, quy chuẩn chunk và các luật dựng màn nằm ở `level_metrics.md`.
+Đã bỏ 07-12-2026: `prototype_level.tscn` và các section đã xóa (lịch sử Giai đoạn 1, `production_plan.md` mục 3). Lưới, giếng, quy chuẩn chunk và các luật dựng màn nằm ở `level_metrics.md`.
 
 ---
 

@@ -15,9 +15,9 @@ Tài liệu này không lặp lại phần cài đặt và chạy test trong `RE
 ### 1.1. Đọc task
 
 - Đọc task FP-xx trong `production_plan.md` và các mục GDD/TDD mà task dẫn tới.
-- Còn thiếu quyết định thì **hỏi Lead trước khi code**, không tự đoán. Ví dụ: cần thêm signal vào `Events`, cần thêm input action hoặc physics layer, hai tài liệu mâu thuẫn nhau.
-- **Riêng thông số chưa chốt thì không cần dừng** (chốt 13-12-2026): tự chọn một số khởi điểm hợp lý, để trong `.tres` hoặc `@export`, ghi "đề xuất" trong docs và trong mô tả PR. Lead duyệt khi review.
-- Task phải sửa một `.tscn` thì báo nhóm trước, để không có hai người cùng sửa một scene (`production_plan.md` 3.7).
+- **Quyết định thiết kế trong mảng của mình thì tự chốt** (từ 16-12-2026, `production_plan.md` 4.2): ghi vào GDD và decision log trong cùng PR. Thông số cũng tự chốt, để trong `.tres` hoặc `@export`. Việc chạm tới mảng khác thì thỏa thuận với chủ mảng đó trước.
+- **Hợp đồng kỹ thuật thì hỏi Lead trước khi code**, không tự đoán: thêm signal vào `Events`, input action, physics layer, autoload, sửa `project.godot` hay quy chuẩn chunk. Hai tài liệu mâu thuẫn nhau cũng hỏi Lead.
+- Task phải sửa một `.tscn` thì báo nhóm trước, để không có hai người cùng sửa một scene (`production_plan.md` mục 5).
 
 ### 1.2. Tạo nhánh
 
@@ -50,7 +50,7 @@ Cần nhánh và PR hay không tùy theo loại thay đổi (chốt 07-12-2026):
 
 Làm theo các quy ước ở mục 3 và 4. Commit nhỏ, mỗi commit làm một việc (mục 2.1).
 
-Thứ tự **giữa các task** ghi ở `production_plan.md` mục 3.8. Thứ tự **bên trong một tính năng** nên đi từ trong ra ngoài như sau:
+Thứ tự **giữa các task** do chủ mảng tự sắp theo backlog ở `production_plan.md` mục 4.3. Thứ tự **bên trong một tính năng** nên đi từ trong ra ngoài như sau:
 
 | # | Bước | Ví dụ với FP-10 (gem) | Commit |
 | :-- | :-- | :-- | :-- |
