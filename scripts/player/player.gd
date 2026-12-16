@@ -93,7 +93,22 @@ func _physics_process(delta: float) -> void:
 		_jet_kick_used = false
 		landed.emit(last_fall_speed)
 		_weapon.refill()
+		_drill_stomp()
 	_visual.update_pose(is_on_floor())
+
+
+## Drill stomp (extra upgrade): landing on a breakable block breaks it. The block still held the
+## cat up this frame, so she lands normally and then falls through the hole.
+func _drill_stomp() -> void:
+	if not RunState.has_upgrade(&"drill_stomp"):
+		return
+	for i: int in get_slide_collision_count():
+		var block: Breakable = get_slide_collision(i).get_collider() as Breakable
+		if block != null:
+			# Deferred: the block frees itself when it breaks, and that must not happen before
+			# its GemDropper has queued the gems. Called here, in the middle of the physics tick, the
+			# free would win.
+			block.take_hit.call_deferred(RunState.drill_stomp_damage)
 
 
 ## The weapon's stats resource. game.gd reads it to give RunState the base to copy.
