@@ -1,5 +1,5 @@
 extends TestCase
-## VS-13: the first four upgrades (GDD 3.9, D-22). One `.tres` each in `resources/upgrades/`,
+## VS-13: the upgrades of the vertical slice built so far (GDD 3.9, D-22). One `.tres` each in `resources/upgrades/`,
 ## all in the pool a power-up room draws from. Contract with the choice panel and RunState:
 ## ids are unique, names and descriptions are English text, categories follow the GDD table.
 
@@ -8,6 +8,7 @@ const UPGRADES: Dictionary[StringName, int] = {
 	&"spring_legs": UpgradeData.Category.MOBILITY,
 	&"gem_reload": UpgradeData.Category.UTILITY,
 	&"jet_brake": UpgradeData.Category.MOBILITY,
+	&"extra_choice": UpgradeData.Category.UTILITY,
 }
 const POOL_PATH: String = "res://resources/upgrades/upgrade_pool.tres"
 
@@ -41,7 +42,7 @@ func test_every_upgrade_can_be_shown_on_the_panel() -> void:
 		check(_is_ascii(upgrade.display_name + upgrade.description), "%s: plain English text (D-25)" % id)
 
 
-func test_the_pool_holds_exactly_the_four_upgrades() -> void:
+func test_the_pool_holds_exactly_the_upgrades_built_so_far() -> void:
 	var pool: UpgradePool = load(POOL_PATH) as UpgradePool
 	check(pool != null, "the pool loads")
 	var ids: Array[StringName] = []
@@ -52,7 +53,7 @@ func test_the_pool_holds_exactly_the_four_upgrades() -> void:
 	for id: StringName in UPGRADES:
 		expected.append(id)
 	expected.sort()
-	check_eq(ids, expected, "chặng 1: four upgrades in the pool (the other five come in stage 2)")
+	check_eq(ids, expected, "the pool holds the upgrades listed above (the rest of the VS list is added one by one)")
 
 
 func test_taking_each_upgrade_leaves_the_resource_files_alone() -> void:

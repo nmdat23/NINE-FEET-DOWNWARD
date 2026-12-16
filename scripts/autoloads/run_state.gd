@@ -40,6 +40,9 @@ var weapon: WeaponData
 var player_tuning: PlayerTuning
 ## Upgrades taken this run, in the order they were taken. Read only from outside.
 var upgrades: Array[UpgradeData] = []
+## Slots a power-up room offers on top of its own `choice_count` (the Extra choice upgrade, GDD 3.9).
+## Read only from outside; only upgrades change it, and `reset()` clears it.
+var extra_choices: int = 0
 ## Streak and Frenzy numbers. Tests may swap it for a smaller one.
 var streak_tuning: StreakTuning = preload("res://resources/game/streak_tuning.tres")
 
@@ -65,6 +68,7 @@ func reset() -> void:
 	weapon = _base_weapon.duplicate() as WeaponData if _base_weapon != null else null
 	player_tuning = _base_tuning.duplicate() as PlayerTuning if _base_tuning != null else null
 	upgrades.clear()
+	extra_choices = 0
 	upgrades_changed.emit()
 
 
