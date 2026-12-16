@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/patrol_enemy.tscn" id="3_r3f45"]
 [ext_resource type="PackedScene" path="res://scenes/breakables/breakable_block.tscn" id="4_pdqd0"]
 
-[node name="Chunk 1_4" type="Node2D" unique_id=1350652943]
+[node name="ChunkZ21SmallBase2" type="Node2D" unique_id=1350652943]
 script = ExtResource("1_06o7w")
 
 [node name="Terrain" type="TileMapLayer" parent="." unique_id=2075410208]

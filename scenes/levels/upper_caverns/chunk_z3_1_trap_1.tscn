@@ -1,0 +1,85 @@
+[gd_scene format=4 uid="uid://coar4u7pjriok"]
+
+[ext_resource type="Script" uid="uid://cvt2w304tpsmv" path="res://scripts/levels/level_chunk.gd" id="1_s5nmx"]
+[ext_resource type="TileSet" uid="uid://kuuq35btviis" path="res://resources/tilesets/grey_box.tres" id="2_dpipd"]
+[ext_resource type="PackedScene" path="res://scenes/breakables/breakable_block.tscn" id="3_2wb7b"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/terrain_spikes.tscn" id="3_dpipd"]
+
+[node name="ChunkZ31Trap1" type="Node2D" unique_id=1350652943]
+script = ExtResource("1_s5nmx")
+
+[node name="Terrain" type="TileMapLayer" parent="." unique_id=2075410208]
+tile_map_data = PackedByteArray("AAANAAAAAAAAAAAAAAANAAEAAAAAAAAAAAANAAIAAAAAAAAAAAANAAMAAAAAAAAAAAANAAQAAAAAAAAAAAANAAUAAAAAAAAAAAANAAYAAAAAAAAAAAANAAcAAAAAAAAAAAANAAgAAAAAAAAAAAANAAkAAAAAAAAAAAANAAoAAAAAAAAAAAANAAsAAAAAAAAAAAANAAwAAAAAAAAAAAANAA0AAAAAAAAAAAANAA4AAAAAAAAAAAANAA8AAAAAAAAAAAANABAAAAAAAAAAAAANABEAAAAAAAAAAAANABIAAAAAAAAAAAANABMAAAAAAAAAAAANABQAAAAAAAAAAAANABUAAAAAAAAAAAAAABEAAAAAAAAAAAAAABAAAAAAAAAAAAAAAA8AAAAAAAAAAAAAAA4AAAAAAAAAAAAAAA0AAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAsAAAAAAAAAAAAAAAoAAAAAAAAAAAAAAAkAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABIAAAAAAAAAAAAAABMAAAAAAAAAAAAAABQAAAAAAAAAAAAAABUAAAAAAAAAAAAEAAkAAAAAAAAAAAAEAAoAAAAAAAAAAAAEAAsAAAAAAAAAAAAEAAwAAAAAAAAAAAAEAA0AAAAAAAAAAAAEAA4AAAAAAAAAAAAJAAkAAAAAAAAAAAAJAAoAAAAAAAAAAAAJAAsAAAAAAAAAAAAJAAwAAAAAAAAAAAAJAA0AAAAAAAAAAAAJAA4AAAAAAAAAAAAJAA8AAAAAAAAAAAAEAA8AAAAAAAAAAAAEABAAAAAAAAAAAAAEABEAAAAAAAAAAAAJABAAAAAAAAAAAAAJABEAAAAAAAAAAAAJABIAAAAAAAAAAAAJABUAAAAAAAAAAAAKABUAAAAAAAAAAAALABUAAAAAAAAAAAAMABUAAAAAAAAAAAAEABUAAAAAAAAAAAADABUAAAAAAAAAAAACABUAAAAAAAAAAAABABUAAAAAAAAAAAAMABEAAAAAAAAAAAAKAA4AAAAAAAAAAAAMAAsAAAAAAAAAAAAKAAgAAAAAAAAAAAAJAAgAAAAAAAAAAAAEAAgAAAAAAAAAAAADAAgAAAAAAAAAAAABAAsAAAAAAAAAAAADAA4AAAAAAAAAAAABABEAAAAAAAAAAAAEABIAAAAAAAAAAAADAAQAAAAAAAAAAAAEAAQAAAAAAAAAAAAFAAQAAAAAAAAAAAAIAAQAAAAAAAAAAAAJAAQAAAAAAAAAAAAKAAQAAAAAAAAAAAAFAAgAAAAAAAAAAAAIAAgAAAAAAAAAAAAGAAsAAAAAAAAAAAAHAAsAAAAAAAAAAAAHAAwAAAAAAAAAAAAGAAwAAAAAAAAAAAAFAA8AAAAAAAAAAAAIAA8AAAAAAAAAAAAGABIAAAAAAAAAAAAHABIAAAAAAAAAAAAHABMAAAAAAAAAAAAGABMAAAAAAAAAAAA=")
+tile_set = ExtResource("2_dpipd")
+
+[node name="Enemies" type="Node2D" parent="." unique_id=1163695366]
+
+[node name="Breakables" type="Node2D" parent="." unique_id=877276855]
+
+[node name="BreakableBlock" parent="Breakables" unique_id=1320930001 instance=ExtResource("3_2wb7b")]
+position = Vector2(184, 136)
+
+[node name="BreakableBlock7" parent="Breakables" unique_id=384386425 instance=ExtResource("3_2wb7b")]
+position = Vector2(184, 72)
+
+[node name="BreakableBlock9" parent="Breakables" unique_id=1388216067 instance=ExtResource("3_2wb7b")]
+position = Vector2(120, 72)
+
+[node name="BreakableBlock10" parent="Breakables" unique_id=547827074 instance=ExtResource("3_2wb7b")]
+position = Vector2(104, 72)
+
+[node name="BreakableBlock11" parent="Breakables" unique_id=1624777686 instance=ExtResource("3_2wb7b")]
+position = Vector2(40, 72)
+
+[node name="BreakableBlock12" parent="Breakables" unique_id=1987988738 instance=ExtResource("3_2wb7b")]
+position = Vector2(24, 72)
+
+[node name="BreakableBlock8" parent="Breakables" unique_id=779642771 instance=ExtResource("3_2wb7b")]
+position = Vector2(200, 72)
+
+[node name="BreakableBlock2" parent="Breakables" unique_id=784416849 instance=ExtResource("3_2wb7b")]
+position = Vector2(200, 136)
+
+[node name="BreakableBlock3" parent="Breakables" unique_id=8677985 instance=ExtResource("3_2wb7b")]
+position = Vector2(24, 136)
+
+[node name="BreakableBlock4" parent="Breakables" unique_id=1156570128 instance=ExtResource("3_2wb7b")]
+position = Vector2(40, 136)
+
+[node name="BreakableBlock5" parent="Breakables" unique_id=500250905 instance=ExtResource("3_2wb7b")]
+position = Vector2(88, 304)
+
+[node name="BreakableBlock6" parent="Breakables" unique_id=910650942 instance=ExtResource("3_2wb7b")]
+position = Vector2(168, 296)
+
+[node name="Hazards" type="Node2D" parent="." unique_id=1421178407]
+
+[node name="TerrainSpikes" parent="Hazards" unique_id=807092683 instance=ExtResource("3_dpipd")]
+position = Vector2(136, 232)
+
+[node name="TerrainSpikes2" parent="Hazards" unique_id=1224164018 instance=ExtResource("3_dpipd")]
+position = Vector2(120, 280)
+
+[node name="TerrainSpikes3" parent="Hazards" unique_id=367258638 instance=ExtResource("3_dpipd")]
+position = Vector2(200, 328)
+
+[node name="TerrainSpikes4" parent="Hazards" unique_id=172411353 instance=ExtResource("3_dpipd")]
+position = Vector2(184, 328)
+
+[node name="TerrainSpikes5" parent="Hazards" unique_id=801872899 instance=ExtResource("3_dpipd")]
+position = Vector2(40, 328)
+
+[node name="TerrainSpikes6" parent="Hazards" unique_id=618581064 instance=ExtResource("3_dpipd")]
+position = Vector2(24, 264)
+
+[node name="TerrainSpikes7" parent="Hazards" unique_id=2071437190 instance=ExtResource("3_dpipd")]
+position = Vector2(168, 216)
+
+[node name="TerrainSpikes8" parent="Hazards" unique_id=944910795 instance=ExtResource("3_dpipd")]
+position = Vector2(152, 120)
+
+[node name="TerrainSpikes9" parent="Hazards" unique_id=1316820248 instance=ExtResource("3_dpipd")]
+position = Vector2(72, 120)
+
+[node name="TerrainSpikes10" parent="Hazards" unique_id=1518077061 instance=ExtResource("3_dpipd")]
+position = Vector2(24, 168)

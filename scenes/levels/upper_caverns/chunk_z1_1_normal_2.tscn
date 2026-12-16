@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://bfn27rw6wly82" path="res://scenes/enemies/spiked_enemy.tscn" id="4_7tc2e"]
 [ext_resource type="PackedScene" path="res://scenes/breakables/breakable_block.tscn" id="5_eacoo"]
 
-[node name="Chunk 1_3" type="Node2D" unique_id=1350652943]
+[node name="ChunkZ11Normal2" type="Node2D" unique_id=1350652943]
 script = ExtResource("1_t4did")
 
 [node name="Terrain" type="TileMapLayer" parent="." unique_id=2075410208]
@@ -17,14 +17,17 @@ tile_set = ExtResource("2_ptml4")
 
 [node name="PatrolEnemy1" parent="Enemies" unique_id=1140754662 instance=ExtResource("3_j6kau")]
 position = Vector2(120, 216)
+speed = 20.0
 patrol_distance = 16.0
 
 [node name="PatrolEnemy2" parent="Enemies" unique_id=486553559 instance=ExtResource("3_j6kau")]
 position = Vector2(64, 88)
+speed = 20.0
 patrol_distance = 40.0
 
 [node name="SpikedEnemy1" parent="Enemies" unique_id=2021127370 instance=ExtResource("4_7tc2e")]
 position = Vector2(48, 280)
+speed = 10.0
 patrol_distance = 8.0
 
 [node name="Breakables" type="Node2D" parent="." unique_id=877276855]
