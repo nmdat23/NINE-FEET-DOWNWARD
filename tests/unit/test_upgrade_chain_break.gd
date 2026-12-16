@@ -4,7 +4,6 @@ extends TestCase
 
 const CHAIN_BREAK: UpgradeData = preload("res://resources/upgrades/chain_break.tres")
 const GEM_BLOCK: PackedScene = preload("res://scenes/breakables/breakable_block.tscn")
-const PLAIN_BLOCK: PackedScene = preload("res://scenes/breakables/breakable_block_plain.tscn")
 
 var container: Node2D
 
@@ -91,27 +90,26 @@ func test_diagonal_and_far_blocks_stay() -> void:
 	check(_alive(far), "a block with a gap stays")
 
 
-func test_both_kinds_chain_and_only_gem_blocks_drop_gems() -> void:
+func test_every_block_drops_its_own_gems() -> void:
 	RunState.add_upgrade(CHAIN_BREAK)
-	var gem_block: Breakable = _block(GEM_BLOCK, Vector2i(0, 0))
-	var plain: Breakable = _block(PLAIN_BLOCK, Vector2i(1, 0))
-	var dropper: GemDropper = gem_block.get_node("GemDropper") as GemDropper
-	var expected: int = dropper.count
-	plain.take_hit(100)
+	var first: Breakable = _block(GEM_BLOCK, Vector2i(0, 0))
+	var second: Breakable = _block(GEM_BLOCK, Vector2i(1, 0))
+	var expected: int = (first.get_node("GemDropper") as GemDropper).count \
+			+ (second.get_node("GemDropper") as GemDropper).count
+	first.take_hit(100)
 	await _frames(30)
-	check(not _alive(gem_block), "the plain block's chain reached the gem block")
 	var gems: int = 0
 	for child: Node in container.get_children():
 		if child is Gem:
 			gems += 1
-	check_eq(gems, expected, "only the gem block dropped gems")
+	check_eq(gems, expected, "both blocks dropped their gems")
 
 
 func test_a_block_in_a_square_breaks_once() -> void:
 	RunState.add_upgrade(CHAIN_BREAK)
 	var blocks: Array[Breakable] = []
 	for tile: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
-		blocks.append(_block(PLAIN_BLOCK, tile))
+		blocks.append(_block(GEM_BLOCK, tile))
 	blocks[0].take_hit(100)
 	await _frames(40)
 	for block: Breakable in blocks:
