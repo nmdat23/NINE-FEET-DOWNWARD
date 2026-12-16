@@ -85,12 +85,14 @@ Code must only use these action names — never raw key codes or `ui_*` actions 
 | `run_ended(cause)` | `game.gd`, once per run: on `player.died` (FP-04a), or when the player lands on `LevelFloor` (VS-02) | `SaveData` (FP-17), Run Results (FP-15) | `player.gd` only emits `died`. Causes: `&"health"`; `&"biome_cleared"` when the player lands on `LevelFloor`, the bottom of the biome (GDD D-24, VS-02) |
 | `gem_collected(amount)` | `gem.gd` (FP-10) | `RunState` (FP-13) | |
 | `player_health_changed(current, maximum)` | `player.gd` | HUD (FP-14), debug overlay | `WellFrame` no longer listens since FP-14 (4.2) |
-| `frenzy_started()`, `frenzy_ended()` | `RunState` (VS-10) | Weapon (Frenzy damage, bigger bullets), HUD (VS-05), audio, camera | **Approved 10-12-2026, not built yet.** GDD D-09: Frenzy starts when the gem streak reaches the threshold and ends when the streak timer runs out |
+| `frenzy_started()`, `frenzy_ended()` | `RunState` (VS-10) | `WeaponMount` (Frenzy damage, bigger bullets), HUD (VS-05), audio, camera | **Built in VS-10.** GDD D-09: Frenzy starts when the gem streak reaches the threshold and ends when the streak timer runs out. `RunState.reset()` also emits `frenzy_ended` if Frenzy was on |
 | `enemy_killed(position)` | `patrol_enemy.gd`, once per enemy in `die()` (FP-05) | `game.gd` (light camera shake) | No score (GDD D-09). Frenzy is driven by gems, not kills. Later: combo, if one is added |
 
 `RunState` is the only writer of the run's gem count (`RunState.gems`, read only from outside). It emits its own `gems_changed(total)` signal (not on `Events`). The HUD and the debug overlay listen to that, not to `gem_collected`, so they never read the count before `RunState` has updated it.
 
-**Planned for the vertical slice (approved 10-12-2026).** `RunState` also owns the gem streak and the run's upgrades, with local signals like `gems_changed`: `streak_changed(streak)`, `streak_time_left` (the HUD reads it every frame to draw the timer, no per-frame signal), `add_upgrade(data)`, `has_upgrade(id)` and `upgrades_changed()`. The power-up room calls `RunState.add_upgrade()` directly; there is no global upgrade signal. Architecture in 8.
+**Gem streak and Frenzy (VS-10).** `RunState` owns the streak: `streak`, `streak_time_left`, `is_frenzy` and the signal `streak_changed(streak)` (local, like `gems_changed`). The HUD reads `streak_time_left` every frame to draw the timer, so there is no per-frame signal. Each gem adds its `amount` to the streak and restarts the timer; reaching `StreakTuning.frenzy_threshold` emits `Events.frenzy_started` once, and the timer running out drops the streak to 0, emitting `Events.frenzy_ended` if Frenzy was on. Numbers: `resources/game/streak_tuning.tres` (30 gems, 5 s). The timer counts in `RunState._process(delta)`, so it stops by itself while the tree is paused and while HitStop freezes time. A test pauses the tree to keep it that way.
+
+**Planned for the vertical slice (approved 10-12-2026).** `RunState` also owns the run's upgrades: `add_upgrade(data)`, `has_upgrade(id)` and `upgrades_changed()`. The power-up room calls `RunState.add_upgrade()` directly; there is no global upgrade signal. Architecture in 8.
 
 **Gems held and gems collected (approved 13-12-2026, GDD D-27, built in VS-14).** `RunState.gems` stays the gems the player holds: shops subtract from it, and the HUD shows it through `gems_changed`. A second count, `RunState.gems_collected`, only grows. `SaveData` banks `gems_collected` and Run Results shows it. Only `RunState` writes either count, so a shop asks `RunState` to spend gems and never changes `gems` itself. The whole game pauses while a shop or power-up panel is open (D-26), so the gem streak timer must stop with it: it may not run on real time or keep processing while the tree is paused.
 
@@ -138,6 +140,7 @@ Game (scenes/game/game.tscn, scripts/game/game.gd)
 ├── DebugOverlay (CanvasLayer)
 ├── HUD (CanvasLayer)            ← hud.tscn (FP-14, 4.2)
 ├── RunResults (CanvasLayer)     ← run_results.tscn (FP-15, 4.3), until main.tscn exists
+├── ChoicePanel (CanvasLayer)    ← choice_panel.tscn (VS-12, 4.4), group `choice_panel`, process_mode = Always
 ├── FullscreenToggle (Node)     ← F11 (2.2), also works while paused
 └── PauseMenu (CanvasLayer, process_mode = Always)   ← Phase 2
 ```
@@ -183,6 +186,17 @@ Rules:
 * **Retry:** the screen emits `retry_requested` and does nothing else (call down, signal up).
 * **Wiring (done 06-12-2026):** `game.tscn` instances `run_results.tscn` as `RunResults`, and `game.gd` connects its `retry_requested` to `_restart()`, the same reload as the `restart` action. `test_game.gd` checks both.
 * **New causes:** add a line to `RunResults.CAUSE_TEXT` when a run ends in a way that is not a plain loss.
+
+### 4.4 Choice panel (VS-12)
+
+`scenes/ui/choice_panel.tscn`, script `scripts/ui/choice_panel.gd` (`class_name ChoicePanel`, a `CanvasLayer` on layer 10, hidden, `process_mode` Always, in group `Groups.CHOICE_PANEL`). One instance lives in `game.tscn`. Power-up rooms and the shop (VS-14) share it (GDD D-26).
+
+* **API:** `open(title, entries: Array[ChoiceEntry], allow_exit = false)`, `close()`, `move_selection(step)`, `confirm()`. Signals: `chosen(index)` and `exited`. `ChoiceEntry` (`scripts/ui/choice_entry.gd`, a `RefCounted`) is only what the player sees: `title`, `description`, `icon`, `cost_text` (empty = free) and `enabled` (false greys the slot out and refuses it). The panel knows nothing about upgrades or prices: the room that opened it keeps its own list and acts on the index.
+* **Input:** only the existing actions. `move_left` and `move_right` move the selection (wrapping), `jump` takes the selected slot. It handles input itself and marks it handled. `allow_exit` adds one last slot, "Leave": a shop passes it, a power-up room does not (the upgrade is free).
+* **Pause (D-26):** `open()` sets `get_tree().paused = true`, `close()` clears it. Enemies, bullets, the player and the gem streak timer (`RunState._process`, 2.4) all stand still; the panel and `FullscreenToggle` keep working. `_exit_tree()` clears the pause if the panel is freed while open. A pause menu (VS-04) must not share the same flag without checking it first.
+* **The opening press cannot take a slot:** `confirm()` does nothing for `confirm_lock` seconds after opening (0.25 s of real time, proposed). On closing, the panel releases the `jump` action so the press that took a slot does not also jump the cat.
+* **Layout:** a dim background, a title, one `PanelContainer` per slot (`slot_width` 140 px, so four slots still fit 640 px), and a hint line. Slots are built in code from the entries, the selected one is bright. Placeholder look until VS-32.
+* **Tests:** `tests/unit/test_choice_panel.gd`, and `test_game.gd` checks that `game.tscn` holds exactly one `ChoicePanel` in the group.
 
 ---
 
@@ -256,6 +270,18 @@ Movement behaviour (tracking, horizontal patrol, wall crawling) is a separate sc
 
 ---
 
+### 5.7 Power-up station (VS-12)
+
+`scenes/rooms/power_up_station.tscn`, script `scripts/rooms/power_up_station.gd` (`class_name PowerUpStation`, an `Area2D`). The object of a power-up room (GDD 3.9, D-20, D-26): a 16×16 placeholder box, a "JUMP" prompt while the cat is next to it, and a detection zone of 64×32 px centred on it (layer none, mask `player`).
+
+* **Opening:** the station calls `Player.enter_interact_zone()` when the cat enters its zone and connects to `Player.interact_requested`. The player emits that signal instead of jumping when the button is pressed on the ground while standing still next to a room or shop (`Player.can_interact()`: zone count above 0, on the floor, `abs(velocity.x) <= PlayerTuning.interact_max_speed`, 10 px/s proposed). The station then draws `choice_count` (3) upgrades with `UpgradePool.pick()` (random, no repeats, never one the run already has) and opens the panel (4.4) without an exit slot. The panel is found by group; without one the station logs `push_error()` and does nothing.
+* **Taking one:** `RunState.add_upgrade()` applies it, the station turns grey and is spent for the run. A spent station no longer takes over the button, so the cat jumps past it. A pool with fewer than `choice_count` upgrades left offers fewer; an empty one opens nothing.
+* **Pool:** `@export pool` is an `UpgradePool` (`resources/upgrades/upgrade_pool.tres`, the four upgrades of stage 1). Stage 2 adds the other five VS upgrades to it.
+* **Placing it:** instance the scene at the `PowerUp` marker of a power-up chunk (VS-23, `level_metrics.md` 6.6). The cat needs floor to stand on next to it. Nothing places it automatically yet.
+* **Tests:** `test_power_up_station.gd`, `test_player_interact.gd`, `test_upgrade_pool.gd`.
+
+---
+
 ## 6. Player (Proposed)
 
 ### 6.1 State machine
@@ -270,11 +296,14 @@ Jetpack                            ← escape sequence only (GDD 4.4)
 * **Maximum fall speed:** clamp `velocity.y` to a terminal velocity. Besides game feel, this prevents tunnelling: at 60 physics ticks per second, a 16 px tall body moving faster than ~960 px/s can pass through thin platforms.
 * **Escape sequence (GDD 4.4)** inverts the rules (thrust up, camera scrolls up). It is a separate `Jetpack` state, not `if is_escaping` checks scattered through the code.
 
+* **Interaction (VS-12, D-26):** the one button opens a room or shop panel instead of jumping when `can_interact()` is true (5.7). Elsewhere it works as before. In the air nothing changes.
+* **Jet brake (VS-13):** with no ammo, if `RunState.has_upgrade(&"jet_brake")`, a held button (after a press in the air, like firing) calls `apply_recoil(jet_brake_decel * delta, jet_brake_max_rise)` every tick instead of the small dry brake (D-16).
+
 ### 6.2 Weapon
 
 A `WeaponMount` child node fires downward using a `WeaponData` resource (see 8). Weapon modules (GDD 3.9) swap or modify that resource.
 
-Implemented in `scripts/weapons/weapon_mount.gd`. The player calls `try_fire(shooter_vy)` and `refill()`; the mount reports recoil through its `fired(recoil, max_rise)` signal. Values: `docs/prototype_parameters.md`.
+Implemented in `scripts/weapons/weapon_mount.gd`. In Frenzy (`Events.frenzy_started` to `frenzy_ended`, D-09) the mount fires bullets with `WeaponData.frenzy_damage` and sets `PlayerBullet.frenzy`, which draws the bullet bigger and brighter. Hitbox, fire rate and recoil stay the same. The player calls `try_fire(shooter_vy)` and `refill()`; the mount reports recoil through its `fired(recoil, max_rise)` signal. Values: `docs/prototype_parameters.md`.
 
 ### 6.3 Visual (FP-32)
 
@@ -335,15 +364,27 @@ class_name WeaponData extends Resource
 | `UpgradeData` | Category (offensive / projectile / defensive / mobility / utility, GDD 3.9, D-22), and an `apply(run_state)` method. The upgrade list is in GDD 3.9 |
 | `BiomeData` | Palette, music, enemy pool, chunk list, and one tileset atlas (`tileset_atlas`) that the code applies when it builds the level (VS-30, section 7). Chunks are still drawn with the `grey_box` tiles, so biomes can share them. Adding a biome means adding a file. |
 
-**Run upgrades (approved 10-12-2026, VS-11).**
+**Run upgrades (approved 10-12-2026, built in VS-11).**
 
 * **Copies per run.** On `run_started`, `RunState` makes `duplicate()` copies of the player's `WeaponData` and `PlayerTuning`. The player and the weapon use these copies. Upgrades change only the copies, never the `.tres` files, so an upgrade never carries over to the next run or into the editor.
-* **Handing them down (approved 14-12-2026).** Right after it emits `run_started`, `game.gd` passes the copies to the player and the weapon. They never fetch the copies from `RunState` themselves (call down, signal up).
-* **`UpgradeData`** (one `.tres` per upgrade in `resources/upgrades/`): `id: StringName`, `category`, `display_name`, `description` (English, GDD D-25), `icon`, and `apply(run_state)`, which does nothing by default.
+* **Where the bases come from.** `RunState` has no path to the `.tres` files. Before it emits `run_started`, `game.gd` calls `RunState.set_bases(player.tuning, player.weapon_data())` with the resources the player scene already uses, and `RunState.reset()` copies them. The copies are `RunState.player_tuning` and `RunState.weapon`.
+* **Handing them down (approved 14-12-2026).** Right after it emits `run_started`, `game.gd` passes the copies to the player and the weapon. They never fetch the copies from `RunState` themselves (call down, signal up). Implemented as `Player.use_run_data(tuning, weapon)`, which gives the weapon its copy through `WeaponMount.set_data()` (this also refills the magazine and announces the ammo).
+* **`UpgradeData`** (`scripts/upgrades/upgrade_data.gd`, one `.tres` per upgrade in `resources/upgrades/`): `id: StringName`, `category`, `display_name`, `description` (English, GDD D-25), `icon`, and `apply(run_state)`, which does nothing by default.
 * **Stat upgrades** override `apply()` to change the copies (Spring legs, Gem reload, Long streak, Extra choice).
 * **Behaviour upgrades** are checked where they act: for example the stomp code asks `RunState.has_upgrade(&"blast_stomp")`. Each upgrade hooks into exactly one place, and all of them are listed in one place, `RunState`, instead of global flags.
+* **Once per run.** `RunState.add_upgrade(data)` returns false and does nothing if the run already has an upgrade with that `id` (D-20), so a panel can never hand out one twice.
 * **Order.** Taking an upgrade calls `RunState.add_upgrade()`, which calls `apply()` and then emits `upgrades_changed`. Nodes that need the new numbers read them from the copies. Nodes in `game.tscn` still never read `RunState` in `_ready()` (2.4).
-* **Contract test:** after a run with a stat upgrade and a new `run_started`, the `.tres` values are unchanged.
+* **The first four upgrades (VS-13):**
+
+| id | File | Kind | What it does | Hooks into |
+|---|---|---|---|---|
+| `blast_stomp` | `blast_stomp.tres` (`UpgradeData`) | behaviour | A stomp hurts other enemies within `StompRules.blast_radius` (24 px) for `blast_damage` (15) through `take_hit()`; the stomped enemy is skipped | `StompBox.apply_stomp()` asks `has_upgrade` |
+| `spring_legs` | `spring_legs.tres` (`SpringLegsUpgrade`) | stat | Jumps and stomp bounces 15% higher: `jump_velocity` and `bounce_scale` times sqrt(1.15), because height grows with the square of the speed | the run's `PlayerTuning`; `Player.bounce()` multiplies by `bounce_scale` |
+| `gem_reload` | `gem_reload.tres` (`GemReloadUpgrade`) | stat | `WeaponData.gem_reload_ratio` becomes 0.5: every 2 gems refill 1 shot, remainders carry over, a full magazine banks nothing | `WeaponMount` listens to `Events.gem_collected` |
+| `jet_brake` | `jet_brake.tres` (`UpgradeData`) | behaviour | See 6.1 | `Player` asks `has_upgrade` |
+
+  Numbers are in `docs/prototype_parameters.md` 1.8. All four are in `resources/upgrades/upgrade_pool.tres`. Tests: `test_upgrade_blast_stomp.gd`, `test_upgrade_spring_legs.gd`, `test_upgrade_gem_reload.gd`, `test_upgrade_jet_brake.gd`, `test_upgrade_files.gd`.
+* **Contract tests:** `test_run_state_upgrades.gd` (after a run with a stat upgrade and a new `run_started`, the `.tres` values are unchanged and the new run has fresh copies) and `test_game.gd` (the player and the weapon of a real `game.tscn` use the copies, not the files).
 
 ---
 
@@ -450,3 +491,7 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
 | v0.25 | 14-12-2026 | F11 `toggle_fullscreen` (2.2) and the `FullscreenToggle` node in `game.tscn` (4). |
 | v0.26 | 15-12-2026 | VS-20, VS-15: zone-based chunk naming (`chunk_z<zone>_<height>_<desc>`), `BiomeData` 3-zone pools and height-measured `ChunkLoader` with boundary special rooms (7). |
 | v0.27 | 15-12-2026 | VS-31: optional `Sprite` child of `PatrolEnemy` plays `walk` and faces the walking direction (5.2). |
+| v0.28 | 15-12-2026 | VS-10: gem streak and Frenzy in `RunState` (2.4), `StreakTuning`, `WeaponData.frenzy_damage` and Frenzy bullets (6.2). |
+| v0.29 | 15-12-2026 | VS-11: run copies of `PlayerTuning` and `WeaponData` in `RunState`, `UpgradeData`, `add_upgrade()` / `has_upgrade()` / `upgrades_changed`; `game.gd` gives the copies to the player (8). |
+| v0.30 | 15-12-2026 | VS-12: `ChoicePanel` (4.4), `PowerUpStation` (5.7), `Player.interact_requested` and `can_interact()` (6.1), `Groups.CHOICE_PANEL`, `ChoicePanel` added to `game.tscn` (4). |
+| v0.31 | 15-12-2026 | VS-13: Blast stomp, Spring legs, Gem reload and Jet brake with `UpgradePool` (8), `PlayerTuning.bounce_scale` and jet brake numbers, `WeaponData.gem_reload_ratio`, `StompRules.blast_*`. |

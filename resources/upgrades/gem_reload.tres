@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="GemReloadUpgrade" format=3]
+
+[ext_resource type="Script" path="res://scripts/upgrades/gem_reload_upgrade.gd" id="1_upgrade"]
+
+[resource]
+script = ExtResource("1_upgrade")
+id = &"gem_reload"
+category = 4
+display_name = "Gem Reload"
+description = "Gems refill your ammo: every 2 gems give back 1 shot."
+ammo_per_gem = 0.5

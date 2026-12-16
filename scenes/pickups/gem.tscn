@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/pickups/gem.gd" id="1_gem"]
 [ext_resource type="Resource" path="res://resources/pickups/gem_tuning.tres" id="2_tuning"]
+[ext_resource type="SpriteFrames" path="res://resources/pickups/gem_frames.tres" id="3_frames"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(8, 8)
@@ -18,9 +19,10 @@ collision_mask = 3
 script = ExtResource("1_gem")
 tuning = ExtResource("2_tuning")
 
-[node name="Placeholder" type="Polygon2D" parent="."]
-color = Color(0.35, 0.95, 0.95, 1)
-polygon = PackedVector2Array(0, -5, 4, 0, 0, 5, -4, 0)
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("3_frames")
+animation = &"spin"
+autoplay = "spin"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_body")

@@ -8,3 +8,5 @@ extends RefCounted
 const PROJECTILES: StringName = &"projectiles"
 ## Container for gems (`World/Pickups` in game.tscn).
 const PICKUPS: StringName = &"pickups"
+## The one choice panel (`ChoicePanel` in game.tscn, TDD 4.4). Power-up rooms and shops open it.
+const CHOICE_PANEL: StringName = &"choice_panel"

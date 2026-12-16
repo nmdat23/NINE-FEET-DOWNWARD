@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="SpringLegsUpgrade" format=3]
+
+[ext_resource type="Script" path="res://scripts/upgrades/spring_legs_upgrade.gd" id="1_upgrade"]
+
+[resource]
+script = ExtResource("1_upgrade")
+id = &"spring_legs"
+category = 3
+display_name = "Spring Legs"
+description = "Jumps and stomp bounces go about 15% higher."
+height_scale = 1.15
