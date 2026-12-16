@@ -58,11 +58,13 @@ func test_the_broken_block_drops_its_gems() -> void:
 	RunState.add_upgrade(DRILL)
 	var pair: Array = _drop_cat()
 	await _frames(80)
-	var gems: int = 0
+	# The block breaks right under the cat, so most gems are collected within a few frames.
+	# Count the ones still lying around and the ones already collected.
+	var gems: int = RunState.gems
 	for child: Node in pickups.get_children():
 		if child is Gem:
 			gems += 1
-	check(gems > 0, "gems came out, like after a shot")
+	check(gems > 0, "gems came out, like after a shot (%d)" % gems)
 
 
 func test_the_landing_still_refills_the_ammo() -> void:
