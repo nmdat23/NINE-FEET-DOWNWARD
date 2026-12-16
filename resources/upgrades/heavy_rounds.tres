@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="HeavyRoundsUpgrade" format=3]
+
+[ext_resource type="Script" path="res://scripts/upgrades/heavy_rounds_upgrade.gd" id="1_upgrade"]
+
+[resource]
+script = ExtResource("1_upgrade")
+id = &"heavy_rounds"
+category = 1
+display_name = "Heavy Rounds"
+description = "Your bullets hit 50% harder."
+damage_scale = 1.5
