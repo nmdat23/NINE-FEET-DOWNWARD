@@ -16,10 +16,15 @@ var _cooldown: float = 0.0
 var _frenzy: bool = false
 ## Part of a refilled shot carried over between gems (Gem reload, GDD 3.9).
 var _gem_ammo: float = 0.0
+## The magazine size the ammo count was last adjusted for. A stat upgrade that changes `max_ammo`
+## (Big magazine, GDD-extra) is noticed through `RunState.upgrades_changed`.
+var _known_max: int = 0
 
 
 func _ready() -> void:
 	ammo = data.max_ammo
+	_known_max = data.max_ammo
+	RunState.upgrades_changed.connect(_on_upgrades_changed)
 	Events.frenzy_started.connect(_on_frenzy_started)
 	Events.frenzy_ended.connect(_on_frenzy_ended)
 	Events.gem_collected.connect(_on_gem_collected)
@@ -52,6 +57,7 @@ func try_fire(shooter_vy: float) -> bool:
 func set_data(new_data: WeaponData) -> void:
 	data = new_data
 	ammo = data.max_ammo
+	_known_max = data.max_ammo
 	_gem_ammo = 0.0
 	ammo_changed.emit(ammo, data.max_ammo)
 
@@ -79,6 +85,15 @@ func _spawn_bullet(container: Node, shooter_vy: float) -> void:
 	# Bullets live in the world container, not under the player (TDD 4.1).
 	container.add_child(bullet)
 	bullet.global_position = global_position
+
+
+## A bigger magazine comes filled: the new slots hold bullets (Big magazine). A smaller one trims.
+func _on_upgrades_changed() -> void:
+	if data == null or data.max_ammo == _known_max:
+		return
+	ammo = clampi(ammo + data.max_ammo - _known_max, 0, data.max_ammo)
+	_known_max = data.max_ammo
+	ammo_changed.emit(ammo, data.max_ammo)
 
 
 func _on_frenzy_started() -> void:
