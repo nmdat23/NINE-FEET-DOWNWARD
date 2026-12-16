@@ -297,7 +297,7 @@ Jetpack                            ← escape sequence only (GDD 4.4)
 * **Escape sequence (GDD 4.4)** inverts the rules (thrust up, camera scrolls up). It is a separate `Jetpack` state, not `if is_escaping` checks scattered through the code.
 
 * **Interaction (VS-12, D-26):** the one button opens a room or shop panel instead of jumping when `can_interact()` is true (5.7). Elsewhere it works as before. In the air nothing changes.
-* **Jet brake (VS-13):** with no ammo, if `RunState.has_upgrade(&"jet_brake")`, a held button (after a press in the air, like firing) calls `apply_recoil(jet_brake_decel * delta, jet_brake_max_rise)` every tick instead of the small dry brake (D-16).
+* **Jet brake (VS-13):** with no ammo, if `RunState.has_upgrade(&"jet_brake")`, a held button (after a press in the air, like firing) works like a jetpack instead of the small dry brake (D-16). The first press in a fall kicks the cat up at `jet_brake_lift_speed` (a short rise, about 20 px; a faster rise is not cut). After that every tick slows the fall by `jet_brake_decel * delta`, down to `jet_brake_fall_speed` and no further, so the cat floats down slowly. It never hovers. The kick is used up for the rest of the fall; landing, `bounce()` and `hurt_bounce()` give it back, so tapping the button cannot climb forever.
 
 ### 6.2 Weapon
 
