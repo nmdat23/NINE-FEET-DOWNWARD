@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="UpgradeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/upgrades/upgrade_data.gd" id="1_upgrade"]
+
+[resource]
+script = ExtResource("1_upgrade")
+id = &"jet_brake"
+category = 3
+display_name = "Jet Brake"
+description = "With an empty gun, hold the button to brake your fall like a jetpack."

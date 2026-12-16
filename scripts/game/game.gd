@@ -5,6 +5,7 @@ extends Node2D
 ## Builds a new random level from `biome` on every run (VS-01, TDD 7).
 ## Wires the hit feedback (FP-05): losing health freezes the game (HitStop) and
 ## shakes the camera hard, an enemy kill shakes it lightly.
+## Hands the run's copies of the player tuning and weapon stats to the player (VS-11, TDD 8).
 ## The only emitter of Events.run_started and Events.run_ended (TDD 2.4). A run ends once:
 ## when the player dies, or wins by landing on `World/LevelFloor` (D-24), whichever is first.
 ## Handles the `restart` action until main.tscn exists (Phase 2).
@@ -45,7 +46,11 @@ func _ready() -> void:
 	_run_results.retry_requested.connect(_restart)
 	_player.health.damaged.connect(_on_player_damaged)
 	Events.enemy_killed.connect(_on_enemy_killed)
+	# RunState copies the player's resources on run_started; the player and the weapon then use
+	# the copies, so upgrades never change the .tres files (TDD 8).
+	RunState.set_bases(_player.tuning, _player.weapon_data())
 	Events.run_started.emit()
+	_player.use_run_data(RunState.player_tuning, RunState.weapon)
 
 
 func _unhandled_input(event: InputEvent) -> void:

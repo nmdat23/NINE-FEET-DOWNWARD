@@ -3,6 +3,8 @@ extends Resource
 ## Stats of one weapon (TDD 8). Recoil and ammo follow GDD decisions D-03 and D-04 (GDD 15.4).
 
 @export var damage: int = 1
+## Damage per bullet during Frenzy (GDD 3.8, D-09). Each weapon declares its own.
+@export var frenzy_damage: int = 1
 ## Shots per second. The cooldown between shots is 1 / fire_rate.
 @export var fire_rate: float = 8.0
 ## Base bullet speed in px/s. The shooter's falling speed is added on top.
@@ -17,3 +19,8 @@ extends Resource
 
 @export_group("Ammo")
 @export var max_ammo: int = 8
+
+@export_group("Gem reload")
+## Ammo refilled per gem collected. 0 = gems do not refill ammo. The Gem reload upgrade (GDD 3.9)
+## sets it to 0.5, so 2 gems give back 1 shot.
+@export var gem_reload_ratio: float = 0.0

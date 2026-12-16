@@ -12,10 +12,17 @@ signal ammo_changed(current: int, maximum: int)
 
 var ammo: int = 0
 var _cooldown: float = 0.0
+## True from `Events.frenzy_started` to `Events.frenzy_ended` (D-09). Bullets fired now hit harder.
+var _frenzy: bool = false
+## Part of a refilled shot carried over between gems (Gem reload, GDD 3.9).
+var _gem_ammo: float = 0.0
 
 
 func _ready() -> void:
 	ammo = data.max_ammo
+	Events.frenzy_started.connect(_on_frenzy_started)
+	Events.frenzy_ended.connect(_on_frenzy_ended)
+	Events.gem_collected.connect(_on_gem_collected)
 	# Deferred so listeners that connect in their own _ready() get the first value.
 	ammo_changed.emit.call_deferred(ammo, data.max_ammo)
 
@@ -41,6 +48,14 @@ func try_fire(shooter_vy: float) -> bool:
 	return true
 
 
+## Switches to another set of weapon stats (this run's copy, TDD 8) and fills the magazine.
+func set_data(new_data: WeaponData) -> void:
+	data = new_data
+	ammo = data.max_ammo
+	_gem_ammo = 0.0
+	ammo_changed.emit(ammo, data.max_ammo)
+
+
 func refill() -> void:
 	if ammo == data.max_ammo:
 		return
@@ -57,7 +72,35 @@ func _spawn_bullet(container: Node, shooter_vy: float) -> void:
 	var bullet: PlayerBullet = data.projectile_scene.instantiate() as PlayerBullet
 	# Inherit the fall speed so bullets stay ahead of a fast-falling player.
 	bullet.speed = data.projectile_speed + maxf(shooter_vy, 0.0)
-	bullet.damage = data.damage
+	# Frenzy changes damage and looks only: fire rate and recoil stay the same (D-09, D-03).
+	bullet.damage = data.frenzy_damage if _frenzy else data.damage
+	bullet.frenzy = _frenzy
 	# Bullets live in the world container, not under the player (TDD 4.1).
 	container.add_child(bullet)
 	bullet.global_position = global_position
+
+
+func _on_frenzy_started() -> void:
+	_frenzy = true
+
+
+func _on_frenzy_ended() -> void:
+	_frenzy = false
+
+
+## Gem reload upgrade (GDD 3.9): gems refill ammo by `gem_reload_ratio` shots each. Parts of a shot
+## are carried over, so 3 gems at 0.5 give 1 shot and then 2 on the next 3. A full magazine
+## banks nothing.
+func _on_gem_collected(amount: int) -> void:
+	if data.gem_reload_ratio <= 0.0 or amount <= 0:
+		return
+	if ammo >= data.max_ammo:
+		_gem_ammo = 0.0
+		return
+	_gem_ammo += float(amount) * data.gem_reload_ratio
+	var whole: int = int(_gem_ammo)
+	if whole <= 0:
+		return
+	_gem_ammo -= float(whole)
+	ammo = mini(ammo + whole, data.max_ammo)
+	ammo_changed.emit(ammo, data.max_ammo)

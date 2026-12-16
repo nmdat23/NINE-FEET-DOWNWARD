@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_weapon")
 damage = 10
+frenzy_damage = 15
 fire_rate = 8.0
 projectile_speed = 600.0
 projectile_scene = ExtResource("2_bullet")

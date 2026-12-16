@@ -25,3 +25,13 @@ signal player_health_changed(current: int, maximum: int)
 ## game.gd shakes the camera. There is no score (GDD D-09), and Frenzy counts gems, not kills.
 @warning_ignore("unused_signal")
 signal enemy_killed(position: Vector2)
+
+## Frenzy started (GDD 3.8, D-09): the gem streak reached the threshold.
+## Only RunState emits it. The weapon listens (more damage, bigger bullets).
+@warning_ignore("unused_signal")
+signal frenzy_started
+
+## Frenzy ended: the streak timer ran out, or a new run began during Frenzy.
+## Only RunState emits it.
+@warning_ignore("unused_signal")
+signal frenzy_ended
