@@ -22,11 +22,16 @@ var _target: Player = null
 
 func _ready() -> void:
 	# A fresh shape per gem: a sub-resource in the .tscn is shared by every instance.
-	var circle: CircleShape2D = CircleShape2D.new()
-	circle.radius = tuning.magnet_radius
-	_magnet_shape.shape = circle
+	_magnet_shape.shape = CircleShape2D.new()
+	_refresh_magnet_radius()
+	# Gem magnet (extra upgrade): gems already lying around grow their radius when it is taken.
+	RunState.upgrades_changed.connect(_refresh_magnet_radius)
 	_magnet_area.body_entered.connect(_on_magnet_body_entered)
 	_pickup_area.body_entered.connect(_on_pickup_body_entered)
+
+
+func _refresh_magnet_radius() -> void:
+	(_magnet_shape.shape as CircleShape2D).radius = tuning.magnet_radius * RunState.gem_magnet_scale
 
 
 func _physics_process(delta: float) -> void:
