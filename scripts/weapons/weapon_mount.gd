@@ -75,6 +75,7 @@ func _spawn_bullet(container: Node, shooter_vy: float) -> void:
 	# Frenzy changes damage and looks only: fire rate and recoil stay the same (D-09, D-03).
 	bullet.damage = data.frenzy_damage if _frenzy else data.damage
 	bullet.frenzy = _frenzy
+	bullet.pierce = data.pierce
 	# Bullets live in the world container, not under the player (TDD 4.1).
 	container.add_child(bullet)
 	bullet.global_position = global_position

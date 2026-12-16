@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="PiercingRoundsUpgrade" format=3]
+
+[ext_resource type="Script" path="res://scripts/upgrades/piercing_rounds_upgrade.gd" id="1_upgrade"]
+
+[resource]
+script = ExtResource("1_upgrade")
+id = &"piercing_rounds"
+category = 1
+display_name = "Piercing Rounds"
+description = "Your bullets pass through one enemy before they stop."
+pierce_count = 1

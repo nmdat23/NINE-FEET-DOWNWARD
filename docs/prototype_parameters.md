@@ -117,6 +117,7 @@ Số khởi điểm theo GDD 3.9 và 3.8. Các dòng "đề xuất" do Systems P
 | `StompRules.blast_radius`, `blast_damage` | 24 px, 15 | Blast stomp: nổ quanh quái bị dẫm, 15 damage giết một quái thường (GDD 3.9, D-19) |
 | `SpringLegsUpgrade.height_scale` | 1,15 | Spring legs: nhảy và nảy cao hơn 15%. Tốc độ bật nhân √1,15 ≈ 1,072, vì độ cao tỉ lệ với bình phương tốc độ. Nhảy giữ nút từ khoảng 58 px lên khoảng 67 px |
 | `GemReloadUpgrade.ammo_per_gem` | 0,5 | Gem reload: 2 gem hoàn 1 phát. Phần lẻ được cộng dồn, nên 3 gem của một quái thường cho 1 hoặc 2 phát. Đạn đầy thì không tích |
+| `PiercingRoundsUpgrade.pierce_count` | 1 (đề xuất) | Piercing rounds: đạn xuyên qua 1 quái rồi mới hết. Khối phá được và tường vẫn chặn đạn. Mỗi upgrade chỉ lấy một lần mỗi run nên không cộng dồn. Đạn xuyên vẫn gây đủ damage cho mỗi quái |
 | `ExtraChoiceUpgrade.extra_slots` | 1 | Extra choice: mỗi phòng power-up hiện thêm 1 món (4 thay vì 3). Không cộng dồn vì mỗi upgrade chỉ lấy một lần mỗi run (D-20). Bảng 4 ô vẫn vừa màn 640 px (`slot_width` 140) |
 | `PlayerTuning.jet_brake_decel` | 1500 px/s² (đề xuất) | Jet brake: hết đạn, giữ nút thì đẩy lên mỗi giây chừng này. Lớn hơn trọng lực (980) nên hãm được: từ tốc độ rơi tối đa 480 dừng lại sau khoảng 0,9 s |
 | `PlayerTuning.jet_brake_max_rise` | 0 px/s (đề xuất) | Jet brake chỉ giúp lơ lửng, không bay lên. Cần playtest: nếu giữ nút lơ lửng mãi quá mạnh thì giảm `jet_brake_decel` xuống sát trọng lực |

@@ -9,6 +9,7 @@ const UPGRADES: Dictionary[StringName, int] = {
 	&"gem_reload": UpgradeData.Category.UTILITY,
 	&"jet_brake": UpgradeData.Category.MOBILITY,
 	&"extra_choice": UpgradeData.Category.UTILITY,
+	&"piercing_rounds": UpgradeData.Category.PROJECTILE,
 }
 const POOL_PATH: String = "res://resources/upgrades/upgrade_pool.tres"
 
@@ -62,6 +63,7 @@ func test_taking_each_upgrade_leaves_the_resource_files_alone() -> void:
 	var jump: float = tuning.jump_velocity
 	var bounce: float = tuning.bounce_scale
 	var ratio: float = weapon.gem_reload_ratio
+	var pierce: int = weapon.pierce
 	RunState.set_bases(tuning, weapon)
 	RunState.reset()
 	for id: StringName in UPGRADES:
@@ -69,4 +71,5 @@ func test_taking_each_upgrade_leaves_the_resource_files_alone() -> void:
 	check_eq(tuning.jump_velocity, jump, "player_tuning.tres untouched")
 	check_eq(tuning.bounce_scale, bounce, "bounce scale untouched")
 	check_eq(weapon.gem_reload_ratio, ratio, "basic_blaster.tres untouched")
+	check_eq(weapon.pierce, pierce, "pierce in basic_blaster.tres untouched")
 	RunState.reset()
