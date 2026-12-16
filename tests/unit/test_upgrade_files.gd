@@ -9,6 +9,7 @@ const UPGRADES: Dictionary[StringName, int] = {
 	&"gem_reload": UpgradeData.Category.UTILITY,
 	&"jet_brake": UpgradeData.Category.MOBILITY,
 	&"extra_choice": UpgradeData.Category.UTILITY,
+	&"big_magazine": UpgradeData.Category.UTILITY,
 	&"piercing_rounds": UpgradeData.Category.PROJECTILE,
 	&"chain_break": UpgradeData.Category.OFFENSIVE,
 	&"gem_shot": UpgradeData.Category.PROJECTILE,
