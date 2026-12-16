@@ -258,6 +258,7 @@ Movement behaviour (tracking, horizontal patrol, wall crawling) is a separate sc
 * **Collision:** layer `breakable`, mask none (5.3). The player's mask already has `breakable`, so the cat stands on it. Player bullets also mask it and call `take_hit(damage)` on the body (the `PlayerBullet` contract).
 * **Components:** `Health` (`HealthComponent`, 1 hit) and `GemDropper` (`count` 2, a proposal for the Lead to tune). The block frees itself on `Health.died`. Nothing calls `queue_free()` to break it directly.
 * **Placing:** level designers put instances straight under a chunk's `Breakables` node, at the centre of a tile, in place of the `breakable_marker` tile (`level_metrics.md` 6.4).
+* **Two kinds (GDD 3.5):** `breakable_block.tscn` is the block with gems (orange, a cyan `GemMark` diamond, `GemDropper` with `count` 2). `breakable_block_plain.tscn` is the block without gems (dull brown, no mark, no `GemDropper`; same script, layer and 10 health). Same size and collision, so the level builder chooses by scene alone. The mark means the kinds differ by shape and not by colour alone. When a plain block breaks nothing is dropped, so it needs no `pickups` container. Tests: `test_breakable.gd`.
 
 ### 5.6 Terrain spikes (VS-03)
 
@@ -495,3 +496,4 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
 | v0.29 | 15-12-2026 | VS-11: run copies of `PlayerTuning` and `WeaponData` in `RunState`, `UpgradeData`, `add_upgrade()` / `has_upgrade()` / `upgrades_changed`; `game.gd` gives the copies to the player (8). |
 | v0.30 | 15-12-2026 | VS-12: `ChoicePanel` (4.4), `PowerUpStation` (5.7), `Player.interact_requested` and `can_interact()` (6.1), `Groups.CHOICE_PANEL`, `ChoicePanel` added to `game.tscn` (4). |
 | v0.31 | 15-12-2026 | VS-13: Blast stomp, Spring legs, Gem reload and Jet brake with `UpgradePool` (8), `PlayerTuning.bounce_scale` and jet brake numbers, `WeaponData.gem_reload_ratio`, `StompRules.blast_*`. |
+| v0.32 | 16-12-2026 | 5.5: second kind of breakable block without gems (`breakable_block_plain.tscn`), `GemMark` on the gem block. |
