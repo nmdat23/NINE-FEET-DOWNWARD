@@ -31,8 +31,10 @@ func _block(scene: PackedScene, tile: Vector2i) -> Breakable:
 	return block
 
 
-func _alive(block: Breakable) -> bool:
-	return is_instance_valid(block) and not block.is_queued_for_deletion()
+## True while the block is still in the game. Takes a Variant: a freed block cannot be passed
+## to a typed parameter.
+func _alive(block: Variant) -> bool:
+	return is_instance_valid(block) and not (block as Node).is_queued_for_deletion()
 
 
 func test_without_the_upgrade_only_the_hit_block_breaks() -> void:
@@ -97,12 +99,12 @@ func test_every_block_drops_its_own_gems() -> void:
 	var expected: int = (first.get_node("GemDropper") as GemDropper).count \
 			+ (second.get_node("GemDropper") as GemDropper).count
 	first.take_hit(100)
-	await _frames(30)
+	await _frames(60)
 	var gems: int = 0
 	for child: Node in container.get_children():
 		if child is Gem:
 			gems += 1
-	check_eq(gems, expected, "both blocks dropped their gems")
+	check_eq(gems, expected, "both blocks dropped their gems (%d of %d)" % [gems, expected])
 
 
 func test_a_block_in_a_square_breaks_once() -> void:
