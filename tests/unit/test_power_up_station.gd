@@ -75,7 +75,7 @@ func _press_and_wait() -> void:
 	Input.action_release("jump")
 
 
-func test_the_scene_has_a_pool_of_the_first_four_upgrades() -> void:
+func test_the_scene_comes_with_an_upgrade_pool() -> void:
 	var fresh: PowerUpStation = STATION_SCENE.instantiate() as PowerUpStation
 	check(fresh.pool != null, "the scene comes with an upgrade pool")
 	check_eq(fresh.choice_count, 3, "a power-up room offers 3 upgrades (GDD 3.9)")

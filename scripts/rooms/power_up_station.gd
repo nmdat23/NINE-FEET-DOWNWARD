@@ -13,7 +13,7 @@ extends Area2D
 
 ## Upgrades this room draws from.
 @export var pool: UpgradePool
-## Slots on the panel. 3 in the GDD; the Extra choice upgrade will make it 4.
+## Slots on the panel. 3 in the GDD. The Extra choice upgrade adds `RunState.extra_choices` to it (4).
 @export var choice_count: int = 3
 @export var panel_title: String = "Choose an upgrade"
 ## Look of a spent station.
@@ -48,7 +48,7 @@ func open_panel() -> void:
 	if pool == null:
 		push_error("PowerUpStation: no upgrade pool")
 		return
-	_offered = UpgradePool.pick(pool.upgrades, choice_count, _rng, RunState.upgrades)
+	_offered = UpgradePool.pick(pool.upgrades, choice_count + RunState.extra_choices, _rng, RunState.upgrades)
 	if _offered.is_empty():
 		return
 	var entries: Array[ChoiceEntry] = []
