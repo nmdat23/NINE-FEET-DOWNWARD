@@ -8,7 +8,8 @@
 [ext_resource type="Resource" path="res://resources/upgrades/jet_brake.tres" id="6_jet"]
 [ext_resource type="Resource" path="res://resources/upgrades/extra_choice.tres" id="7_extra"]
 [ext_resource type="Resource" path="res://resources/upgrades/piercing_rounds.tres" id="8_pierce"]
+[ext_resource type="Resource" path="res://resources/upgrades/chain_break.tres" id="9_chain"]
 
 [resource]
 script = ExtResource("1_pool")
-upgrades = Array[ExtResource("2_data")]([ExtResource("3_blast"), ExtResource("4_spring"), ExtResource("5_reload"), ExtResource("6_jet"), ExtResource("7_extra"), ExtResource("8_pierce")])
+upgrades = Array[ExtResource("2_data")]([ExtResource("3_blast"), ExtResource("4_spring"), ExtResource("5_reload"), ExtResource("6_jet"), ExtResource("7_extra"), ExtResource("8_pierce"), ExtResource("9_chain")])

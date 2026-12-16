@@ -257,6 +257,7 @@ Movement behaviour (tracking, horizontal patrol, wall crawling) is a separate sc
 
 * **Collision:** layer `breakable`, mask none (5.3). The player's mask already has `breakable`, so the cat stands on it. Player bullets also mask it and call `take_hit(damage)` on the body (the `PlayerBullet` contract).
 * **Components:** `Health` (`HealthComponent`, 1 hit) and `GemDropper` (`count` 2, a proposal for the Lead to tune). The block frees itself on `Health.died`. Nothing calls `queue_free()` to break it directly.
+* **Chain break (VS-13):** every `Breakable` joins the group `breakable_blocks` (used only between blocks, not a container). With the Chain break upgrade, `Breakable._on_died()` asks the touching blocks to `chain_break()`: after `chain_delay` (0.08 s) each one is killed through `Health.kill()`, so its gems drop and its own neighbours follow. A block already waiting is not asked twice, so the chain cannot loop. A block killed by a chain frees itself deferred, so the `GemDropper` call queued before it still runs.
 * **Placing:** level designers put instances straight under a chunk's `Breakables` node, at the centre of a tile, in place of the `breakable_marker` tile (`level_metrics.md` 6.4).
 * **Two kinds (GDD 3.5):** `breakable_block.tscn` is the block with gems (orange, a cyan `GemMark` diamond, `GemDropper` with `count` 2). `breakable_block_plain.tscn` is the block without gems (dull brown, no mark, no `GemDropper`; same script, layer and 10 health). Same size and collision, so the level builder chooses by scene alone. The mark means the kinds differ by shape and not by colour alone. When a plain block breaks nothing is dropped, so it needs no `pickups` container. Tests: `test_breakable.gd`.
 
@@ -384,9 +385,10 @@ class_name WeaponData extends Resource
 | `gem_reload` | `gem_reload.tres` (`GemReloadUpgrade`) | stat | `WeaponData.gem_reload_ratio` becomes 0.5: every 2 gems refill 1 shot, remainders carry over, a full magazine banks nothing | `WeaponMount` listens to `Events.gem_collected` |
 | `jet_brake` | `jet_brake.tres` (`UpgradeData`) | behaviour | See 6.1 | `Player` asks `has_upgrade` |
 | `piercing_rounds` | `piercing_rounds.tres` (`PiercingRoundsUpgrade`) | stat | `WeaponData.pierce` goes up by `pierce_count` (1): a bullet passes through one enemy before it is spent. Only enemies (`Hurtbox`, an `Area2D`) can be passed through; breakable blocks and walls are bodies and always stop the bullet | `WeaponMount._spawn_bullet()` copies `pierce` to the bullet; `PlayerBullet._on_hit()` counts it down |
+| `chain_break` | `chain_break.tres` (`UpgradeData`) | behaviour | A block that breaks also breaks the blocks touching it (up, down, left, right), one after another every `Breakable.chain_delay` (0.08 s). Every kind of block chains, and each one drops its own gems | `Breakable._on_died()` asks `has_upgrade`; blocks find each other through the group `breakable_blocks` |
 | `extra_choice` | `extra_choice.tres` (`ExtraChoiceUpgrade`) | stat | Power-up rooms offer one more upgrade (4 instead of 3). `apply()` adds `extra_slots` (1) to `RunState.extra_choices`, which `reset()` clears; the number lives in RunState because it belongs to neither the player nor the weapon | `PowerUpStation.open_panel()` adds `RunState.extra_choices` to `choice_count` |
 
-  Numbers are in `docs/prototype_parameters.md` 1.8. All of them are in `resources/upgrades/upgrade_pool.tres`. Tests: `test_upgrade_blast_stomp.gd`, `test_upgrade_spring_legs.gd`, `test_upgrade_gem_reload.gd`, `test_upgrade_jet_brake.gd`, `test_upgrade_extra_choice.gd`, `test_upgrade_piercing_rounds.gd`, `test_upgrade_files.gd`.
+  Numbers are in `docs/prototype_parameters.md` 1.8. All of them are in `resources/upgrades/upgrade_pool.tres`. Tests: `test_upgrade_blast_stomp.gd`, `test_upgrade_spring_legs.gd`, `test_upgrade_gem_reload.gd`, `test_upgrade_jet_brake.gd`, `test_upgrade_extra_choice.gd`, `test_upgrade_piercing_rounds.gd`, `test_upgrade_chain_break.gd`, `test_upgrade_files.gd`.
 * **Contract tests:** `test_run_state_upgrades.gd` (after a run with a stat upgrade and a new `run_started`, the `.tres` values are unchanged and the new run has fresh copies) and `test_game.gd` (the player and the weapon of a real `game.tscn` use the copies, not the files).
 
 ---
@@ -500,4 +502,5 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
 | v0.31 | 15-12-2026 | VS-13: Blast stomp, Spring legs, Gem reload and Jet brake with `UpgradePool` (8), `PlayerTuning.bounce_scale` and jet brake numbers, `WeaponData.gem_reload_ratio`, `StompRules.blast_*`. |
 | v0.33 | 16-12-2026 | VS-13: Extra choice upgrade; `RunState.extra_choices` (8), `PowerUpStation` offers `choice_count + extra_choices` (5.7). |
 | v0.34 | 16-12-2026 | VS-13: Piercing rounds upgrade; `WeaponData.pierce` and `PlayerBullet.pierce` (8). |
+| v0.35 | 16-12-2026 | VS-13: Chain break upgrade; `Breakable` joins group `breakable_blocks` and gets `chain_delay`, `chain_break()` (5.5, 8). |
 | v0.32 | 16-12-2026 | 5.5: second kind of breakable block without gems (`breakable_block_plain.tscn`), `GemMark` on the gem block. |
