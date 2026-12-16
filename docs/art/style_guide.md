@@ -60,7 +60,7 @@ Vẽ ở cỡ 1×. Tâm khung = tâm vùng va chạm, trừ mèo. Cột "Hình v
 | Lửa khi bắn | không có | 16×16 | Khoảng 14×10, vàng lõi trắng, không viền | chớp 3 | `sprMuzzleflash1` |
 | Đạn | 4×8 | 8×16 | Khoảng 4×8 | 1 | `sprBullet1` |
 | Đạn Frenzy | 4×8 | 16×16 | Khoảng 8×12, vàng lõi trắng | 1 | `sprBullet1` |
-| Khối phá được | 16×16 | 16×16 | Kín ô, có vết nứt | 1 | |
+| Khối phá được (2 loại) | 16×16 | 16×16 | Kín ô, có vết nứt. **Loại có gem** có hình thoi gem nhỏ ở giữa, **loại không gem** thì không có. Hai loại khác nhau bằng hình dạng chứ không chỉ bằng màu (người mù màu vẫn phân biệt được). Placeholder: `breakable_block.tscn` (cam) và `breakable_block_plain.tscn` (nâu xỉn) | 1 mỗi loại | |
 | Gai địa hình | 12×16 | 24×24 | 16×16, y từ 4 đến 20. Chân gai rộng kín ô, đầu nhọn chạm y = 4. Không viền cạnh đáy | 1 | `sprSpikeTrap` |
 | Tile | 16×16 | 16×16 | Kín ô, viền nằm trong ô, chỉ vát góc và khuyết nhẹ ở đáy | 16 ô và 4 mảnh góc lõm | `sprTile2` |
 

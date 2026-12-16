@@ -259,6 +259,7 @@ Movement behaviour (tracking, horizontal patrol, wall crawling) is a separate sc
 * **Components:** `Health` (`HealthComponent`, 1 hit) and `GemDropper` (`count` 2, a proposal for the Lead to tune). The block frees itself on `Health.died`. Nothing calls `queue_free()` to break it directly.
 * **Chain break (VS-13):** every `Breakable` joins the group `breakable_blocks` (used only between blocks, not a container). With the Chain break upgrade, `Breakable._on_died()` asks the touching blocks to `chain_break()`: after `chain_delay` (0.08 s) each one is killed through `Health.kill()`, so its gems drop and its own neighbours follow. A block already waiting is not asked twice, so the chain cannot loop. A block killed by a chain frees itself deferred, so the `GemDropper` call queued before it still runs.
 * **Placing:** level designers put instances straight under a chunk's `Breakables` node, at the centre of a tile, in place of the `breakable_marker` tile (`level_metrics.md` 6.4).
+* **Two kinds (GDD 3.5):** `breakable_block.tscn` is the block with gems (orange, a cyan `GemMark` diamond, `GemDropper` with `count` 2). `breakable_block_plain.tscn` is the block without gems (dull brown, no mark, no `GemDropper`; same script, layer and 10 health). Same size and collision, so the level builder chooses by scene alone. The mark means the kinds differ by shape and not by colour alone. When a plain block breaks nothing is dropped, so it needs no `pickups` container. Tests: `test_breakable.gd`.
 
 ### 5.6 Terrain spikes (VS-03)
 
@@ -298,7 +299,7 @@ Jetpack                            ← escape sequence only (GDD 4.4)
 * **Escape sequence (GDD 4.4)** inverts the rules (thrust up, camera scrolls up). It is a separate `Jetpack` state, not `if is_escaping` checks scattered through the code.
 
 * **Interaction (VS-12, D-26):** the one button opens a room or shop panel instead of jumping when `can_interact()` is true (5.7). Elsewhere it works as before. In the air nothing changes.
-* **Jet brake (VS-13):** with no ammo, if `RunState.has_upgrade(&"jet_brake")`, a held button (after a press in the air, like firing) calls `apply_recoil(jet_brake_decel * delta, jet_brake_max_rise)` every tick instead of the small dry brake (D-16).
+* **Jet brake (VS-13):** with no ammo, if `RunState.has_upgrade(&"jet_brake")`, a held button (after a press in the air, like firing) works like a jetpack instead of the small dry brake (D-16). The first press in a fall kicks the cat up at `jet_brake_lift_speed` (a short rise, about 20 px; a faster rise is not cut). After that every tick slows the fall by `jet_brake_decel * delta`, down to `jet_brake_fall_speed` and no further, so the cat floats down slowly. It never hovers. The kick is used up for the rest of the fall; landing, `bounce()` and `hurt_bounce()` give it back, so tapping the button cannot climb forever.
 
 ### 6.2 Weapon
 
@@ -504,3 +505,4 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
 | v0.34 | 16-12-2026 | VS-13: Piercing rounds upgrade; `WeaponData.pierce` and `PlayerBullet.pierce` (8). |
 | v0.35 | 16-12-2026 | VS-13: Chain break upgrade; `Breakable` joins group `breakable_blocks` and gets `chain_delay`, `chain_break()` (5.5, 8). |
 | v0.36 | 16-12-2026 | VS-13: Gem shot upgrade; `WeaponData.gem_shot_damage`, `WeaponMount._fire_gem_shots()` (8). |
+| v0.32 | 16-12-2026 | 5.5: second kind of breakable block without gems (`breakable_block_plain.tscn`), `GemMark` on the gem block. |

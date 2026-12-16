@@ -7,4 +7,4 @@ script = ExtResource("1_upgrade")
 id = &"jet_brake"
 category = 3
 display_name = "Jet Brake"
-description = "With an empty gun, hold the button to brake your fall like a jetpack."
+description = "With an empty gun, hold the button to hop up a little and float down slowly."
