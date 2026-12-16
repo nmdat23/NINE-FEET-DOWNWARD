@@ -45,7 +45,12 @@ func chain_break() -> void:
 func _on_died() -> void:
 	if RunState.has_upgrade(&"chain_break"):
 		_start_chain()
-	queue_free()
+	if _chain_pending:
+		# Killed by a chain, from a timer: GemDropper has queued its gems with call_deferred, and
+		# freeing now would delete it first. Deferred, the free runs after the drop.
+		queue_free.call_deferred()
+	else:
+		queue_free()
 
 
 ## Asks the blocks that touch this one (up, down, left, right; not diagonals) to break next.

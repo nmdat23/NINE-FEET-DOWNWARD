@@ -257,7 +257,7 @@ Movement behaviour (tracking, horizontal patrol, wall crawling) is a separate sc
 
 * **Collision:** layer `breakable`, mask none (5.3). The player's mask already has `breakable`, so the cat stands on it. Player bullets also mask it and call `take_hit(damage)` on the body (the `PlayerBullet` contract).
 * **Components:** `Health` (`HealthComponent`, 1 hit) and `GemDropper` (`count` 2, a proposal for the Lead to tune). The block frees itself on `Health.died`. Nothing calls `queue_free()` to break it directly.
-* **Chain break (VS-13):** every `Breakable` joins the group `breakable_blocks` (used only between blocks, not a container). With the Chain break upgrade, `Breakable._on_died()` asks the touching blocks to `chain_break()`: after `chain_delay` (0.08 s) each one is killed through `Health.kill()`, so its gems drop and its own neighbours follow. A block already waiting is not asked twice, so the chain cannot loop.
+* **Chain break (VS-13):** every `Breakable` joins the group `breakable_blocks` (used only between blocks, not a container). With the Chain break upgrade, `Breakable._on_died()` asks the touching blocks to `chain_break()`: after `chain_delay` (0.08 s) each one is killed through `Health.kill()`, so its gems drop and its own neighbours follow. A block already waiting is not asked twice, so the chain cannot loop. A block killed by a chain frees itself deferred, so the `GemDropper` call queued before it still runs.
 * **Placing:** level designers put instances straight under a chunk's `Breakables` node, at the centre of a tile, in place of the `breakable_marker` tile (`level_metrics.md` 6.4).
 
 ### 5.6 Terrain spikes (VS-03)
