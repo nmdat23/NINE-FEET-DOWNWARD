@@ -266,6 +266,8 @@ Movement behaviour (tracking, horizontal patrol, wall crawling) is a separate sc
 
 `scenes/hazards/terrain_spikes.tscn`, script `scripts/hazards/terrain_spikes.gd` (`class_name TerrainSpikes`, a `Node2D`). One tile (16×16), origin at the tile centre (D-23).
 
+* **Art:** a `Sprite2D` named `Sprite` with three variants side by side (`assets/sprites/hazards/terrain_spikes.png`, 24×24 frames, `hframes = 3`); `_ready()` shows one at random. Each variant is a cluster of white faceted shards with grey shadow faces and a black outline, filling the tile; the tallest tip rises 2–3 px above it. Source: `terrain_spikes.aseprite`.
+
 * **Components:** one `SpikeTop` child on layer `hazard`, mask `player` (5.3), with its `damage`, `bounce_force` and `Sparks`. Player bullets do not mask `hazard`, so they pass through.
 * **Touch rule:** any contact counts (landing, walking in, jumping in sideways), unlike the spiked enemy, so `TerrainSpikes` calls `SpikeTop.apply_spike()` itself instead of `try_spike()`. It skips only a player who is both rising and invulnerable, which is the moment after a knock up. An invulnerable player on the floor is still knocked up without damage.
 * **No refill, guaranteed:** the area is a full tile tall and the scene sets `process_physics_priority = -1`, so the spikes react before the player's feet reach the floor and refill the gun. Changing either one, or raising `max_fall_speed` above 480 px/s, can break this. `test_terrain_spikes.gd` checks 241 fall heights.

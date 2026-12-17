@@ -10,8 +10,16 @@ extends Node2D
 ## The scene sets process_physics_priority to -1 and makes the SpikeTop area a full tile
 ## tall. Both are needed: the player falls up to 8 px per frame, and if its feet reach the
 ## floor before the spikes react, landing refills the ammo.
+##
+## `Sprite` holds the art variants side by side (`hframes`). Each spike shows one at random,
+## so a row of spikes does not repeat the same tile.
 
 @onready var _spike_top: SpikeTop = $SpikeTop
+@onready var _sprite: Sprite2D = $Sprite
+
+
+func _ready() -> void:
+	_sprite.frame = randi() % _sprite.hframes
 
 
 func _physics_process(_delta: float) -> void:
