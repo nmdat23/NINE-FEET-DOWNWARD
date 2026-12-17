@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MemberCardUpgrade" format=3]
+
+[ext_resource type="Script" path="res://scripts/upgrades/member_card_upgrade.gd" id="1_upgrade"]
+
+[resource]
+script = ExtResource("1_upgrade")
+id = &"member_card"
+category = 4
+display_name = "Member Card"
+description = "Shop prices are 10% lower."
+price_scale = 0.9

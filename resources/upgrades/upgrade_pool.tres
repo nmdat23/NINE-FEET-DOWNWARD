@@ -13,7 +13,8 @@
 [ext_resource type="Resource" path="res://resources/upgrades/slow_moment.tres" id="11_slow"]
 [ext_resource type="Resource" path="res://resources/upgrades/gem_magnet.tres" id="14_magnet"]
 [ext_resource type="Resource" path="res://resources/upgrades/drill_stomp.tres" id="15_drill"]
+[ext_resource type="Resource" path="res://resources/upgrades/member_card.tres" id="16_card"]
 
 [resource]
 script = ExtResource("1_pool")
-upgrades = Array[ExtResource("2_data")]([ExtResource("3_blast"), ExtResource("4_spring"), ExtResource("5_reload"), ExtResource("6_jet"), ExtResource("7_extra"), ExtResource("8_pierce"), ExtResource("9_chain"), ExtResource("10_shot"), ExtResource("11_slow"), ExtResource("14_magnet"), ExtResource("15_drill")])
+upgrades = Array[ExtResource("2_data")]([ExtResource("3_blast"), ExtResource("4_spring"), ExtResource("5_reload"), ExtResource("6_jet"), ExtResource("7_extra"), ExtResource("8_pierce"), ExtResource("9_chain"), ExtResource("10_shot"), ExtResource("11_slow"), ExtResource("14_magnet"), ExtResource("15_drill"), ExtResource("16_card")])
