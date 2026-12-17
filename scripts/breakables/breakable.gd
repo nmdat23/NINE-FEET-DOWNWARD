@@ -31,7 +31,8 @@ const TILE_SIZE: float = 16.0
 var _chain_pending: bool = false
 
 @onready var _health: HealthComponent = $Health
-## Optional: the huge gem vein has no art yet and draws a placeholder instead.
+## Optional. The huge gem vein draws with an AnimatedSprite2D (GemVeinSprite), which is not a
+## Sprite2D, so this stays null for it.
 @onready var _sprite: Sprite2D = get_node_or_null("Sprite") as Sprite2D
 
 

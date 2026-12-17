@@ -97,3 +97,63 @@ func test_a_player_can_stand_on_it() -> void:
 	await _frames(60)
 	check(player.is_on_floor(), "the cat lands and stands on the vein")
 	check(is_instance_valid(vein) and not vein.is_queued_for_deletion(), "standing does not break it")
+
+
+func _sprite_of(vein: Breakable) -> AnimatedSprite2D:
+	return vein.get_node_or_null("Sprite") as AnimatedSprite2D
+
+
+func test_it_draws_the_gem_pile_over_the_whole_body() -> void:
+	# VS-31b: a pile of gems drawn over the 32x32 body, instead of the grey-box polygons.
+	var vein: Breakable = _spawn()
+	check(not vein.has_node("Placeholder"), "the grey-box polygon is gone")
+	check(not vein.has_node("Facet") and not vein.has_node("Cracks"), "its facet and cracks too")
+	var sprite: AnimatedSprite2D = _sprite_of(vein)
+	check(sprite != null, "an AnimatedSprite2D named Sprite draws the vein")
+	if sprite == null:
+		return
+	check(sprite.centered and sprite.position == Vector2.ZERO, "centred on the body")
+	var frames: SpriteFrames = sprite.sprite_frames
+	check_eq(frames.get_frame_count(&"shimmer"), 4, "the shimmer has 4 frames")
+	check(not frames.get_animation_loop(&"shimmer"), "the shimmer plays once each time")
+	check_eq(frames.get_frame_count(&"flash"), 1, "one white frame for a hit")
+	check_eq(frames.get_frame_texture(&"shimmer", 0).get_size(), Vector2(32, 32), "each frame is 32x32")
+
+
+func test_it_rests_on_the_first_shimmer_frame() -> void:
+	var sprite: AnimatedSprite2D = _sprite_of(_spawn())
+	check(sprite != null, "the vein has a Sprite")
+	if sprite == null:
+		return
+	check_eq(sprite.animation, &"shimmer", "it shows the shimmer")
+	check_eq(sprite.frame, 0, "on its first frame")
+	check(not sprite.is_playing(), "standing still between shimmers")
+
+
+func test_it_shimmers_now_and_then() -> void:
+	var vein: Breakable = _spawn()
+	var sprite: GemVeinSprite = _sprite_of(vein) as GemVeinSprite
+	check(sprite != null, "the Sprite runs GemVeinSprite")
+	if sprite == null:
+		return
+	check(sprite.shimmer_wait_min > 0.0 and sprite.shimmer_wait_max >= sprite.shimmer_wait_min,
+		"it waits a while between shimmers")
+	sprite.shimmer_wait_min = 0.0
+	sprite.shimmer_wait_max = 0.0
+	sprite.restart_wait()
+	await get_tree().process_frame
+	check(sprite.is_playing() and sprite.animation == &"shimmer", "the shimmer plays when the wait ends")
+
+
+func test_a_hit_flashes_it_white_then_it_rests() -> void:
+	var vein: Breakable = _spawn()
+	var sprite: GemVeinSprite = _sprite_of(vein) as GemVeinSprite
+	check(sprite != null, "the Sprite runs GemVeinSprite")
+	if sprite == null:
+		return
+	check(sprite.flash_time > 0.0, "the flash lasts a moment")
+	vein.take_hit(BASIC_WEAPON.damage)
+	check_eq(sprite.animation, &"flash", "a hit that does not break it shows the white frame")
+	await get_tree().create_timer(sprite.flash_time + 0.1).timeout
+	check_eq(sprite.animation, &"shimmer", "then it goes back to the gems")
+	check_eq(sprite.frame, 0, "resting on the first frame")

@@ -1,0 +1,51 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/breakables/big_gem.png" id="1_sheet"]
+
+[sub_resource type="AtlasTexture" id="shimmer_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="shimmer_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="shimmer_2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="shimmer_3"]
+atlas = ExtResource("1_sheet")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="flash_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(128, 0, 32, 32)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 2.0,
+"texture": SubResource("shimmer_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("shimmer_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("shimmer_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("shimmer_3")
+}],
+"loop": false,
+"name": &"shimmer",
+"speed": 16.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("flash_0")
+}],
+"loop": false,
+"name": &"flash",
+"speed": 16.0
+}]

@@ -142,7 +142,7 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
 | **2. Nền tảng UI và luồng game** | **VS-34** | Font pixel (license OFL hoặc CC0, ghi vào credits) và một theme dùng chung cho mọi màn UI. Ghi lại font, màu, bố cục HUD, cỡ icon vào docs | Mọi màn UI sau |
 | | **VS-32** | HUD bản cuối trong hai dải hai bên giếng: máu, đạn, gem, streak bằng icon thay cho chữ. Đổi giao diện Run Results và bảng chọn | |
 | | **VS-04** | Main menu, pause, settings (theo phần menu tối thiểu ở mục 4.5). Đổi main scene trong `project.godot` | |
-| **3. Vật của hệ thống run** | **VS-31b** | Sprite trạm power-up, shop, gem lớn. Icon upgrade 16×16 theo bộ upgrade của VS-13. Sprite quái mới theo VS-26 | Systems Programmer và Level Designer, nhưng họ dùng placeholder trong lúc chờ |
+| **3. Vật của hệ thống run** | **VS-31b** | Sprite trạm power-up, shop, gem lớn (**gem lớn xong 17-12-2026**). Icon 16×16 cho upgrade theo bộ của VS-13 và cho 4 món của shop. Sprite quái mới theo VS-26 | Systems Programmer và Level Designer, nhưng họ dùng placeholder trong lúc chờ |
 | **4. Animation hoàn thiện** | **VS-35** | Mèo: chạy, nhảy, tiếp đất, trúng đòn, chết (GDD 6.6), kèm sửa `player_visual.gd` để chọn đúng animation. VFX: quái chết, nhặt gem, tia lửa khi đạn vỡ trên mai rùa (thay placeholder của VS-08) | |
 | | **VS-36** | Nên có: hoa văn vách giếng ở hai dải hai bên, độ tương phản thấp (GDD 7.1) | |
 
