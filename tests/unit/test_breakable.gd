@@ -121,7 +121,7 @@ func test_breaking_the_plain_block_drops_no_gems() -> void:
 	var block: Breakable = _spawn_plain()
 	block.take_hit(BASIC_WEAPON.damage)
 	await _frames(3)
-	check(block.is_queued_for_deletion() or not is_instance_valid(block), "it still breaks with one basic shot")
+	check(not is_instance_valid(block) or block.is_queued_for_deletion(), "it still breaks with one basic shot")
 	check_eq(_gems_in(container), 0, "but no gem comes out")
 
 
