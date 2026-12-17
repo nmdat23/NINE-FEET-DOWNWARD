@@ -82,3 +82,72 @@ func test_hud_stays_out_of_the_well() -> void:
 	for node: Node in controls:
 		var control: Control = node as Control
 		check(not control.get_global_rect().intersects(WELL_RECT), "%s does not cover the well" % control.name)
+
+
+# VS-05: gem streak and Frenzy (GDD 3.8 "the HUD shows both the streak and the time left", D-09).
+
+func _time_bar(hud: Hud) -> ProgressBar:
+	return hud.get_node("StreakTimeBar") as ProgressBar
+
+
+func _threshold() -> int:
+	return RunState.streak_tuning.frenzy_threshold
+
+
+func test_streak_starts_at_zero_out_of_the_threshold() -> void:
+	RunState.reset()
+	var hud: Hud = _spawn()
+	check_eq(_text(hud, "StreakLabel"), "STREAK 0/%d" % _threshold(), "a fresh HUD shows an empty streak")
+
+
+func test_streak_follows_gems() -> void:
+	RunState.reset()
+	var hud: Hud = _spawn()
+	Events.gem_collected.emit(3)
+	check_eq(_text(hud, "StreakLabel"), "STREAK 3/%d" % _threshold(), "each gem adds to the streak")
+	RunState.advance_streak(RunState.streak_tuning.streak_time + 1.0)
+	check_eq(_text(hud, "StreakLabel"), "STREAK 0/%d" % _threshold(), "the streak drops to 0 when its timer runs out")
+
+
+func test_time_bar_shows_the_time_left() -> void:
+	RunState.reset()
+	var hud: Hud = _spawn()
+	await get_tree().process_frame
+	check_eq(_time_bar(hud).value, 0.0, "no streak, empty bar")
+	Events.gem_collected.emit(1)
+	RunState.advance_streak(RunState.streak_tuning.streak_time * 0.5)
+	await get_tree().process_frame
+	check(absf(_time_bar(hud).value - 0.5) < 0.05, "half the time left, half a bar: %f" % _time_bar(hud).value)
+	RunState.advance_streak(RunState.streak_tuning.streak_time)
+	await get_tree().process_frame
+	check_eq(_time_bar(hud).value, 0.0, "the bar empties when the streak ends")
+
+
+func test_frenzy_label_shows_only_during_frenzy() -> void:
+	RunState.reset()
+	var hud: Hud = _spawn()
+	var label: Label = hud.get_node("FrenzyLabel") as Label
+	check(not label.visible, "no Frenzy at the start")
+	Events.gem_collected.emit(_threshold())
+	check(label.visible, "reaching the threshold shows Frenzy")
+	RunState.advance_streak(RunState.streak_tuning.streak_time + 1.0)
+	check(not label.visible, "Frenzy ends with the streak timer")
+
+
+func test_new_run_clears_streak_and_frenzy() -> void:
+	RunState.reset()
+	var hud: Hud = _spawn()
+	Events.gem_collected.emit(_threshold())
+	RunState.reset()
+	check_eq(_text(hud, "StreakLabel"), "STREAK 0/%d" % _threshold(), "streak back to 0 on a new run")
+	check(not (hud.get_node("FrenzyLabel") as Label).visible, "no Frenzy on a new run")
+
+
+func test_no_stale_streak_at_start() -> void:
+	# TDD 2.4: on a restart RunState still holds the previous run until run_started.
+	Events.gem_collected.emit(7)
+	var hud: Hud = _spawn()
+	await get_tree().process_frame
+	check(not _text(hud, "StreakLabel").contains("7/"), "no stale streak at start: " + _text(hud, "StreakLabel"))
+	check_eq(_time_bar(hud).value, 0.0, "no stale timer at start")
+	RunState.reset()

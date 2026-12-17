@@ -174,6 +174,7 @@ Rules:
 * **Layout:** health in the left strip, ammo and gems in the right strip, all outside the well (screen x 208..432, D-15), so nothing is drawn over the playfield or below it. `WellFrame` only draws the dark strips now.
 * **Data:** health from `Events.player_health_changed`, gems from `RunState.gems_changed`, ammo through `Hud.set_ammo(current, maximum)`. The HUD never reads `RunState` in `_ready()` (2.4).
 * **Wiring (done 06-12-2026):** `game.tscn` instances `hud.tscn` as `HUD`, and `game.gd` connects `_player.ammo_changed` to `$HUD.set_ammo` in `_ready()`. `WeaponMount` sends its first `ammo_changed` deferred, so this connection still catches the starting ammo. `test_game.gd` checks both.
+* **Gem streak and Frenzy (VS-05, GDD 3.8, D-09):** in the right strip under the gems. `StreakLabel` shows `STREAK n/threshold` from `RunState.streak_changed` (the threshold is `RunState.streak_tuning.frenzy_threshold`). `StreakTimeBar` (`ProgressBar`, 0..1) shows `RunState.streak_time_left / streak_time`, read in `_process` because there is no per-frame signal (2.4); it reads only while the last announced streak is above 0, so a restart never draws the previous run's timer. `FrenzyLabel` is visible between `Events.frenzy_started` and `frenzy_ended`. Placeholder text and bar until VS-32. `test_hud.gd` checks all three.
 * **Debug overlay:** it stays, shown by default. `DebugOverlay.toggle()` shows or hides it. The key is the input action `toggle_debug`, F3 (2.2, decided 06-12-2026).
 
 
@@ -516,3 +517,4 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
 | v0.40 | 16-12-2026 | Extra upgrade Gem magnet (not in GDD 3.9, proposed); `RunState.gem_magnet_scale`, `Gem` refreshes its radius (8). |
 | v0.41 | 16-12-2026 | Extra upgrade Drill stomp (not in GDD 3.9, proposed); `Player._drill_stomp()`, `RunState.drill_stomp_damage` (6.1, 8). |
 | v0.32 | 16-12-2026 | 5.5: second kind of breakable block without gems (`breakable_block_plain.tscn`), `GemMark` on the gem block. |
+| v0.42 | 17-12-2026 | VS-05: gem streak, streak timer and Frenzy on the HUD (4.2). |

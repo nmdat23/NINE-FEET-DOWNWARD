@@ -107,7 +107,7 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
 
 Đây là backlog, không phải lịch. Chủ mảng tự sắp thứ tự, miễn là việc mảng khác đang chờ (cột "Ai chờ") được làm trước. Mã cũ `VS-xx` giữ nguyên để tra lịch sử PR. Việc mới đánh số tiếp trong dải của vai trò.
 
-**Đã xong** (tới 16-12-2026): VS-01 chunk ngẫu nhiên, VS-02 qua biome và chữ tiếng Anh, VS-03 gai địa hình, VS-10 streak và Frenzy, VS-11 kiến trúc upgrade, VS-12 phòng power-up (chưa đặt vào chunk), VS-13 đủ 9 upgrade của GDD 3.9 cộng 4 món thêm (Big magazine, Heavy rounds, Gem magnet, Drill stomp), khối phá được loại không rơi gem, VS-15 `ChunkLoader` theo zone, VS-20 đặt tên chunk theo zone, VS-21 kho zone 1, VS-22 kho zone 2 và 3 (cả biome có 20 chunk: zone 1 có 8, zone 2 có 6, zone 3 có 6), VS-24 soát 20 chunk đó theo checklist `level_metrics.md` 6.5 (PR #43), VS-30 tileset. VS-31 xong mèo, rùa, quái gai, gem.
+**Đã xong** (tới 16-12-2026): VS-01 chunk ngẫu nhiên, VS-02 qua biome và chữ tiếng Anh, VS-03 gai địa hình, VS-05 HUD streak và Frenzy (bản placeholder, 17-12-2026), VS-10 streak và Frenzy, VS-11 kiến trúc upgrade, VS-12 phòng power-up (chưa đặt vào chunk), VS-13 đủ 9 upgrade của GDD 3.9 cộng 4 món thêm (Big magazine, Heavy rounds, Gem magnet, Drill stomp), khối phá được loại không rơi gem, VS-15 `ChunkLoader` theo zone, VS-20 đặt tên chunk theo zone, VS-21 kho zone 1, VS-22 kho zone 2 và 3 (cả biome có 20 chunk: zone 1 có 8, zone 2 có 6, zone 3 có 6), VS-24 soát 20 chunk đó theo checklist `level_metrics.md` 6.5 (PR #43), VS-30 tileset. VS-31 xong mèo, rùa, quái gai, gem.
 
 **Level Designer: level và quái**
 
@@ -138,7 +138,7 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
 | **Thường xuyên** | **VS-07** | Review PR | Cả nhóm |
 | | **VS-09** | Chơi thử định kỳ trên `main`, chỉnh cảm giác player, súng, camera. Tổ chức buổi chơi thử cuối (mục 4.4) | |
 | **1. Đọc được khi rơi** | **VS-31a** | Sprite gai, hai loại khối phá được (có gem và không gem, khác nhau bằng hình dạng), đạn và đạn Frenzy (cỡ ở style guide mục 4) | Buổi chơi thử |
-| | **VS-05** | HUD streak và Frenzy: streak, thời gian còn lại, trạng thái Frenzy (GDD 8.1). Nghe `RunState.streak_changed`, `Events.frenzy_started` và `frenzy_ended` | Buổi chơi thử (để thấy được Frenzy) |
+| | **VS-05** | **Xong 17-12-2026** (bản placeholder bằng chữ và thanh, icon bản cuối ở VS-32). HUD streak và Frenzy: streak, thời gian còn lại, trạng thái Frenzy (GDD 8.1). Nghe `RunState.streak_changed`, `Events.frenzy_started` và `frenzy_ended` | Buổi chơi thử (để thấy được Frenzy) |
 | **2. Nền tảng UI và luồng game** | **VS-34** | Font pixel (license OFL hoặc CC0, ghi vào credits) và một theme dùng chung cho mọi màn UI. Thêm mục UI vào style guide: font, màu, bố cục HUD, cỡ icon | Mọi màn UI sau |
 | | **VS-32** | HUD bản cuối trong hai dải hai bên giếng: máu, đạn, gem, streak bằng icon thay cho chữ. Đổi giao diện Run Results và bảng chọn | |
 | | **VS-04** | Main menu, pause, settings (theo phần menu tối thiểu ở mục 4.5). Đổi main scene trong `project.godot` | |
