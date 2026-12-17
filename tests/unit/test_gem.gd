@@ -154,7 +154,7 @@ func test_sprite_plays_the_four_frame_spin() -> void:
 	check(sprite != null, "gem has a Sprite (VS-31)")
 	if sprite == null:
 		return
-	check_eq(sprite.sprite_frames.get_frame_count(&"spin"), 4, "spin has 4 frames (style guide 4)")
+	check_eq(sprite.sprite_frames.get_frame_count(&"spin"), 4, "spin has 4 frames")
 	check(sprite.sprite_frames.get_animation_loop(&"spin"), "spin loops")
 	check(sprite.is_playing() and sprite.animation == &"spin", "spin plays from the start")
 	check(not gem.has_node("Placeholder"), "the grey-box polygon is gone")

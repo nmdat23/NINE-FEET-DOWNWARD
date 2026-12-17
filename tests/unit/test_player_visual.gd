@@ -45,7 +45,7 @@ func _wait_for_floor() -> void:
 	check(false, "player never reached the floor")
 
 
-func test_animations_match_the_style_guide() -> void:
+func test_animation_frame_counts_and_loops() -> void:
 	_spawn(false)
 	var expected: Dictionary[StringName, int] = {&"idle": 4, &"fall": 3, &"shoot": 4}
 	for animation: StringName in expected:

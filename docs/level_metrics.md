@@ -69,7 +69,7 @@ Luật: camera nhìn xuống được khoảng 9 tile dưới chân khi rơi h�
 | Quái gai | vùng gai 12×6 px | Tâm cao hơn tâm quái 2 px. Quái gai nhỏ cỡ `sprCrawler` của Downwell, nên ba vùng thu nhỏ theo hình (Lead, 15-12-2026, VS-31). Số cụ thể là đề xuất. Thân vẫn tính rộng 16 px khi kiểm chỗ đặt (mục 6.3) |
 | Gai địa hình | hình 16×16 px (một ô), vùng gây sát thương 12×16 px | `scenes/hazards/terrain_spikes.tscn` (VS-03): đặt thẳng dưới `Hazards`, tâm nằm giữa ô. Hở 2 px mỗi bên nên đứng ở ô bên cạnh không bị trúng, nhưng giữa hai gai liền nhau không có chỗ lọt |
 | Đạn của player | 4×8 px | |
-| Gem | thân va chạm 8×8 px. Hình vẽ 6×6 px, kể cả viền là 8×8, vừa khít thân va chạm (`docs/art/style_guide.md` mục 4). Vùng nhặt là hình tròn bán kính 8 px, vùng hút bán kính 48 px (`GemTuning.magnet_radius`) | |
+| Gem | thân va chạm 8×8 px. Hình vẽ 6×6 px, kể cả viền là 8×8, vừa khít thân va chạm. Vùng nhặt là hình tròn bán kính 8 px, vùng hút bán kính 48 px (`GemTuning.magnet_radius`) | |
 | Trạm power-up | thân 16×16 px, tâm nằm giữa thân. Vùng nhận biết 64×32 px quanh tâm | `scenes/rooms/power_up_station.tscn` (VS-12): đặt vào chỗ của marker `PowerUp` (mục 6.6). Player đứng yên trong vùng thì nút nhảy thành nút mở bảng chọn, nên cạnh trạm phải có sàn rộng ít nhất 2 ô mỗi bên. Thân không chặn đường (không va chạm với player) |
 | Đồ vật phá được | 16×16 px (một ô), tâm nằm giữa ô | Hai loại, cùng kích thước và cùng va chạm, đặt thẳng dưới `Breakables`, thay cho ô `breakable_marker`: **có gem** `scenes/breakables/breakable_block.tscn` (cam, có vết nứt, có hình thoi cyan ở giữa, rơi 2 gem) và **không gem** `scenes/breakables/breakable_block_plain.tscn` (nâu xỉn, có vết nứt, không có hình thoi, vỡ không rơi gì). Dùng loại không gem để che lối đi hoặc chặn đường mà không thưởng gem. Player đứng lên được, một phát súng thường là vỡ (10 máu, D-19) |
 
@@ -217,4 +217,4 @@ Bố trí chỉ là gợi ý. Level Designer tự thiết kế hình dạng và 
 
 - Tile 16×16 px. Độ phân giải 640×360, giếng rộng 224 px ở giữa (D-15).
 - Kích thước va chạm ở mục 2 và 5. Tỷ lệ sprite so với hitbox thuộc FP-31.
-- **Art cho tileset (VS-30):** atlas 16 ô và 4 mảnh góc lõm `assets/tilesets/upper_caverns.png`, vị trí ô theo `docs/art/style_guide.md` mục 5. Code tự chọn ô khi tạo màn (Lead, 13-12-2026), nên mở chunk trong editor vẫn thấy ô xám, chạy `game.tscn` mới thấy hình. Chunk vẫn dựng bằng `rock` của `grey_box` và không phải dựng lại. Không ghi đè `assets/tilesets/grey_box.png`.
+- **Art cho tileset (VS-30):** atlas 16 ô và 4 mảnh góc lõm `assets/tilesets/upper_caverns.png`, vị trí ô theo TDD 7, mục Terrain art. Code tự chọn ô khi tạo màn (Lead, 13-12-2026), nên mở chunk trong editor vẫn thấy ô xám, chạy `game.tscn` mới thấy hình. Chunk vẫn dựng bằng `rock` của `grey_box` và không phải dựng lại. Không ghi đè `assets/tilesets/grey_box.png`.

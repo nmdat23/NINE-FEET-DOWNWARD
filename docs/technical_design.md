@@ -341,7 +341,18 @@ Biome = [intro chunk] + N × [random chunk from pool] + [special chunk?] + [tran
 * Every chunk is designed and tested by hand, so any combination is beatable.
 * One chunk = one file. Level designers can work in parallel without merge conflicts on a single huge level scene.
 * Chunks live in `scenes/levels/<biome>/`.
-* **Terrain art (VS-30):** chunks are drawn with `grey_box` only. `BiomeData.tileset_atlas` holds the biome's atlas, `ChunkLoader.populate_stack()` passes it to `ChunkStack.tileset_atlas`, and `build()` adds one `TerrainArt` node (`scripts/levels/terrain_art.gd`) per chunk, right after `Terrain`. `Terrain` is hidden but keeps the collision. Tiles are picked from the solid cells of the whole stack, so edges match across two chunks. Everything outside columns 0–13 counts as rock, the first and last rows continue past the ends of the stack, and breakables and spikes count as empty. `ledge` is drawn like `rock`. Without an atlas the grey boxes stay. The atlas layout (4 × 5 tiles: 16 tiles and 4 inner corner pieces) is in `docs/art/style_guide.md` section 5. Tests: `tests/unit/test_terrain_art.gd`.
+* **Terrain art (VS-30):** chunks are drawn with `grey_box` only. `BiomeData.tileset_atlas` holds the biome's atlas, `ChunkLoader.populate_stack()` passes it to `ChunkStack.tileset_atlas`, and `build()` adds one `TerrainArt` node (`scripts/levels/terrain_art.gd`) per chunk, right after `Terrain`. `Terrain` is hidden but keeps the collision. Tiles are picked from the solid cells of the whole stack, so edges match across two chunks. Everything outside columns 0–13 counts as rock, the first and last rows continue past the ends of the stack, and breakables and spikes count as empty. `ledge` is drawn like `rock`. Without an atlas the grey boxes stay. Tests: `tests/unit/test_terrain_art.gd`.
+
+  **Atlas layout (4 × 5 tiles of 16 × 16 px).** The tile positions are fixed by the code: moving a tile draws the wrong art in game. The column says which sides left and right are open, the row says which sides above and below are open:
+
+  | | Column 0: open left | Column 1: rock on both sides | Column 2: open right | Column 3: open on both sides |
+  | :-- | :-- | :-- | :-- | :-- |
+  | **Row 0: open above** | Top left corner | Top surface | Top right corner | Pillar top |
+  | **Row 1: rock above and below** | Left edge | Inner rock | Right edge | Pillar body |
+  | **Row 2: open below** | Bottom left corner | Bottom edge | Bottom right corner | Pillar foot |
+  | **Row 3: open above and below** | Thin platform, left end | Thin platform, middle | Thin platform, right end | Single tile |
+
+  **Row 4: inner corner pieces** on a transparent background, drawn over a rock tile when its two neighbours on one diagonal are rock and the diagonal cell is open. Column 0: top left. Column 1: top right. Column 2: bottom left. Column 3: bottom right. One tile can need several pieces.
 
 ---
 
