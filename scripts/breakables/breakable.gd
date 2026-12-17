@@ -14,9 +14,16 @@ extends StaticBody2D
 const GROUP: StringName = &"breakable_blocks"
 ## Centre-to-centre distance of two blocks that touch: one tile (level_metrics.md).
 const TILE_SIZE: float = 16.0
+## Look of a block that lost its gems. The same colours as `breakable_block_plain.tscn`.
+const PLAIN_COLOR: Color = Color(0.55, 0.42, 0.32, 1.0)
+const PLAIN_CRACKS_COLOR: Color = Color(0.2, 0.12, 0.08, 1.0)
 
 ## Chain break: seconds between a block breaking and the blocks touching it breaking (GDD 3.9).
 @export var chain_delay: float = 0.08
+
+## True on the gem block (`breakable_block.tscn`): ChunkStack may turn it into a block without
+## gems when the level is built. Blocks placed by hand as plain, and the huge gem vein, keep false.
+@export var random_gems: bool = false
 
 var _chain_pending: bool = false
 
@@ -26,6 +33,25 @@ var _chain_pending: bool = false
 func _ready() -> void:
 	add_to_group(GROUP)
 	_health.died.connect(_on_died)
+
+
+## Turns this block into one without gems: no GemDropper, no gem mark, the plain colours. Use it
+## while the level is built, not while the block is in play. Does nothing if it has no gems.
+func remove_gems() -> void:
+	var dropper: Node = get_node_or_null("GemDropper")
+	if dropper == null:
+		return
+	remove_child(dropper)
+	dropper.free()
+	var mark: CanvasItem = get_node_or_null("GemMark") as CanvasItem
+	if mark != null:
+		mark.visible = false
+	var body: Polygon2D = get_node_or_null("Placeholder") as Polygon2D
+	if body != null:
+		body.color = PLAIN_COLOR
+	var cracks: Line2D = get_node_or_null("Cracks") as Line2D
+	if cracks != null:
+		cracks.default_color = PLAIN_CRACKS_COLOR
 
 
 ## Called by a player bullet. Damage goes through HealthComponent, never straight to queue_free().
