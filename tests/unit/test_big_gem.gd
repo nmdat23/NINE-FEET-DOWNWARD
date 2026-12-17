@@ -83,10 +83,62 @@ func test_collecting_all_the_gems_starts_frenzy() -> void:
 	RunState.reset()
 
 
-func test_its_body_is_two_tiles_wide_and_tall() -> void:
+func _body_points(vein: Breakable) -> PackedVector2Array:
+	var shape: ConvexPolygonShape2D = (vein.get_node("CollisionShape2D") as CollisionShape2D).shape as ConvexPolygonShape2D
+	return shape.points if shape != null else PackedVector2Array()
+
+
+## Highest point of the body above column `x` (node coordinates), or INF if none.
+func _body_top_at(points: PackedVector2Array, x: float) -> float:
+	var top: float = INF
+	for i: int in points.size():
+		var a: Vector2 = points[i]
+		var b: Vector2 = points[(i + 1) % points.size()]
+		if a.x == b.x or x < minf(a.x, b.x) or x > maxf(a.x, b.x):
+			continue
+		top = minf(top, lerpf(a.y, b.y, (x - a.x) / (b.x - a.x)))
+	return top
+
+
+func test_its_body_is_a_mound_two_tiles_wide() -> void:
+	# VS-31b: the body follows the drawn mound (Lead, 17-12-2026). The node, the width and the
+	# bottom stay where the 32x32 box had them, so a vein placed at a BigGem marker still sits
+	# on the same floor.
+	var points: PackedVector2Array = _body_points(_spawn())
+	check(points.size() >= 3, "the body is a convex polygon")
+	if points.size() < 3:
+		return
+	var box: Rect2 = Rect2(points[0], Vector2.ZERO)
+	for point: Vector2 in points:
+		box = box.expand(point)
+	check_eq(box.position.x, -16.0, "left edge one tile left of the node")
+	check_eq(box.end.x, 16.0, "right edge one tile right of the node")
+	check_eq(box.end.y, 16.0, "bottom one tile below the node, as before")
+	check(box.position.y > -16.0, "lower than the old square, like a pile of gems")
+
+
+func test_its_body_follows_the_drawing() -> void:
+	# The cat stands on what it sees: over every column the body's top is within 3 px of the
+	# art's top (the dents between gems on the edge are up to 3 px deep), so it never stands
+	# on air or sinks into the gems.
 	var vein: Breakable = _spawn()
-	var shape: RectangleShape2D = (vein.get_node("CollisionShape2D") as CollisionShape2D).shape as RectangleShape2D
-	check_eq(shape.size, Vector2(32, 32), "32x32 px, centred on the node")
+	var points: PackedVector2Array = _body_points(vein)
+	var sprite: AnimatedSprite2D = _sprite_of(vein)
+	check(points.size() >= 3 and sprite != null, "the vein has a mound body and a Sprite")
+	if points.size() < 3 or sprite == null:
+		return
+	var image: Image = sprite.sprite_frames.get_frame_texture(&"shimmer", 0).get_image()
+	var worst: float = 0.0
+	for column: int in range(1, image.get_width() - 1):
+		var art_top: int = image.get_height()
+		for y: int in image.get_height():
+			if image.get_pixel(column, y).a > 0.0:
+				art_top = y
+				break
+		var x: float = column + 0.5 - image.get_width() / 2.0
+		var body_top: float = _body_top_at(points, x) + image.get_height() / 2.0
+		worst = maxf(worst, absf(body_top - art_top))
+	check(worst <= 3.0, "body within 3 px of the art over every column (worst %.1f)" % worst)
 
 
 func test_a_player_can_stand_on_it() -> void:
@@ -103,8 +155,8 @@ func _sprite_of(vein: Breakable) -> AnimatedSprite2D:
 	return vein.get_node_or_null("Sprite") as AnimatedSprite2D
 
 
-func test_it_draws_the_gem_pile_over_the_whole_body() -> void:
-	# VS-31b: a pile of gems drawn over the 32x32 body, instead of the grey-box polygons.
+func test_it_draws_the_gem_pile() -> void:
+	# VS-31b: a pile of gems drawn in a 32x32 frame, instead of the grey-box polygons.
 	var vein: Breakable = _spawn()
 	check(not vein.has_node("Placeholder"), "the grey-box polygon is gone")
 	check(not vein.has_node("Facet") and not vein.has_node("Cracks"), "its facet and cracks too")
