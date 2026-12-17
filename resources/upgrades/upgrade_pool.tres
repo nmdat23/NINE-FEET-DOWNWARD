@@ -11,11 +11,9 @@
 [ext_resource type="Resource" path="res://resources/upgrades/chain_break.tres" id="9_chain"]
 [ext_resource type="Resource" path="res://resources/upgrades/gem_shot.tres" id="10_shot"]
 [ext_resource type="Resource" path="res://resources/upgrades/slow_moment.tres" id="11_slow"]
-[ext_resource type="Resource" path="res://resources/upgrades/big_magazine.tres" id="12_mag"]
-[ext_resource type="Resource" path="res://resources/upgrades/heavy_rounds.tres" id="13_heavy"]
 [ext_resource type="Resource" path="res://resources/upgrades/gem_magnet.tres" id="14_magnet"]
 [ext_resource type="Resource" path="res://resources/upgrades/drill_stomp.tres" id="15_drill"]
 
 [resource]
 script = ExtResource("1_pool")
-upgrades = Array[ExtResource("2_data")]([ExtResource("3_blast"), ExtResource("4_spring"), ExtResource("5_reload"), ExtResource("6_jet"), ExtResource("7_extra"), ExtResource("8_pierce"), ExtResource("9_chain"), ExtResource("10_shot"), ExtResource("11_slow"), ExtResource("12_mag"), ExtResource("13_heavy"), ExtResource("14_magnet"), ExtResource("15_drill")])
+upgrades = Array[ExtResource("2_data")]([ExtResource("3_blast"), ExtResource("4_spring"), ExtResource("5_reload"), ExtResource("6_jet"), ExtResource("7_extra"), ExtResource("8_pierce"), ExtResource("9_chain"), ExtResource("10_shot"), ExtResource("11_slow"), ExtResource("14_magnet"), ExtResource("15_drill")])
