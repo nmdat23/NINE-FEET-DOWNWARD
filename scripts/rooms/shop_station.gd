@@ -19,7 +19,8 @@ const CHEAP_UNITS: float = 1.0
 @export var stock: ShopStock
 ## Slots on the panel, not counting the exit slot. 3 in the GDD.
 @export var choice_count: int = 3
-## Prices rise in each later biome (GDD 3.8): the biome's shop sets this above 1.
+## Prices rise in each later biome (GDD 3.8): the biome's shop sets this above 1. The Member card
+## upgrade lowers every price on top of it (`RunState.shop_price_scale`).
 @export var price_scale: float = 1.0
 @export var panel_title: String = "Shop"
 ## Look of a shop with nothing left to sell.
@@ -90,9 +91,11 @@ func offered() -> Array[ShopItemData]:
 	return _offer
 
 
-## Price of the item in slot `index`, in gems.
+## Price of the item in slot `index`, in gems: the biome's `price_scale` times the run's
+## `shop_price_scale` (the Member card upgrade).
 func price_at(index: int) -> int:
-	return price_of(_offer[index], stock.gems_per_unit, price_scale, stock.round_to)
+	return price_of(_offer[index], stock.gems_per_unit, price_scale * RunState.shop_price_scale,
+			stock.round_to)
 
 
 ## Opens the panel with this shop's offer. Called by the player's `interact_requested`.
