@@ -99,8 +99,7 @@ Số khởi điểm theo GDD 3.8 (D-09), chỉnh sau playtest.
 | :-- | :-- | :-- |
 | `frenzy_threshold` | 30 gem | Nhặt đủ chừng này gem liên tiếp thì Frenzy tự bật (khoảng 10 quái giết liền) |
 | `streak_time` | 5 s | Mỗi gem nhặt reset đồng hồ về giá trị này. Hết giờ thì streak về 0 và Frenzy tắt |
-| `PlayerBullet.frenzy_scale` | 1,6 (đề xuất) | Đạn Frenzy vẽ to gấp chừng này. Hitbox không đổi |
-| `PlayerBullet.frenzy_color` | `Color(1, 1, 0.8)` (đề xuất) | Đạn Frenzy sáng hơn đạn thường (vàng `Color(1, 0.85, 0.3)`). Chỉ áp dụng cho hình placeholder `Placeholder`; khi Artist thay bằng sprite (VS-31) thì đổi theo |
+| `PlayerVisual.frenzy_flash_color` | `Color(1, 0.35, 0.25)` | Lửa đầu nòng nhuộm màu này khi Frenzy: vàng thành cam đỏ. Đạn Frenzy giữ nguyên hình và cỡ (D-30, Lead, 17-12-2026) |
 
 Các dòng "đề xuất" do Systems Programmer đặt trong PR VS-10, chờ Lead duyệt. Tốc độ bắn và recoil không đổi trong Frenzy (D-03).
 
@@ -184,3 +183,4 @@ Số khởi điểm theo GDD 3.9 và 3.8. Các dòng "đề xuất" do Systems P
 | 14-12-2026 | Hitbox của player | 10×16 → 10×14 | Lead: mèo vẽ lại thấp hơn 1 tile như Downwell, hitbox không được cao hơn hình. Giữ nguyên đáy nên chân, súng và tiếp đất không đổi |
 | 15-12-2026 | `frenzy_damage`, `frenzy_threshold`, `streak_time` | mới, 15, 30, 5 s | VS-10: số khởi điểm theo GDD 3.8 (D-09). `frenzy_scale` 1,6 và `frenzy_color` do Systems Programmer đề xuất |
 | 15-12-2026 | `interact_max_speed`, `confirm_lock`, vùng 64×32, `jet_brake_decel`, `jet_brake_fall_speed`, `jet_brake_lift_speed` | mới, 10 px/s, 0,25 s, 64×32 px, 1500, 120, 200 | VS-12, VS-13: số khởi điểm do Systems Programmer đề xuất, chưa chơi thử |
+| 17-12-2026 | `frenzy_scale`, `frenzy_color` → `frenzy_flash_color` | 1,6 và vàng nhạt → bỏ; mới `Color(1, 0.35, 0.25)` | D-30 (Lead): đạn Frenzy giữ hình và cỡ, lửa đầu nòng chuyển cam đỏ |

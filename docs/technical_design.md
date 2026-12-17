@@ -85,7 +85,7 @@ Code must only use these action names — never raw key codes or `ui_*` actions 
 | `run_ended(cause)` | `game.gd`, once per run: on `player.died` (FP-04a), or when the player lands on `LevelFloor` (VS-02) | `SaveData` (FP-17), Run Results (FP-15) | `player.gd` only emits `died`. Causes: `&"health"`; `&"biome_cleared"` when the player lands on `LevelFloor`, the bottom of the biome (GDD D-24, VS-02) |
 | `gem_collected(amount)` | `gem.gd` (FP-10) | `RunState` (FP-13) | |
 | `player_health_changed(current, maximum)` | `player.gd` | HUD (FP-14), debug overlay | `WellFrame` no longer listens since FP-14 (4.2) |
-| `frenzy_started()`, `frenzy_ended()` | `RunState` (VS-10) | `WeaponMount` (Frenzy damage, bigger bullets), HUD (VS-05), audio, camera | **Built in VS-10.** GDD D-09: Frenzy starts when the gem streak reaches the threshold and ends when the streak timer runs out. `RunState.reset()` also emits `frenzy_ended` if Frenzy was on |
+| `frenzy_started()`, `frenzy_ended()` | `RunState` (VS-10) | `WeaponMount` (Frenzy damage), `PlayerVisual` (orange-red muzzle flash, D-30), HUD (VS-05), audio, camera | **Built in VS-10.** GDD D-09: Frenzy starts when the gem streak reaches the threshold and ends when the streak timer runs out. `RunState.reset()` also emits `frenzy_ended` if Frenzy was on |
 | `enemy_killed(position)` | `patrol_enemy.gd`, once per enemy in `die()` (FP-05) | `game.gd` (light camera shake) | No score (GDD D-09). Frenzy is driven by gems, not kills. Later: combo, if one is added |
 
 `RunState` is the only writer of the run's gem count (`RunState.gems`, read only from outside). It emits its own `gems_changed(total)` signal (not on `Events`). The HUD and the debug overlay listen to that, not to `gem_collected`, so they never read the count before `RunState` has updated it.
@@ -308,7 +308,7 @@ Jetpack                            ← escape sequence only (GDD 4.4)
 
 A `WeaponMount` child node fires downward using a `WeaponData` resource (see 8). Weapon modules (GDD 3.9) swap or modify that resource.
 
-Implemented in `scripts/weapons/weapon_mount.gd`. In Frenzy (`Events.frenzy_started` to `frenzy_ended`, D-09) the mount fires bullets with `WeaponData.frenzy_damage` and sets `PlayerBullet.frenzy`, which draws the bullet bigger and brighter. Hitbox, fire rate and recoil stay the same. The player calls `try_fire(shooter_vy)` and `refill()`; the mount reports recoil through its `fired(recoil, max_rise)` signal. Values: `docs/prototype_parameters.md`.
+Implemented in `scripts/weapons/weapon_mount.gd`. In Frenzy (`Events.frenzy_started` to `frenzy_ended`, D-09) the mount fires bullets with `WeaponData.frenzy_damage` and sets `PlayerBullet.frenzy`, which marks it as a Frenzy bullet. A Frenzy bullet looks like a normal one (D-30): the art `assets/sprites/projectiles/bullet.png` is a white capsule with a black outline, centred on the 4×8 hitbox, and Frenzy shows instead on the muzzle flash, which `PlayerVisual` tints with `frenzy_flash_color` from `Events.frenzy_started` to `frenzy_ended`. Hitbox, fire rate and recoil stay the same. The player calls `try_fire(shooter_vy)` and `refill()`; the mount reports recoil through its `fired(recoil, max_rise)` signal. Values: `docs/prototype_parameters.md`.
 
 ### 6.3 Visual (FP-32)
 

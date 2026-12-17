@@ -280,7 +280,8 @@ Each system has one job, so players can tell them apart (12.5): **shops sell rec
 * When the streak reaches the threshold, Frenzy starts **automatically**, with no input. Frenzy ends when the timer runs out. Taking damage or landing does not end it.  
 * Starting values (tuned in playtests): threshold **30 gems** (about 10 kills in a row), timer **5 s**.  
 * Effect: the weapon deals more damage (basic weapon: 10 → 15, D-19). Fire rate and recoil do not change, so braking feels the same (D-03). A common enemy (15 health) then dies to one shot instead of two, so the cat spends less ammo and less time hovering per kill and keeps falling.  
-* The bullets look bigger and brighter in Frenzy so the player can see it, but their hitbox does not change.  
+* Frenzy shows on the muzzle flash, which turns from yellow to orange-red. The bullets keep their look and size, because a bigger bullet over the same hitbox would make the player think it reaches wider (D-30).  
+* Frenzy bullets also fly faster (D-30). The multiplier is still open: at the cat's top fall speed a faster bullet can skip a thin enemy between two physics ticks, so the value waits for that check.  
 * Each weapon declares its own Frenzy damage.  
 * The HUD shows both the streak and the time left (8.1).
 
@@ -736,6 +737,7 @@ Shooting downward to brake, the one-button jump and fire, and refilling ammo by 
 | **v1.7** | 13 December 2026 | Choice panel for shops and power-up rooms (D-26), spent gems still count toward unlocks (D-27), huge gem vein values (D-28), working price unit of 60 gems (3.8). Terrain spikes hurt from any side and ignore shots (D-23). The results screen says "Game over" without a cause of death (8.2). |
 | **v1.8** | 14 December 2026 | The whole game pauses while the choice panel is open (D-26). |
 | **v1.9** | 15 December 2026 | Enemy roster (D-29): the turtle can only be stomped and bullets break on its shell; the spiked enemy (D-17) is the crawler; the vertical slice has these two enemies only; the tutorial teaches stomping on the turtle (3.4, 4.2, 6.3, 12.3). |
+| **v1.10** | 17 December 2026 | Frenzy look (D-30): bullets stay white and the same size, the muzzle flash turns orange-red, Frenzy bullets fly faster (multiplier open) (3.8). |
 
 ## **15.4 Decision log (v1.9)**
 
@@ -751,7 +753,7 @@ Code and other documents refer to these IDs.
 | **D-06** | Stomp | A stomp defeats the enemy at any speed, costs no health, refills ammo and bounces the cat as high as a jump; holding the button keeps the full bounce, letting go cuts it. | Established | 3.4 |
 | **D-07** | Gem sources | Gems drop from both enemies and breakable objects as pickups the player collects. | Established | 3.5, 3.8 |
 | **D-08** | Shop currency | Gems are the currency for in-run shop purchases. | Established | 3.1, 3.8 |
-| **D-09** | Gem High | No score system. A gem streak (each gem restarts a short timer) that reaches the threshold starts Frenzy automatically; Frenzy ends when the timer runs out, not when hit or landing. In Frenzy the weapon deals more damage (basic: 10 → 15) with unchanged fire rate and recoil; bullets look bigger, hitbox unchanged. Replaces "faster horizontal movement and more points per kill" (Lead, 9 December 2026, FP-07). | Established | 3.1, 3.8 |
+| **D-09** | Gem High | No score system. A gem streak (each gem restarts a short timer) that reaches the threshold starts Frenzy automatically; Frenzy ends when the timer runs out, not when hit or landing. In Frenzy the weapon deals more damage (basic: 10 → 15) with unchanged fire rate and recoil; the look of Frenzy bullets is set by D-30. Replaces "faster horizontal movement and more points per kill" (Lead, 9 December 2026, FP-07). | Established | 3.1, 3.8 |
 | **D-10** | Level construction | Hand-made chunks assembled at random each run. | Established | 3.10, 4.7 |
 | **D-11** | Scope | Unchanged from v1.0. | Established | 12.5 |
 | **D-12** | Prototype scope | The mechanics prototype is defined in 12.6. | Established | 12.4, 12.6 |
@@ -772,3 +774,4 @@ Code and other documents refer to these IDs.
 | **D-27** | Spent gems and unlocks | The run keeps two counts: gems held (spent in shops) and gems collected. Only gems collected are added to the lifetime total, so buying never slows unlocks (Lead, 13 December 2026). | Established | 3.8 |
 | **D-28** | Huge gem vein | 30 health (three basic shots), drops 30 gems, the Frenzy threshold (D-09). Starting values, tuned in playtests (Lead, 13 December 2026). | Established | 3.8 |
 | **D-29** | Enemy roster | The turtle (the patrol enemy) can only be stomped: a bullet breaks on its shell with a spark and a clang and deals no damage, so Frenzy does not help against it. The spiked enemy (D-17) is the crawler of 6.3; in the vertical slice it stays on its platform, wall crawling comes later. The vertical slice has these two enemies only; the bat, the alien jelly and the giant spiked snail come in content production. The tutorial teaches stomping on the turtle and shooting on the crawler (Lead, 15 December 2026). | Established | 3.4, 4.2, 6.3, 12.3 |
+| **D-30** | Frenzy look | Frenzy bullets keep the weapon's normal bullet art and size, so the picture never suggests a wider hitbox; this replaces "bullets look bigger" in D-09. Frenzy shows on the muzzle flash, which turns from yellow to orange-red, and every weapon gets this for free. Frenzy bullets also fly faster, each weapon declaring its own speed; the multiplier is open until a fast bullet is sure to hit the thinnest enemy (Lead, 17 December 2026, VS-31a). | Established | 3.8 |
