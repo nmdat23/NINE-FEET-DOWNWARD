@@ -42,7 +42,7 @@ static func cause_text(cause: StringName) -> String:
 
 func _on_run_ended(cause: StringName) -> void:
 	_cause_label.text = cause_text(cause)
-	_run_gems_label.text = "Gems this run: %d" % RunState.gems
+	_run_gems_label.text = "Gems this run: %d" % RunState.gems_collected
 	_total_gems_label.text = "Total gems: %d" % SaveData.total_gems
 	_retry_button.disabled = true
 	_input_lock.start(input_lock_time)
