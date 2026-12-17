@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/breakables/breakable.gd" id="1_breakable"]
 [ext_resource type="Script" path="res://scripts/components/health_component.gd" id="2_health"]
 [ext_resource type="Script" path="res://scripts/components/gem_dropper.gd" id="3_dropper"]
+[ext_resource type="Texture2D" uid="uid://ckpdrmen4plfr" path="res://assets/sprites/breakables/breakable_block.png" id="4_art"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(16, 16)
@@ -12,18 +13,9 @@ collision_layer = 128
 collision_mask = 0
 script = ExtResource("1_breakable")
 
-[node name="Placeholder" type="Polygon2D" parent="."]
-color = Color(0.95, 0.55, 0.15, 1)
-polygon = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
-
-[node name="Cracks" type="Line2D" parent="."]
-points = PackedVector2Array(-8, -3, -2, -1, -4, 3, 3, 4, 8, 1)
-width = 1.0
-default_color = Color(0.35, 0.15, 0.05, 1)
-
-[node name="GemMark" type="Polygon2D" parent="."]
-color = Color(0.35, 0.95, 0.95, 1)
-polygon = PackedVector2Array(0, -4, 3, 0, 0, 4, -3, 0)
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("4_art")
+hframes = 2
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_body")

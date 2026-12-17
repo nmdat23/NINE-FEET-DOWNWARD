@@ -254,13 +254,13 @@ Movement behaviour (tracking, horizontal patrol, wall crawling) is a separate sc
 
 ### 5.5 Breakable block (FP-12)
 
-`scenes/breakables/breakable_block.tscn`, script `scripts/breakables/breakable.gd` (`class_name Breakable`, a `StaticBody2D`). One tile (16×16), orange with cracks so it never reads as plain rock (GDD 3.5, 7.2).
+`scenes/breakables/breakable_block.tscn`, script `scripts/breakables/breakable.gd` (`class_name Breakable`, a `StaticBody2D`). One tile (16×16). The art is grey rubble in the tileset's colours, denser than the rock and framed by a 1 px black border, so it never reads as plain rock (GDD 3.5, 7.2). A `Sprite2D` named `Sprite` holds two art variants side by side (`hframes = 2`), and `_ready()` shows one at random. Source: `assets/sprites/breakables/breakable_blocks.aseprite` (tags `plain` and `gem`).
 
 * **Collision:** layer `breakable`, mask none (5.3). The player's mask already has `breakable`, so the cat stands on it. Player bullets also mask it and call `take_hit(damage)` on the body (the `PlayerBullet` contract).
 * **Components:** `Health` (`HealthComponent`, 1 hit) and `GemDropper` (`count` 2, a proposal for the Lead to tune). The block frees itself on `Health.died`. Nothing calls `queue_free()` to break it directly.
 * **Chain break (VS-13):** every `Breakable` joins the group `breakable_blocks` (used only between blocks, not a container). With the Chain break upgrade, `Breakable._on_died()` asks the touching blocks to `chain_break()`: after `chain_delay` (0.08 s) each one is killed through `Health.kill()`, so its gems drop and its own neighbours follow. A block already waiting is not asked twice, so the chain cannot loop. A block killed by a chain frees itself deferred, so the `GemDropper` call queued before it still runs.
 * **Placing:** level designers put instances straight under a chunk's `Breakables` node, at the centre of a tile, in place of the `breakable_marker` tile (`level_metrics.md` 6.4).
-* **Two kinds (GDD 3.5):** `breakable_block.tscn` is the block with gems (orange, a cyan `GemMark` diamond, `GemDropper` with `count` 2). `breakable_block_plain.tscn` is the block without gems (dull brown, no mark, no `GemDropper`; same script, layer and 10 health). Same size and collision, so the level builder chooses by scene alone. The mark means the kinds differ by shape and not by colour alone. When a plain block breaks nothing is dropped, so it needs no `pickups` container. Tests: `test_breakable.gd`.
+* **Two kinds (GDD 3.5):** `breakable_block.tscn` is the block with gems (`breakable_block.png`: a small cyan gem with a pointed bottom and two gem shards sit in black pockets of the rubble; `GemDropper` with `count` 2). `breakable_block_plain.tscn` is the block without gems (`breakable_block_plain.png`: rubble only, no `GemDropper`; same script, layer and 10 health). Same size and collision, so the level builder chooses by scene alone. The gem shape means the kinds differ by shape and not by colour alone. When a plain block breaks nothing is dropped, so it needs no `pickups` container. Tests: `test_breakable.gd`.
 
 ### 5.6 Terrain spikes (VS-03)
 

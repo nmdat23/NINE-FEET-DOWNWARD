@@ -9,6 +9,9 @@ extends StaticBody2D
 ##
 ## With the Chain break upgrade (GDD 3.9) a block that breaks also breaks the blocks touching it,
 ## one after another. Blocks find each other through the `breakable_blocks` group.
+##
+## `Sprite` holds the art variants side by side (`hframes`). Each block shows one at random, so
+## a row of blocks does not repeat the same tile.
 
 ## Every Breakable is in this group, so a breaking block can find its neighbours.
 const GROUP: StringName = &"breakable_blocks"
@@ -21,11 +24,13 @@ const TILE_SIZE: float = 16.0
 var _chain_pending: bool = false
 
 @onready var _health: HealthComponent = $Health
+@onready var _sprite: Sprite2D = $Sprite
 
 
 func _ready() -> void:
 	add_to_group(GROUP)
 	_health.died.connect(_on_died)
+	_sprite.frame = randi() % _sprite.hframes
 
 
 ## Called by a player bullet. Damage goes through HealthComponent, never straight to queue_free().
