@@ -21,16 +21,39 @@ const TILE_SIZE: float = 16.0
 ## Chain break: seconds between a block breaking and the blocks touching it breaking (GDD 3.9).
 @export var chain_delay: float = 0.08
 
+## True on the gem block (`breakable_block.tscn`): ChunkStack may turn it into a block without
+## gems when the level is built. Blocks placed by hand as plain, and the huge gem vein, keep false.
+@export var random_gems: bool = false
+## Art shown after remove_gems(): the sheet of `breakable_block_plain.tscn`, with the same number of
+## variants, so the block keeps its variant and only loses the gem.
+@export var plain_art: Texture2D
+
 var _chain_pending: bool = false
 
 @onready var _health: HealthComponent = $Health
-@onready var _sprite: Sprite2D = $Sprite
+## Optional: the huge gem vein has no art yet and draws a placeholder instead.
+@onready var _sprite: Sprite2D = get_node_or_null("Sprite") as Sprite2D
 
 
 func _ready() -> void:
 	add_to_group(GROUP)
 	_health.died.connect(_on_died)
-	_sprite.frame = randi() % _sprite.hframes
+	if _sprite != null:
+		_sprite.frame = randi() % _sprite.hframes
+
+
+## Turns this block into one without gems: no GemDropper, and the art of the block without gems
+## (`plain_art`). Use it while the level is built, not while the block is in play. Does nothing if
+## it has no gems.
+func remove_gems() -> void:
+	var dropper: Node = get_node_or_null("GemDropper")
+	if dropper == null:
+		return
+	remove_child(dropper)
+	dropper.free()
+	var sprite: Sprite2D = get_node_or_null("Sprite") as Sprite2D
+	if sprite != null and plain_art != null:
+		sprite.texture = plain_art
 
 
 ## Called by a player bullet. Damage goes through HealthComponent, never straight to queue_free().

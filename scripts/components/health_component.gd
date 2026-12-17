@@ -50,6 +50,24 @@ func kill() -> void:
 	died.emit()
 
 
+## Gives back up to `amount` health, never above the maximum. Returns true if anything changed.
+## A dead holder stays dead (shops, VS-14).
+func heal(amount: int) -> bool:
+	if amount <= 0 or is_dead() or current >= max_health:
+		return false
+	current = mini(current + amount, max_health)
+	health_changed.emit(current, max_health)
+	return true
+
+
+## Raises the maximum by `amount`. The new slot starts empty: heal() fills it (Armour plate, VS-14).
+func raise_max(amount: int) -> void:
+	if amount <= 0:
+		return
+	max_health += amount
+	health_changed.emit(current, max_health)
+
+
 func is_invulnerable() -> bool:
 	return _invulnerable_left > 0.0
 

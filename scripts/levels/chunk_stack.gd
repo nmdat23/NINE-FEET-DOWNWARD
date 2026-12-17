@@ -16,6 +16,12 @@ extends Node2D
 ## Biome tileset drawn over the grey boxes (TDD 7, Terrain art). None keeps the grey boxes.
 @export var tileset_atlas: Texture2D
 
+## Chance that a gem block (`Breakable.random_gems`) keeps its gems when the level is built. The
+## others become blocks without gems. 1 keeps them all. A proposal for the Lead (GDD 3.5).
+@export_range(0.0, 1.0) var gem_block_chance: float = 0.6
+## Dice for the gem blocks. Null = a fresh, randomized one on each build. Tests set a seed.
+var rng: RandomNumberGenerator
+
 var _bottom: int = 0
 
 
@@ -47,6 +53,7 @@ func build() -> void:
 	for i: int in loaded.size():
 		loaded[i].position = Vector2(0.0, float(offsets[i]))
 		add_child(loaded[i])
+	_roll_gem_blocks(loaded)
 	if tileset_atlas != null:
 		_add_terrain_art(loaded)
 	_bottom = 0
@@ -54,6 +61,25 @@ func build() -> void:
 		_bottom = offsets[-1] + heights[-1]
 	if camera != null and _bottom > 0:
 		camera.limit_bottom = _bottom
+
+
+## Each gem block with `random_gems` keeps its gems with chance `gem_block_chance`, otherwise it
+## becomes a block without gems. A chunk with a `BigGem` marker is a reward room and keeps all of its blocks.
+func _roll_gem_blocks(loaded: Array[LevelChunk]) -> void:
+	if gem_block_chance >= 1.0:
+		return
+	var dice: RandomNumberGenerator = rng
+	if dice == null:
+		dice = RandomNumberGenerator.new()
+		dice.randomize()
+	for chunk: LevelChunk in loaded:
+		var holder: Node = chunk.get_node_or_null("Breakables")
+		if holder == null or chunk.get_node_or_null("Markers/BigGem") != null:
+			continue
+		for child: Node in holder.get_children():
+			var block: Breakable = child as Breakable
+			if block != null and block.random_gems and dice.randf() >= gem_block_chance:
+				block.remove_gems()
 
 
 ## Bottom edge of the last chunk in px, 0 when there are no chunks.

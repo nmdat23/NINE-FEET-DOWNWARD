@@ -107,7 +107,7 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
 
 Đây là backlog, không phải lịch. Chủ mảng tự sắp thứ tự, miễn là việc mảng khác đang chờ (cột "Ai chờ") được làm trước. Mã cũ `VS-xx` giữ nguyên để tra lịch sử PR. Việc mới đánh số tiếp trong dải của vai trò.
 
-**Đã xong** (tới 16-12-2026): VS-01 chunk ngẫu nhiên, VS-02 qua biome và chữ tiếng Anh, VS-03 gai địa hình, VS-05 HUD streak và Frenzy (bản placeholder, 17-12-2026), VS-10 streak và Frenzy, VS-11 kiến trúc upgrade, VS-12 phòng power-up (chưa đặt vào chunk), VS-13 đủ 9 upgrade của GDD 3.9 cộng 4 món thêm (Big magazine, Heavy rounds, Gem magnet, Drill stomp), khối phá được loại không rơi gem, VS-15 `ChunkLoader` theo zone, VS-20 đặt tên chunk theo zone, VS-21 kho zone 1, VS-22 kho zone 2 và 3 (cả biome có 20 chunk: zone 1 có 8, zone 2 có 6, zone 3 có 6), VS-24 soát 20 chunk đó theo checklist `level_metrics.md` 6.5 (PR #43), VS-30 tileset. VS-31 xong mèo, rùa, quái gai, gem.
+**Đã xong** (tới 16-12-2026): VS-01 chunk ngẫu nhiên, VS-02 qua biome và chữ tiếng Anh, VS-03 gai địa hình, VS-05 HUD streak và Frenzy (bản placeholder, 17-12-2026), VS-10 streak và Frenzy, VS-11 kiến trúc upgrade, VS-12 phòng power-up (chưa đặt vào chunk), VS-13 đủ 9 upgrade của GDD 3.9 cộng 2 món thêm (Gem magnet, Drill stomp; Heavy rounds và Big magazine đã bỏ ngày 17-12-2026 vì GDD 3.9 cấm upgrade cộng damage hoặc đạn tối đa), khối phá được loại không rơi gem, VS-15 `ChunkLoader` theo zone, VS-20 đặt tên chunk theo zone, VS-21 kho zone 1, VS-22 kho zone 2 và 3 (cả biome có 20 chunk: zone 1 có 8, zone 2 có 6, zone 3 có 6), VS-24 soát 20 chunk đó theo checklist `level_metrics.md` 6.5 (PR #43), VS-30 tileset. VS-31 xong mèo, rùa, quái gai, gem.
 
 **Level Designer: level và quái**
 
@@ -123,9 +123,9 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
 
 | ID | Việc | Ai chờ |
 | :-- | :-- | :-- |
-| **VS-16** | Gem lớn (D-28): 30 máu, vỡ ra 30 gem | Level Designer: VS-23 |
-| **VS-14** | Shop (GDD 3.8, D-20, D-26, D-27). Tự chốt món bán, giá và đơn vị giá (gộp VS-06) | Level Designer: VS-23 |
-| **VS-13** | Đã code 13 món (9 của GDD 3.9 và 4 món thêm). Còn lại: chốt bộ cuối cùng cho biome 1 sau khi chơi thử, ghi 4 món thêm và các số "đề xuất" vào GDD 3.9 và decision log (`prototype_parameters.md` mục 1.8 đang ghi chúng là "cần Lead duyệt", từ 16-12-2026 Systems Programmer tự chốt) | Lead (icon) |
+| **VS-16** | Gem lớn (D-28): 30 máu, vỡ ra 30 gem. **Code xong 17-12-2026, chờ review:** `scenes/breakables/big_gem.tscn` (32×32 là đề xuất, chưa gắn vào chunk), test `test_big_gem.gd` | Level Designer: VS-23 |
+| **VS-14** | Shop (GDD 3.8, D-20, D-26, D-27). Tự chốt món bán, giá và đơn vị giá (gộp VS-06). **Code xong 17-12-2026**: `ShopStation`, 4 món, gem giữ và gem đã nhặt (TDD 5.8). Chưa đặt vào màn, chờ VS-23 | Level Designer: VS-23 |
+| **VS-13** | Đã code 11 món (9 của GDD 3.9 và 2 món thêm). Còn lại: chốt bộ cuối cùng cho biome 1 sau khi chơi thử, ghi 4 món thêm và các số "đề xuất" vào GDD 3.9 và decision log (`prototype_parameters.md` mục 1.8 đang ghi chúng là "cần Lead duyệt", từ 16-12-2026 Systems Programmer tự chốt) | Lead (icon) |
 | **VS-33** | Âm thanh (chuyển từ Lead sang): SFX cho các hành động ở GDD 2.7 trước, rồi nhạc biome 1 và `MusicPlayer` nếu còn thời gian. Theo quy tắc license và credits ở mục 1 | Buổi chơi thử cuối |
 | **VS-17** | Build Windows, chạy thử trên máy khác | Buổi chơi thử cuối |
 

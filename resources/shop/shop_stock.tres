@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ShopStock" format=3]
+
+[ext_resource type="Script" path="res://scripts/shop/shop_stock.gd" id="1_stock"]
+[ext_resource type="Script" path="res://scripts/shop/shop_item_data.gd" id="2_item"]
+[ext_resource type="Resource" path="res://resources/shop/repair_kit.tres" id="3_repair"]
+[ext_resource type="Resource" path="res://resources/shop/large_repair_kit.tres" id="4_large"]
+[ext_resource type="Resource" path="res://resources/shop/extra_magazine.tres" id="5_mag"]
+[ext_resource type="Resource" path="res://resources/shop/armour_plate.tres" id="6_armour"]
+
+[resource]
+script = ExtResource("1_stock")
+items = Array[ExtResource("2_item")]([ExtResource("3_repair"), ExtResource("4_large"), ExtResource("5_mag"), ExtResource("6_armour")])
+gems_per_unit = 60
+round_to = 10
