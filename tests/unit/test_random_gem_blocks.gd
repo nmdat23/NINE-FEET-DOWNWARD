@@ -68,7 +68,7 @@ func test_a_block_without_gems_looks_plain_and_drops_nothing() -> void:
 	block.remove_gems()
 	block.take_hit(100)
 	await _frames(3)
-	check(block.is_queued_for_deletion(), "it still breaks")
+	check(not is_instance_valid(block) or block.is_queued_for_deletion(), "it still breaks")
 	check_eq(_gems(), 0, "and drops no gems")
 
 
