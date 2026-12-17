@@ -71,6 +71,7 @@ Luật: camera nhìn xuống được khoảng 9 tile dưới chân khi rơi h�
 | Đạn của player | 4×8 px | |
 | Gem | thân va chạm 8×8 px. Hình vẽ 6×6 px, kể cả viền là 8×8, vừa khít thân va chạm (`docs/art/style_guide.md` mục 4). Vùng nhặt là hình tròn bán kính 8 px, vùng hút bán kính 48 px (`GemTuning.magnet_radius`) | |
 | Trạm power-up | thân 16×16 px, tâm nằm giữa thân. Vùng nhận biết 64×32 px quanh tâm | `scenes/rooms/power_up_station.tscn` (VS-12): đặt vào chỗ của marker `PowerUp` (mục 6.6). Player đứng yên trong vùng thì nút nhảy thành nút mở bảng chọn, nên cạnh trạm phải có sàn rộng ít nhất 2 ô mỗi bên. Thân không chặn đường (không va chạm với player) |
+| Gem lớn | 32×32 px (hai ô, đề xuất), tâm nằm ở giữa vật | `scenes/breakables/big_gem.tscn` (VS-16): 30 máu, rơi 30 gem (GDD D-28). Đặt thẳng dưới `Breakables` tại chỗ marker `BigGem` rồi bỏ marker (mục 6.6). Tâm nằm ở góc ô nên đặt theo toạ độ marker, chừa sàn bên dưới và 1 ô trống mỗi bên cho gem văng ra |
 | Đồ vật phá được | 16×16 px (một ô), tâm nằm giữa ô | Hai loại, cùng kích thước và cùng va chạm, đặt thẳng dưới `Breakables`, thay cho ô `breakable_marker`: **có gem** `scenes/breakables/breakable_block.tscn` (cam, có vết nứt, có hình thoi cyan ở giữa, rơi 2 gem) và **không gem** `scenes/breakables/breakable_block_plain.tscn` (nâu xỉn, có vết nứt, không có hình thoi, vỡ không rơi gì). Dùng loại không gem để che lối đi hoặc chặn đường mà không thưởng gem. Player đứng lên được, một phát súng thường là vỡ (10 máu, D-19) |
 
 ## 6. Quy chuẩn chunk
