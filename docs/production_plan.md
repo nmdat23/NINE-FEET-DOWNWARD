@@ -107,7 +107,7 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
 
 Đây là backlog, không phải lịch. Chủ mảng tự sắp thứ tự, miễn là việc mảng khác đang chờ (cột "Ai chờ") được làm trước. Mã cũ `VS-xx` giữ nguyên để tra lịch sử PR. Việc mới đánh số tiếp trong dải của vai trò.
 
-**Đã xong** (tới 16-12-2026): VS-01 chunk ngẫu nhiên, VS-02 qua biome và chữ tiếng Anh, VS-03 gai địa hình, VS-10 streak và Frenzy, VS-11 kiến trúc upgrade, VS-12 phòng power-up (chưa đặt vào chunk), VS-13 đủ 9 upgrade của GDD 3.9 cộng 4 món thêm (Big magazine, Heavy rounds, Gem magnet, Drill stomp), khối phá được loại không rơi gem, VS-15 `ChunkLoader` theo zone, VS-20 đặt tên chunk theo zone, VS-21 kho zone 1, VS-22 kho zone 2 và 3 (20 chunk), VS-30 tileset. VS-31 xong mèo, rùa, quái gai, gem.
+**Đã xong** (tới 16-12-2026): VS-01 chunk ngẫu nhiên, VS-02 qua biome và chữ tiếng Anh, VS-03 gai địa hình, VS-10 streak và Frenzy, VS-11 kiến trúc upgrade, VS-12 phòng power-up (chưa đặt vào chunk), VS-13 đủ 9 upgrade của GDD 3.9 cộng 4 món thêm (Big magazine, Heavy rounds, Gem magnet, Drill stomp), khối phá được loại không rơi gem, VS-15 `ChunkLoader` theo zone, VS-20 đặt tên chunk theo zone, VS-21 kho zone 1, VS-22 kho zone 2 và 3 (cả biome có 20 chunk: zone 1 có 8, zone 2 có 6, zone 3 có 6), VS-24 soát 20 chunk đó theo checklist `level_metrics.md` 6.5 (PR #43), VS-30 tileset. VS-31 xong mèo, rùa, quái gai, gem.
 
 **Level Designer: level và quái**
 
@@ -117,7 +117,7 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
 | **VS-26** | Chốt bộ quái biome 1: giữ rùa và quái gai, thêm loại nào (GDD 6.3 có dơi, sứa, ốc gai khổng lồ cho biome 1, hoặc quái tự nghĩ). Ghi vào GDD 6.3 và decision log. Code quái mới, đặt vào chunk | Lead (sprite quái mới) |
 | **VS-25** | Soát màn: màn mở đầu dạy đủ (`level_metrics.md` mục 7), rùa nào cũng dẫm được, nhịp đạn hợp lý | |
 | **VS-23** | Đặt trạm power-up, shop, gem lớn vào chunk đặc biệt (`power_*`, `shop_1`, `big_gem_*`) | Cần scene từ Systems Programmer. Trạm power-up đã có, làm được ngay |
-| **VS-24** | Checklist cho mọi chunk (như FP-23) | |
+| **VS-24** | Checklist `level_metrics.md` 6.5 (như FP-23) cho mỗi chunk thêm mới. 20 chunk hiện có đã soát ở PR #43 | |
 
 **Systems Programmer: hệ thống run**
 
