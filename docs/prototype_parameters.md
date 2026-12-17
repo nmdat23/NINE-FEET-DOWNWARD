@@ -125,6 +125,10 @@ Số khởi điểm theo GDD 3.9 và 3.8. Các dòng "đề xuất" do Systems P
 | `HeavyRoundsUpgrade.damage_scale` | 1,5 (đề xuất) | Heavy rounds (upgrade thêm): damage thường 10 thành 15 và damage Frenzy 15 thành 23 (làm tròn). Quái thường (15 máu) chết 1 phát thay vì 2, nên món này đổi nhịp chiến đấu nhiều. Đạn của Gem shot giữ 10. Cần Lead duyệt, có thể chọn 1,3 để quái vẫn cần 2 phát |
 | `GemMagnetUpgrade.radius_scale` | 2,0 (đề xuất) | Gem magnet (upgrade thêm): tầm hút gem 48 px thành 96 px. Tốc độ bay giữ 600 px/s. Không tăng số gem nhận được nên không đụng tiền tệ lâu dài trong SaveData. Cần Lead duyệt |
 | `DrillStompUpgrade.damage` | 100 (đề xuất) | Drill stomp (upgrade thêm): đáp xuống khối phá được thì khối vỡ, bất kể khối dày bao nhiêu (khối hiện có 10 máu). Mèo vẫn đáp bình thường rồi rơi qua lỗ, nạp lại đạn như mọi lần đáp. Cần Lead duyệt, nhất là việc đáp phá được khối ngay cả khi không muốn |
+| `ShopStock.gems_per_unit` | 60 gem (đề xuất, GDD 3.8) | 1× giá shop. Repair Kit 1× = 60, Large Repair Kit 1,7× = 100, Extra Magazine 1× = 60, Armour Plate 3× = 180 |
+| `ShopStock.round_to` | 10 (đề xuất) | Giá làm tròn tới bội số này |
+| `ShopStation.choice_count` | 3 | Số món mỗi shop (không tính ô Leave) |
+| `ShopStation.price_scale` | 1,0 | Hệ số giá theo biome ("biome sau giá cao hơn"). Chưa chốt giá trị cho biome sau |
 | `ChunkStack.gem_block_chance` | 0,6 (đề xuất) | Khi dựng màn, mỗi khối có gem (`breakable_block.tscn`) giữ gem với xác suất này, còn lại thành khối không gem (GDD 3.5). Chunk có marker `BigGem` được giữ nguyên. Khối không gem do Level Designer đặt tay luôn không gem. Cần Lead duyệt con số |
 | `ExtraChoiceUpgrade.extra_slots` | 1 | Extra choice: mỗi phòng power-up hiện thêm 1 món (4 thay vì 3). Không cộng dồn vì mỗi upgrade chỉ lấy một lần mỗi run (D-20). Bảng 4 ô vẫn vừa màn 640 px (`slot_width` 140) |
 | `PlayerTuning.jet_brake_decel` | 1500 px/s² (đề xuất) | Jet brake: hết đạn, giữ nút thì đẩy lên mỗi giây chừng này. Lớn hơn trọng lực (980) nên hãm được: từ tốc độ rơi tối đa 480 dừng lại sau khoảng 0,9 s |

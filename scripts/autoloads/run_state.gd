@@ -22,11 +22,16 @@ extends Node
 signal gems_changed(total: int)
 ## Emitted after every change of `streak`, including the drop to 0.
 signal streak_changed(streak: int)
-## Emitted after an upgrade is taken and after the reset that clears them.
+## Emitted after an upgrade is taken, after the reset that clears them, and when a shop changes a
+## stat of the run's copies (`add_max_ammo`). Listeners read the copies again.
 signal upgrades_changed
 
-## Gems collected in this run. Read only from outside.
+## Gems the player holds now: collecting adds, a shop subtracts (`spend_gems`). The HUD shows it.
+## Read only from outside (GDD D-27).
 var gems: int = 0
+## Gems collected in this run. Only grows. SaveData banks it and Run Results shows it, so buying
+## never slows unlocks (GDD D-27). Read only from outside.
+var gems_collected: int = 0
 ## Gems collected in a row without the timer running out (GDD 3.8, D-09). Read only from outside.
 var streak: int = 0
 ## Seconds left before the streak drops to 0. 0 when there is no streak. The HUD reads it every frame.
@@ -79,6 +84,7 @@ func _process(delta: float) -> void:
 ## Makes fresh copies of the base weapon and tuning, so every upgrade of the last run is gone.
 func reset() -> void:
 	gems = 0
+	gems_collected = 0
 	gems_changed.emit(gems)
 	_end_streak()
 	weapon = _base_weapon.duplicate() as WeaponData if _base_weapon != null else null
@@ -150,10 +156,31 @@ func advance_slow_moment(delta: float) -> void:
 		world_speed = 1.0
 
 
+## Spends gems in a shop. Returns false, and changes nothing, if `amount` is not positive or the
+## player holds fewer gems. Never touches `gems_collected` (GDD D-27). A shop calls this and never
+## writes `gems` itself.
+func spend_gems(amount: int) -> bool:
+	if amount <= 0 or amount > gems:
+		return false
+	gems -= amount
+	gems_changed.emit(gems)
+	return true
+
+
+## Raises the magazine of this run's weapon copy (a shop's Extra magazine). WeaponMount hears
+## `upgrades_changed` and fills the new slots. Does nothing without a weapon copy.
+func add_max_ammo(amount: int) -> void:
+	if weapon == null or amount <= 0:
+		return
+	weapon.max_ammo += amount
+	upgrades_changed.emit()
+
+
 func _on_gem_collected(amount: int) -> void:
 	if amount <= 0:
 		return
 	gems += amount
+	gems_collected += amount
 	gems_changed.emit(gems)
 	_add_to_streak(amount)
 

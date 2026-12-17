@@ -415,7 +415,7 @@ Win:   player lands on LevelFloor ─► Events.run_ended("biome_cleared") ─�
 
 * Restart (`R`) mid-run is not a death: no `run_ended`, no banking, no results screen (2.4).
 * **Implemented (FP-17):** `SaveData.total_gems` and `SaveData.save_path` (only tests change the path; `tests/run_tests.gd` points it at a scratch file). On `run_ended` the `SaveData` autoload adds `RunState.gems` and writes the file in the same call. It connects before any scene node, so `RunResults` reads the new total. A run with no gems writes nothing. A missing file starts at 0. An unreadable file or a non-integer or negative total also starts at 0, with a warning.
-* **Changes in VS-14:** once shops can spend gems, `SaveData` banks `RunState.gems_collected` instead of `RunState.gems` (2.4, GDD D-27).
+* **Changes in VS-14 (done):** `SaveData` and Run Results use `RunState.gems_collected` instead of `RunState.gems` (2.4, GDD D-27). The shop uses the panel with `allow_exit = true` and filled `cost_text` and `enabled` (5.8).
 * **File layout:** `[meta] version = 1` and `[progress] total_gems = N`. Add new data as new sections and bump `SaveData.SAVE_VERSION` when an old file needs migrating.
 * Gems are added to `SaveData` and written to disk **before** showing the results screen, so quitting at that moment never loses progress (QA-RESET-01).
 * The save file lives in `user://save.cfg` and includes a `version` field so future format changes can migrate old saves.
@@ -522,3 +522,15 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
 | v0.42 | 17-12-2026 | VS-05: gem streak, streak timer and Frenzy on the HUD (4.2). |
 | v0.43 | 17-12-2026 | VS-16: `big_gem.tscn`, the huge gem vein (5.5). |
 | v0.44 | 17-12-2026 | Gem blocks are random: `Breakable.random_gems`, `remove_gems()`, `ChunkStack.gem_block_chance` and `rng` (5.5, 7). |
+| v0.45 | 17-12-2026 | VS-14: the shop. `ShopStation`, `ShopItemData`, `ShopStock`, `RunState.gems_collected` and `spend_gems()`, `HealthComponent.heal()` and `raise_max()` (2.4, 4.4, 5.8). |
+
+### 5.8 Shop (VS-14, GDD 3.8, D-20, D-26, D-27)
+
+`scenes/rooms/shop_station.tscn`, script `scripts/rooms/shop_station.gd` (`class_name ShopStation`, an `Area2D` like `PowerUpStation`). Level Designer places it at the `Shop` marker of `shop_1.tscn` (VS-23). It is not placed in any chunk yet.
+
+* **Data:** `ShopItemData` (`scripts/shop/shop_item_data.gd`, one `.tres` per item in `resources/shop/`): `price_units`, `heal`, `max_health`, `max_ammo`, `is_basic_heal`. `ShopStock` (`resources/shop/shop_stock.tres`): the list of items, `gems_per_unit` (60) and `round_to` (10). Four items from GDD 3.8: Repair Kit (1x, heal 1), Large Repair Kit (1.7x, heal 2), Extra Magazine (1x, +1 max ammo), Armour Plate (3x, +1 max health and heal 1). Prices: 60 / 100 / 60 / 180 gems.
+* **Offer:** `ShopStation.pick_offer()` picks `choice_count` (3) different items. Slot 1 is a random cheap item (1x or less); if the cat has 1 health or less it is the Repair Kit. The offer is rolled the first time the shop opens and kept, so leaving and returning does not reroll it.
+* **Buying:** the panel opens with `allow_exit = true`. A slot is disabled if the cat holds fewer gems than the price, or if a plain heal would do nothing at full health. `buy(index)` spends through `RunState.spend_gems()`, then calls `HealthComponent.heal()` / `raise_max()` or `RunState.add_max_ammo()`. The panel closes after each purchase and the button opens it again; a bought slot shows "Sold out" and the shop is spent when all are sold.
+* **Biome prices:** `price_scale` (default 1.0) multiplies every price. The shop of a later biome sets it above 1 (value not decided).
+* **Not in this task:** Member card (GDD 3.9 row 12, needs this shop) and icons for the items (VS-32).
+* **Tests:** `tests/unit/test_shop.gd`.

@@ -5,7 +5,7 @@ extends Node
 ## total gem tally, unlocked modes/content, settings (volume, screen shake...).
 ## Run-only data (health, upgrades) belongs in RunState, NOT here.
 ##
-## On `Events.run_ended` it adds the run's gems (RunState.gems) to the total and writes
+## On `Events.run_ended` it adds the run's gems (RunState.gems_collected) to the total and writes
 ## the file at once, before the Run Results screen shows (TDD 9, QA-RESET-01). This autoload
 ## connects before any scene node, so it runs first. Restarting mid-run emits no `run_ended`,
 ## so an abandoned run adds nothing (TDD 2.4).
@@ -54,7 +54,7 @@ func save_data() -> void:
 
 
 func _on_run_ended(_cause: StringName) -> void:
-	if RunState.gems <= 0:
+	if RunState.gems_collected <= 0:
 		return
-	total_gems += RunState.gems
+	total_gems += RunState.gems_collected
 	save_data()
