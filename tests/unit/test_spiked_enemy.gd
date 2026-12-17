@@ -90,7 +90,7 @@ func test_sprite_plays_the_four_frame_walk() -> void:
 	check(sprite != null, "spiked enemy has a Sprite (VS-31)")
 	if sprite == null:
 		return
-	check_eq(sprite.sprite_frames.get_frame_count(&"walk"), 4, "walk has 4 frames (style guide 4)")
+	check_eq(sprite.sprite_frames.get_frame_count(&"walk"), 4, "walk has 4 frames")
 	check(sprite.sprite_frames.get_animation_loop(&"walk"), "walk loops")
 	check(sprite.is_playing() and sprite.animation == &"walk", "walk plays from the start")
 	check(not enemy.has_node("Placeholder") and not enemy.has_node("Spikes"),
@@ -99,7 +99,7 @@ func test_sprite_plays_the_four_frame_walk() -> void:
 
 func test_damage_areas_stay_inside_the_drawing() -> void:
 	# The crab is Downwell-sized (Lead, 15-12-2026). A damage area wider or taller than
-	# the drawing hurts the player before the art touches it (style guide 4).
+	# the drawing hurts the player before the art touches it.
 	var enemy: PatrolEnemy = _spawn_enemy()
 	var sprite: AnimatedSprite2D = enemy.get_node_or_null("Sprite") as AnimatedSprite2D
 	check(sprite != null, "spiked enemy has a Sprite (VS-31)")

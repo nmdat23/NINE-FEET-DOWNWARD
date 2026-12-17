@@ -10,7 +10,7 @@ Mỗi giai đoạn kết thúc khi đạt **điều kiện qua**, không theo ng
 
 | Vai trò | Phụ trách |
 | :-- | :-- |
-| **Lead (kiêm Artist)** | Lên kế hoạch, duyệt hợp đồng kỹ thuật. Code player, vũ khí, camera, boss. Ghép các phần lại với nhau, review PR, tổ chức buổi chơi thử cuối. **Art và UI:** style guide, sprite, tileset, animation, VFX, UI cả hình lẫn code (HUD, menu, pause, settings, bảng chọn, Run Results) |
+| **Lead (kiêm Artist)** | Lên kế hoạch, duyệt hợp đồng kỹ thuật. Code player, vũ khí, camera, boss. Ghép các phần lại với nhau, review PR, tổ chức buổi chơi thử cuối. **Art và UI:** sprite, tileset, animation, VFX, UI cả hình lẫn code (HUD, menu, pause, settings, bảng chọn, Run Results) |
 | **Systems Programmer** | Thiết kế và code hệ thống: gem, đồ vật phá được, shop, upgrade, Frenzy, xếp chunk (`ChunkStack`), save và unlock. **Âm thanh** (từ 16-12-2026) |
 | **Level Designer** | Thiết kế và dựng chunk, kiểm tra chunk theo GDD 3.10. Thiết kế và code quái. Giữ bộ sinh map ngẫu nhiên (`ChunkLoader`, `BiomeData`) |
 
@@ -50,7 +50,7 @@ Nhóm có 3 người. Từ 16-12-2026 Lead kiêm luôn vai trò Artist, nên tro
 | Màn chơi (FP-20 đến FP-23, FP-16) | Màn mở đầu `intro.tscn` 4 đoạn, không có chữ (`level_metrics.md` mục 7). 7 chunk thường có quái và khối phá được. `ChunkStack` xếp chunk theo chiều dọc |
 | Hệ thống (FP-14, FP-15, FP-17, FP-09) | HUD (máu, đạn, gem), màn Run Results, `SaveData` lưu tổng gem, export preset Windows |
 | Thiết kế (FP-05, FP-07, FP-07a đến FP-07c) | Phản hồi khi trúng đòn và screen shake, camera bám theo như Downwell (D-18). Economy: không có điểm, gem streak và Frenzy (D-09), thang damage 10/15 (D-19), shop và phòng power-up (D-20), danh sách upgrade (D-22) |
-| Art (FP-30 đến FP-32) | `docs/art/style_guide.md`: bảng màu, quy tắc vẽ, bảng kích thước, quy trình thử từng vật trong game |
+| Art (FP-30 đến FP-32) | Bảng màu, quy tắc vẽ, bảng kích thước, quy trình thử từng vật trong game. File `docs/art/style_guide.md` đã bỏ (Lead, 17-12-2026). Vị trí ô tileset nay ở TDD 7 |
 
 **Chưa làm, chuyển sang Giai đoạn 2:**
 
@@ -92,7 +92,7 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
 | :-- | :-- | :-- | :-- |
 | **Level và quái** | Level Designer | Chunk, zone, màn mở đầu, chỗ đặt gai, quái, đồ vật phá được, phòng đặc biệt. **Bộ quái của biome 1:** có những loại nào, hành vi, máu (theo thang D-19), tốc độ, cách diệt (bắn, dẫm hay cả hai). Code quái mới và sửa quái cũ. Giữ `ChunkLoader`, `BiomeData` | Mô tả quái mới (kích thước, hành vi cần đọc được) cho Lead làm sprite. Dùng placeholder tới khi có sprite |
 | **Hệ thống run** | Systems Programmer | **Bộ upgrade:** có những món nào, bao nhiêu món, số của từng món. **Shop:** món bán, giá, đơn vị giá (thay VS-06). Gem streak, Frenzy, gem lớn, `SaveData`, build Windows. **Âm thanh:** chọn SFX và nhạc, gắn vào game | Tên và mô tả upgrade cho Lead làm icon. Scene trạm power-up, shop, gem lớn cho Level Designer đặt vào chunk. Dữ liệu cho UI qua signal của `RunState` và `Events` |
-| **Art, UI và ghép game** | Lead (kiêm Artist) | Hình, tileset, animation, VFX, theo style guide. **UI cả hình lẫn code:** font, theme, HUD, main menu, pause, settings, bảng chọn, Run Results. UI chỉ đọc dữ liệu (nghe signal), không chứa luật chơi. Player, súng, camera. `game.tscn`, `project.godot`. Review PR, tổ chức buổi chơi thử cuối | Sprite và icon (mảng khác chưa có hình thì dùng placeholder, không chờ). Hợp đồng kỹ thuật (bên dưới) |
+| **Art, UI và ghép game** | Lead (kiêm Artist) | Hình, tileset, animation, VFX. **UI cả hình lẫn code:** font, theme, HUD, main menu, pause, settings, bảng chọn, Run Results. UI chỉ đọc dữ liệu (nghe signal), không chứa luật chơi. Player, súng, camera. `game.tscn`, `project.godot`. Review PR, tổ chức buổi chơi thử cuối | Sprite và icon (mảng khác chưa có hình thì dùng placeholder, không chờ). Hợp đồng kỹ thuật (bên dưới) |
 
 **Cách tự quyết:**
 
@@ -131,15 +131,15 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
 
 **Lead: art, UI và ghép game**
 
-**Review PR đều (VS-07) luôn đi trước**, vì cả nhóm chờ PR được merge mới làm tiếp được. Thời gian còn lại dành cho art và UI theo 4 đợt, ưu tiên những gì giúp người chơi đọc được tình huống khi rơi. Mỗi vật vẽ theo quy trình ở `docs/art/style_guide.md` mục 5, Lead tự chọn dáng. Chỉnh cảm giác player, súng, camera (VS-09) làm xen vào sau mỗi lần chơi thử trên `main`.
+**Review PR đều (VS-07) luôn đi trước**, vì cả nhóm chờ PR được merge mới làm tiếp được. Thời gian còn lại dành cho art và UI theo 4 đợt, ưu tiên những gì giúp người chơi đọc được tình huống khi rơi. Lead tự chọn dáng của từng vật. Chỉnh cảm giác player, súng, camera (VS-09) làm xen vào sau mỗi lần chơi thử trên `main`.
 
 | Đợt | ID | Việc | Ai chờ |
 | :-- | :-- | :-- | :-- |
 | **Thường xuyên** | **VS-07** | Review PR | Cả nhóm |
 | | **VS-09** | Chơi thử định kỳ trên `main`, chỉnh cảm giác player, súng, camera. Tổ chức buổi chơi thử cuối (mục 4.4) | |
-| **1. Đọc được khi rơi** | **VS-31a** | Sprite gai, hai loại khối phá được (có gem và không gem, khác nhau bằng hình dạng), đạn và đạn Frenzy (cỡ ở style guide mục 4) | Buổi chơi thử |
+| **1. Đọc được khi rơi** | **VS-31a** | Sprite gai, hai loại khối phá được (có gem và không gem, khác nhau bằng hình dạng), đạn. Không vẽ riêng đạn Frenzy: Frenzy hiện ở lửa đầu nòng (D-30). | Buổi chơi thử |
 | | **VS-05** | **Xong 17-12-2026** (bản placeholder bằng chữ và thanh, icon bản cuối ở VS-32). HUD streak và Frenzy: streak, thời gian còn lại, trạng thái Frenzy (GDD 8.1). Nghe `RunState.streak_changed`, `Events.frenzy_started` và `frenzy_ended` | Buổi chơi thử (để thấy được Frenzy) |
-| **2. Nền tảng UI và luồng game** | **VS-34** | Font pixel (license OFL hoặc CC0, ghi vào credits) và một theme dùng chung cho mọi màn UI. Thêm mục UI vào style guide: font, màu, bố cục HUD, cỡ icon | Mọi màn UI sau |
+| **2. Nền tảng UI và luồng game** | **VS-34** | Font pixel (license OFL hoặc CC0, ghi vào credits) và một theme dùng chung cho mọi màn UI. Ghi lại font, màu, bố cục HUD, cỡ icon vào docs | Mọi màn UI sau |
 | | **VS-32** | HUD bản cuối trong hai dải hai bên giếng: máu, đạn, gem, streak bằng icon thay cho chữ. Đổi giao diện Run Results và bảng chọn | |
 | | **VS-04** | Main menu, pause, settings (theo phần menu tối thiểu ở mục 4.5). Đổi main scene trong `project.godot` | |
 | **3. Vật của hệ thống run** | **VS-31b** | Sprite trạm power-up, shop, gem lớn. Icon upgrade 16×16 theo bộ upgrade của VS-13. Sprite quái mới theo VS-26 | Systems Programmer và Level Designer, nhưng họ dùng placeholder trong lúc chờ |
@@ -200,5 +200,5 @@ Các quyết định này vẫn giữ. Phần thuộc mảng của ai thì chủ
 - **Hợp đồng giữa các hệ thống cần Lead duyệt:** thêm signal vào `Events`, thêm input action, physics layer hay autoload (`project.godot`), đổi quy chuẩn chunk (`level_chunk.gd`, `chunk_template.tscn`, `test_chunk_standard.gd`).
 - **Test hợp đồng:** không sửa test hợp đồng để code của mình pass. Test fail nghĩa là code đang phá hợp đồng: sửa code, hoặc hỏi Lead.
 - **`tests/unit/`:** ai viết code thì viết test cho code đó. Mỗi file test đặt theo tên script được test (`test_<script>.gd`).
-- **Tileset:** chunk chỉ vẽ ô `rock` của `grey_box`. Code tự chọn ô của atlas biome khi tạo màn (TDD 7, `docs/art/style_guide.md` mục 5).
+- **Tileset:** chunk chỉ vẽ ô `rock` của `grey_box`. Code tự chọn ô của atlas biome khi tạo màn (TDD 7, mục Terrain art).
 

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/hazards/terrain_spikes.gd" id="1_spikes"]
 [ext_resource type="Script" uid="uid://caybht6d4tfkk" path="res://scripts/components/spike_top.gd" id="2_top"]
+[ext_resource type="Texture2D" uid="uid://bjl4cbb48ix02" path="res://assets/sprites/hazards/terrain_spikes.png" id="3_art"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_spikes"]
 size = Vector2(12, 16)
@@ -10,9 +11,9 @@ size = Vector2(12, 16)
 process_physics_priority = -1
 script = ExtResource("1_spikes")
 
-[node name="Placeholder" type="Polygon2D" parent="."]
-color = Color(0.9019608, 0.8509804, 1, 1)
-polygon = PackedVector2Array(-8, 8, -5, -8, -3, 4, 0, -8, 3, 4, 5, -8, 8, 8)
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("3_art")
+hframes = 3
 
 [node name="SpikeTop" type="Area2D" parent="."]
 collision_layer = 32

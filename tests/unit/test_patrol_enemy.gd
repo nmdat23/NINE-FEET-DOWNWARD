@@ -197,7 +197,7 @@ func test_sprite_plays_the_four_frame_walk() -> void:
 	check(sprite != null, "patrol enemy has a Sprite (VS-31)")
 	if sprite == null:
 		return
-	check_eq(sprite.sprite_frames.get_frame_count(&"walk"), 4, "walk has 4 frames (style guide 4)")
+	check_eq(sprite.sprite_frames.get_frame_count(&"walk"), 4, "walk has 4 frames")
 	check(sprite.sprite_frames.get_animation_loop(&"walk"), "walk loops")
 	check(sprite.is_playing() and sprite.animation == &"walk", "walk plays from the start")
 
@@ -224,7 +224,7 @@ func test_sprite_faces_the_way_it_walks() -> void:
 
 
 func test_flashes_show_on_a_white_sprite() -> void:
-	# White on white does not show, so the white turtle flashes yellow (style guide 6).
+	# White on white does not show, so the white turtle flashes yellow.
 	var enemy: PatrolEnemy = _spawn_enemy()
 	check(enemy.hit_flash_color.b < 0.5, "hit flash is yellow, not white")
 	check(enemy.death_flash_color.b < 0.5, "death flash is yellow, not white")

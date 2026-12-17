@@ -64,14 +64,27 @@ func test_damage_goes_back_when_frenzy_ends() -> void:
 	check_eq(bullet.damage, 10, "normal damage after Frenzy")
 
 
-func test_frenzy_bullets_look_bigger_and_brighter() -> void:
+func test_frenzy_bullets_look_like_normal_bullets() -> void:
+	# A bigger picture over the same hitbox would make players think Frenzy shots reach wider.
+	# Frenzy shows on the muzzle flash instead (PlayerVisual).
 	var normal: PlayerBullet = await _shoot()
 	Events.frenzy_started.emit()
 	var frenzy: PlayerBullet = await _shoot()
-	var normal_look: Polygon2D = normal.get_node("Placeholder") as Polygon2D
-	var frenzy_look: Polygon2D = frenzy.get_node("Placeholder") as Polygon2D
-	check(frenzy_look.scale.x > normal_look.scale.x, "a Frenzy bullet is drawn bigger")
-	check(frenzy_look.color.get_luminance() > normal_look.color.get_luminance(), "a Frenzy bullet is brighter")
+	var normal_look: Sprite2D = normal.get_node("Sprite") as Sprite2D
+	var frenzy_look: Sprite2D = frenzy.get_node("Sprite") as Sprite2D
+	check_eq(frenzy_look.scale, normal_look.scale, "same size")
+	check_eq(frenzy_look.modulate, normal_look.modulate, "same white")
+
+
+func test_bullet_art_fits_the_hitbox() -> void:
+	var bullet: PlayerBullet = await _shoot()
+	check(not bullet.has_node("Placeholder"), "the grey-box polygon is gone")
+	var sprite: Sprite2D = bullet.get_node_or_null("Sprite") as Sprite2D
+	check(sprite != null, "a Sprite2D named Sprite draws the bullet")
+	if sprite == null:
+		return
+	check(sprite.centered, "centred on the hitbox")
+	check_eq(sprite.texture.get_size(), Vector2(8, 16), "an 8x16 frame around the 4x8 body")
 
 
 func test_frenzy_bullets_keep_the_same_hitbox() -> void:

@@ -1,6 +1,6 @@
 class_name TerrainArt
 extends Node2D
-## Draws the biome's rock over one chunk's `Terrain` (VS-30, docs/art/style_guide.md section 5).
+## Draws the biome's rock over one chunk's `Terrain` (VS-30, atlas layout in TDD 7, Terrain art).
 ##
 ## Level Designers only paint `rock`. ChunkStack creates this node when it builds the level
 ## and passes it the solid cells of the whole stack, so edges also match where two chunks meet.

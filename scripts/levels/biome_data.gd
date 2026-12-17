@@ -4,7 +4,7 @@ extends Resource
 
 ## Display name of the biome.
 @export var biome_name: String = ""
-## Tileset drawn over the grey boxes, laid out as in docs/art/style_guide.md section 5 (VS-30).
+## Tileset drawn over the grey boxes, laid out as in TDD 7, Terrain art (VS-30).
 @export var tileset_atlas: Texture2D
 ## Fixed starting chunk placed at the top of the biome.
 @export var begin_chunk: PackedScene

@@ -8,6 +8,8 @@ const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
 const BASIC_WEAPON: WeaponData = preload("res://resources/weapons/basic_blaster.tres")
 ## Layers from TDD 2.3.
 const LAYER_BREAKABLE: int = 128
+## Art variants in each block's sheet.
+const VARIANTS: int = 2
 
 
 func _frames(count: int) -> void:
@@ -134,13 +136,51 @@ func test_the_plain_block_needs_no_pickups_container() -> void:
 
 
 func test_the_gem_block_shows_a_gem_and_the_plain_block_does_not() -> void:
-	# Players must tell them apart before shooting, and not by colour alone (colour-blind players).
+	# Players must tell them apart before shooting, and not by colour alone (colour-blind players):
+	# only the gem block's art holds the gem shape.
 	var gem_block: Breakable = BREAKABLE_SCENE.instantiate() as Breakable
 	var plain_block: Breakable = PLAIN_SCENE.instantiate() as Breakable
-	check(gem_block.get_node_or_null("GemMark") != null, "the gem block carries a gem mark")
-	check(plain_block.get_node_or_null("GemMark") == null, "the plain block has none")
-	var gem_colour: Color = (gem_block.get_node("Placeholder") as Polygon2D).color
-	var plain_colour: Color = (plain_block.get_node("Placeholder") as Polygon2D).color
-	check(gem_colour != plain_colour, "and the two blocks have different colours")
+	check(_gem_pixels(gem_block) > 0, "the gem block's art holds a gem")
+	check_eq(_gem_pixels(plain_block), 0, "the plain block's art has none")
 	gem_block.free()
 	plain_block.free()
+
+
+func test_both_blocks_draw_their_sprite_over_the_whole_tile() -> void:
+	for scene: PackedScene in [BREAKABLE_SCENE, PLAIN_SCENE]:
+		var block: Breakable = scene.instantiate() as Breakable
+		check(not block.has_node("Placeholder"), "the grey-box polygon is gone")
+		var sprite: Sprite2D = block.get_node_or_null("Sprite") as Sprite2D
+		check(sprite != null, "a Sprite2D named Sprite draws the block")
+		if sprite != null:
+			check(sprite.centered, "centred on the body, like the collision shape")
+			check_eq(sprite.hframes, VARIANTS, "two variants side by side")
+			check_eq(sprite.texture.get_size(), Vector2(16 * VARIANTS, 16), "each variant is one 16x16 tile")
+		block.free()
+
+
+func test_each_block_picks_one_of_its_variants() -> void:
+	var seen: Dictionary[int, bool] = {}
+	for i: int in 24:
+		var block: Breakable = PLAIN_SCENE.instantiate() as Breakable
+		add_child(block)
+		var frame: int = (block.get_node("Sprite") as Sprite2D).frame
+		check(frame >= 0 and frame < VARIANTS, "the frame is one of the variants")
+		seen[frame] = true
+		block.free()
+	check_eq(seen.size(), VARIANTS, "over many blocks every variant shows up")
+
+
+## Number of gem-coloured pixels in the block's art.
+func _gem_pixels(block: Breakable) -> int:
+	var sprite: Sprite2D = block.get_node_or_null("Sprite") as Sprite2D
+	if sprite == null:
+		return 0
+	var image: Image = sprite.texture.get_image()
+	var count: int = 0
+	for y: int in image.get_height():
+		for x: int in image.get_width():
+			var pixel: Color = image.get_pixel(x, y)
+			if pixel.a > 0.5 and pixel.g > 0.7 and pixel.r < 0.4:
+				count += 1
+	return count

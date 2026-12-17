@@ -13,7 +13,7 @@ extends Node2D
 ## centre 8 px above the platform top, and keep patrol_distance inside the platform.
 ##
 ## An optional AnimatedSprite2D child named Sprite plays "walk" and faces the way the
-## enemy walks. The art is drawn facing right (style guide 6).
+## enemy walks. The art is drawn facing right.
 
 ## Walk frame shown while the enemy stands still: legs together (VS-31).
 const STANDING_FRAME: int = 1

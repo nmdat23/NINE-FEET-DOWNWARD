@@ -45,7 +45,7 @@ func _wait_for_floor() -> void:
 	check(false, "player never reached the floor")
 
 
-func test_animations_match_the_style_guide() -> void:
+func test_animation_frame_counts_and_loops() -> void:
 	_spawn(false)
 	var expected: Dictionary[StringName, int] = {&"idle": 4, &"fall": 3, &"shoot": 4}
 	for animation: StringName in expected:
@@ -165,3 +165,14 @@ func test_blinks_while_invulnerable() -> void:
 		OS.delay_msec(5)
 		seen[visual.visible] = true
 	check_eq(seen.size(), 2, "shown and hidden in turn")
+
+
+func test_frenzy_turns_the_flash_orange_red_and_back() -> void:
+	_spawn(false)
+	var normal: Color = flash.modulate
+	Events.frenzy_started.emit()
+	var frenzy: Color = flash.modulate
+	check(frenzy != normal, "the flash changes colour in Frenzy")
+	check(frenzy.r > 0.9 and frenzy.g < 0.6 and frenzy.b < 0.5, "orange-red")
+	Events.frenzy_ended.emit()
+	check_eq(flash.modulate, normal, "back to yellow when Frenzy ends")

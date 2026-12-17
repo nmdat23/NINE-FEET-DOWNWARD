@@ -1,6 +1,6 @@
 extends TestCase
 ## VS-30: TerrainArt picks the atlas tile of each solid cell from its neighbours
-## (docs/art/style_guide.md section 5), and ChunkStack applies it to the whole stack.
+## (TDD 7, Terrain art), and ChunkStack applies it to the whole stack.
 
 const ATLAS: Texture2D = preload("res://assets/tilesets/upper_caverns.png")
 const GREY_BOX: TileSet = preload("res://resources/tilesets/grey_box.tres")
@@ -54,7 +54,7 @@ func _art(stack: ChunkStack, index: int) -> TerrainArt:
 
 
 func test_each_neighbour_combination_has_its_own_tile() -> void:
-	# [above, right, below, left] are solid -> atlas cell, as in the style guide table.
+	# [above, right, below, left] are solid -> atlas cell, as in the TDD 7 atlas table.
 	var cases: Array[Array] = [
 		[false, true, true, false, Vector2i(0, 0), "top left corner"],
 		[false, true, true, true, Vector2i(1, 0), "top"],

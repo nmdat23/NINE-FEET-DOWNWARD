@@ -63,8 +63,12 @@ func test_a_block_without_gems_looks_plain_and_drops_nothing() -> void:
 	add_child(block)
 	block.remove_gems()
 	check(block.get_node_or_null("GemDropper") == null, "no GemDropper")
-	check(not (block.get_node("GemMark") as Polygon2D).visible, "no gem mark")
-	check_eq((block.get_node("Placeholder") as Polygon2D).color, Breakable.PLAIN_COLOR, "the plain colour")
+	var plain: Breakable = PLAIN_BLOCK.instantiate() as Breakable
+	var plain_art: Texture2D = (plain.get_node("Sprite") as Sprite2D).texture
+	plain.free()
+	var sprite: Sprite2D = block.get_node("Sprite") as Sprite2D
+	check_eq(sprite.texture, plain_art, "it shows the art of the block without gems, no gem in it")
+	check(sprite.frame >= 0 and sprite.frame < sprite.hframes, "still one of the variants")
 	block.remove_gems()
 	block.take_hit(100)
 	await _frames(3)

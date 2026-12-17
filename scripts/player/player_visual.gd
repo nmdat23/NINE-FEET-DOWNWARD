@@ -4,6 +4,8 @@ extends Node2D
 ##
 ## Only Player calls these methods. This node never reads input or changes the player.
 
+## Tint of the muzzle flash during Frenzy (D-09): the yellow flash turns orange-red.
+@export var frenzy_flash_color: Color = Color(1.0, 0.35, 0.25, 1.0)
 ## Colour of the sprite after death.
 @export var dead_color: Color = Color(0.45, 0.45, 0.45, 1.0)
 
@@ -17,6 +19,8 @@ var _shooting: bool = false
 func _ready() -> void:
 	_flash.visible = false
 	_flash.animation_finished.connect(_on_flash_finished)
+	Events.frenzy_started.connect(_on_frenzy_started)
+	Events.frenzy_ended.connect(_on_frenzy_ended)
 	_sprite.play(&"idle")
 
 
@@ -59,3 +63,11 @@ func _restart(sprite: AnimatedSprite2D, animation: StringName) -> void:
 
 func _on_flash_finished() -> void:
 	_flash.visible = false
+
+
+func _on_frenzy_started() -> void:
+	_flash.modulate = frenzy_flash_color
+
+
+func _on_frenzy_ended() -> void:
+	_flash.modulate = Color.WHITE

@@ -16,6 +16,8 @@ const STANDING_Y: float = -8.0
 const KNOCKED_UP_VY: float = -145.0
 const LAYER_HAZARD: int = 32
 const LAYER_PLAYER: int = 2
+## Art variants in the spikes' sheet.
+const ART_VARIANTS: int = 3
 
 
 func _exit_tree() -> void:
@@ -154,6 +156,26 @@ func test_scene_contract() -> void:
 	check_eq(top.damage, 1, "D-23 damage")
 	check_eq(top.bounce_force, 165.0, "D-23 knock up, px/s")
 	check(top.get_node_or_null("Sparks") is CPUParticles2D, "plays sparks like the spiked enemy")
+
+
+func test_art_shows_one_of_three_variants() -> void:
+	var spikes: TerrainSpikes = _add_spikes(0.0)
+	check(not spikes.has_node("Placeholder"), "the grey-box polygon is gone")
+	var sprite: Sprite2D = spikes.get_node_or_null("Sprite") as Sprite2D
+	check(sprite != null, "a Sprite2D named Sprite draws the spikes")
+	if sprite == null:
+		return
+	check_eq(sprite.hframes, ART_VARIANTS, "three variants side by side")
+	check_eq(sprite.texture.get_size(), Vector2(24 * ART_VARIANTS, 24), "24x24 frames, the tile plus a margin")
+	check(sprite.centered, "centred on the tile, like the hazard area")
+	var seen: Dictionary[int, bool] = {}
+	for i: int in 30:
+		var other: TerrainSpikes = _add_spikes(32.0)
+		var frame: int = (other.get_node("Sprite") as Sprite2D).frame
+		check(frame >= 0 and frame < ART_VARIANTS, "the frame is one of the variants")
+		seen[frame] = true
+		other.free()
+	check_eq(seen.size(), ART_VARIANTS, "over many spikes every variant shows up")
 
 
 func _add_floor(width: float) -> void:

@@ -13,7 +13,7 @@ extends Node2D
 @export var chunks: Array[PackedScene] = []
 ## Camera whose `limit_bottom` is set to the bottom of the stack. Optional.
 @export var camera: Camera2D
-## Biome tileset drawn over the grey boxes (style_guide.md section 5). None keeps the grey boxes.
+## Biome tileset drawn over the grey boxes (TDD 7, Terrain art). None keeps the grey boxes.
 @export var tileset_atlas: Texture2D
 
 ## Chance that a gem block (`Breakable.random_gems`) keeps its gems when the level is built. The
