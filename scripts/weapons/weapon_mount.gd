@@ -17,7 +17,7 @@ var _frenzy: bool = false
 ## Part of a refilled shot carried over between gems (Gem reload, GDD 3.9).
 var _gem_ammo: float = 0.0
 ## The magazine size the ammo count was last adjusted for. A stat upgrade that changes `max_ammo`
-## (Big magazine, GDD-extra) is noticed through `RunState.upgrades_changed`.
+## (a shop's Extra Magazine) is noticed through `RunState.upgrades_changed`.
 var _known_max: int = 0
 
 
@@ -87,7 +87,7 @@ func _spawn_bullet(container: Node, shooter_vy: float) -> void:
 	bullet.global_position = global_position
 
 
-## A bigger magazine comes filled: the new slots hold bullets (Big magazine). A smaller one trims.
+## A bigger magazine comes filled: the new slots hold bullets (shop magazine). A smaller one trims.
 func _on_upgrades_changed() -> void:
 	if data == null or data.max_ammo == _known_max:
 		return
