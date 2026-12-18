@@ -3,35 +3,30 @@
 [ext_resource type="Script" path="res://scripts/breakables/breakable.gd" id="1_breakable"]
 [ext_resource type="Script" path="res://scripts/components/health_component.gd" id="2_health"]
 [ext_resource type="Script" path="res://scripts/components/gem_dropper.gd" id="3_dropper"]
+[ext_resource type="Script" path="res://scripts/breakables/gem_vein_sprite.gd" id="4_sprite"]
+[ext_resource type="SpriteFrames" path="res://resources/breakables/big_gem_frames.tres" id="5_frames"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
-size = Vector2(32, 32)
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_body"]
+points = PackedVector2Array(-16, 16, -16, 11, -14, 7, -11, 1.5, -8, -3, -5, -5.5, -2, -8, 2, -8, 5, -5.5, 8, -3, 11, 1.5, 14, 7, 16, 11, 16, 16)
 
 [node name="BigGem" type="StaticBody2D"]
 collision_layer = 128
 collision_mask = 0
 script = ExtResource("1_breakable")
 
-[node name="Placeholder" type="Polygon2D" parent="."]
-color = Color(0.2, 0.75, 0.9, 1)
-polygon = PackedVector2Array(-8, -16, 8, -16, 16, -8, 16, 8, 8, 16, -8, 16, -16, 8, -16, -8)
-
-[node name="Facet" type="Polygon2D" parent="."]
-color = Color(0.75, 0.97, 1, 1)
-polygon = PackedVector2Array(-9, -9, -2, -13, 2, -6, -5, -1)
-
-[node name="Cracks" type="Line2D" parent="."]
-points = PackedVector2Array(-14, 4, -6, 2, -3, 9, 6, 7, 10, 14)
-width = 1.0
-default_color = Color(0.05, 0.3, 0.4, 1)
-
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-shape = SubResource("RectangleShape2D_body")
+shape = SubResource("ConvexPolygonShape2D_body")
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("2_health")
 max_health = 30
 invulnerable_time = 0.0
+
+[node name="Sprite" type="AnimatedSprite2D" parent="." node_paths=PackedStringArray("health")]
+sprite_frames = ExtResource("5_frames")
+animation = &"shimmer"
+script = ExtResource("4_sprite")
+health = NodePath("../Health")
 
 [node name="GemDropper" type="Node2D" parent="." node_paths=PackedStringArray("health")]
 script = ExtResource("3_dropper")

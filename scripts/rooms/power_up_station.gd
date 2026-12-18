@@ -7,6 +7,9 @@ extends Area2D
 ## takes one for free, RunState applies it, and the station is spent for the rest of the run.
 ## There is no exit slot: the upgrade is free (D-26).
 ##
+## Art (VS-31b): a gem floating in a bubble. Taking the upgrade plays `pop` on the Sprite (the
+## bubble flashes three times and bursts), which then rests on `spent`, the empty base.
+##
 ## It reaches the player only through `Player.enter_interact_zone()` and the signal
 ## `Player.interact_requested`. The panel is found by group (Groups.CHOICE_PANEL); without one it
 ## logs an error and does nothing.
@@ -16,8 +19,6 @@ extends Area2D
 ## Slots on the panel. 3 in the GDD. The Extra choice upgrade adds `RunState.extra_choices` to it (4).
 @export var choice_count: int = 3
 @export var panel_title: String = "Choose an upgrade"
-## Look of a spent station.
-@export var spent_color: Color = Color(0.35, 0.35, 0.4, 1.0)
 
 ## True once the player took an upgrade here. Read only from outside.
 var is_spent: bool = false
@@ -26,13 +27,13 @@ var _player: Player
 var _offered: Array[UpgradeData] = []
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
-@onready var _body: Node2D = $Placeholder
-@onready var _prompt: Label = $Prompt
+@onready var _sprite: AnimatedSprite2D = $Sprite
 
 
 func _ready() -> void:
 	_rng.randomize()
-	_prompt.hide()
+	_sprite.play(&"idle")
+	_sprite.animation_finished.connect(_on_sprite_finished)
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 
@@ -66,8 +67,17 @@ func _on_panel_chosen(index: int) -> void:
 func _spend() -> void:
 	is_spent = true
 	_release_player()
-	_prompt.hide()
-	_body.modulate = spent_color
+	_sprite.play(&"pop")
+
+
+func _process(_delta: float) -> void:
+	# Slow moment (GDD 3.9): the world, this station included, runs slower.
+	_sprite.speed_scale = RunState.world_speed
+
+
+func _on_sprite_finished() -> void:
+	if _sprite.animation == &"pop":
+		_sprite.play(&"spent")
 
 
 func _on_body_entered(body: Node2D) -> void:
@@ -77,13 +87,11 @@ func _on_body_entered(body: Node2D) -> void:
 	_player = player
 	_player.enter_interact_zone()
 	_player.interact_requested.connect(open_panel)
-	_prompt.show()
 
 
 func _on_body_exited(body: Node2D) -> void:
 	if body == _player:
 		_release_player()
-		_prompt.hide()
 
 
 func _release_player() -> void:

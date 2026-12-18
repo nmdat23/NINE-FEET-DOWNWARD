@@ -97,7 +97,7 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
 **Cách tự quyết:**
 
 - **Chủ mảng chốt, không cần Lead duyệt trước.** Ghi quyết định vào GDD trong cùng PR: sửa mục liên quan (quái ở 6.3, upgrade ở 3.9, shop ở 3.8) và thêm một dòng D-xx vào decision log, ghi tên vai trò chốt và ngày. Thông số cũng vậy: chủ mảng chốt luôn, không còn ghi "đề xuất" chờ Lead.
-- **Tham khảo Downwell ở mức cơ chế** (GDD 15.2). Mỗi quái hoặc upgrade mới ghi một dòng trong PR: lấy ý tưởng gì (Downwell hay game khác), vì sao ý tưởng đó hay, và đã đổi gì cho hợp luật của game này (hãm bằng đạn D-03, nạp đạn khi đáp D-04, thang damage D-19, bảng chọn D-26). Dùng tên, hình và con số của riêng game mình, không chép nguyên một quái hay một món của Downwell. Mục đích: ý tưởng có cơ sở, nhưng game vẫn là của nhóm.
+- **Tham khảo Downwell ở mức cơ chế** (GDD 15.2). Ý tưởng lấy từ Downwell hay game khác phải đổi cho hợp luật của game này (hãm bằng đạn D-03, nạp đạn khi đáp D-04, thang damage D-19, bảng chọn D-26). Dùng tên, hình và con số của riêng game mình, không chép nguyên một quái hay một món của Downwell. Không cần ghi nguồn cảm hứng trong PR (Lead, 18-12-2026).
 - **Được đổi quyết định cũ trong mảng của mình.** Các D-01 đến D-29 vẫn giữ, nhưng chủ mảng được thay một quyết định thuộc mảng mình bằng một D-xx mới. Ví dụ, Level Designer có thể mở rộng bộ quái của D-29, Systems Programmer có thể đổi danh sách 9 upgrade của D-22.
 - **Việc chạm tới mảng khác thì hai chủ mảng tự thỏa thuận** rồi ghi lại. Không thống nhất được thì Lead chốt. Ví dụ: một upgrade làm dẫm gây sát thương lên quái gai thì cần cả Systems Programmer và Level Designer đồng ý.
 - **Hợp đồng kỹ thuật vẫn cần Lead duyệt** (mục 5): signal mới trong `Events`, input action, physics layer, autoload, `project.godot`, quy chuẩn chunk. Đây là chỗ nhiều mảng cùng dựa vào, sửa sai thì vỡ của người khác.
@@ -123,7 +123,7 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
 
 | ID | Việc | Ai chờ |
 | :-- | :-- | :-- |
-| **VS-16** | Gem lớn (D-28): 30 máu, vỡ ra 30 gem. **Code xong 17-12-2026, chờ review:** `scenes/breakables/big_gem.tscn` (32×32 là đề xuất, chưa gắn vào chunk), test `test_big_gem.gd` | Level Designer: VS-23 |
+| **VS-16** | Gem lớn (D-28): 30 máu, vỡ ra 30 gem. **Code xong 17-12-2026, chờ review:** `scenes/breakables/big_gem.tscn` (thân hình gò rộng 32 px, cao 24 px từ VS-31b; chưa gắn vào chunk), test `test_big_gem.gd` | Level Designer: VS-23 |
 | **VS-14** | Shop (GDD 3.8, D-20, D-26, D-27). Tự chốt món bán, giá và đơn vị giá (gộp VS-06). **Code xong 17-12-2026**: `ShopStation`, 4 món, gem giữ và gem đã nhặt (TDD 5.8). Chưa đặt vào màn, chờ VS-23 | Level Designer: VS-23 |
 | **VS-13** | Đã code 11 món (9 của GDD 3.9 và 2 món thêm). Còn lại: chốt bộ cuối cùng cho biome 1 sau khi chơi thử, ghi 4 món thêm và các số "đề xuất" vào GDD 3.9 và decision log (`prototype_parameters.md` mục 1.8 đang ghi chúng là "cần Lead duyệt", từ 16-12-2026 Systems Programmer tự chốt) | Lead (icon) |
 | **VS-33** | Âm thanh (chuyển từ Lead sang): SFX cho các hành động ở GDD 2.7 trước, rồi nhạc biome 1 và `MusicPlayer` nếu còn thời gian. Theo quy tắc license và credits ở mục 1 | Buổi chơi thử cuối |
@@ -142,7 +142,7 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
 | **2. Nền tảng UI và luồng game** | **VS-34** | Font pixel (license OFL hoặc CC0, ghi vào credits) và một theme dùng chung cho mọi màn UI. Ghi lại font, màu, bố cục HUD, cỡ icon vào docs | Mọi màn UI sau |
 | | **VS-32** | HUD bản cuối trong hai dải hai bên giếng: máu, đạn, gem, streak bằng icon thay cho chữ. Đổi giao diện Run Results và bảng chọn | |
 | | **VS-04** | Main menu, pause, settings (theo phần menu tối thiểu ở mục 4.5). Đổi main scene trong `project.godot` | |
-| **3. Vật của hệ thống run** | **VS-31b** | Sprite trạm power-up, shop, gem lớn. Icon upgrade 16×16 theo bộ upgrade của VS-13. Sprite quái mới theo VS-26 | Systems Programmer và Level Designer, nhưng họ dùng placeholder trong lúc chờ |
+| **3. Vật của hệ thống run** | **VS-31b** | Sprite trạm power-up, shop, gem lớn (**gem lớn xong 17-12-2026, trạm power-up và người bán của shop xong 18-12-2026; shop không có biển**). Icon 16×16 cho upgrade theo bộ của VS-13 và cho 4 món của shop. Sprite quái mới theo VS-26 | Systems Programmer và Level Designer, nhưng họ dùng placeholder trong lúc chờ |
 | **4. Animation hoàn thiện** | **VS-35** | Mèo: chạy, nhảy, tiếp đất, trúng đòn, chết (GDD 6.6), kèm sửa `player_visual.gd` để chọn đúng animation. VFX: quái chết, nhặt gem, tia lửa khi đạn vỡ trên mai rùa (thay placeholder của VS-08) | |
 | | **VS-36** | Nên có: hoa văn vách giếng ở hai dải hai bên, độ tương phản thấp (GDD 7.1) | |
 
