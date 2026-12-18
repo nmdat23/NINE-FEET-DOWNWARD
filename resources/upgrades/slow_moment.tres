@@ -1,11 +1,6 @@
-[gd_resource type="Resource" script_class="SlowMomentUpgrade" format=3 uid="uid://e6likxbkkibs"]
+[gd_resource type="Resource" script_class="SlowMomentUpgrade" format=3]
 
-[ext_resource type="Script" uid="uid://dg58vqf0v20ly" path="res://scripts/upgrades/slow_moment_upgrade.gd" id="1_upgrade"]
-[ext_resource type="Texture2D" uid="uid://82i0a1fcxqmp" path="res://assets/sprites/ui/upgrades/slow_moment.png" id="2_sheet"]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_icon"]
-atlas = ExtResource("2_sheet")
-region = Rect2(0, 0, 24, 24)
+[ext_resource type="Script" path="res://scripts/upgrades/slow_moment_upgrade.gd" id="1_upgrade"]
 
 [resource]
 script = ExtResource("1_upgrade")
@@ -13,4 +8,5 @@ id = &"slow_moment"
 category = 2
 display_name = "Slow Moment"
 description = "When you get hurt, the world slows down for a second. Use it to escape."
-icon = SubResource("AtlasTexture_icon")
+duration = 1.0
+world_scale = 0.4

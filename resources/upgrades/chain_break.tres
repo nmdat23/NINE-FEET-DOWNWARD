@@ -1,11 +1,6 @@
-[gd_resource type="Resource" script_class="UpgradeData" format=3 uid="uid://3qe8lfdnjalo"]
+[gd_resource type="Resource" script_class="UpgradeData" format=3]
 
-[ext_resource type="Script" uid="uid://djcfjam8wh14c" path="res://scripts/upgrades/upgrade_data.gd" id="1_upgrade"]
-[ext_resource type="Texture2D" uid="uid://bkhkbypym63yn" path="res://assets/sprites/ui/upgrades/chain_break.png" id="2_sheet"]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_icon"]
-atlas = ExtResource("2_sheet")
-region = Rect2(0, 0, 24, 24)
+[ext_resource type="Script" path="res://scripts/upgrades/upgrade_data.gd" id="1_upgrade"]
 
 [resource]
 script = ExtResource("1_upgrade")
@@ -13,4 +8,3 @@ id = &"chain_break"
 category = 0
 display_name = "Chain Break"
 description = "A block you break also breaks the blocks touching it."
-icon = SubResource("AtlasTexture_icon")

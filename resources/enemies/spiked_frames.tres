@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" format=3 uid="uid://d0ey4sdtr6k4t"]
+[gd_resource type="SpriteFrames" format=3]
 
 [ext_resource type="Texture2D" uid="uid://cjwvpq364631" path="res://assets/sprites/enemies/spiked_walk.png" id="1_walk"]
 
@@ -33,7 +33,7 @@ animations = [{
 "duration": 15.0,
 "texture": SubResource("walk_3")
 }],
-"loop": 1,
+"loop": true,
 "name": &"walk",
 "speed": 100.0
 }]

@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" format=3 uid="uid://bvsbsmwb3epiu"]
+[gd_resource type="SpriteFrames" format=3]
 
 [ext_resource type="Texture2D" uid="uid://ta4v8ptdfjvn" path="res://assets/sprites/enemies/patrol_walk.png" id="1_walk"]
 
@@ -33,7 +33,7 @@ animations = [{
 "duration": 12.0,
 "texture": SubResource("walk_3")
 }],
-"loop": 1,
+"loop": true,
 "name": &"walk",
 "speed": 100.0
 }]

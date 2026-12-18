@@ -1,6 +1,6 @@
-[gd_resource type="SpriteFrames" format=3 uid="uid://djvagrrhlcwtq"]
+[gd_resource type="SpriteFrames" format=3]
 
-[ext_resource type="Texture2D" uid="uid://n302ff7tcot1" path="res://assets/sprites/rooms/power_up_station.png" id="1_sheet"]
+[ext_resource type="Texture2D" path="res://assets/sprites/rooms/power_up_station.png" id="1_sheet"]
 
 [sub_resource type="AtlasTexture" id="idle_0"]
 atlas = ExtResource("1_sheet")
@@ -28,7 +28,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("idle_0")
 }],
-"loop": 0,
+"loop": false,
 "name": &"idle",
 "speed": 100.0
 }, {
@@ -54,7 +54,7 @@ animations = [{
 "duration": 16.0,
 "texture": SubResource("burst_0")
 }],
-"loop": 0,
+"loop": false,
 "name": &"pop",
 "speed": 100.0
 }, {
@@ -62,7 +62,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("spent_0")
 }],
-"loop": 0,
+"loop": false,
 "name": &"spent",
 "speed": 100.0
 }]
