@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://wecqgy4hwhre"]
 
 [ext_resource type="Texture2D" uid="uid://c5as6itnof34b" path="res://assets/sprites/pickups/gem.png" id="1_spin"]
 
@@ -33,7 +33,7 @@ animations = [{
 "duration": 10.0,
 "texture": SubResource("spin_3")
 }],
-"loop": true,
+"loop": 1,
 "name": &"spin",
 "speed": 100.0
 }]
