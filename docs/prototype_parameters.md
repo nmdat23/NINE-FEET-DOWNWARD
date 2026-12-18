@@ -123,7 +123,7 @@ Số khởi điểm theo GDD 3.9 và 3.8. Các dòng "đề xuất" do Systems P
 | `GemMagnetUpgrade.radius_scale` | 2,0 (đề xuất) | Gem magnet (upgrade thêm): tầm hút gem 48 px thành 96 px. Tốc độ bay giữ 600 px/s. Không tăng số gem nhận được nên không đụng tiền tệ lâu dài trong SaveData. Cần Lead duyệt |
 | `DrillStompUpgrade.damage` | 100 (đề xuất) | Drill stomp (upgrade thêm): đáp xuống khối phá được thì khối vỡ, bất kể khối dày bao nhiêu (khối hiện có 10 máu). Mèo vẫn đáp bình thường rồi rơi qua lỗ, nạp lại đạn như mọi lần đáp. Cần Lead duyệt, nhất là việc đáp phá được khối ngay cả khi không muốn |
 | `MemberCardUpgrade.price_scale` | 0,9 (GDD 3.9 dòng 12) | Member card: mọi giá shop nhân 0,9 rồi làm tròn tới bội số 10 (đề xuất cách làm tròn): 60 thành 50, 100 thành 90, 180 thành 160. Nhân thêm với `ShopStation.price_scale` của biome |
-| `ShopStock.gems_per_unit` | 60 gem (đề xuất, GDD 3.8) | 1× giá shop. Repair Kit 1× = 60, Large Repair Kit 1,7× = 100, Extra Magazine 1× = 60, Armour Plate 3× = 180 |
+| `ShopStock.gems_per_unit` | 60 gem (đề xuất, GDD 3.8) | 1× giá shop. Small Fish 1× = 60, Cat Bowl 1,7× = 100, Extra Magazine 1× = 60, Onigiri 3× = 180 (tên trong game; GDD 3.8 gọi là Repair Kit, Large Repair Kit, Extra Magazine, Armour Plate) |
 | `ShopStock.round_to` | 10 (đề xuất) | Giá làm tròn tới bội số này |
 | `ShopStation.choice_count` | 3 | Số món mỗi shop (không tính ô Leave) |
 | `ShopStation.price_scale` | 1,0 | Hệ số giá theo biome ("biome sau giá cao hơn"). Chưa chốt giá trị cho biome sau |

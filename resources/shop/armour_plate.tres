@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_item")
 id = &"armour_plate"
-display_name = "Armour Plate"
+display_name = "Onigiri"
 description = "Adds 1 max health and restores 1."
 price_units = 3.0
 max_health = 1
