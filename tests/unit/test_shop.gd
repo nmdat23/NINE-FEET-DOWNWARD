@@ -268,3 +268,15 @@ func test_a_purchase_through_the_panel_closes_it_and_spends_gems() -> void:
 	check_eq(RunState.gems_collected, 1000, "collected is unchanged")
 	check(RunState.gems <= 1000, "gems were spent, or the slot was useless")
 	check(price > 0, "the slot had a price")
+
+
+func test_it_shows_the_keeper_standing_on_the_floor_below_its_centre() -> void:
+	var fresh: ShopStation = STATION_SCENE.instantiate() as ShopStation
+	add_child(fresh)
+	var sprite: Sprite2D = fresh.get_node_or_null("Sprite") as Sprite2D
+	check(sprite != null, "the art is a Sprite2D named Sprite (VS-31b)")
+	if sprite != null:
+		var bottom: float = sprite.position.y + sprite.texture.get_height() / 2.0
+		# The Shop marker is the centre of the old 16 px body, 8 px above the floor (level_metrics.md 5).
+		check_eq(bottom, 8.0, "the keeper stands on the floor 8 px below the centre")
+	fresh.queue_free()

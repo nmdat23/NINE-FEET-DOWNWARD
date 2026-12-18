@@ -544,9 +544,11 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
 * **Buying:** the panel opens with `allow_exit = true`. A slot is disabled if the cat holds fewer gems than the price, or if a plain heal would do nothing at full health. `buy(index)` spends through `RunState.spend_gems()`, then calls `HealthComponent.heal()` / `raise_max()` or `RunState.add_max_ammo()`. The panel closes after each purchase and the button opens it again; a bought slot shows "Sold out" and the shop is spent when all are sold.
 * **Biome prices:** `price_scale` (default 1.0) multiplies every price. The shop of a later biome sets it above 1 (value not decided).
 * **Member card (GDD 3.9 row 12):** `MemberCardUpgrade` sets `RunState.shop_price_scale` to 0.9; `price_at()` multiplies it with the biome `price_scale` and rounds as before (60 becomes 50, 100 becomes 90, 180 becomes 160). Test: `test_upgrade_member_card.gd`.
+* **Art (VS-31b):** the child `Sprite` is a `Sprite2D` showing `assets/sprites/rooms/shop_keeper.png` (24×30 px, one frame): an old cat in a purple hooded cloak with glasses and a cane, drawn by the Lead with colours outside the biome palette. Its bottom sits 8 px below the node, where the old 16×16 box ended, so a shop at a `Shop` marker stands on the same floor. No text prompt, like the power-up station. A spent shop tints her with `spent_color`. No shop sign (Lead, 18-12-2026).
 * **Not in this task:** icons for the items (VS-32).
 * **Tests:** `tests/unit/test_shop.gd`.
 | v0.46 | 17-12-2026 | Removed the extra upgrades Heavy rounds and Big magazine: GDD 3.9 forbids upgrades that add damage or max ammo (D-19, D-20), shops sell max ammo. |
 | v0.47 | 17-12-2026 | Upgrade Member card (GDD 3.9 row 12): `RunState.shop_price_scale`, `ShopStation.price_at()` (5.8). |
 | v0.48 | 17-12-2026 | VS-31b: art of the huge gem vein, `GemVeinSprite` (5.5). |
 | v0.49 | 18-12-2026 | VS-31b: art of the power-up station, a gem in a bubble that pops when taken; the "JUMP" prompt is gone (5.7). |
+| v0.50 | 18-12-2026 | VS-31b: art of the shop, the shop keeper sprite; the "JUMP" prompt is gone (5.8). |

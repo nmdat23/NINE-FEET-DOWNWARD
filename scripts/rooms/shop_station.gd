@@ -35,13 +35,11 @@ var _sold: Array[bool] = []
 var _listening: bool = false
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
-@onready var _body: Node2D = $Placeholder
-@onready var _prompt: Label = $Prompt
+@onready var _body: Node2D = $Sprite
 
 
 func _ready() -> void:
 	_rng.randomize()
-	_prompt.hide()
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 
@@ -190,7 +188,6 @@ func _stop_listening(panel: ChoicePanel) -> void:
 func _spend() -> void:
 	is_spent = true
 	_release_player()
-	_prompt.hide()
 	_body.modulate = spent_color
 
 
@@ -201,13 +198,11 @@ func _on_body_entered(body: Node2D) -> void:
 	_player = player
 	_player.enter_interact_zone()
 	_player.interact_requested.connect(open_panel)
-	_prompt.show()
 
 
 func _on_body_exited(body: Node2D) -> void:
 	if body == _player:
 		_release_player()
-		_prompt.hide()
 
 
 func _release_player() -> void:
