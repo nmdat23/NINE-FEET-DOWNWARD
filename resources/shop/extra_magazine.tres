@@ -1,11 +1,16 @@
-[gd_resource type="Resource" script_class="ShopItemData" format=3]
+[gd_resource type="Resource" script_class="ShopItemData" format=3 uid="uid://dkp04p2of6wgi"]
 
-[ext_resource type="Script" path="res://scripts/shop/shop_item_data.gd" id="1_item"]
+[ext_resource type="Script" uid="uid://c751o3rdfaett" path="res://scripts/shop/shop_item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" uid="uid://cek27trixbovk" path="res://assets/sprites/ui/shop/extra_magazine.png" id="2_sheet"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_icon"]
+atlas = ExtResource("2_sheet")
+region = Rect2(0, 0, 24, 24)
 
 [resource]
 script = ExtResource("1_item")
 id = &"extra_magazine"
 display_name = "Extra Magazine"
 description = "Your gun holds 1 more bullet for the rest of the run."
-price_units = 1.0
 max_ammo = 1
+icon = SubResource("AtlasTexture_icon")
