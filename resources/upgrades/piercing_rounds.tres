@@ -1,6 +1,11 @@
-[gd_resource type="Resource" script_class="PiercingRoundsUpgrade" format=3]
+[gd_resource type="Resource" script_class="PiercingRoundsUpgrade" format=3 uid="uid://ca55xkvlorowa"]
 
-[ext_resource type="Script" path="res://scripts/upgrades/piercing_rounds_upgrade.gd" id="1_upgrade"]
+[ext_resource type="Script" uid="uid://ie2w7d73xotv" path="res://scripts/upgrades/piercing_rounds_upgrade.gd" id="1_upgrade"]
+[ext_resource type="Texture2D" uid="uid://car82kji8523d" path="res://assets/sprites/ui/upgrades/piercing_rounds.png" id="2_sheet"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_icon"]
+atlas = ExtResource("2_sheet")
+region = Rect2(0, 0, 24, 24)
 
 [resource]
 script = ExtResource("1_upgrade")
@@ -8,4 +13,4 @@ id = &"piercing_rounds"
 category = 1
 display_name = "Piercing Rounds"
 description = "Your bullets pass through one enemy before they stop."
-pierce_count = 1
+icon = SubResource("AtlasTexture_icon")

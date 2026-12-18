@@ -1,11 +1,15 @@
-[gd_resource type="Resource" script_class="ExtraChoiceUpgrade" format=3]
+[gd_resource type="Resource" script_class="ExtraChoiceUpgrade" format=3 uid="uid://cyhuiqesari13"]
 
-[ext_resource type="Script" path="res://scripts/upgrades/extra_choice_upgrade.gd" id="1_upgrade"]
+[ext_resource type="Script" uid="uid://dgplyn6fq8iud" path="res://scripts/upgrades/extra_choice_upgrade.gd" id="1_upgrade"]
+[ext_resource type="Texture2D" uid="uid://d1hyxbixd8egq" path="res://assets/sprites/ui/upgrades/extra_choice.png" id="2_sheet"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_icon"]
+atlas = ExtResource("2_sheet")
+region = Rect2(0, 0, 24, 24)
 
 [resource]
 script = ExtResource("1_upgrade")
 id = &"extra_choice"
-category = 4
 display_name = "Extra Choice"
 description = "Power-up rooms offer 4 upgrades instead of 3."
-extra_slots = 1
+icon = SubResource("AtlasTexture_icon")
