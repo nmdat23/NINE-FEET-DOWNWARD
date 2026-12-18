@@ -47,7 +47,7 @@ Read the FP-xx task and every GDD/TDD section it refers to **before** writing th
 
 Since 16-12-2026 each role owns an area and makes the design decisions inside it (`production_plan.md` 4.2). Find out which area the task belongs to and whether your user owns it.
 
-**Design decision inside your user's own area** (Level Designer: enemies, chunks; Systems Programmer: upgrades, shop, prices; anyone: tuning values of their own feature): do not ask the Lead. Lay out the options with one recommendation, let your user choose, then record the choice in the GDD (the section concerned and a new D-xx line in the decision log) in the same PR. A value the docs already state may change only through such a recorded decision by the area's owner. When the idea comes from Downwell or another game, take the mechanic, not its names, art or exact numbers, and note in the PR what was adapted (GDD 15.2).
+**Design decision inside your user's own area** (Level Designer: enemies, chunks; Systems Programmer: upgrades, shop, prices; anyone: tuning values of their own feature): do not ask the Lead. Lay out the options with one recommendation, let your user choose, then record the choice in the GDD (the section concerned and a new D-xx line in the decision log) in the same PR. A value the docs already state may change only through such a recorded decision by the area's owner. When the idea comes from Downwell or another game, take the mechanic, not its names, art or exact numbers (GDD 15.2). The PR does not need to say where the idea came from.
 
 **A design decision in another role's area:** stop and let your user agree it with that area's owner.
 
