@@ -1,6 +1,11 @@
-[gd_resource type="Resource" script_class="UpgradeData" format=3]
+[gd_resource type="Resource" script_class="UpgradeData" format=3 uid="uid://cs6v66easc8sj"]
 
-[ext_resource type="Script" path="res://scripts/upgrades/upgrade_data.gd" id="1_upgrade"]
+[ext_resource type="Script" uid="uid://djcfjam8wh14c" path="res://scripts/upgrades/upgrade_data.gd" id="1_upgrade"]
+[ext_resource type="Texture2D" uid="uid://dv130hwdve574" path="res://assets/sprites/ui/upgrades/blast_stomp.png" id="2_sheet"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_icon"]
+atlas = ExtResource("2_sheet")
+region = Rect2(0, 0, 24, 24)
 
 [resource]
 script = ExtResource("1_upgrade")
@@ -8,3 +13,4 @@ id = &"blast_stomp"
 category = 0
 display_name = "Blast Stomp"
 description = "A stomp sets off a small blast that hurts the enemies next to the one you landed on."
+icon = SubResource("AtlasTexture_icon")

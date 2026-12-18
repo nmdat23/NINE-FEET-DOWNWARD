@@ -1,11 +1,15 @@
-[gd_resource type="Resource" script_class="GemMagnetUpgrade" format=3]
+[gd_resource type="Resource" script_class="GemMagnetUpgrade" format=3 uid="uid://brdbv671x7vtc"]
 
-[ext_resource type="Script" path="res://scripts/upgrades/gem_magnet_upgrade.gd" id="1_upgrade"]
+[ext_resource type="Script" uid="uid://dgk1u8ofj0ick" path="res://scripts/upgrades/gem_magnet_upgrade.gd" id="1_upgrade"]
+[ext_resource type="Texture2D" uid="uid://0ilyufaj82sl" path="res://assets/sprites/ui/upgrades/gem_magnet.png" id="2_sheet"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_icon"]
+atlas = ExtResource("2_sheet")
+region = Rect2(0, 0, 24, 24)
 
 [resource]
 script = ExtResource("1_upgrade")
 id = &"gem_magnet"
-category = 4
 display_name = "Gem Magnet"
 description = "Gems fly to you from twice as far away."
-radius_scale = 2.0
+icon = SubResource("AtlasTexture_icon")

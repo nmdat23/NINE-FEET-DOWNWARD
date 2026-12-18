@@ -1,6 +1,11 @@
-[gd_resource type="Resource" script_class="GemShotUpgrade" format=3]
+[gd_resource type="Resource" script_class="GemShotUpgrade" format=3 uid="uid://bm5e1j3nvfo6j"]
 
-[ext_resource type="Script" path="res://scripts/upgrades/gem_shot_upgrade.gd" id="1_upgrade"]
+[ext_resource type="Script" uid="uid://btxtakiqo4hil" path="res://scripts/upgrades/gem_shot_upgrade.gd" id="1_upgrade"]
+[ext_resource type="Texture2D" uid="uid://ia1nn3rwf6fh" path="res://assets/sprites/ui/upgrades/gem_shot.png" id="2_sheet"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_icon"]
+atlas = ExtResource("2_sheet")
+region = Rect2(0, 0, 24, 24)
 
 [resource]
 script = ExtResource("1_upgrade")
@@ -8,4 +13,4 @@ id = &"gem_shot"
 category = 1
 display_name = "Gem Shot"
 description = "Every gem you collect fires an extra bullet downward. It uses no ammo."
-shot_damage = 10
+icon = SubResource("AtlasTexture_icon")

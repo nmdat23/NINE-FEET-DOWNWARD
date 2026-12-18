@@ -1,11 +1,15 @@
-[gd_resource type="Resource" script_class="MemberCardUpgrade" format=3]
+[gd_resource type="Resource" script_class="MemberCardUpgrade" format=3 uid="uid://dh4445li8v7wl"]
 
-[ext_resource type="Script" path="res://scripts/upgrades/member_card_upgrade.gd" id="1_upgrade"]
+[ext_resource type="Script" uid="uid://b06a1nq35vu0y" path="res://scripts/upgrades/member_card_upgrade.gd" id="1_upgrade"]
+[ext_resource type="Texture2D" uid="uid://dnjlpd2o2t06h" path="res://assets/sprites/ui/upgrades/member_card.png" id="2_sheet"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_icon"]
+atlas = ExtResource("2_sheet")
+region = Rect2(0, 0, 24, 24)
 
 [resource]
 script = ExtResource("1_upgrade")
 id = &"member_card"
-category = 4
 display_name = "Member Card"
 description = "Shop prices are 10% lower."
-price_scale = 0.9
+icon = SubResource("AtlasTexture_icon")
