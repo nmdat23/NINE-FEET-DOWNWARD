@@ -1,0 +1,68 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/rooms/power_up_station.png" id="1_sheet"]
+
+[sub_resource type="AtlasTexture" id="idle_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="flash_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="pop_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="burst_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="spent_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(128, 0, 32, 32)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("idle_0")
+}],
+"loop": false,
+"name": &"idle",
+"speed": 100.0
+}, {
+"frames": [{
+"duration": 7.0,
+"texture": SubResource("flash_0")
+}, {
+"duration": 7.0,
+"texture": SubResource("idle_0")
+}, {
+"duration": 7.0,
+"texture": SubResource("flash_0")
+}, {
+"duration": 7.0,
+"texture": SubResource("idle_0")
+}, {
+"duration": 7.0,
+"texture": SubResource("flash_0")
+}, {
+"duration": 9.0,
+"texture": SubResource("pop_0")
+}, {
+"duration": 16.0,
+"texture": SubResource("burst_0")
+}],
+"loop": false,
+"name": &"pop",
+"speed": 100.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("spent_0")
+}],
+"loop": false,
+"name": &"spent",
+"speed": 100.0
+}]

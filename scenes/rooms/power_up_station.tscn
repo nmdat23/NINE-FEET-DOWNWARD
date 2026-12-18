@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/rooms/power_up_station.gd" id="1_station"]
 [ext_resource type="Resource" path="res://resources/upgrades/upgrade_pool.tres" id="2_pool"]
+[ext_resource type="SpriteFrames" path="res://resources/rooms/power_up_station_frames.tres" id="3_frames"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_zone"]
 size = Vector2(64, 32)
@@ -12,25 +13,10 @@ collision_mask = 2
 script = ExtResource("1_station")
 pool = ExtResource("2_pool")
 
-[node name="Placeholder" type="Node2D" parent="."]
-
-[node name="Base" type="Polygon2D" parent="Placeholder"]
-color = Color(0.25, 0.7, 0.85, 1)
-polygon = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
-
-[node name="Gem" type="Polygon2D" parent="Placeholder"]
-position = Vector2(0, -2)
-color = Color(0.85, 1, 1, 1)
-polygon = PackedVector2Array(0, -5, 4, 0, 0, 5, -4, 0)
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -8)
+sprite_frames = ExtResource("3_frames")
+animation = &"idle"
 
 [node name="Zone" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_zone")
-
-[node name="Prompt" type="Label" parent="."]
-offset_left = -20.0
-offset_top = -26.0
-offset_right = 20.0
-offset_bottom = -12.0
-theme_override_font_sizes/font_size = 8
-text = "JUMP"
-horizontal_alignment = 1

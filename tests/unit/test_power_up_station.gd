@@ -153,3 +153,40 @@ func test_walking_away_returns_the_jump() -> void:
 	for i: int in 4:
 		await get_tree().physics_frame
 	check(not player.can_interact(), "far from the room the button jumps")
+
+
+func _sprite(of: PowerUpStation) -> AnimatedSprite2D:
+	return of.get_node("Sprite") as AnimatedSprite2D
+
+
+func test_it_shows_the_bubble_standing_on_the_floor_below_its_centre() -> void:
+	var fresh: PowerUpStation = STATION_SCENE.instantiate() as PowerUpStation
+	add_child(fresh)
+	var sprite: AnimatedSprite2D = _sprite(fresh)
+	check(sprite != null, "the art is an AnimatedSprite2D named Sprite (VS-31b)")
+	check_eq(sprite.animation, &"idle", "it rests in its bubble")
+	var bottom: float = sprite.position.y + sprite.sprite_frames.get_frame_texture(&"idle", 0).get_height() / 2.0
+	# The PowerUp marker is the centre of the old 16 px body, 8 px above the floor (level_metrics.md 5).
+	check_eq(bottom, 8.0, "the art stands on the floor 8 px below the centre")
+	fresh.queue_free()
+
+
+func test_taking_an_upgrade_pops_the_bubble() -> void:
+	await _setup()
+	await _press_and_wait()
+	panel.confirm()
+	var sprite: AnimatedSprite2D = _sprite(station)
+	check_eq(sprite.animation, &"pop", "the bubble flashes and pops")
+	check(sprite.is_playing(), "the pop plays")
+
+
+func test_after_the_pop_only_the_base_is_left() -> void:
+	await _setup()
+	await _press_and_wait()
+	panel.confirm()
+	var sprite: AnimatedSprite2D = _sprite(station)
+	for i: int in 180:
+		if sprite.animation == &"spent":
+			break
+		await get_tree().process_frame
+	check_eq(sprite.animation, &"spent", "a spent station shows the empty base")

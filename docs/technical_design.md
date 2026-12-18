@@ -279,12 +279,13 @@ Movement behaviour (tracking, horizontal patrol, wall crawling) is a separate sc
 
 ### 5.7 Power-up station (VS-12)
 
-`scenes/rooms/power_up_station.tscn`, script `scripts/rooms/power_up_station.gd` (`class_name PowerUpStation`, an `Area2D`). The object of a power-up room (GDD 3.9, D-20, D-26): a 16×16 placeholder box, a "JUMP" prompt while the cat is next to it, and a detection zone of 64×32 px centred on it (layer none, mask `player`).
+`scenes/rooms/power_up_station.tscn`, script `scripts/rooms/power_up_station.gd` (`class_name PowerUpStation`, an `Area2D`). The object of a power-up room (GDD 3.9, D-20, D-26): a gem in a bubble (art below, no text prompt: Lead, 18-12-2026) and a detection zone of 64×32 px centred on it (layer none, mask `player`).
 
 * **Opening:** the station calls `Player.enter_interact_zone()` when the cat enters its zone and connects to `Player.interact_requested`. The player emits that signal instead of jumping when the button is pressed on the ground while standing still next to a room or shop (`Player.can_interact()`: zone count above 0, on the floor, `abs(velocity.x) <= PlayerTuning.interact_max_speed`, 10 px/s proposed). The station then draws `choice_count` (3) upgrades with `UpgradePool.pick()` (random, no repeats, never one the run already has) and opens the panel (4.4) without an exit slot. The panel is found by group; without one the station logs `push_error()` and does nothing.
-* **Taking one:** `RunState.add_upgrade()` applies it, the station turns grey and is spent for the run. A spent station no longer takes over the button, so the cat jumps past it. A pool with fewer than `choice_count` upgrades left offers fewer; an empty one opens nothing.
+* **Taking one:** `RunState.add_upgrade()` applies it, the bubble pops and the station is spent for the run. A spent station no longer takes over the button, so the cat jumps past it. A pool with fewer than `choice_count` upgrades left offers fewer; an empty one opens nothing.
 * **Pool:** `@export pool` is an `UpgradePool` (`resources/upgrades/upgrade_pool.tres`, the upgrades built so far). The rest of the VS upgrades are added to it one by one. The room offers `choice_count + RunState.extra_choices` upgrades (3, or 4 with Extra choice).
 * **Placing it:** instance the scene at the `PowerUp` marker of a power-up chunk (VS-23, `level_metrics.md` 6.6). The cat needs floor to stand on next to it. Nothing places it automatically yet.
+* **Art (VS-31b):** the child `Sprite` is an `AnimatedSprite2D` with frames in `resources/rooms/power_up_station_frames.tres` from `assets/sprites/rooms/power_up_station.png` (five 32×32 frames). It is 32×32 px with its bottom 8 px below the node, where the old 16×16 box ended, so a station at a `PowerUp` marker stands on the same floor. `idle` is a gem floating in a bubble. Taking an upgrade plays `pop` (the bubble flashes three times, then bursts, about 0.6 s), and when it ends the sprite rests on `spent`, the empty base. Its speed follows `RunState.world_speed`.
 * **Tests:** `test_power_up_station.gd`, `test_player_interact.gd`, `test_upgrade_pool.gd`.
 
 ---
@@ -548,3 +549,4 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
 | v0.46 | 17-12-2026 | Removed the extra upgrades Heavy rounds and Big magazine: GDD 3.9 forbids upgrades that add damage or max ammo (D-19, D-20), shops sell max ammo. |
 | v0.47 | 17-12-2026 | Upgrade Member card (GDD 3.9 row 12): `RunState.shop_price_scale`, `ShopStation.price_at()` (5.8). |
 | v0.48 | 17-12-2026 | VS-31b: art of the huge gem vein, `GemVeinSprite` (5.5). |
+| v0.49 | 18-12-2026 | VS-31b: art of the power-up station, a gem in a bubble that pops when taken; the "JUMP" prompt is gone (5.7). |
