@@ -1,6 +1,10 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://frg2l5bpq0l"]
 
-[ext_resource type="Texture2D" path="res://assets/sprites/breakables/big_gem.png" id="1_sheet"]
+[ext_resource type="Texture2D" uid="uid://73qg3doh8g0u" path="res://assets/sprites/breakables/big_gem.png" id="1_sheet"]
+
+[sub_resource type="AtlasTexture" id="flash_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(128, 0, 32, 32)
 
 [sub_resource type="AtlasTexture" id="shimmer_0"]
 atlas = ExtResource("1_sheet")
@@ -18,12 +22,16 @@ region = Rect2(64, 0, 32, 32)
 atlas = ExtResource("1_sheet")
 region = Rect2(96, 0, 32, 32)
 
-[sub_resource type="AtlasTexture" id="flash_0"]
-atlas = ExtResource("1_sheet")
-region = Rect2(128, 0, 32, 32)
-
 [resource]
 animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("flash_0")
+}],
+"loop": 0,
+"name": &"flash",
+"speed": 16.0
+}, {
 "frames": [{
 "duration": 2.0,
 "texture": SubResource("shimmer_0")
@@ -37,15 +45,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("shimmer_3")
 }],
-"loop": false,
+"loop": 0,
 "name": &"shimmer",
-"speed": 16.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("flash_0")
-}],
-"loop": false,
-"name": &"flash",
 "speed": 16.0
 }]

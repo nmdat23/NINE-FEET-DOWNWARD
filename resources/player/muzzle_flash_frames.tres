@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://dbvkbmppm0oy2"]
 
 [ext_resource type="Texture2D" uid="uid://ckald6np5ubjw" path="res://assets/sprites/fx/muzzle_flash.png" id="1_flash"]
 
@@ -26,7 +26,7 @@ animations = [{
 "duration": 3.5,
 "texture": SubResource("flash_2")
 }],
-"loop": false,
+"loop": 0,
 "name": &"flash",
 "speed": 100.0
 }]
