@@ -1,4 +1,4 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://vxq8l32v8ehm"]
 
 [ext_resource type="Script" uid="uid://ccnqevarns01a" path="res://scripts/game/game.gd" id="1_game"]
 [ext_resource type="Script" uid="uid://vubjsenvo3dx" path="res://scripts/levels/chunk_stack.gd" id="2_chunk_stack"]
@@ -15,49 +15,49 @@
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
 
-[node name="Game" type="Node2D"]
+[node name="Game" type="Node2D" unique_id=616336324]
 script = ExtResource("1_game")
 biome = ExtResource("3_biome")
 
-[node name="World" type="Node2D" parent="."]
+[node name="World" type="Node2D" parent="." unique_id=1722233793]
 
-[node name="LevelChunks" type="Node2D" parent="World" node_paths=PackedStringArray("camera")]
+[node name="LevelChunks" type="Node2D" parent="World" unique_id=1726286079 node_paths=PackedStringArray("camera")]
 script = ExtResource("2_chunk_stack")
 camera = NodePath("../../DescentCamera")
 
-[node name="LevelFloor" type="StaticBody2D" parent="World"]
+[node name="LevelFloor" type="StaticBody2D" parent="World" unique_id=1787068424]
 collision_mask = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="World/LevelFloor"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/LevelFloor" unique_id=793658593]
 shape = SubResource("RectangleShape2D_floor")
 
-[node name="Player" parent="World" instance=ExtResource("6_player")]
+[node name="Player" parent="World" unique_id=984482268 instance=ExtResource("6_player")]
 position = Vector2(56, 104)
 
-[node name="Enemies" type="Node2D" parent="World"]
+[node name="Enemies" type="Node2D" parent="World" unique_id=1433230627]
 
-[node name="Projectiles" type="Node2D" parent="World" groups=["projectiles"]]
+[node name="Projectiles" type="Node2D" parent="World" unique_id=1819830484 groups=["projectiles"]]
 
-[node name="Pickups" type="Node2D" parent="World" groups=["pickups"]]
+[node name="Pickups" type="Node2D" parent="World" unique_id=2054624176 groups=["pickups"]]
 
-[node name="DescentCamera" parent="." node_paths=PackedStringArray("target") instance=ExtResource("7_camera")]
+[node name="DescentCamera" parent="." unique_id=83496208 node_paths=PackedStringArray("target") instance=ExtResource("7_camera")]
 limit_left = -208
 limit_right = 432
 target = NodePath("../World/Player")
 fixed_x = 112.0
 
-[node name="WellFrame" parent="." node_paths=PackedStringArray("player") instance=ExtResource("8_frame")]
+[node name="WellFrame" parent="." unique_id=564079470 node_paths=PackedStringArray("player") instance=ExtResource("8_frame")]
 player = NodePath("../World/Player")
 
-[node name="DebugOverlay" parent="." node_paths=PackedStringArray("player") instance=ExtResource("9_overlay")]
+[node name="DebugOverlay" parent="." unique_id=827386260 node_paths=PackedStringArray("player") instance=ExtResource("9_overlay")]
 player = NodePath("../World/Player")
 stomp_rules = ExtResource("10_stomp_rules")
 
-[node name="HUD" parent="." instance=ExtResource("11_hud")]
+[node name="HUD" parent="." unique_id=1872442307 instance=ExtResource("11_hud")]
 
-[node name="RunResults" parent="." instance=ExtResource("12_results")]
+[node name="RunResults" parent="." unique_id=426989870 instance=ExtResource("12_results")]
 
-[node name="ChoicePanel" parent="." instance=ExtResource("14_choice_panel")]
+[node name="ChoicePanel" parent="." unique_id=231710530 instance=ExtResource("14_choice_panel")]
 
-[node name="FullscreenToggle" type="Node" parent="."]
+[node name="FullscreenToggle" type="Node" parent="." unique_id=182335277]
 script = ExtResource("13_fullscreen")

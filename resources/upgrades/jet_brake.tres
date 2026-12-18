@@ -1,6 +1,11 @@
-[gd_resource type="Resource" script_class="UpgradeData" format=3]
+[gd_resource type="Resource" script_class="UpgradeData" format=3 uid="uid://gn6haqy1mtxo"]
 
-[ext_resource type="Script" path="res://scripts/upgrades/upgrade_data.gd" id="1_upgrade"]
+[ext_resource type="Script" uid="uid://djcfjam8wh14c" path="res://scripts/upgrades/upgrade_data.gd" id="1_upgrade"]
+[ext_resource type="Texture2D" uid="uid://svewk7kcvk5r" path="res://assets/sprites/ui/upgrades/jet_brake.png" id="2_sheet"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_icon"]
+atlas = ExtResource("2_sheet")
+region = Rect2(0, 0, 24, 24)
 
 [resource]
 script = ExtResource("1_upgrade")
@@ -8,3 +13,4 @@ id = &"jet_brake"
 category = 3
 display_name = "Jet Brake"
 description = "With an empty gun, hold the button to hop up a little and float down slowly."
+icon = SubResource("AtlasTexture_icon")

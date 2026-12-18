@@ -1,6 +1,11 @@
-[gd_resource type="Resource" script_class="DrillStompUpgrade" format=3]
+[gd_resource type="Resource" script_class="DrillStompUpgrade" format=3 uid="uid://dn70jsrgqn7i0"]
 
-[ext_resource type="Script" path="res://scripts/upgrades/drill_stomp_upgrade.gd" id="1_upgrade"]
+[ext_resource type="Script" uid="uid://badscm2epckk8" path="res://scripts/upgrades/drill_stomp_upgrade.gd" id="1_upgrade"]
+[ext_resource type="Texture2D" uid="uid://cr3r1hwdcgqeq" path="res://assets/sprites/ui/upgrades/drill_stomp.png" id="2_sheet"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_icon"]
+atlas = ExtResource("2_sheet")
+region = Rect2(0, 0, 24, 24)
 
 [resource]
 script = ExtResource("1_upgrade")
@@ -8,4 +13,4 @@ id = &"drill_stomp"
 category = 0
 display_name = "Drill Stomp"
 description = "Landing on a breakable block smashes it."
-damage = 100
+icon = SubResource("AtlasTexture_icon")
