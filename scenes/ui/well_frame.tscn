@@ -9,10 +9,10 @@ script = ExtResource("1_knemt")
 [node name="Left" type="ColorRect" parent="." unique_id=1600825514]
 offset_right = 208.0
 offset_bottom = 360.0
-color = Color(0.0627451, 0.0627451, 0.078431375, 1)
+color = Color(0.0509804, 0.0431373, 0.0784314, 1)
 
 [node name="Right" type="ColorRect" parent="." unique_id=1026398131]
 offset_left = 432.0
 offset_right = 640.0
 offset_bottom = 360.0
-color = Color(0.0627451, 0.0627451, 0.078431375, 1)
+color = Color(0.0509804, 0.0431373, 0.0784314, 1)

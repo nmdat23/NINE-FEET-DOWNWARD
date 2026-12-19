@@ -29,7 +29,6 @@ theme_override_constants/separation = 12
 
 [node name="TitleLabel" type="Label" parent="Center/Box"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
 text = "Choose"
 horizontal_alignment = 1
 
@@ -40,6 +39,6 @@ alignment = 1
 
 [node name="HintLabel" type="Label" parent="Center/Box"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 10
+theme_type_variation = &"HintLabel"
 text = "Left / Right: choose     Jump: take"
 horizontal_alignment = 1

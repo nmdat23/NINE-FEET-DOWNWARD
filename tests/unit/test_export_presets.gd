@@ -51,3 +51,10 @@ func test_tests_and_docs_stay_out_of_the_build() -> void:
 	var excluded: String = str(config.get_value(section, "exclude_filter", ""))
 	check(excluded.contains("tests/*"), "test scripts are not shipped")
 	check(excluded.contains("docs/*"), "design documents are not shipped")
+
+
+func test_font_licenses_are_in_the_build() -> void:
+	# The OFL asks for the license text to travel with the fonts (VS-34).
+	var config: ConfigFile = _load()
+	var included: String = str(config.get_value(_windows_section(config), "include_filter", ""))
+	check(included.contains("assets/fonts/*.txt"), "the font licenses are shipped")
