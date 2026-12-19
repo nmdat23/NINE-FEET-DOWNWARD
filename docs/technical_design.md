@@ -168,10 +168,20 @@ Rules:
 
 `scenes/ui/hud.tscn`, script `scripts/ui/hud.gd` (`class_name Hud`, a `CanvasLayer` on layer 6: above `WellFrame` on 5, below `DebugOverlay` on 10). It replaces the placeholder `HUD` node in `game.tscn`.
 
-* **Layout:** health in the left strip, ammo and gems in the right strip, all outside the well (screen x 208..432, D-15), so nothing is drawn over the playfield or below it. `WellFrame` only draws the dark strips now.
-* **Data:** health from `Events.player_health_changed`, gems from `RunState.gems_changed`, ammo through `Hud.set_ammo(current, maximum)`. The HUD never reads `RunState` in `_ready()` (2.4).
+* **Structure (VS-32):** `Hud` is the only HUD node that listens to signals. It passes the values down to four widgets, each a `Control` that draws its sprites (`assets/sprites/ui/hud/`) in `_draw()`. A widget knows nothing about `Events` or `RunState`.
+
+| Node | Script | Called by `Hud` | Place |
+|---|---|---|---|
+| `HealthBar` | `scripts/ui/health_bar.gd` | `set_health(current, maximum)` | Left strip. One part per health; the heart blinks at the last one |
+| `GemCounter` | `scripts/ui/gem_counter.gd` | `set_gems(total)` | Right strip. The number rolls to the new total, also while the game is paused |
+| `AmmoGauge` | `scripts/ui/ammo_gauge.gd` | `set_ammo(current, maximum)` | Right strip, next to the well. Fixed height, one part per bullet; a shot bursts the spent part, a reload flashes |
+| `StreakMeter` | `scripts/ui/streak_meter.gd` | `set_streak(streak, threshold)`, `set_frenzy(active)`, `set_time_left(ratio, seconds)` | Top centre of the well, y 8..24 |
+
+* **Layout:** everything sits in the dark strips outside the well (screen x 208..432, D-15), except `StreakMeter` (D-32). `test_hud.gd` allows only that exception and checks that it stays within the top 32 px. `WellFrame` only draws the dark strips now.
+* **Data:** health from `Events.player_health_changed`, gems from `RunState.gems_changed`, ammo through `Hud.set_ammo(current, maximum)`. The HUD never reads run data from `RunState` in `_ready()` (2.4).
 * **Wiring (done 06-12-2026):** `game.tscn` instances `hud.tscn` as `HUD`, and `game.gd` connects `_player.ammo_changed` to `$HUD.set_ammo` in `_ready()`. `WeaponMount` sends its first `ammo_changed` deferred, so this connection still catches the starting ammo. `test_game.gd` checks both.
-* **Gem streak and Frenzy (VS-05, GDD 3.8, D-09):** in the right strip under the gems. `StreakLabel` shows `STREAK n/threshold` from `RunState.streak_changed` (the threshold is `RunState.streak_tuning.frenzy_threshold`). `StreakTimeBar` (`ProgressBar`, 0..1) shows `RunState.streak_time_left / streak_time`, read in `_process` because there is no per-frame signal (2.4); it reads only while the last announced streak is above 0, so a restart never draws the previous run's timer. `FrenzyLabel` is visible between `Events.frenzy_started` and `frenzy_ended`. Placeholder text and bar until VS-32. `test_hud.gd` checks all three.
+* **Gem streak and Frenzy (GDD 3.8, D-09, D-32):** the meter is hidden at streak 0 and after `Events.run_ended`. Below the threshold (`RunState.streak_tuning.frenzy_threshold`) its bars grow with the streak. Between `Events.frenzy_started` and `frenzy_ended` it shows "GEM FRENZY" and the bars shrink towards the text with `RunState.streak_time_left / streak_time`, read in `_process` because there is no per-frame signal (2.4), and only while the last announced streak is above 0. It blinks below `blink_below` (1.5 s, proposed). On screen the state is called "GEM FRENZY", in the rules and the code it stays Frenzy.
+* **Tests:** `test_hud.gd` (signals reach the widgets, layout), one file per widget, and `test_ui_sprites.gd` (sheet sizes the code relies on).
 * **Debug overlay:** hidden at the start in `game.tscn` (VS-04). `DebugOverlay.toggle()` shows or hides it. The key is the input action `toggle_debug`, F3 (2.2, decided 06-12-2026).
 
 
@@ -179,21 +189,23 @@ Rules:
 
 `scenes/ui/run_results.tscn`, script `scripts/ui/run_results.gd` (`class_name RunResults`, a `CanvasLayer` on layer 20, hidden until the run ends). It is a child of `game.tscn`.
 
-* **Shows:** "Biome cleared!" for `&"biome_cleared"`, "Game over" for every other cause (`RunResults.cause_text()`; the screen does not say why the run was lost, Lead, 13-12-2026), the gems of this run (`RunState.gems`), the total (`SaveData.total_gems`) and a "Retry" button. The button is disabled for `input_lock_time` (0.5 s of real time, proposed), because Space both fires and presses it; then it gets focus, so Enter and Space work.
+* **Shows (VS-32):** the title "CLEARED!" for `&"biome_cleared"`, "GAME OVER" for every other cause (`RunResults.title_for()`; the screen does not say why the run was lost, Lead, 13-12-2026), the gems of this run (`RunState.gems_collected`), the total (`SaveData.total_gems`) and "Retry".
+* **Sequence:** title, gems, total, each `step_time` (0.2 s) after the other. The total then counts up from its value before this run (`count_time`, 0.6 s) and Retry appears with focus. All of it runs on real time, because dying freezes the game (`HitStop`).
+* **Locks:** a press during the first `input_lock_time` (0.5 s) does nothing, because Space also fires. After that a press calls `skip()`, which shows everything at once, and Retry works `skip_lock_time` (0.35 s) later, so the same press or a double press never retries.
 * **Trigger:** it listens to `Events.run_ended`. `SaveData` must add the run's gems to `total_gems` before this screen reads it (9, FP-17): both listen to `run_ended`, and the `SaveData` autoload connects first. Until FP-17 the total does not yet include the run just ended.
 * **Retry:** the screen emits `retry_requested` and does nothing else (call down, signal up).
 * **Wiring (done 06-12-2026):** `game.tscn` instances `run_results.tscn` as `RunResults`, and `game.gd` connects its `retry_requested` to `_restart()`, the same reload as Restart in the pause menu (4.6). `test_game.gd` checks both.
-* **New causes:** add a line to `RunResults.CAUSE_TEXT` when a run ends in a way that is not a plain loss.
+* **New causes:** add a title to `RunResults.CAUSE_TITLE` when a run ends in a way that is not a plain loss.
 
 ### 4.4 Choice panel (VS-12)
 
 `scenes/ui/choice_panel.tscn`, script `scripts/ui/choice_panel.gd` (`class_name ChoicePanel`, a `CanvasLayer` on layer 10, hidden, `process_mode` Always, in group `Groups.CHOICE_PANEL`). One instance lives in `game.tscn`. Power-up rooms and the shop (VS-14) share it (GDD D-26).
 
-* **API:** `open(title, entries: Array[ChoiceEntry], allow_exit = false)`, `close()`, `move_selection(step)`, `confirm()`. Signals: `chosen(index)` and `exited`. `ChoiceEntry` (`scripts/ui/choice_entry.gd`, a `RefCounted`) is only what the player sees: `title`, `description`, `icon`, `cost_text` (empty = free) and `enabled` (false greys the slot out and refuses it). The panel knows nothing about upgrades or prices: the room that opened it keeps its own list and acts on the index.
+* **API:** `open(title, entries: Array[ChoiceEntry], allow_exit = false)`, `close()`, `move_selection(step)`, `confirm()`. Signals: `chosen(index)` and `exited`. `ChoiceEntry` (`scripts/ui/choice_entry.gd`, a `RefCounted`) is only what the player sees: `title`, `description`, `icon`, `cost_text` (the price as a plain number, the panel draws the gem; empty = free), `enabled` (false greys the slot out and refuses it) and `too_expensive` (the player holds fewer gems than the price; the price turns red). The panel knows nothing about upgrades or prices: the room that opened it keeps its own list and acts on the index.
 * **Input:** only the existing actions. `move_left` and `move_right` move the selection (wrapping), `jump` takes the selected slot. It handles input itself and marks it handled. `allow_exit` adds one last slot, "Leave": a shop passes it, a power-up room does not (the upgrade is free).
 * **Pause (D-26):** `open()` sets `get_tree().paused = true`, `close()` clears it. Enemies, bullets, the player and the gem streak timer (`RunState._process`, 2.4) all stand still; only the panel keeps working. `_exit_tree()` clears the pause if the panel is freed while open. The pause menu (4.6) uses the same flag: it does not open while the tree is paused.
 * **The opening press cannot take a slot:** `confirm()` does nothing for `confirm_lock` seconds after opening (0.25 s of real time, proposed). On closing, the panel releases the `jump` action so the press that took a slot does not also jump the cat.
-* **Layout:** a dim background, a title, one `PanelContainer` per slot (`slot_width` 140 px, so four slots still fit 640 px), and a hint line. Slots are built in code from the entries, the selected one has the bright border (`SelectedPanel`, 4.5). Content is tinted when a slot is not selected or is disabled, the border never is. Final look: VS-32.
+* **Layout (VS-32, D-32):** a band as wide as the well (`choice_band.png`) with one row of icons, 48 px apart, so four fit. The selected icon is raised, keeps its colours and has the arrow above it; the others are tinted, disabled ones grey even when selected. Only the selected entry shows its name, price and description, which slide in by 6 px when the selection moves. The exit slot has its own icon (`leave.png`).
 * **Tests:** `tests/unit/test_choice_panel.gd`, and `test_game.gd` checks that `game.tscn` holds exactly one `ChoicePanel` in the group.
 
 ### 4.5 UI theme (VS-34)
@@ -208,22 +220,22 @@ Rules:
 | `BodyLabel` | `Label` | Ark Pixel, 10 px | `#faf9fa` | Descriptions, debug overlay |
 | `HintLabel` | `Label` | Ark Pixel, 10 px | `#aca6c6` | Key hints |
 | `TitleLabel` | `Label` | Press Start 2P, 16 px | `#faf9fa` | Only the game title on the title screen (VS-04) |
-| `SelectedPanel` | `PanelContainer` | | border `#faf9fa` | The selected slot of a choice |
+| `CursorButton` | `Button` | Press Start 2P, 8 px | `#ffe14d` on focus | A button without a frame, next to a `>` cursor (Run Results) |
 
 | Colour | Role |
 |---|---|
 | `#0d0b14` | Background |
 | `#1c1926` | Panels and buttons |
-| `#faf9fa` | Main text, border of the selected slot |
+| `#faf9fa` | Main text, ammo, bar during Frenzy |
 | `#aca6c6` | Secondary text, content of a slot that is not selected |
 | `#6e6a7c` | Normal border, disabled content, empty part of a bar |
-| `#35e0c0` | Gems, streak bar |
-| `#ffe14d` | Focused button, menu cursor, Frenzy |
-| `#ff3b4e` | Danger, low health (VS-32) |
+| `#35e0c0` | Gems, streak bar, edge of the Frenzy bar and text |
+| `#ffe14d` | Focused button, menu cursor, choice arrow, ammo flash |
+| `#ff3b4e` | Health, danger, empty gun, a price the player cannot pay |
 
 * **Frames:** flat, square corners, 1 px border, 8 px from the edge to the content.
-* **HUD layout:** health in the left strip; ammo, gems, streak, streak timer and Frenzy in the right strip, top to bottom. Text starts 8 px from the edge of its strip. VS-32 may change this.
-* **Icon sizes:** upgrades and shop items 24×24, HUD icons 16×16 (VS-32).
+* **HUD layout:** see 4.2.
+* **Icon sizes:** upgrades, shop items and "Leave" 24×24.
 * **Fonts:** `assets/fonts/`, imported with no antialiasing, hinting, subpixel positioning or system fallback. Both are OFL: `CREDITS.md` lists the sources, and the license files ship with the build (`include_filter`).
 
 ### 4.6 Title screen, pause menu and settings (VS-04, GDD D-31)
@@ -464,8 +476,8 @@ Game._ready() ─► Events.run_started ─► RunState.reset()
 Game:  gem collected ─► Events.gem_collected ─► RunState gems += n ─► HUD updates
 Death: Events.run_ended("health")
        ─► SaveData gem tally += RunState gems ─► SaveData.save_data()
-       ─► RunResults screen ("Game over", GDD 8.2)
-Win:   player lands on LevelFloor ─► Events.run_ended("biome_cleared") ─► same steps, "Biome cleared!"
+       ─► RunResults screen ("GAME OVER", GDD 8.2)
+Win:   player lands on LevelFloor ─► Events.run_ended("biome_cleared") ─► same steps, "CLEARED!"
 ```
 
 * Restart (`R`) mid-run is not a death: no `run_ended`, no banking, no results screen (2.4).
@@ -583,11 +595,10 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
 
 * **Data:** `ShopItemData` (`scripts/shop/shop_item_data.gd`, one `.tres` per item in `resources/shop/`): `price_units`, `heal`, `max_health`, `max_ammo`, `is_basic_heal`. `ShopStock` (`resources/shop/shop_stock.tres`): the list of items, `gems_per_unit` (60) and `round_to` (10). Four items from GDD 3.8: Small Fish (1x, heal 1), Cat Bowl (1.7x, heal 2), Extra Magazine (1x, +1 max ammo), Onigiri (3x, +1 max health and heal 1). The GDD calls them Repair Kit, Large Repair Kit, Extra Magazine and Armour Plate; only `display_name` was renamed, so the file names and ids (`repair_kit`, `large_repair_kit`, `extra_magazine`, `armour_plate`) stay. Prices: 60 / 100 / 60 / 180 gems.
 * **Offer:** `ShopStation.pick_offer()` picks `choice_count` (3) different items. Slot 1 is a random cheap item (1x or less); if the cat has 1 health or less it is the Small Fish (`is_basic_heal`). The offer is rolled the first time the shop opens and kept, so leaving and returning does not reroll it.
-* **Buying:** the panel opens with `allow_exit = true`. A slot is disabled if the cat holds fewer gems than the price, or if a plain heal would do nothing at full health. `buy(index)` spends through `RunState.spend_gems()`, then calls `HealthComponent.heal()` / `raise_max()` or `RunState.add_max_ammo()`. The panel closes after each purchase and the button opens it again; a bought slot shows "Sold out" and the shop is spent when all are sold.
+* **Buying:** the panel opens with `allow_exit = true`. A slot is disabled if the cat holds fewer gems than the price, or if a plain heal would do nothing at full health. Only the first case sets `ChoiceEntry.too_expensive`, so only that price is red. `buy(index)` spends through `RunState.spend_gems()`, then calls `HealthComponent.heal()` / `raise_max()` or `RunState.add_max_ammo()`. The panel closes after each purchase and the button opens it again; a bought slot shows "Sold out" and the shop is spent when all are sold.
 * **Biome prices:** `price_scale` (default 1.0) multiplies every price. The shop of a later biome sets it above 1 (value not decided).
 * **Member card (GDD 3.9 row 12):** `MemberCardUpgrade` sets `RunState.shop_price_scale` to 0.9; `price_at()` multiplies it with the biome `price_scale` and rounds as before (60 becomes 50, 100 becomes 90, 180 becomes 160). Test: `test_upgrade_member_card.gd`.
 * **Art (VS-31b):** the child `Sprite` is a `Sprite2D` showing `assets/sprites/rooms/shop_keeper.png` (24×30 px, one frame): an old cat in a purple hooded cloak with glasses and a cane, drawn by the Lead with colours outside the biome palette. Its bottom sits 8 px below the node, where the old 16×16 box ended, so a shop at a `Shop` marker stands on the same floor. No text prompt, like the power-up station. A spent shop tints her with `spent_color`. No shop sign (Lead, 18-12-2026).
-* **Not in this task:** icons for the items (VS-32).
 * **Tests:** `tests/unit/test_shop.gd`.
 | v0.46 | 17-12-2026 | Removed the extra upgrades Heavy rounds and Big magazine: GDD 3.9 forbids upgrades that add damage or max ammo (D-19, D-20), shops sell max ammo. |
 | v0.47 | 17-12-2026 | Upgrade Member card (GDD 3.9 row 12): `RunState.shop_price_scale`, `ShopStation.price_at()` (5.8). |
@@ -596,3 +607,4 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
 | v0.50 | 18-12-2026 | VS-31b: art of the shop, the shop keeper sprite; the "JUMP" prompt is gone (5.8). |
 | v0.51 | 19-12-2026 | VS-34: pixel fonts and the project-wide UI theme (4.5). The choice panel marks the selected slot with a border (4.4). |
 | v0.52 | 19-12-2026 | VS-04: title screen, pause menu and settings (4.6, 9). `main.tscn`, `FullscreenToggle`, F4 and F11 are gone; R works only in the sandbox scenes (2.2, 2.4, 4). The debug overlay starts hidden (4.2). |
+| v0.53 | 19-12-2026 | VS-32: HUD widgets with sprites, the streak meter inside the well (4.2), Run Results sequence (4.3), choice band and `ChoiceEntry.too_expensive` (4.4, 5.8), `CursorButton` replaces `SelectedPanel` (4.5). |

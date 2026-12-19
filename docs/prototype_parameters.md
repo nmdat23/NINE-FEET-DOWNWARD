@@ -128,7 +128,7 @@ Số khởi điểm theo GDD 3.9 và 3.8. Các dòng "đề xuất" do Systems P
 | `ShopStation.choice_count` | 3 | Số món mỗi shop (không tính ô Leave) |
 | `ShopStation.price_scale` | 1,0 | Hệ số giá theo biome ("biome sau giá cao hơn"). Chưa chốt giá trị cho biome sau |
 | `ChunkStack.gem_block_chance` | 0,6 (đề xuất) | Khi dựng màn, mỗi khối có gem (`breakable_block.tscn`) giữ gem với xác suất này, còn lại thành khối không gem (GDD 3.5). Chunk có marker `BigGem` được giữ nguyên. Khối không gem do Level Designer đặt tay luôn không gem. Cần Lead duyệt con số |
-| `ExtraChoiceUpgrade.extra_slots` | 1 | Extra choice: mỗi phòng power-up hiện thêm 1 món (4 thay vì 3). Không cộng dồn vì mỗi upgrade chỉ lấy một lần mỗi run (D-20). Bảng 4 ô vẫn vừa màn 640 px (`slot_width` 140) |
+| `ExtraChoiceUpgrade.extra_slots` | 1 | Extra choice: mỗi phòng power-up hiện thêm 1 món (4 thay vì 3). Không cộng dồn vì mỗi upgrade chỉ lấy một lần mỗi run (D-20). Bốn icon vẫn vừa dải của bảng chọn (`ChoicePanel.SLOT_SPACING` 48 px) |
 | `PlayerTuning.jet_brake_decel` | 1500 px/s² (đề xuất) | Jet brake: hết đạn, giữ nút thì đẩy lên mỗi giây chừng này. Lớn hơn trọng lực (980) nên hãm được: từ tốc độ rơi tối đa 480 dừng lại sau khoảng 0,9 s |
 | `PlayerTuning.jet_brake_max_rise` | 0 px/s (đề xuất) | Jet brake chỉ giúp lơ lửng, không bay lên. Cần playtest: nếu giữ nút lơ lửng mãi quá mạnh thì giảm `jet_brake_decel` xuống sát trọng lực |
 | `PlayerTuning.jet_brake_decel` | 1500 px/s² (đề xuất) | Jet brake: hết đạn, giữ nút thì giảm tốc độ rơi chừng này mỗi giây. Lớn hơn trọng lực (980) nên thắng được trọng lực: từ tốc độ rơi tối đa 480 xuống tốc độ rơi chậm sau khoảng 0,25 s |
