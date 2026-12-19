@@ -18,7 +18,7 @@ extends CanvasLayer
 var _streak: int = 0
 
 @onready var _health_bar: HealthBar = $HealthBar
-@onready var _ammo_label: Label = $AmmoLabel
+@onready var _ammo_gauge: AmmoGauge = $AmmoGauge
 @onready var _gem_counter: GemCounter = $GemCounter
 @onready var _streak_label: Label = $StreakLabel
 @onready var _streak_time_bar: ProgressBar = $StreakTimeBar
@@ -45,7 +45,7 @@ func _process(_delta: float) -> void:
 
 ## Shows the ammo. Connect `Player.ammo_changed` to this.
 func set_ammo(current: int, maximum: int) -> void:
-	_ammo_label.text = "AMMO %d/%d" % [current, maximum]
+	_ammo_gauge.set_ammo(current, maximum)
 
 
 func _on_health_changed(current: int, maximum: int) -> void:

@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1_hud"]
 [ext_resource type="Script" path="res://scripts/ui/health_bar.gd" id="2_health"]
 [ext_resource type="Script" path="res://scripts/ui/gem_counter.gd" id="3_gems"]
+[ext_resource type="Script" path="res://scripts/ui/ammo_gauge.gd" id="4_ammo"]
 
 [node name="Hud" type="CanvasLayer"]
 layer = 6
@@ -32,12 +33,21 @@ offset_bottom = 11.0
 text = "0"
 horizontal_alignment = 2
 
-[node name="AmmoLabel" type="Label" parent="."]
+[node name="AmmoGauge" type="Control" parent="."]
 offset_left = 440.0
-offset_top = 8.0
-offset_right = 632.0
-offset_bottom = 32.0
-text = "AMMO -"
+offset_top = 34.0
+offset_right = 464.0
+offset_bottom = 276.0
+mouse_filter = 2
+script = ExtResource("4_ammo")
+
+[node name="Count" type="Label" parent="AmmoGauge"]
+layout_mode = 0
+offset_left = -4.0
+offset_top = 234.0
+offset_right = 28.0
+offset_bottom = 242.0
+horizontal_alignment = 1
 
 [node name="StreakLabel" type="Label" parent="."]
 offset_left = 440.0

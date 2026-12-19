@@ -61,10 +61,14 @@ func test_hud_does_not_read_run_state_in_ready() -> void:
 	RunState.reset()
 
 
+func _ammo(hud: Hud) -> AmmoGauge:
+	return hud.get_node("AmmoGauge") as AmmoGauge
+
+
 func test_shows_ammo_through_set_ammo() -> void:
 	var hud: Hud = _spawn()
 	hud.set_ammo(5, 8)
-	check_eq(_text(hud, "AmmoLabel"), "AMMO 5/8", "ammo label follows set_ammo")
+	check_eq([_ammo(hud).current(), _ammo(hud).maximum()], [5, 8], "the gauge follows set_ammo")
 
 
 func test_ammo_follows_a_player_wired_like_game_gd() -> void:
@@ -75,9 +79,9 @@ func test_ammo_follows_a_player_wired_like_game_gd() -> void:
 	player.ammo_changed.connect(hud.set_ammo)
 	add_child(player)
 	await get_tree().process_frame
-	check_eq(_text(hud, "AmmoLabel"), "AMMO 8/8", "full ammo at the start")
+	check_eq([_ammo(hud).current(), _ammo(hud).maximum()], [8, 8], "full ammo at the start")
 	(player.get_node("WeaponMount") as WeaponMount).try_fire(0.0)
-	check_eq(_text(hud, "AmmoLabel"), "AMMO 7/8", "one shot fewer")
+	check_eq(_ammo(hud).current(), 7, "one shot fewer")
 
 
 func test_hud_stays_out_of_the_well() -> void:
