@@ -268,8 +268,8 @@ func test_hud_shows_the_starting_ammo() -> void:
 	var game: Game = _spawn()
 	# WeaponMount emits its first ammo_changed deferred, so wait for it.
 	await get_tree().process_frame
-	var ammo: Label = game.get_node("HUD/AmmoLabel") as Label
-	check(ammo.text != "AMMO -", "game.gd connects player.ammo_changed to the HUD before the first ammo update")
+	var gauge: AmmoGauge = game.get_node("HUD/AmmoGauge") as AmmoGauge
+	check(gauge.maximum() > 0, "game.gd connects player.ammo_changed to the HUD before the first ammo update")
 
 
 func test_run_results_is_hidden_until_the_run_ends() -> void:

@@ -43,7 +43,7 @@ func test_theme_has_the_shared_styles() -> void:
 		&"BodyLabel": &"Label",
 		&"HintLabel": &"Label",
 		&"TitleLabel": &"Label",
-		&"SelectedPanel": &"PanelContainer",
+		&"CursorButton": &"Button",
 	}
 	for variation: StringName in bases:
 		check_eq(theme.get_type_variation_base(variation), bases[variation], "base of %s" % variation)
@@ -61,7 +61,7 @@ func test_every_name_fits_on_one_line() -> void:
 		names.append(item.display_name)
 	for display_name: String in names:
 		var width: float = font.get_string_size(display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
-		check(width <= 124.0, "\"%s\" is %d px wide, a slot has 124" % [display_name, int(width)])
+		check(width <= 208.0, "\"%s\" is %d px wide, the panel has 208" % [display_name, int(width)])
 
 
 func _exit_tree() -> void:
@@ -103,7 +103,7 @@ func _longest_shop_items() -> Array[ChoiceEntry]:
 	var entries: Array[ChoiceEntry] = []
 	for item: ShopItemData in items.slice(0, 3):
 		entries.append(ChoiceEntry.make(item.display_name,
-				"%s (health is full)" % item.description, item.icon, "180 gems"))
+				"%s (health is full)" % item.description, item.icon, "9999"))
 	return entries
 
 
@@ -122,10 +122,18 @@ func _check_text(root: Node, screen: String) -> void:
 
 
 func _check_inside_screen(panel: ChoicePanel) -> void:
-	var box: Control = panel.get_node("Center/Box") as Control
-	check(SCREEN.encloses(box.get_global_rect()), "the panel fits 640x360, got %s" % box.get_global_rect())
-	for slot: Node in panel.get_node("Center/Box/Slots").get_children():
-		check_eq((slot as Control).size.x, panel.slot_width, "no text makes its slot wider")
+	var band: Rect2 = Rect2(ChoicePanel.BAND_POSITION, ChoicePanel.BAND_SIZE)
+	for slot: Node in panel.get_node("Slots").get_children():
+		check(band.encloses((slot as Control).get_global_rect()), "every icon is in the band")
+	for i: int in panel.slot_count():
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var name_label: Label = panel.get_node("Info/NameLabel") as Label
+		var description: Label = panel.get_node("Info/DescriptionLabel") as Label
+		check_eq(name_label.get_line_count(), 1, "\"%s\" is one line" % name_label.text)
+		check(description.get_global_rect().end.y <= band.end.y - 3.0,
+				"the description of \"%s\" ends above the line, got %f" % [name_label.text, description.get_global_rect().end.y])
+		panel.move_selection(1)
 
 
 ## Every page of the pause menu, with the widest values it can show.
@@ -168,8 +176,8 @@ func test_screens_use_fonts_at_whole_multiples() -> void:
 
 
 func test_four_longest_upgrades_fit_the_screen() -> void:
-	_check_inside_screen(await _open_panel(_longest_upgrades(), false))
+	await _check_inside_screen(await _open_panel(_longest_upgrades(), false))
 
 
 func test_a_full_shop_fits_the_screen() -> void:
-	_check_inside_screen(await _open_panel(_longest_shop_items(), true))
+	await _check_inside_screen(await _open_panel(_longest_shop_items(), true))

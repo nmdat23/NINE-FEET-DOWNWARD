@@ -1,6 +1,6 @@
 # Kế hoạch sản xuất
 
-Cập nhật: 19-12-2026. Tài liệu liên quan: `Nine_Feet_Downward_GDD_v1.0.md` (GDD v1.11), `technical_design.md`, `prototype_parameters.md`, `level_metrics.md`.
+Cập nhật: 19-12-2026. Tài liệu liên quan: `Nine_Feet_Downward_GDD_v1.0.md` (GDD v1.12), `technical_design.md`, `prototype_parameters.md`, `level_metrics.md`.
 
 Mỗi giai đoạn kết thúc khi đạt **điều kiện qua**, không theo ngày. Scope phình to là rủi ro lớn nhất (GDD 12.5): thiếu thời gian thì cắt phần **nên có** trước, không kéo dài phần phải có.
 
@@ -138,9 +138,9 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
 | **Thường xuyên** | **VS-07** | Review PR | Cả nhóm |
 | | **VS-09** | Chơi thử định kỳ trên `main`, chỉnh cảm giác player, súng, camera. Tổ chức buổi chơi thử cuối (mục 4.4) | |
 | **1. Đọc được khi rơi** | **VS-31a** | Sprite gai, hai loại khối phá được (có gem và không gem, khác nhau bằng hình dạng), đạn. Không vẽ riêng đạn Frenzy: Frenzy hiện ở lửa đầu nòng (D-30). | Buổi chơi thử |
-| | **VS-05** | **Xong 17-12-2026** (bản placeholder bằng chữ và thanh, icon bản cuối ở VS-32). HUD streak và Frenzy: streak, thời gian còn lại, trạng thái Frenzy (GDD 8.1). Nghe `RunState.streak_changed`, `Events.frenzy_started` và `frenzy_ended` | Buổi chơi thử (để thấy được Frenzy) |
+| | **VS-05** | **Xong 17-12-2026** (bản placeholder, bản cuối: VS-32). HUD streak và Frenzy: streak, thời gian còn lại, trạng thái Frenzy (GDD 8.1). Nghe `RunState.streak_changed`, `Events.frenzy_started` và `frenzy_ended` | Buổi chơi thử (để thấy được Frenzy) |
 | **2. Nền tảng UI và luồng game** | **VS-34** | **Xong 19-12-2026** (TDD 4.5). Font pixel (license OFL hoặc CC0, ghi vào credits) và một theme dùng chung cho mọi màn UI. Ghi lại font, màu, bố cục HUD, cỡ icon vào docs | Mọi màn UI sau |
-| | **VS-32** | HUD bản cuối trong hai dải hai bên giếng: máu, đạn, gem, streak bằng icon thay cho chữ. Đổi giao diện Run Results và bảng chọn | |
+| | **VS-32** | **Xong 19-12-2026** (GDD D-32, TDD 4.2–4.4). HUD bản cuối bằng sprite: máu, đạn, gem ở hai dải hai bên giếng, streak trên đỉnh giếng. Đổi giao diện Run Results và bảng chọn | |
 | | **VS-04** | **Xong 19-12-2026** (GDD D-31, TDD 4.6). Màn hình đầu là miệng giếng, pause, settings. Main scene vẫn là `game.tscn` | |
 | **3. Vật của hệ thống run** | **VS-31b** | Sprite trạm power-up, shop, gem lớn (**gem lớn xong 17-12-2026, trạm power-up và người bán của shop xong 18-12-2026; shop không có biển**). Icon 24×24 cho 12 upgrade và 4 món của shop: **xong 18-12-2026**. Sprite quái mới theo VS-26 | Systems Programmer và Level Designer, nhưng họ dùng placeholder trong lúc chờ |
 | **4. Animation hoàn thiện** | **VS-35** | Mèo: chạy, nhảy, tiếp đất, trúng đòn, chết (GDD 6.6), kèm sửa `player_visual.gd` để chọn đúng animation. VFX: quái chết, nhặt gem, tia lửa khi đạn vỡ trên mai rùa (thay placeholder của VS-08) | |

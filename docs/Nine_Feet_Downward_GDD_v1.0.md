@@ -3,9 +3,9 @@
 **GAME DESIGN DOCUMENT**
 
 Prepared by: Wawa Cat  
-Document version: v1.11  
+Document version: v1.12  
 Last updated: 19-12-2026  
-Status: Final design, with decisions D-01 to D-12 from the post-v1.0 review, D-13 to D-17 from the mechanics prototype D-18 from First Playable D-19 to D-21 from the economy design (FP-07) D-22 from the upgrade list (FP-07c) D-23 to D-25 from the vertical slice plan and D-26 to D-28 from the shop and gem vein decisions D-29 from the enemy roster review, D-30 from the Frenzy look and D-31 from the menus merged in (see 15.4). Open questions are tracked in 15.1.
+Status: Final design, with decisions D-01 to D-12 from the post-v1.0 review, D-13 to D-17 from the mechanics prototype D-18 from First Playable D-19 to D-21 from the economy design (FP-07) D-22 from the upgrade list (FP-07c) D-23 to D-25 from the vertical slice plan and D-26 to D-28 from the shop and gem vein decisions D-29 from the enemy roster review, D-30 from the Frenzy look, D-31 from the menus and D-32 from the HUD look merged in (see 15.4). Open questions are tracked in 15.1.
 
 Document Control & Purpose
 
@@ -36,7 +36,7 @@ This document defines the player experience, game rules, content, presentation a
 | **Level construction** | Each biome is assembled from hand-made chunks picked at random each run. Biome order and the critical path stay fixed (D-10). |
 | **Campaign scope** | A short, complete campaign with several biomes and a final boss (scope unchanged, D-11). |
 | **Failure** | Health reaches zero (D-13). |
-| **Playfield** | A narrow well about one third of the screen wide, centred, with the HUD on the sides (D-15). |
+| **Playfield** | A narrow well about one third of the screen wide, centred, with the HUD on the sides (D-15), except the gem streak meter at its top (D-32). |
 
 # **1\. Game Overview & High Concept**
 
@@ -492,14 +492,14 @@ The production asset list should include player sprites, enemy sprites, boss spr
 
 ## **8.1 HUD**
 
-The gameplay HUD should prioritize the player's health, ammo (D-04), current gem count, Gem High meter and any active upgrade information. The HUD should remain compact so it does not hide upcoming platforms or enemies.
+The gameplay HUD should prioritize the player's health, ammo (D-04), current gem count, Gem High meter and any active upgrade information. The HUD should remain compact so it does not hide upcoming platforms or enemies. Health and ammo are bars divided into one part per point, and the gem streak meter sits at the top of the well (D-32).
 
 ## **8.2 Menu hierarchy**
 
 * Title screen: the mouth of the well, with the game title above the cat. The player controls the cat at once and starts the run by falling in. There is no separate main menu (D-31).  
 * Pause Menu: Resume, Restart, Settings and Quit, with the total gem tally. Restart and Quit ask for confirmation and warn that the gems of the run are lost (D-31). At the mouth of the well there is no Restart and no warning.  
 * Settings: screen shake, sound volume and full screen. Credits come later.  
-* Game Over / Run Results: show "Game over" or the win (D-24), gems collected, unlock progress and an option to retry.  
+* Game Over / Run Results: show "GAME OVER" or "CLEARED!" (D-24), then the gems collected, the total counting up and an option to retry. Unlock progress comes with the unlocks.  
 * Ending: rescue, escape sequence and credits.
 
 ## **8.3 Input mapping**
@@ -740,6 +740,7 @@ Shooting downward to brake, the one-button jump and fire, and refilling ammo by 
 | **v1.9** | 15 December 2026 | Enemy roster (D-29): the turtle can only be stomped and bullets break on its shell; the spiked enemy (D-17) is the crawler; the vertical slice has these two enemies only; the tutorial teaches stomping on the turtle (3.4, 4.2, 6.3, 12.3). |
 | **v1.10** | 17 December 2026 | Frenzy look (D-30): bullets stay white and the same size, the muzzle flash turns orange-red, Frenzy bullets fly faster (multiplier open) (3.8). |
 | **v1.11** | 19 December 2026 | Title screen, pause menu and settings (D-31): the mouth of the well is the title screen, no separate main menu (2.5, 8.2). |
+| **v1.12** | 19 December 2026 | HUD look (D-32): the streak meter sits at the top of the well, choices are one row of icons, the results show step by step (8.1, 8.2, D-15). |
 
 ## **15.4 Decision log (v1.11)**
 
@@ -761,7 +762,7 @@ Code and other documents refer to these IDs.
 | **D-12** | Prototype scope | The mechanics prototype is defined in 12.6. | Established | 12.4, 12.6 |
 | **D-13** | Landing | No landing penalty at any speed. | Established | 2.1, 3.7 |
 | **D-14** | Controls | One button: jump on the ground, fire in the air (Space or Shift). | Established | 3.3, 8.3 |
-| **D-15** | Playfield | 224 px well centred in 640×360, HUD in the side strips. | Established | 3.2, 8.1 |
+| **D-15** | Playfield | 224 px well centred in 640×360, HUD in the side strips, except the gem streak meter at the top of the well (D-32). | Established | 3.2, 8.1 |
 | **D-16** | Dry brake | With no ammo, an in-air press (held: repeated, at most every 0.35 s) brakes slightly instead of firing. | Established | 3.3 |
 | **D-17** | Spiked enemy | A patrol enemy with a spiked top: dies to two shots (one in Frenzy, D-19); landing on it costs 1 health and knocks the cat up (165 px/s) without a refill. Gives players a reason to brake and choose where to land (H-02). It is the crawler of 6.3 (D-29). | Established | 3.4, 12.6 |
 | **D-18** | Camera | The camera follows the cat up and down with a fixed offset below it and no look-ahead by fall speed, like Downwell, so a braking shot never jerks the view (Lead, 8 December 2026, FP-05). | Established | Core decisions, 5.3 |
@@ -778,3 +779,4 @@ Code and other documents refer to these IDs.
 | **D-29** | Enemy roster | The turtle (the patrol enemy) can only be stomped: a bullet breaks on its shell with a spark and a clang and deals no damage, so Frenzy does not help against it. The spiked enemy (D-17) is the crawler of 6.3; in the vertical slice it stays on its platform, wall crawling comes later. The vertical slice has these two enemies only; the bat, the alien jelly and the giant spiked snail come in content production. The tutorial teaches stomping on the turtle and shooting on the crawler (Lead, 15 December 2026). | Established | 3.4, 4.2, 6.3, 12.3 |
 | **D-30** | Frenzy look | Frenzy bullets keep the weapon's normal bullet art and size, so the picture never suggests a wider hitbox; this replaces "bullets look bigger" in D-09. Frenzy shows on the muzzle flash, which turns from yellow to orange-red, and every weapon gets this for free. Frenzy bullets also fly faster, each weapon declaring its own speed; the multiplier is open until a fast bullet is sure to hit the thinnest enemy (Lead, 17 December 2026, VS-31a). | Established | 3.8 |
 | **D-31** | Title screen and pause | The mouth of the well is the title screen: the cat can be controlled at once and falling in starts the run, so there is no separate main menu and no "return to menu". Esc opens the pause menu. Restart and Quit during a run ask first, with the cursor on Yes, and the gems of that run are lost; only death or a win banks gems. Settings: screen shake, sound volume, full screen, all saved (Lead, 19 December 2026, VS-04). | Established | 2.5, 8.2, 8.6 |
+| **D-32** | HUD look | Health bar in the left strip; gem counter and an ammo column in the right strip, next to the well. The gem streak meter is the one HUD part inside the well, at its top centre, above the cat, so it hides no danger below: it grows towards the threshold, turns into "GEM FRENZY", shrinks with the time left and blinks when the streak is about to end. Choices show as one row of icons where only the selected one has a name, price and description (Lead, 19 December 2026, VS-32). | Established | 3.8, 8.1, 8.2 |

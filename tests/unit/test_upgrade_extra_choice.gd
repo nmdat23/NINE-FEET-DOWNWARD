@@ -122,8 +122,8 @@ func test_a_small_pool_still_offers_only_what_is_left() -> void:
 	check_eq(panel.slot_count(), 3, "three exist, so three are offered")
 
 
-func test_four_slots_fit_on_the_screen() -> void:
-	# The base resolution is 640 px wide (project.godot). Slots are `slot_width` wide.
-	var fresh: ChoicePanel = PANEL_SCENE.instantiate() as ChoicePanel
-	check(fresh.slot_width * 4.0 + 40.0 <= 640.0, "four slots and their gaps fit 640 px")
-	fresh.free()
+func test_four_slots_fit_in_the_band() -> void:
+	var first: float = ChoicePanel.slot_x(0, 4)
+	var last: float = ChoicePanel.slot_x(3, 4)
+	check(first >= 0.0, "the first icon is inside")
+	check(last + ChoicePanel.ICON_SIZE <= ChoicePanel.BAND_SIZE.x, "and so is the last")

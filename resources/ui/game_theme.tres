@@ -16,19 +16,6 @@ border_width_bottom = 1
 border_color = Color(0.431373, 0.415686, 0.486275, 1)
 anti_aliasing = false
 
-[sub_resource type="StyleBoxFlat" id="box_selected"]
-content_margin_left = 8.0
-content_margin_top = 8.0
-content_margin_right = 8.0
-content_margin_bottom = 8.0
-bg_color = Color(0.109804, 0.0980392, 0.14902, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.980392, 0.976471, 0.980392, 1)
-anti_aliasing = false
-
 [sub_resource type="StyleBoxFlat" id="box_focus"]
 content_margin_left = 8.0
 content_margin_top = 8.0
@@ -50,6 +37,8 @@ anti_aliasing = false
 bg_color = Color(0.207843, 0.878431, 0.752941, 1)
 anti_aliasing = false
 
+[sub_resource type="StyleBoxEmpty" id="box_empty"]
+
 [resource]
 default_font = ExtResource("1_main")
 default_font_size = 8
@@ -70,6 +59,13 @@ Button/styles/hover = SubResource("box_focus")
 Button/styles/hover_pressed = SubResource("box_focus")
 Button/styles/normal = SubResource("box_normal")
 Button/styles/pressed = SubResource("box_focus")
+CursorButton/base_type = &"Button"
+CursorButton/styles/disabled = SubResource("box_empty")
+CursorButton/styles/focus = SubResource("box_empty")
+CursorButton/styles/hover = SubResource("box_empty")
+CursorButton/styles/hover_pressed = SubResource("box_empty")
+CursorButton/styles/normal = SubResource("box_empty")
+CursorButton/styles/pressed = SubResource("box_empty")
 HintLabel/base_type = &"Label"
 HintLabel/colors/font_color = Color(0.67451, 0.65098, 0.776471, 1)
 HintLabel/constants/line_spacing = -2
@@ -80,8 +76,6 @@ Label/constants/line_spacing = 3
 PanelContainer/styles/panel = SubResource("box_normal")
 ProgressBar/styles/background = SubResource("bar_background")
 ProgressBar/styles/fill = SubResource("bar_fill")
-SelectedPanel/base_type = &"PanelContainer"
-SelectedPanel/styles/panel = SubResource("box_selected")
 TitleLabel/base_type = &"Label"
 TitleLabel/colors/font_color = Color(0.980392, 0.976471, 0.980392, 1)
 TitleLabel/font_sizes/font_size = 16

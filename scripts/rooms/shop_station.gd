@@ -133,8 +133,9 @@ func build_entries() -> Array[ChoiceEntry]:
 		var price: int = price_at(i)
 		var useful: bool = _is_useful(item)
 		var description: String = item.description if useful else "%s (health is full)" % item.description
+		var affordable: bool = RunState.gems >= price
 		entries.append(ChoiceEntry.make(item.display_name, description, item.icon,
-				"%d gems" % price, useful and RunState.gems >= price))
+				str(price), useful and affordable, not affordable))
 	return entries
 
 
