@@ -1,6 +1,6 @@
 # Kế hoạch sản xuất
 
-Cập nhật: 16-12-2026. Tài liệu liên quan: `Nine_Feet_Downward_GDD_v1.0.md` (GDD v1.9), `technical_design.md`, `prototype_parameters.md`, `level_metrics.md`.
+Cập nhật: 19-12-2026. Tài liệu liên quan: `Nine_Feet_Downward_GDD_v1.0.md` (GDD v1.11), `technical_design.md`, `prototype_parameters.md`, `level_metrics.md`.
 
 Mỗi giai đoạn kết thúc khi đạt **điều kiện qua**, không theo ngày. Scope phình to là rủi ro lớn nhất (GDD 12.5): thiếu thời gian thì cắt phần **nên có** trước, không kéo dài phần phải có.
 
@@ -60,7 +60,7 @@ Nhóm có 3 người. Từ 16-12-2026 Lead kiêm luôn vai trò Artist, nên tro
 
 ## 4. Giai đoạn 2: Hoàn thiện biome 1
 
-**Viết lại 16-12-2026 (Lead).** Thời gian còn ít, nên giai đoạn này chỉ nhắm một việc: **biome 1 (Tầng hang trên) hoàn chỉnh**, chơi được từ main menu tới lúc chết hoặc qua biome. Cách làm cũng đổi: không còn Lead giao từng task. **Mỗi người sở hữu một mảng và tự quyết định trong mảng đó** (mục 4.2), tự sắp thứ tự việc trong backlog của mình (mục 4.3). Lý do: trước đây mọi quyết định thiết kế đều qua Lead nên các thành viên phải chờ, và người làm trực tiếp một mảng là người hiểu rõ nhất mảng đó cần gì. Ví dụ, Level Designer dựng màn nên biết màn cần quái có đặc điểm gì.
+**Viết lại 16-12-2026 (Lead).** Thời gian còn ít, nên giai đoạn này chỉ nhắm một việc: **biome 1 (Tầng hang trên) hoàn chỉnh**, chơi được từ màn hình đầu tới lúc chết hoặc qua biome. Cách làm cũng đổi: không còn Lead giao từng task. **Mỗi người sở hữu một mảng và tự quyết định trong mảng đó** (mục 4.2), tự sắp thứ tự việc trong backlog của mình (mục 4.3). Lý do: trước đây mọi quyết định thiết kế đều qua Lead nên các thành viên phải chờ, và người làm trực tiếp một mảng là người hiểu rõ nhất mảng đó cần gì. Ví dụ, Level Designer dựng màn nên biết màn cần quái có đặc điểm gì.
 
 Giai đoạn 3 trở đi (biome 2–4, boss, unlock) **để sau khi biome 1 xong**, không lên kế hoạch lúc này.
 
@@ -82,7 +82,7 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
 
 | Mức | Nội dung |
 | :-- | :-- |
-| **Phải có** | Main menu, pause, settings. Màn mở đầu dạy đủ. Chunk ngẫu nhiên theo zone. Quái của biome 1 (Level Designer chốt số loại). Gai địa hình. Gem streak và Frenzy, HUD streak. Phòng power-up và shop dùng được trong run thật. Gem lớn. Qua biome thì thắng. Art bản cuối cho mọi thứ trên màn hình. SFX cho các hành động ở GDD 2.7. Chữ trong game bằng tiếng Anh (D-25). Build Windows |
+| **Phải có** | Màn hình đầu, pause, settings. Màn mở đầu dạy đủ. Chunk ngẫu nhiên theo zone. Quái của biome 1 (Level Designer chốt số loại). Gai địa hình. Gem streak và Frenzy, HUD streak. Phòng power-up và shop dùng được trong run thật. Gem lớn. Qua biome thì thắng. Art bản cuối cho mọi thứ trên màn hình. SFX cho các hành động ở GDD 2.7. Chữ trong game bằng tiếng Anh (D-25). Build Windows |
 | **Nên có** | Nhạc biome 1 (`MusicPlayer`), icon các upgrade đã lấy trên HUD, nhãn zone ("1-2") trên HUD |
 | **Không làm** | Biome 2–4, boss, unlock và hard mode (D-21), weapon module, drone, đổi phím, chọn ngôn ngữ, quái của các biome sau |
 
@@ -92,7 +92,7 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
 | :-- | :-- | :-- | :-- |
 | **Level và quái** | Level Designer | Chunk, zone, màn mở đầu, chỗ đặt gai, quái, đồ vật phá được, phòng đặc biệt. **Bộ quái của biome 1:** có những loại nào, hành vi, máu (theo thang D-19), tốc độ, cách diệt (bắn, dẫm hay cả hai). Code quái mới và sửa quái cũ. Giữ `ChunkLoader`, `BiomeData` | Mô tả quái mới (kích thước, hành vi cần đọc được) cho Lead làm sprite. Dùng placeholder tới khi có sprite |
 | **Hệ thống run** | Systems Programmer | **Bộ upgrade:** có những món nào, bao nhiêu món, số của từng món. **Shop:** món bán, giá, đơn vị giá (thay VS-06). Gem streak, Frenzy, gem lớn, `SaveData`, build Windows. **Âm thanh:** chọn SFX và nhạc, gắn vào game | Tên và mô tả upgrade cho Lead làm icon. Scene trạm power-up, shop, gem lớn cho Level Designer đặt vào chunk. Dữ liệu cho UI qua signal của `RunState` và `Events` |
-| **Art, UI và ghép game** | Lead (kiêm Artist) | Hình, tileset, animation, VFX. **UI cả hình lẫn code:** font, theme, HUD, main menu, pause, settings, bảng chọn, Run Results. UI chỉ đọc dữ liệu (nghe signal), không chứa luật chơi. Player, súng, camera. `game.tscn`, `project.godot`. Review PR, tổ chức buổi chơi thử cuối | Sprite và icon (mảng khác chưa có hình thì dùng placeholder, không chờ). Hợp đồng kỹ thuật (bên dưới) |
+| **Art, UI và ghép game** | Lead (kiêm Artist) | Hình, tileset, animation, VFX. **UI cả hình lẫn code:** font, theme, HUD, màn hình đầu, pause, settings, bảng chọn, Run Results. UI chỉ đọc dữ liệu (nghe signal), không chứa luật chơi. Player, súng, camera. `game.tscn`, `project.godot`. Review PR, tổ chức buổi chơi thử cuối | Sprite và icon (mảng khác chưa có hình thì dùng placeholder, không chờ). Hợp đồng kỹ thuật (bên dưới) |
 
 **Cách tự quyết:**
 
@@ -141,7 +141,7 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
 | | **VS-05** | **Xong 17-12-2026** (bản placeholder bằng chữ và thanh, icon bản cuối ở VS-32). HUD streak và Frenzy: streak, thời gian còn lại, trạng thái Frenzy (GDD 8.1). Nghe `RunState.streak_changed`, `Events.frenzy_started` và `frenzy_ended` | Buổi chơi thử (để thấy được Frenzy) |
 | **2. Nền tảng UI và luồng game** | **VS-34** | **Xong 19-12-2026** (TDD 4.5). Font pixel (license OFL hoặc CC0, ghi vào credits) và một theme dùng chung cho mọi màn UI. Ghi lại font, màu, bố cục HUD, cỡ icon vào docs | Mọi màn UI sau |
 | | **VS-32** | HUD bản cuối trong hai dải hai bên giếng: máu, đạn, gem, streak bằng icon thay cho chữ. Đổi giao diện Run Results và bảng chọn | |
-| | **VS-04** | Main menu, pause, settings (theo phần menu tối thiểu ở mục 4.5). Đổi main scene trong `project.godot` | |
+| | **VS-04** | **Xong 19-12-2026** (GDD D-31, TDD 4.6). Màn hình đầu là miệng giếng, pause, settings. Main scene vẫn là `game.tscn` | |
 | **3. Vật của hệ thống run** | **VS-31b** | Sprite trạm power-up, shop, gem lớn (**gem lớn xong 17-12-2026, trạm power-up và người bán của shop xong 18-12-2026; shop không có biển**). Icon 24×24 cho 12 upgrade và 4 món của shop: **xong 18-12-2026**. Sprite quái mới theo VS-26 | Systems Programmer và Level Designer, nhưng họ dùng placeholder trong lúc chờ |
 | **4. Animation hoàn thiện** | **VS-35** | Mèo: chạy, nhảy, tiếp đất, trúng đòn, chết (GDD 6.6), kèm sửa `player_visual.gd` để chọn đúng animation. VFX: quái chết, nhặt gem, tia lửa khi đạn vỡ trên mai rùa (thay placeholder của VS-08) | |
 | | **VS-36** | Nên có: hoa văn vách giếng ở hai dải hai bên, độ tương phản thấp (GDD 7.1) | |
@@ -154,7 +154,7 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
 
 ### 4.4. Điều kiện xong
 
-- [ ] Từ main menu chơi được tới lúc chết hoặc qua biome, rồi chơi lại.
+- [ ] Từ màn hình đầu (miệng giếng) chơi được tới lúc chết hoặc qua biome, rồi chơi lại.
 - [ ] Phòng power-up, shop và gem lớn xuất hiện và dùng được trong run thật.
 - [ ] Mọi thứ trên màn hình có art bản cuối, đọc rõ khi rơi ở tốc độ tối đa. Các hành động ở GDD 2.7 có SFX.
 - [ ] Build Windows chạy được trên máy khác.
@@ -175,7 +175,7 @@ Các quyết định này vẫn giữ. Phần thuộc mảng của ai thì chủ
 - **Ngôn ngữ trong game (D-25):** tiếng Anh. Docs của team vẫn viết tiếng Việt.
 - **Signal (TDD 2.4):** `Events` thêm `frenzy_started()` và `frenzy_ended()`. `RunState` giữ streak: `streak_changed(streak)`, `streak_time_left` (HUD đọc mỗi frame), `add_upgrade(data)`, `has_upgrade(id)`, `upgrades_changed()`. `run_ended` thêm giá trị `&"biome_cleared"`.
 - **Kiến trúc upgrade (TDD 8):** `RunState` tạo bản sao `WeaponData` và `PlayerTuning` mỗi run. Upgrade đổi số sửa bản sao trong `apply()`, upgrade thêm hành vi được hỏi bằng `RunState.has_upgrade(id)` tại đúng chỗ dùng. Có contract test: `.tres` gốc không đổi sau một run có upgrade.
-- **Menu tối thiểu:** main menu (Play, Settings, Quit). Pause (Resume, Restart, Quit to menu): R giữa run chuyển vào đây. Settings: bật/tắt screen shake (thay F4), âm lượng SFX, toàn màn hình (thay F11), lưu qua `SaveData`.
+- **Menu tối thiểu (sửa 19-12-2026, D-31):** không có main menu riêng, miệng giếng là màn hình đầu. Pause (Resume, Restart, Settings, Quit): R giữa run chuyển vào đây. Settings: bật/tắt screen shake (thay F4), âm lượng SFX, toàn màn hình (thay F11), lưu qua `SaveData`.
 
 **13-12-2026 đến 15-12-2026:**
 

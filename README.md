@@ -94,7 +94,7 @@ To make Godot open files directly in VS Code when you double-click a script:
    * The top-right corner of the editor must show **Compatibility**.
 2. Open the project folder in **VS Code**. The status bar should show that Godot Tools is connected.
    * Code completion and error checking in VS Code **only work while the Godot editor is open** — VS Code asks Godot about your code through port `6005`.
-3. Press **F5** in VS Code (or in Godot). `game.tscn` opens: the well built from the Upper Caverns chunks, starting with the intro. Use **A/D** or the **arrow keys** to move, **Space** or **Shift** to jump on the ground (in the air, press and hold to shoot downward; with no ammo it gives a small brake), **R** to restart, **F3** to show or hide the debug overlay and **F4** to turn screen shake on or off. Landing is always safe; stomp enemies to bounce and refill ammo.
+3. Press **F5** in VS Code (or in Godot). `game.tscn` opens: the well built from the Upper Caverns chunks, starting with the intro. Use **A/D** or the **arrow keys** to move, **Space** or **Shift** to jump on the ground (in the air, press and hold to shoot downward; with no ammo it gives a small brake), **Esc** for the pause menu (restart, settings, quit) and **F3** to show or hide the debug overlay. Landing is always safe; stomp enemies to bounce and refill ammo.
 
 ---
 
@@ -122,10 +122,8 @@ Always use these action names in code (`Input.is_action_pressed("jump")`), never
 | `move_right` | D, → | D-pad right, left stick |
 | `jump` | Space, Shift (physical key) | A |
 | `pause` | Esc | Start |
-| `restart` | R *(prototype only)* | — |
+| `restart` | R *(only in the sandbox scenes)* | — |
 | `toggle_debug` | F3 *(shows or hides the debug overlay)* | — |
-| `toggle_screen_shake` | F4 *(turns screen shake on or off)* | — |
-| `toggle_fullscreen` | F11 *(switches between a window and full screen)* | — |
 
 ### Physics layers
 

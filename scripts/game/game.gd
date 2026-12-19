@@ -8,7 +8,8 @@ extends Node2D
 ## Hands the run's copies of the player tuning and weapon stats to the player (VS-11, TDD 8).
 ## The only emitter of Events.run_started and Events.run_ended (TDD 2.4). A run ends once:
 ## when the player dies, or wins by landing on `World/LevelFloor` (D-24), whichever is first.
-## Handles the `restart` action until main.tscn exists (Phase 2).
+## Opens the pause menu and carries out its Restart and Quit (VS-04, TDD 4.6). The run begins at
+## the mouth of the well, which is also the start screen (GDD D-31).
 ## Closes the bottom of the level with `World/LevelFloor`, because the last chunk
 ## may be open at the bottom like any other (level_metrics.md 6.3).
 
@@ -20,8 +21,12 @@ extends Node2D
 @export var hurt_shake: float = 1.0
 ## Camera shake 0..1 when an enemy dies (FP-05).
 @export var kill_shake: float = 0.35
+## The cat is in a run once it has been below this y, px (TDD 4.6). Above it is the mouth of the
+## well: nothing to restart, no gem to lose.
+@export var surface_depth: float = 192.0
 
 var _run_over: bool = false
+var _in_run: bool = false
 
 @onready var _world: Node2D = $World
 @onready var _player: Player = $World/Player
@@ -30,11 +35,13 @@ var _run_over: bool = false
 @onready var _hud: Hud = $HUD
 @onready var _run_results: RunResults = $RunResults
 @onready var _camera: DescentCamera = $DescentCamera
+@onready var _pause_menu: PauseMenu = $PauseMenu
 
 
 func _ready() -> void:
-	# A restart (R) during a freeze must not start the new run frozen.
+	# A restart during a freeze must not start the new run frozen.
 	HitStop.reset()
+	GameSettings.apply()
 	# Before the floor: it sits under the last chunk.
 	ChunkLoader.populate_stack(_level_chunks, biome)
 	_place_level_floor()
@@ -44,6 +51,8 @@ func _ready() -> void:
 	# deferred, so connecting here still catches the starting ammo.
 	_player.ammo_changed.connect(_hud.set_ammo)
 	_run_results.retry_requested.connect(_restart)
+	_pause_menu.restart_requested.connect(_restart)
+	_pause_menu.quit_requested.connect(_quit)
 	_player.health.damaged.connect(_on_player_damaged)
 	Events.enemy_killed.connect(_on_enemy_killed)
 	# RunState copies the player's resources on run_started; the player and the weapon then use
@@ -53,14 +62,25 @@ func _ready() -> void:
 	_player.use_run_data(RunState.player_tuning, RunState.weapon)
 
 
+func _physics_process(_delta: float) -> void:
+	if not _in_run and _player.global_position.y > surface_depth:
+		_in_run = true
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("restart"):
-		_restart()
+	if not event.is_action_pressed(&"pause") or _run_over:
+		return
+	_pause_menu.open(_in_run)
+	get_viewport().set_input_as_handled()
 
 
-## Retry from Run Results does the same as the restart key (TDD 4.3).
+## Starts a new run. Emits no run_ended, so an abandoned run banks no gems (TDD 2.4).
 func _restart() -> void:
 	get_tree().reload_current_scene()
+
+
+func _quit() -> void:
+	get_tree().quit()
 
 
 ## Puts the floor under the last chunk, one tile thick and as wide as the well.

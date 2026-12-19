@@ -49,10 +49,8 @@ Code must only use these action names — never raw key codes or `ui_*` actions 
 | `move_right` | D, → | D-pad right, left stick |
 | `jump` | Space, Shift (both bound by physical key). Jumps on the floor, fires while held in the air (GDD D-14) | A |
 | `pause` | Esc | Start |
-| `restart` | R (prototype only) | — |
+| `restart` | R. Only in the sandbox scenes `test_level.tscn` and `test_chunk_gen.tscn`; the game restarts from the pause menu (4.6) | — |
 | `toggle_debug` | F3. Shows or hides the debug overlay (4.2) | — |
-| `toggle_screen_shake` | F4. Turns screen shake on or off (GDD 8.6, FP-05). Replaced by the settings screen in Phase 2 | — |
-| `toggle_fullscreen` | F11. Switches between a window and full screen (`FullscreenToggle`, 4). Replaced by the settings screen in Phase 2 | — |
 
 ### 2.3 Physics layers
 
@@ -101,7 +99,7 @@ Code must only use these action names — never raw key codes or `ui_*` actions 
 * `RunState.reset()` emits `gems_changed(0)` after clearing, like any other change.
 * Nodes inside `game.tscn` (HUD, debug overlay, anything else) never read `RunState` in their `_ready()`. They show run data only from `RunState` signals.
 
-**Restart mid-run (decided 29-11-2026).** Pressing `restart` during a run abandons it: `game.gd` reloads the scene **without** emitting `run_ended`, so the run's gems are not added to `SaveData` and no Run Results screen is shown. Only death or reaching the bottom ends a run (9). Can be revisited when restart moves to the PauseMenu (Phase 2).
+**Restart or quit mid-run (decided 29-11-2026, GDD D-31).** Restart and Quit in the pause menu (4.6) abandon the run: `game.gd` reloads the scene or closes the game **without** emitting `run_ended`, so the run's gems are not added to `SaveData` and no Run Results screen is shown. Only death or reaching the bottom ends a run (9).
 
 ### 2.5 Audio buses
 
@@ -124,28 +122,27 @@ Code must only use these action names — never raw key codes or `ui_*` actions 
 ```
 root
 ├── Events / RunState / SaveData          (autoloads; later: MusicPlayer)
-└── Main (main.tscn)                      ← screen state machine (GDD 2.5)
-    └── [MainMenu | Game | RunResults | Ending]   ← only one screen at a time
+└── Game (game.tscn)                      ← main scene and title screen (GDD D-31)
 
 Game (scenes/game/game.tscn, scripts/game/game.gd)
 ├── World (Node2D)
 │   ├── LevelChunks      ← level chunks stacked vertically (see 7)
 │   ├── LevelFloor       ← StaticBody2D (`world` layer) that `game.gd` puts under the last chunk (7)
+│   ├── SurfaceTitle     ← surface_title.tscn, game title at the mouth of the well (4.6)
 │   ├── Player
 │   ├── Enemies          ← spawned enemies go here
 │   ├── Projectiles      ← bullets go here, so they are not freed with their shooter (group `projectiles`, 4.1)
 │   └── Pickups          ← gems go here (group `pickups`, 4.1)
 ├── DescentCamera (Camera2D)
 ├── WellFrame (CanvasLayer)      ← covers the screen outside the well (D-15)
-├── DebugOverlay (CanvasLayer)
+├── DebugOverlay (CanvasLayer)   ← hidden until F3
 ├── HUD (CanvasLayer)            ← hud.tscn (FP-14, 4.2)
-├── RunResults (CanvasLayer)     ← run_results.tscn (FP-15, 4.3), until main.tscn exists
+├── RunResults (CanvasLayer)     ← run_results.tscn (FP-15, 4.3)
 ├── ChoicePanel (CanvasLayer)    ← choice_panel.tscn (VS-12, 4.4), group `choice_panel`, process_mode = Always
-├── FullscreenToggle (Node)     ← F11 (2.2), also works while paused
-└── PauseMenu (CanvasLayer, process_mode = Always)   ← Phase 2
+└── PauseMenu (CanvasLayer)      ← pause_menu.tscn (VS-04, 4.6), process_mode = Always
 ```
 
-`game.tscn` is the main scene (FP-04). `main.tscn` replaces it once the menu exists (Phase 2). Until then `game.gd` handles `restart` (R) by reloading the scene. `LevelChunks` is a `ChunkStack` of `upper_caverns` chunks (7). The prototype `Headroom`, sections and `prototype_level.tscn` were removed at the merge step (production plan 3.5). `test_level.tscn` stays as a quick test sandbox.
+`game.tscn` is the main scene (FP-04). There is no `main.tscn`: the start of the level is the title screen, and a restart reloads the scene (GDD D-31). `LevelChunks` is a `ChunkStack` of `upper_caverns` chunks (7). The prototype `Headroom`, sections and `prototype_level.tscn` were removed at the merge step (production plan 3.5). `test_level.tscn` stays as a quick test sandbox.
 
 ### 4.1 Runtime containers: found by group (Established 27-11-2026)
 
@@ -175,17 +172,17 @@ Rules:
 * **Data:** health from `Events.player_health_changed`, gems from `RunState.gems_changed`, ammo through `Hud.set_ammo(current, maximum)`. The HUD never reads `RunState` in `_ready()` (2.4).
 * **Wiring (done 06-12-2026):** `game.tscn` instances `hud.tscn` as `HUD`, and `game.gd` connects `_player.ammo_changed` to `$HUD.set_ammo` in `_ready()`. `WeaponMount` sends its first `ammo_changed` deferred, so this connection still catches the starting ammo. `test_game.gd` checks both.
 * **Gem streak and Frenzy (VS-05, GDD 3.8, D-09):** in the right strip under the gems. `StreakLabel` shows `STREAK n/threshold` from `RunState.streak_changed` (the threshold is `RunState.streak_tuning.frenzy_threshold`). `StreakTimeBar` (`ProgressBar`, 0..1) shows `RunState.streak_time_left / streak_time`, read in `_process` because there is no per-frame signal (2.4); it reads only while the last announced streak is above 0, so a restart never draws the previous run's timer. `FrenzyLabel` is visible between `Events.frenzy_started` and `frenzy_ended`. Placeholder text and bar until VS-32. `test_hud.gd` checks all three.
-* **Debug overlay:** it stays, shown by default. `DebugOverlay.toggle()` shows or hides it. The key is the input action `toggle_debug`, F3 (2.2, decided 06-12-2026).
+* **Debug overlay:** hidden at the start in `game.tscn` (VS-04). `DebugOverlay.toggle()` shows or hides it. The key is the input action `toggle_debug`, F3 (2.2, decided 06-12-2026).
 
 
 ### 4.3 Run Results (FP-15)
 
-`scenes/ui/run_results.tscn`, script `scripts/ui/run_results.gd` (`class_name RunResults`, a `CanvasLayer` on layer 20, hidden until the run ends). Until `main.tscn` exists (Phase 2) it is a child of `game.tscn`.
+`scenes/ui/run_results.tscn`, script `scripts/ui/run_results.gd` (`class_name RunResults`, a `CanvasLayer` on layer 20, hidden until the run ends). It is a child of `game.tscn`.
 
 * **Shows:** "Biome cleared!" for `&"biome_cleared"`, "Game over" for every other cause (`RunResults.cause_text()`; the screen does not say why the run was lost, Lead, 13-12-2026), the gems of this run (`RunState.gems`), the total (`SaveData.total_gems`) and a "Retry" button. The button is disabled for `input_lock_time` (0.5 s of real time, proposed), because Space both fires and presses it; then it gets focus, so Enter and Space work.
 * **Trigger:** it listens to `Events.run_ended`. `SaveData` must add the run's gems to `total_gems` before this screen reads it (9, FP-17): both listen to `run_ended`, and the `SaveData` autoload connects first. Until FP-17 the total does not yet include the run just ended.
 * **Retry:** the screen emits `retry_requested` and does nothing else (call down, signal up).
-* **Wiring (done 06-12-2026):** `game.tscn` instances `run_results.tscn` as `RunResults`, and `game.gd` connects its `retry_requested` to `_restart()`, the same reload as the `restart` action. `test_game.gd` checks both.
+* **Wiring (done 06-12-2026):** `game.tscn` instances `run_results.tscn` as `RunResults`, and `game.gd` connects its `retry_requested` to `_restart()`, the same reload as Restart in the pause menu (4.6). `test_game.gd` checks both.
 * **New causes:** add a line to `RunResults.CAUSE_TEXT` when a run ends in a way that is not a plain loss.
 
 ### 4.4 Choice panel (VS-12)
@@ -194,7 +191,7 @@ Rules:
 
 * **API:** `open(title, entries: Array[ChoiceEntry], allow_exit = false)`, `close()`, `move_selection(step)`, `confirm()`. Signals: `chosen(index)` and `exited`. `ChoiceEntry` (`scripts/ui/choice_entry.gd`, a `RefCounted`) is only what the player sees: `title`, `description`, `icon`, `cost_text` (empty = free) and `enabled` (false greys the slot out and refuses it). The panel knows nothing about upgrades or prices: the room that opened it keeps its own list and acts on the index.
 * **Input:** only the existing actions. `move_left` and `move_right` move the selection (wrapping), `jump` takes the selected slot. It handles input itself and marks it handled. `allow_exit` adds one last slot, "Leave": a shop passes it, a power-up room does not (the upgrade is free).
-* **Pause (D-26):** `open()` sets `get_tree().paused = true`, `close()` clears it. Enemies, bullets, the player and the gem streak timer (`RunState._process`, 2.4) all stand still; the panel and `FullscreenToggle` keep working. `_exit_tree()` clears the pause if the panel is freed while open. A pause menu (VS-04) must not share the same flag without checking it first.
+* **Pause (D-26):** `open()` sets `get_tree().paused = true`, `close()` clears it. Enemies, bullets, the player and the gem streak timer (`RunState._process`, 2.4) all stand still; only the panel keeps working. `_exit_tree()` clears the pause if the panel is freed while open. The pause menu (4.6) uses the same flag: it does not open while the tree is paused.
 * **The opening press cannot take a slot:** `confirm()` does nothing for `confirm_lock` seconds after opening (0.25 s of real time, proposed). On closing, the panel releases the `jump` action so the press that took a slot does not also jump the cat.
 * **Layout:** a dim background, a title, one `PanelContainer` per slot (`slot_width` 140 px, so four slots still fit 640 px), and a hint line. Slots are built in code from the entries, the selected one has the bright border (`SelectedPanel`, 4.5). Content is tinted when a slot is not selected or is disabled, the border never is. Final look: VS-32.
 * **Tests:** `tests/unit/test_choice_panel.gd`, and `test_game.gd` checks that `game.tscn` holds exactly one `ChoicePanel` in the group.
@@ -203,14 +200,14 @@ Rules:
 
 `resources/ui/game_theme.tres` is the theme of the whole project (`gui/theme/custom`), so every screen gets it without any setup. The screens are `CanvasLayer`s, which do not pass a theme down, so a theme per scene would be easy to forget.
 
-**Rule:** never set a font or a font size in a scene or in code. Set `theme_type_variation` to one of the types below, or add a type to the theme. A pixel font is only sharp at its native size or a whole multiple of it. `test_ui_theme.gd` checks this for the HUD, Run Results, the choice panel and the debug overlay: add every new screen to it.
+**Rule:** never set a font or a font size in a scene or in code. Set `theme_type_variation` to one of the types below, or add a type to the theme. A pixel font is only sharp at its native size or a whole multiple of it. `test_ui_theme.gd` checks this for the HUD, Run Results, the choice panel, the pause menu, the title and the debug overlay: add every new screen to it.
 
 | Type | Base | Font | Colour | Used for |
 |---|---|---|---|---|
 | (default) | | Press Start 2P, 8 px | `#faf9fa` | HUD, headings, item names, prices, buttons |
 | `BodyLabel` | `Label` | Ark Pixel, 10 px | `#faf9fa` | Descriptions, debug overlay |
 | `HintLabel` | `Label` | Ark Pixel, 10 px | `#aca6c6` | Key hints |
-| `TitleLabel` | `Label` | Press Start 2P, 16 px | `#faf9fa` | Only the game title on the main menu (VS-04) |
+| `TitleLabel` | `Label` | Press Start 2P, 16 px | `#faf9fa` | Only the game title on the title screen (VS-04) |
 | `SelectedPanel` | `PanelContainer` | | border `#faf9fa` | The selected slot of a choice |
 
 | Colour | Role |
@@ -221,13 +218,28 @@ Rules:
 | `#aca6c6` | Secondary text, content of a slot that is not selected |
 | `#6e6a7c` | Normal border, disabled content, empty part of a bar |
 | `#35e0c0` | Gems, streak bar |
-| `#ffe14d` | Focused button, Frenzy |
+| `#ffe14d` | Focused button, menu cursor, Frenzy |
 | `#ff3b4e` | Danger, low health (VS-32) |
 
 * **Frames:** flat, square corners, 1 px border, 8 px from the edge to the content.
 * **HUD layout:** health in the left strip; ammo, gems, streak, streak timer and Frenzy in the right strip, top to bottom. Text starts 8 px from the edge of its strip. VS-32 may change this.
 * **Icon sizes:** upgrades and shop items 24×24, HUD icons 16×16 (VS-32).
 * **Fonts:** `assets/fonts/`, imported with no antialiasing, hinting, subpixel positioning or system fallback. Both are OFL: `CREDITS.md` lists the sources, and the license files ship with the build (`include_filter`).
+
+### 4.6 Title screen, pause menu and settings (VS-04, GDD D-31)
+
+**Title screen.** The level starts at the mouth of the well. `World/SurfaceTitle` (`scenes/game/surface_title.tscn`, no script) shows the title and `Esc: menu` in the world, so both scroll away when the cat falls. `Game.surface_depth` (`@export`, 192 px) is the line between the two: once the cat has been below it, the run has begun and stays so until it ends. `test_game.gd` checks that the title covers no terrain of `intro.tscn` and that the cat comes to rest above `surface_depth`, so a change to the top of the intro that breaks this fails a test.
+
+**Pause menu.** `scenes/ui/pause_menu.tscn`, script `scripts/ui/pause_menu.gd` (`class_name PauseMenu`, a `CanvasLayer` on layer 15, hidden, `process_mode` Always).
+
+* **API:** `open(in_run)`, `close()`, `move_selection(step)`, `select()`, `back()`, `is_open`. Signals: `restart_requested` and `quit_requested`, emitted after the menu has closed and the game runs again. `game.gd` reloads or quits; the menu never does.
+* **Who opens it:** `game.gd`, on the action `pause`, unless the run is over. `open()` does nothing while the tree is already paused, so it never opens over the choice panel (4.4).
+* **Pages:** Paused (Resume, Restart only in a run, Settings, Quit, total gems), Settings (Back, Shake, Sound, Fullscreen), and the questions `Restart?` and `Quit?` (Yes, No). The gem warning shows only in a run.
+* **Input:** `move_left` or `ui_up` goes to the previous item, `move_right` or `ui_down` to the next, wrapping. `jump` or `ui_accept` takes the item. `pause` goes back one step. Closing releases `jump`, so the cat does not jump.
+
+**Settings.** `GameSettings` (`scripts/game/game_settings.gd`, static functions) is the only place that changes them. Each setter stores the value in `SaveData`, applies it and writes the file. `game.gd` calls `GameSettings.apply()` when a run starts. Shake sets `DescentCamera.shake_enabled`, Sound sets the volume of the `SFX` bus (0% mutes it), Fullscreen sets the window mode; `GameSettings.window_mode()` decides it, because a headless test cannot switch a real window. A new setting needs a field in `SaveData`, a setter here and an item in the menu. Music volume comes with the music (VS-33).
+
+* **Tests:** `test_pause_menu.gd`, `test_game_settings.gd`, `test_save_data.gd`, `test_game.gd`, `test_ui_theme.gd`.
 
 ---
 
@@ -448,7 +460,7 @@ class_name WeaponData extends Resource
 ## 9. Run Flow and Saving (Proposed)
 
 ```
-MainMenu ─Start─► RunState.reset() ─► Game
+Game._ready() ─► Events.run_started ─► RunState.reset()
 Game:  gem collected ─► Events.gem_collected ─► RunState gems += n ─► HUD updates
 Death: Events.run_ended("health")
        ─► SaveData gem tally += RunState gems ─► SaveData.save_data()
@@ -459,7 +471,7 @@ Win:   player lands on LevelFloor ─► Events.run_ended("biome_cleared") ─�
 * Restart (`R`) mid-run is not a death: no `run_ended`, no banking, no results screen (2.4).
 * **Implemented (FP-17):** `SaveData.total_gems` and `SaveData.save_path` (only tests change the path; `tests/run_tests.gd` points it at a scratch file). On `run_ended` the `SaveData` autoload adds `RunState.gems` and writes the file in the same call. It connects before any scene node, so `RunResults` reads the new total. A run with no gems writes nothing. A missing file starts at 0. An unreadable file or a non-integer or negative total also starts at 0, with a warning.
 * **Changes in VS-14 (done):** `SaveData` and Run Results use `RunState.gems_collected` instead of `RunState.gems` (2.4, GDD D-27). The shop uses the panel with `allow_exit = true` and filled `cost_text` and `enabled` (5.8).
-* **File layout:** `[meta] version = 1` and `[progress] total_gems = N`. Add new data as new sections and bump `SaveData.SAVE_VERSION` when an old file needs migrating.
+* **File layout:** `[meta] version = 1`, `[progress] total_gems = N` and, since VS-04, `[settings]` with `screen_shake` (bool), `sfx_volume` (0..100) and `fullscreen` (bool). A missing or wrong setting uses its default, so the section needed no new version. Add new data as new sections and bump `SaveData.SAVE_VERSION` when an old file needs migrating.
 * Gems are added to `SaveData` and written to disk **before** showing the results screen, so quitting at that moment never loses progress (QA-RESET-01).
 * The save file lives in `user://save.cfg` and includes a `version` field so future format changes can migrate old saves.
 * Settings (volumes, screen-shake toggle) are a separate section of the same save file.
@@ -471,7 +483,7 @@ Win:   player lands on LevelFloor ─► Events.run_ended("biome_cleared") ─�
 | System | When | Notes |
 |---|---|---|
 | `MusicPlayer` autoload | Vertical slice | Crossfades between music states (GDD 9.2). |
-| `DescentCamera` | First playable | **Established (FP-05):** follows the player up and down like Downwell (Lead, 08-12-2026): the centre sits `look_down_offset` (40 px) below the player whatever the fall speed, with position smoothing (speed 8). There is no look-ahead from fall speed, so a shot that cancels the fall does not jerk the view. At max fall speed the smoothing lag puts the player about 208 px below the top edge, and the view below the feet shrinks to about 144 px (H-05 risk, check in playtest). `shake(strength)` shakes through `offset`; `DescentCamera.shake_enabled` (static, F4) turns it off (GDD 8.6). `game.gd` shakes on damage and kills, and freezes the game on damage with `HitStop`. |
+| `DescentCamera` | First playable | **Established (FP-05):** follows the player up and down like Downwell (Lead, 08-12-2026): the centre sits `look_down_offset` (40 px) below the player whatever the fall speed, with position smoothing (speed 8). There is no look-ahead from fall speed, so a shot that cancels the fall does not jerk the view. At max fall speed the smoothing lag puts the player about 208 px below the top edge, and the view below the feet shrinks to about 144 px (H-05 risk, check in playtest). `shake(strength)` shakes through `offset`; `DescentCamera.shake_enabled` (static, set by `GameSettings`, 4.6) turns it off (GDD 8.6). `game.gd` shakes on damage and kills, and freezes the game on damage with `HitStop`. |
 | Projectile pooling | Only if profiling shows lag | Do not build early. |
 | Windows export preset | First playable | **Established (FP-09):** preset "Windows Desktop" in `export_presets.cfg`, one embedded-pck `.exe` with the S3TC/BPTC texture format ticked (Godot requires one), how-to in README "Building for Windows". Needs export templates for 4.7.2. Icon and version info need `rcedit`, later. |
 
@@ -583,3 +595,4 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
 | v0.49 | 18-12-2026 | VS-31b: art of the power-up station, a gem in a bubble that pops when taken; the "JUMP" prompt is gone (5.7). |
 | v0.50 | 18-12-2026 | VS-31b: art of the shop, the shop keeper sprite; the "JUMP" prompt is gone (5.8). |
 | v0.51 | 19-12-2026 | VS-34: pixel fonts and the project-wide UI theme (4.5). The choice panel marks the selected slot with a border (4.4). |
+| v0.52 | 19-12-2026 | VS-04: title screen, pause menu and settings (4.6, 9). `main.tscn`, `FullscreenToggle`, F4 and F11 are gone; R works only in the sandbox scenes (2.2, 2.4, 4). The debug overlay starts hidden (4.2). |

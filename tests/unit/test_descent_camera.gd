@@ -105,27 +105,12 @@ func test_shake_does_nothing_when_disabled() -> void:
 	check_eq(camera.offset, Vector2.ZERO, "no offset while disabled")
 
 
-func test_toggle_action_turns_shake_off_and_stops_a_running_shake() -> void:
+func test_turning_shake_off_stops_a_running_shake() -> void:
 	var camera: DescentCamera = CAMERA_SCENE.instantiate() as DescentCamera
 	add_child(camera)
 	camera.shake(1.0)
-	var event: InputEventAction = InputEventAction.new()
-	event.action = DescentCamera.TOGGLE_SHAKE_ACTION
-	event.pressed = true
-	get_viewport().push_input(event)
-	check(not DescentCamera.shake_enabled, "F4 turns shake off")
-	check_eq(camera.trauma(), 0.0, "turning it off stops the running shake")
-	check_eq(camera.offset, Vector2.ZERO, "and clears the offset")
-	get_viewport().push_input(event)
-	check(DescentCamera.shake_enabled, "F4 again turns it back on")
-
-
-func test_toggle_screen_shake_is_f4() -> void:
-	check(InputMap.has_action(DescentCamera.TOGGLE_SHAKE_ACTION), "project.godot has toggle_screen_shake (GDD 8.6)")
-	if not InputMap.has_action(DescentCamera.TOGGLE_SHAKE_ACTION):
-		return
-	var keys: Array[Key] = []
-	for event: InputEvent in InputMap.action_get_events(DescentCamera.TOGGLE_SHAKE_ACTION):
-		if event is InputEventKey:
-			keys.append((event as InputEventKey).physical_keycode)
-	check(keys.has(KEY_F4), "toggle_screen_shake is bound to F4")
+	DescentCamera.shake_enabled = false
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check_eq(camera.trauma(), 0.0, "the running shake stops")
+	check_eq(camera.offset, Vector2.ZERO, "and the view is back in place")

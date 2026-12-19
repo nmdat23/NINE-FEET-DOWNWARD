@@ -4,7 +4,7 @@ extends RefCounted
 ##
 ## The timer runs on real time, so the game always resumes. A freeze that comes
 ## while a longer one is running never shortens it. game.gd calls reset() when a
-## run starts and ends, so a restart (R) during a freeze never leaves the game stuck.
+## run starts and ends, so a restart during a freeze never leaves the game stuck.
 
 ## Real time (Time.get_ticks_usec) when the current freeze ends, 0 when not frozen.
 static var _until_usec: int = 0

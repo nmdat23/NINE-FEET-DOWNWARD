@@ -18,6 +18,11 @@ const SAVE_VERSION: int = 1
 var save_path: String = SAVE_PATH
 ## Gems banked over all finished runs. Read only from outside.
 var total_gems: int = 0
+## Settings (VS-04). GameSettings changes, applies and saves them (TDD 4.6).
+var screen_shake: bool = true
+## SFX volume in percent, 0..100.
+var sfx_volume: int = 100
+var fullscreen: bool = false
 
 
 func _ready() -> void:
@@ -25,9 +30,10 @@ func _ready() -> void:
 	Events.run_ended.connect(_on_run_ended)
 
 
-## Reads the file. A missing, unreadable or nonsensical file means a fresh tally.
+## Reads the file. A missing, unreadable or nonsensical file means a fresh tally and default settings.
 func load_data() -> void:
 	total_gems = 0
+	reset_settings()
 	var config: ConfigFile = ConfigFile.new()
 	var error: Error = config.load(save_path)
 	if error == ERR_FILE_NOT_FOUND:
@@ -41,6 +47,7 @@ func load_data() -> void:
 	var stored: Variant = config.get_value("progress", "total_gems", 0)
 	if typeof(stored) == TYPE_INT and int(stored) > 0:
 		total_gems = int(stored)
+	_read_settings(config)
 
 
 ## Writes the file.
@@ -48,9 +55,32 @@ func save_data() -> void:
 	var config: ConfigFile = ConfigFile.new()
 	config.set_value("meta", "version", SAVE_VERSION)
 	config.set_value("progress", "total_gems", total_gems)
+	config.set_value("settings", "screen_shake", screen_shake)
+	config.set_value("settings", "sfx_volume", sfx_volume)
+	config.set_value("settings", "fullscreen", fullscreen)
 	var error: Error = config.save(save_path)
 	if error != OK:
 		push_error("SaveData: cannot write %s (error %d)" % [save_path, error])
+
+
+## Puts every setting back to its default, in memory only.
+func reset_settings() -> void:
+	screen_shake = true
+	sfx_volume = 100
+	fullscreen = false
+
+
+## A missing value or one of the wrong type keeps the default, so old files need no migration.
+func _read_settings(config: ConfigFile) -> void:
+	var shake: Variant = config.get_value("settings", "screen_shake", screen_shake)
+	if typeof(shake) == TYPE_BOOL:
+		screen_shake = shake
+	var volume: Variant = config.get_value("settings", "sfx_volume", sfx_volume)
+	if typeof(volume) == TYPE_INT:
+		sfx_volume = clampi(int(volume), 0, 100)
+	var full: Variant = config.get_value("settings", "fullscreen", fullscreen)
+	if typeof(full) == TYPE_BOOL:
+		fullscreen = full
 
 
 func _on_run_ended(_cause: StringName) -> void:

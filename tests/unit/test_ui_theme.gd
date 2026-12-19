@@ -128,9 +128,37 @@ func _check_inside_screen(panel: ChoicePanel) -> void:
 		check_eq((slot as Control).size.x, panel.slot_width, "no text makes its slot wider")
 
 
+## Every page of the pause menu, with the widest values it can show.
+func test_every_pause_menu_page_fits_and_uses_the_theme() -> void:
+	var saved_total: int = SaveData.total_gems
+	SaveData.total_gems = 9999999
+	var menu: PauseMenu = _spawn("res://scenes/ui/pause_menu.tscn") as PauseMenu
+	menu.open(true)
+	var entrances: Array[StringName] = [&"", PauseMenu.ITEM_SETTINGS, PauseMenu.ITEM_RESTART, PauseMenu.ITEM_QUIT]
+	for entrance: StringName in entrances:
+		if entrance != &"":
+			while menu.selected_id() != entrance:
+				menu.move_selection(1)
+			menu.select()
+		# Containers sort their children at the end of the frame.
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var page: String = "pause_menu/%s" % (menu.get_node("Center/Box/TitleLabel") as Label).text
+		_check_text(menu, page)
+		var box: Rect2 = (menu.get_node("Center/Box") as Control).get_global_rect()
+		var hint: Rect2 = (menu.get_node("HintLabel") as Control).get_global_rect()
+		check(SCREEN.encloses(box), "%s fits 640x360, got %s" % [page, box])
+		check(SCREEN.encloses(hint), "%s: the key hint fits, got %s" % [page, hint])
+		check(not box.intersects(hint), "%s does not cover the key hint" % page)
+		if entrance != &"":
+			menu.back()
+	SaveData.total_gems = saved_total
+
+
 func test_screens_use_fonts_at_whole_multiples() -> void:
 	_check_text(_spawn("res://scenes/ui/hud.tscn"), "hud")
 	_check_text(_spawn("res://scenes/ui/run_results.tscn"), "run_results")
+	_check_text(_spawn("res://scenes/game/surface_title.tscn"), "surface_title")
 	# The overlay's script needs a player next to it. Only its label matters here.
 	var overlay: Node = (load("res://scenes/ui/debug_overlay.tscn") as PackedScene).instantiate()
 	overlay.set_script(null)

@@ -3,9 +3,9 @@
 **GAME DESIGN DOCUMENT**
 
 Prepared by: Wawa Cat  
-Document version: v1.9  
-Last updated: 15-12-2026  
-Status: Final design, with decisions D-01 to D-12 from the post-v1.0 review, D-13 to D-17 from the mechanics prototype D-18 from First Playable D-19 to D-21 from the economy design (FP-07) D-22 from the upgrade list (FP-07c) D-23 to D-25 from the vertical slice plan and D-26 to D-28 from the shop and gem vein decisions and D-29 from the enemy roster review merged in (see 15.4). Open questions are tracked in 15.1.
+Document version: v1.11  
+Last updated: 19-12-2026  
+Status: Final design, with decisions D-01 to D-12 from the post-v1.0 review, D-13 to D-17 from the mechanics prototype D-18 from First Playable D-19 to D-21 from the economy design (FP-07) D-22 from the upgrade list (FP-07c) D-23 to D-25 from the vertical slice plan and D-26 to D-28 from the shop and gem vein decisions D-29 from the enemy roster review, D-30 from the Frenzy look and D-31 from the menus merged in (see 15.4). Open questions are tracked in 15.1.
 
 Document Control & Purpose
 
@@ -114,7 +114,7 @@ Enemies and hazards appear above, beside and below. The player positions above e
 Along the way the player may find a shop, a huge gem vein or a weapon module, and chooses between a safer route and a riskier optional route with greater rewards.
 
 **2.5 Game-state and screen flow**  
-Main Menu → Start Run → Gameplay → Pause/Settings → Gameplay. If health reaches zero: Gameplay → Game Over/Run Results → gem tally and unlock progress update → Start New Run or return to Main Menu. Defeating the final boss leads to the rescue sequence, ending and credits.
+Mouth of the well (title screen, already playable) → fall in → Gameplay → Pause/Settings → Gameplay. If health reaches zero: Gameplay → Game Over/Run Results → gem tally and unlock progress update → Start New Run, back at the mouth of the well. Defeating the final boss leads to the rescue sequence, ending and credits.
 
 **2.6 Difficulty curve and onboarding**  
 The opening area teaches movement, jumping, downward shooting and braking, and gems. Later biomes add new enemy types, denser encounters and trickier terrain; difficulty rises through new combinations and patterns, not just larger enemy health.
@@ -496,9 +496,10 @@ The gameplay HUD should prioritize the player's health, ammo (D-04), current gem
 
 ## **8.2 Menu hierarchy**
 
-* Main Menu: Start Run, Settings, Credits and Quit.  
-* Pause Menu: Resume, Settings and Return to Main Menu.  
-* Game Over / Run Results: show "Game over" or the win (D-24), gems collected, unlock progress and options to retry or return to the menu.  
+* Title screen: the mouth of the well, with the game title above the cat. The player controls the cat at once and starts the run by falling in. There is no separate main menu (D-31).  
+* Pause Menu: Resume, Restart, Settings and Quit, with the total gem tally. Restart and Quit ask for confirmation and warn that the gems of the run are lost (D-31). At the mouth of the well there is no Restart and no warning.  
+* Settings: screen shake, sound volume and full screen. Credits come later.  
+* Game Over / Run Results: show "Game over" or the win (D-24), gems collected, unlock progress and an option to retry.  
 * Ending: rescue, escape sequence and credits.
 
 ## **8.3 Input mapping**
@@ -541,7 +542,7 @@ Audio should reinforce the feeling of descending into increasingly unfamiliar an
 
 ## **9.2 Music states**
 
-Proposed music states include Main Menu, standard descent, combat-heavy encounters, biome transitions, boss encounter, Game Over and Ending. Music should transition clearly without masking important gameplay sounds.
+Proposed music states include Title Screen, standard descent, combat-heavy encounters, biome transitions, boss encounter, Game Over and Ending. Music should transition clearly without masking important gameplay sounds.
 
 ## **9.3 Dialogue and voice**
 
@@ -738,8 +739,9 @@ Shooting downward to brake, the one-button jump and fire, and refilling ammo by 
 | **v1.8** | 14 December 2026 | The whole game pauses while the choice panel is open (D-26). |
 | **v1.9** | 15 December 2026 | Enemy roster (D-29): the turtle can only be stomped and bullets break on its shell; the spiked enemy (D-17) is the crawler; the vertical slice has these two enemies only; the tutorial teaches stomping on the turtle (3.4, 4.2, 6.3, 12.3). |
 | **v1.10** | 17 December 2026 | Frenzy look (D-30): bullets stay white and the same size, the muzzle flash turns orange-red, Frenzy bullets fly faster (multiplier open) (3.8). |
+| **v1.11** | 19 December 2026 | Title screen, pause menu and settings (D-31): the mouth of the well is the title screen, no separate main menu (2.5, 8.2). |
 
-## **15.4 Decision log (v1.9)**
+## **15.4 Decision log (v1.11)**
 
 Code and other documents refer to these IDs.
 
@@ -775,3 +777,4 @@ Code and other documents refer to these IDs.
 | **D-28** | Huge gem vein | 30 health (three basic shots), drops 30 gems, the Frenzy threshold (D-09). Starting values, tuned in playtests (Lead, 13 December 2026). | Established | 3.8 |
 | **D-29** | Enemy roster | The turtle (the patrol enemy) can only be stomped: a bullet breaks on its shell with a spark and a clang and deals no damage, so Frenzy does not help against it. The spiked enemy (D-17) is the crawler of 6.3; in the vertical slice it stays on its platform, wall crawling comes later. The vertical slice has these two enemies only; the bat, the alien jelly and the giant spiked snail come in content production. The tutorial teaches stomping on the turtle and shooting on the crawler (Lead, 15 December 2026). | Established | 3.4, 4.2, 6.3, 12.3 |
 | **D-30** | Frenzy look | Frenzy bullets keep the weapon's normal bullet art and size, so the picture never suggests a wider hitbox; this replaces "bullets look bigger" in D-09. Frenzy shows on the muzzle flash, which turns from yellow to orange-red, and every weapon gets this for free. Frenzy bullets also fly faster, each weapon declaring its own speed; the multiplier is open until a fast bullet is sure to hit the thinnest enemy (Lead, 17 December 2026, VS-31a). | Established | 3.8 |
+| **D-31** | Title screen and pause | The mouth of the well is the title screen: the cat can be controlled at once and falling in starts the run, so there is no separate main menu and no "return to menu". Esc opens the pause menu. Restart and Quit during a run ask first, with the cursor on Yes, and the gems of that run are lost; only death or a win banks gems. Settings: screen shake, sound volume, full screen, all saved (Lead, 19 December 2026, VS-04). | Established | 2.5, 8.2, 8.6 |
