@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/ui/health_bar.gd" id="2_health"]
 [ext_resource type="Script" path="res://scripts/ui/gem_counter.gd" id="3_gems"]
 [ext_resource type="Script" path="res://scripts/ui/ammo_gauge.gd" id="4_ammo"]
+[ext_resource type="Script" path="res://scripts/ui/streak_meter.gd" id="5_streak"]
 
 [node name="Hud" type="CanvasLayer"]
 layer = 6
@@ -49,27 +50,18 @@ offset_right = 28.0
 offset_bottom = 242.0
 horizontal_alignment = 1
 
-[node name="StreakLabel" type="Label" parent="."]
-offset_left = 440.0
-offset_top = 64.0
-offset_right = 632.0
-offset_bottom = 88.0
-text = "STREAK 0"
-
-[node name="StreakTimeBar" type="ProgressBar" parent="."]
-offset_left = 440.0
-offset_top = 92.0
-offset_right = 600.0
-offset_bottom = 100.0
-max_value = 1.0
-step = 0.0
-show_percentage = false
-
-[node name="FrenzyLabel" type="Label" parent="."]
+[node name="StreakMeter" type="Control" parent="."]
 visible = false
-offset_left = 440.0
-offset_top = 104.0
-offset_right = 632.0
-offset_bottom = 128.0
-theme_override_colors/font_color = Color(1, 0.882353, 0.301961, 1)
-text = "FRENZY!"
+offset_left = 229.0
+offset_top = 8.0
+offset_right = 411.0
+offset_bottom = 24.0
+mouse_filter = 2
+script = ExtResource("5_streak")
+
+[node name="Count" type="Label" parent="StreakMeter"]
+layout_mode = 0
+offset_left = 90.0
+offset_top = 2.0
+offset_right = 98.0
+offset_bottom = 10.0
