@@ -31,10 +31,34 @@ func test_hud_draws_above_the_frame_and_below_the_debug_overlay() -> void:
 	check(hud.layer < DEBUG_OVERLAY_LAYER, "debug overlay still draws on top")
 
 
+func _gems(hud: Hud) -> GemCounter:
+	var counter: GemCounter = hud.get_node("GemCounter") as GemCounter
+	counter.roll_time = 0.0
+	return counter
+
+
 func test_shows_health_from_the_global_signal() -> void:
 	var hud: Hud = _spawn()
 	Events.player_health_changed.emit(2, 3)
-	check_eq(_text(hud, "HealthLabel"), "HP 2/3", "health label follows player_health_changed")
+	check_eq((hud.get_node("HealthBar") as HealthBar).text(), "2/3", "the bar follows player_health_changed")
+
+
+func test_gems_start_at_zero_and_follow_run_state() -> void:
+	RunState.reset()
+	var hud: Hud = _spawn()
+	check_eq(_gems(hud).shown(), 0, "a fresh HUD shows 0 gems")
+	Events.gem_collected.emit(2)
+	check_eq(_gems(hud).shown(), 2, "gems follow a pickup")
+	RunState.reset()
+	check_eq(_gems(hud).shown(), 0, "gems back to 0 on a new run")
+
+
+func test_hud_does_not_read_run_state_in_ready() -> void:
+	# TDD 2.4: on a restart RunState still holds the previous run until run_started.
+	Events.gem_collected.emit(7)
+	var hud: Hud = _spawn()
+	check_eq(_gems(hud).shown(), 0, "no stale gem count at start")
+	RunState.reset()
 
 
 func test_shows_ammo_through_set_ammo() -> void:
@@ -54,24 +78,6 @@ func test_ammo_follows_a_player_wired_like_game_gd() -> void:
 	check_eq(_text(hud, "AmmoLabel"), "AMMO 8/8", "full ammo at the start")
 	(player.get_node("WeaponMount") as WeaponMount).try_fire(0.0)
 	check_eq(_text(hud, "AmmoLabel"), "AMMO 7/8", "one shot fewer")
-
-
-func test_gems_start_at_zero_and_follow_run_state() -> void:
-	RunState.reset()
-	var hud: Hud = _spawn()
-	check_eq(_text(hud, "GemLabel"), "GEMS 0", "a fresh HUD shows 0 gems")
-	Events.gem_collected.emit(2)
-	check_eq(_text(hud, "GemLabel"), "GEMS 2", "gems follow a pickup")
-	RunState.reset()
-	check_eq(_text(hud, "GemLabel"), "GEMS 0", "gems back to 0 on a new run")
-
-
-func test_hud_does_not_read_run_state_in_ready() -> void:
-	# TDD 2.4: on a restart RunState still holds the previous run until run_started.
-	Events.gem_collected.emit(7)
-	var hud: Hud = _spawn()
-	check(not _text(hud, "GemLabel").contains("7"), "no stale gem count at start: " + _text(hud, "GemLabel"))
-	RunState.reset()
 
 
 func test_hud_stays_out_of_the_well() -> void:

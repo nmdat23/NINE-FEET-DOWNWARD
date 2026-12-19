@@ -17,9 +17,9 @@ extends CanvasLayer
 ## run is never drawn before `run_started` (TDD 2.4).
 var _streak: int = 0
 
-@onready var _health_label: Label = $HealthLabel
+@onready var _health_bar: HealthBar = $HealthBar
 @onready var _ammo_label: Label = $AmmoLabel
-@onready var _gem_label: Label = $GemLabel
+@onready var _gem_counter: GemCounter = $GemCounter
 @onready var _streak_label: Label = $StreakLabel
 @onready var _streak_time_bar: ProgressBar = $StreakTimeBar
 @onready var _frenzy_label: Label = $FrenzyLabel
@@ -49,11 +49,11 @@ func set_ammo(current: int, maximum: int) -> void:
 
 
 func _on_health_changed(current: int, maximum: int) -> void:
-	_health_label.text = "HP %d/%d" % [current, maximum]
+	_health_bar.set_health(current, maximum)
 
 
 func _on_gems_changed(total: int) -> void:
-	_gem_label.text = "GEMS %d" % total
+	_gem_counter.set_gems(total)
 
 
 func _show_streak(streak: int) -> void:
