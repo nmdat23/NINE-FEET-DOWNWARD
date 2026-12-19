@@ -196,8 +196,38 @@ Rules:
 * **Input:** only the existing actions. `move_left` and `move_right` move the selection (wrapping), `jump` takes the selected slot. It handles input itself and marks it handled. `allow_exit` adds one last slot, "Leave": a shop passes it, a power-up room does not (the upgrade is free).
 * **Pause (D-26):** `open()` sets `get_tree().paused = true`, `close()` clears it. Enemies, bullets, the player and the gem streak timer (`RunState._process`, 2.4) all stand still; the panel and `FullscreenToggle` keep working. `_exit_tree()` clears the pause if the panel is freed while open. A pause menu (VS-04) must not share the same flag without checking it first.
 * **The opening press cannot take a slot:** `confirm()` does nothing for `confirm_lock` seconds after opening (0.25 s of real time, proposed). On closing, the panel releases the `jump` action so the press that took a slot does not also jump the cat.
-* **Layout:** a dim background, a title, one `PanelContainer` per slot (`slot_width` 140 px, so four slots still fit 640 px), and a hint line. Slots are built in code from the entries, the selected one is bright. Placeholder look until VS-32.
+* **Layout:** a dim background, a title, one `PanelContainer` per slot (`slot_width` 140 px, so four slots still fit 640 px), and a hint line. Slots are built in code from the entries, the selected one has the bright border (`SelectedPanel`, 4.5). Content is tinted when a slot is not selected or is disabled, the border never is. Final look: VS-32.
 * **Tests:** `tests/unit/test_choice_panel.gd`, and `test_game.gd` checks that `game.tscn` holds exactly one `ChoicePanel` in the group.
+
+### 4.5 UI theme (VS-34)
+
+`resources/ui/game_theme.tres` is the theme of the whole project (`gui/theme/custom`), so every screen gets it without any setup. The screens are `CanvasLayer`s, which do not pass a theme down, so a theme per scene would be easy to forget.
+
+**Rule:** never set a font or a font size in a scene or in code. Set `theme_type_variation` to one of the types below, or add a type to the theme. A pixel font is only sharp at its native size or a whole multiple of it. `test_ui_theme.gd` checks this for the HUD, Run Results, the choice panel and the debug overlay: add every new screen to it.
+
+| Type | Base | Font | Colour | Used for |
+|---|---|---|---|---|
+| (default) | | Press Start 2P, 8 px | `#faf9fa` | HUD, headings, item names, prices, buttons |
+| `BodyLabel` | `Label` | Ark Pixel, 10 px | `#faf9fa` | Descriptions, debug overlay |
+| `HintLabel` | `Label` | Ark Pixel, 10 px | `#aca6c6` | Key hints |
+| `TitleLabel` | `Label` | Press Start 2P, 16 px | `#faf9fa` | Only the game title on the main menu (VS-04) |
+| `SelectedPanel` | `PanelContainer` | | border `#faf9fa` | The selected slot of a choice |
+
+| Colour | Role |
+|---|---|
+| `#0d0b14` | Background |
+| `#1c1926` | Panels and buttons |
+| `#faf9fa` | Main text, border of the selected slot |
+| `#aca6c6` | Secondary text, content of a slot that is not selected |
+| `#6e6a7c` | Normal border, disabled content, empty part of a bar |
+| `#35e0c0` | Gems, streak bar |
+| `#ffe14d` | Focused button, Frenzy |
+| `#ff3b4e` | Danger, low health (VS-32) |
+
+* **Frames:** flat, square corners, 1 px border, 8 px from the edge to the content.
+* **HUD layout:** health in the left strip; ammo, gems, streak, streak timer and Frenzy in the right strip, top to bottom. Text starts 8 px from the edge of its strip. VS-32 may change this.
+* **Icon sizes:** upgrades and shop items 24×24, HUD icons 16×16 (VS-32).
+* **Fonts:** `assets/fonts/`, imported with no antialiasing, hinting, subpixel positioning or system fallback. Both are OFL: `CREDITS.md` lists the sources, and the license files ship with the build (`include_filter`).
 
 ---
 
@@ -552,3 +582,4 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
 | v0.48 | 17-12-2026 | VS-31b: art of the huge gem vein, `GemVeinSprite` (5.5). |
 | v0.49 | 18-12-2026 | VS-31b: art of the power-up station, a gem in a bubble that pops when taken; the "JUMP" prompt is gone (5.7). |
 | v0.50 | 18-12-2026 | VS-31b: art of the shop, the shop keeper sprite; the "JUMP" prompt is gone (5.8). |
+| v0.51 | 19-12-2026 | VS-34: pixel fonts and the project-wide UI theme (4.5). The choice panel marks the selected slot with a border (4.4). |

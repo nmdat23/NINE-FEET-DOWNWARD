@@ -139,10 +139,10 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
 | | **VS-09** | Chơi thử định kỳ trên `main`, chỉnh cảm giác player, súng, camera. Tổ chức buổi chơi thử cuối (mục 4.4) | |
 | **1. Đọc được khi rơi** | **VS-31a** | Sprite gai, hai loại khối phá được (có gem và không gem, khác nhau bằng hình dạng), đạn. Không vẽ riêng đạn Frenzy: Frenzy hiện ở lửa đầu nòng (D-30). | Buổi chơi thử |
 | | **VS-05** | **Xong 17-12-2026** (bản placeholder bằng chữ và thanh, icon bản cuối ở VS-32). HUD streak và Frenzy: streak, thời gian còn lại, trạng thái Frenzy (GDD 8.1). Nghe `RunState.streak_changed`, `Events.frenzy_started` và `frenzy_ended` | Buổi chơi thử (để thấy được Frenzy) |
-| **2. Nền tảng UI và luồng game** | **VS-34** | Font pixel (license OFL hoặc CC0, ghi vào credits) và một theme dùng chung cho mọi màn UI. Ghi lại font, màu, bố cục HUD, cỡ icon vào docs | Mọi màn UI sau |
+| **2. Nền tảng UI và luồng game** | **VS-34** | **Xong 19-12-2026** (TDD 4.5). Font pixel (license OFL hoặc CC0, ghi vào credits) và một theme dùng chung cho mọi màn UI. Ghi lại font, màu, bố cục HUD, cỡ icon vào docs | Mọi màn UI sau |
 | | **VS-32** | HUD bản cuối trong hai dải hai bên giếng: máu, đạn, gem, streak bằng icon thay cho chữ. Đổi giao diện Run Results và bảng chọn | |
 | | **VS-04** | Main menu, pause, settings (theo phần menu tối thiểu ở mục 4.5). Đổi main scene trong `project.godot` | |
-| **3. Vật của hệ thống run** | **VS-31b** | Sprite trạm power-up, shop, gem lớn (**gem lớn xong 17-12-2026, trạm power-up và người bán của shop xong 18-12-2026; shop không có biển**). Icon 16×16 cho upgrade theo bộ của VS-13 và cho 4 món của shop. Sprite quái mới theo VS-26 | Systems Programmer và Level Designer, nhưng họ dùng placeholder trong lúc chờ |
+| **3. Vật của hệ thống run** | **VS-31b** | Sprite trạm power-up, shop, gem lớn (**gem lớn xong 17-12-2026, trạm power-up và người bán của shop xong 18-12-2026; shop không có biển**). Icon 24×24 cho 12 upgrade và 4 món của shop: **xong 18-12-2026**. Sprite quái mới theo VS-26 | Systems Programmer và Level Designer, nhưng họ dùng placeholder trong lúc chờ |
 | **4. Animation hoàn thiện** | **VS-35** | Mèo: chạy, nhảy, tiếp đất, trúng đòn, chết (GDD 6.6), kèm sửa `player_visual.gd` để chọn đúng animation. VFX: quái chết, nhặt gem, tia lửa khi đạn vỡ trên mai rùa (thay placeholder của VS-08) | |
 | | **VS-36** | Nên có: hoa văn vách giếng ở hai dải hai bên, độ tương phản thấp (GDD 7.1) | |
 
