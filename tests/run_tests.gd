@@ -43,6 +43,8 @@ func _ready() -> void:
 	# Many tests end runs; SaveData must not write the real save file while they do.
 	SaveData.save_path = TEST_SAVE_PATH
 	SaveData.total_gems = 0
+	# The real settings of whoever runs the tests must not change the results.
+	SaveData.reset_settings()
 	var total: int = 0
 	var failed: int = 0
 	var files: PackedStringArray = DirAccess.get_files_at(TEST_DIR)

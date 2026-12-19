@@ -74,6 +74,9 @@ func _place() -> void:
 
 
 func _update_shake(delta: float) -> void:
+	# Turned off in the settings while a shake was running.
+	if not shake_enabled:
+		_trauma = 0.0
 	if _trauma <= 0.0:
 		if offset != Vector2.ZERO:
 			offset = Vector2.ZERO

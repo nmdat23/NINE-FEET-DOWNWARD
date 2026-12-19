@@ -129,3 +129,14 @@ func test_toggle_screen_shake_is_f4() -> void:
 		if event is InputEventKey:
 			keys.append((event as InputEventKey).physical_keycode)
 	check(keys.has(KEY_F4), "toggle_screen_shake is bound to F4")
+
+
+func test_turning_shake_off_stops_a_running_shake() -> void:
+	var camera: DescentCamera = CAMERA_SCENE.instantiate() as DescentCamera
+	add_child(camera)
+	camera.shake(1.0)
+	DescentCamera.shake_enabled = false
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check_eq(camera.trauma(), 0.0, "the running shake stops")
+	check_eq(camera.offset, Vector2.ZERO, "and the view is back in place")

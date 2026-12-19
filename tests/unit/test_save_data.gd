@@ -19,6 +19,7 @@ func _ready() -> void:
 	_delete_file()
 	SaveData.total_gems = 0
 	RunState.reset()
+	SaveData.reset_settings()
 
 
 func _exit_tree() -> void:
@@ -26,6 +27,7 @@ func _exit_tree() -> void:
 	SaveData.save_path = _saved_path
 	SaveData.total_gems = _saved_total
 	RunState.reset()
+	SaveData.reset_settings()
 
 
 func _delete_file() -> void:
@@ -88,7 +90,7 @@ func test_gems_add_up_over_several_runs() -> void:
 
 func test_restart_mid_run_adds_nothing() -> void:
 	Events.gem_collected.emit(4)
-	# R reloads game.tscn: run_started again, no run_ended (TDD 2.4).
+	# Restart in the pause menu reloads game.tscn: run_started again, no run_ended (TDD 2.4).
 	Events.run_started.emit()
 	check_eq(SaveData.total_gems, 0, "an abandoned run adds no gems")
 	check(not FileAccess.file_exists(TEST_PATH), "and writes nothing")
@@ -137,3 +139,52 @@ func test_nonsense_totals_are_ignored() -> void:
 	_write_config("many")
 	SaveData.load_data()
 	check_eq(SaveData.total_gems, 0, "a text total is ignored")
+
+
+func test_an_old_file_without_settings_uses_the_defaults() -> void:
+	_write_config(12)
+	SaveData.screen_shake = false
+	SaveData.sfx_volume = 30
+	SaveData.fullscreen = true
+	SaveData.load_data()
+	check_eq(SaveData.total_gems, 12, "the gem total is kept")
+	check_eq([SaveData.screen_shake, SaveData.sfx_volume, SaveData.fullscreen], [true, 100, false], "default settings")
+
+
+func test_settings_survive_save_and_load() -> void:
+	SaveData.total_gems = 7
+	SaveData.screen_shake = false
+	SaveData.sfx_volume = 40
+	SaveData.fullscreen = true
+	SaveData.save_data()
+	SaveData.reset_settings()
+	SaveData.load_data()
+	check_eq([SaveData.screen_shake, SaveData.sfx_volume, SaveData.fullscreen], [false, 40, true], "settings come back")
+	check_eq(SaveData.total_gems, 7, "next to the gem total")
+
+
+func test_nonsense_settings_are_ignored() -> void:
+	_write_settings("yes", "loud", 3)
+	SaveData.load_data()
+	check_eq([SaveData.screen_shake, SaveData.sfx_volume, SaveData.fullscreen], [true, 100, false], "wrong types")
+	_write_settings(false, 900, true)
+	SaveData.load_data()
+	check_eq([SaveData.screen_shake, SaveData.sfx_volume, SaveData.fullscreen], [false, 100, true], "volume is clamped")
+	_write_settings(false, -20, true)
+	SaveData.load_data()
+	check_eq(SaveData.sfx_volume, 0, "from below too")
+
+
+func test_reset_settings_writes_nothing() -> void:
+	SaveData.sfx_volume = 10
+	SaveData.reset_settings()
+	check_eq(SaveData.sfx_volume, 100, "back to the default")
+	check(not FileAccess.file_exists(TEST_PATH), "no file written")
+
+
+func _write_settings(shake: Variant, volume: Variant, fullscreen: Variant) -> void:
+	var config: ConfigFile = ConfigFile.new()
+	config.set_value("settings", "screen_shake", shake)
+	config.set_value("settings", "sfx_volume", volume)
+	config.set_value("settings", "fullscreen", fullscreen)
+	config.save(TEST_PATH)
