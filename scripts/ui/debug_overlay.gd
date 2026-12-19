@@ -66,4 +66,4 @@ func _on_landed(impact_speed: float) -> void:
 
 
 func _on_died(cause: StringName) -> void:
-	_death_text = "\nDEAD (%s)\npress R" % cause
+	_death_text = "\nDEAD (%s)" % cause

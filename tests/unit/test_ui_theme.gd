@@ -158,6 +158,7 @@ func test_every_pause_menu_page_fits_and_uses_the_theme() -> void:
 func test_screens_use_fonts_at_whole_multiples() -> void:
 	_check_text(_spawn("res://scenes/ui/hud.tscn"), "hud")
 	_check_text(_spawn("res://scenes/ui/run_results.tscn"), "run_results")
+	_check_text(_spawn("res://scenes/game/surface_title.tscn"), "surface_title")
 	# The overlay's script needs a player next to it. Only its label matters here.
 	var overlay: Node = (load("res://scenes/ui/debug_overlay.tscn") as PackedScene).instantiate()
 	overlay.set_script(null)

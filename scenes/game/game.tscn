@@ -10,8 +10,9 @@
 [ext_resource type="Resource" path="res://resources/enemies/stomp_rules.tres" id="10_stomp_rules"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="11_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui/run_results.tscn" id="12_results"]
-[ext_resource type="Script" uid="uid://368eqqexkyve" path="res://scripts/game/fullscreen_toggle.gd" id="13_fullscreen"]
 [ext_resource type="PackedScene" path="res://scenes/ui/choice_panel.tscn" id="14_choice_panel"]
+[ext_resource type="PackedScene" path="res://scenes/game/surface_title.tscn" id="15_title"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="16_pause"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
 
@@ -30,6 +31,9 @@ collision_mask = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/LevelFloor" unique_id=793658593]
 shape = SubResource("RectangleShape2D_floor")
+
+[node name="SurfaceTitle" parent="World" instance=ExtResource("15_title")]
+position = Vector2(112, 26)
 
 [node name="Player" parent="World" unique_id=984482268 instance=ExtResource("6_player")]
 position = Vector2(56, 104)
@@ -50,6 +54,7 @@ fixed_x = 112.0
 player = NodePath("../World/Player")
 
 [node name="DebugOverlay" parent="." unique_id=827386260 node_paths=PackedStringArray("player") instance=ExtResource("9_overlay")]
+visible = false
 player = NodePath("../World/Player")
 stomp_rules = ExtResource("10_stomp_rules")
 
@@ -59,5 +64,4 @@ stomp_rules = ExtResource("10_stomp_rules")
 
 [node name="ChoicePanel" parent="." unique_id=231710530 instance=ExtResource("14_choice_panel")]
 
-[node name="FullscreenToggle" type="Node" parent="." unique_id=182335277]
-script = ExtResource("13_fullscreen")
+[node name="PauseMenu" parent="." instance=ExtResource("16_pause")]

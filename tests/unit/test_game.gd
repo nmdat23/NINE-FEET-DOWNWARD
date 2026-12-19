@@ -6,6 +6,19 @@ const GAME_PATH: String = "res://scenes/game/game.tscn"
 const CHUNK_DIR: String = "res://scenes/levels/upper_caverns/"
 const INTRO_PATH: String = "res://scenes/levels/upper_caverns/intro.tscn"
 const BIOME_PATH: String = "res://resources/biomes/upper_caverns.tres"
+const TERRAIN_PATH: String = "Terrain"
+
+
+## Counts instead of reloading or quitting: the current scene here is the test runner itself.
+class CountingGame extends Game:
+	var restarts: int = 0
+	var quits: int = 0
+
+	func _restart() -> void:
+		restarts += 1
+
+	func _quit() -> void:
+		quits += 1
 
 var _run_started: int = 0
 var _run_ended: Array[StringName] = []
@@ -18,6 +31,8 @@ func _exit_tree() -> void:
 		Events.run_ended.disconnect(_on_run_ended)
 	HitStop.reset()
 	DescentCamera.shake_enabled = true
+	get_tree().paused = false
+	Input.action_release("jump")
 
 
 func _spawn() -> Game:
@@ -344,3 +359,134 @@ func test_the_game_has_one_choice_panel_in_its_group() -> void:
 	check_eq(panels.size(), 1, "exactly one node in group choice_panel")
 	check(panels.size() == 1 and panels[0] is ChoicePanel, "it is the ChoicePanel")
 	check(panels.size() == 1 and not (panels[0] as ChoicePanel).visible, "closed at the start of a run")
+
+
+func _spawn_counting() -> CountingGame:
+	var game: Game = (load(GAME_PATH) as PackedScene).instantiate() as Game
+	var biome: BiomeData = game.biome
+	# Changing the script clears the exported values set in the scene.
+	game.set_script(CountingGame)
+	game.set("biome", biome)
+	add_child(game)
+	return game as CountingGame
+
+
+func _key(key: Key) -> void:
+	var event: InputEventKey = InputEventKey.new()
+	event.keycode = key
+	event.physical_keycode = key
+	event.pressed = true
+	get_viewport().push_input(event)
+
+
+func _menu_of(game: Game) -> PauseMenu:
+	return game.get_node_or_null("PauseMenu") as PauseMenu
+
+
+func test_esc_opens_and_closes_the_pause_menu() -> void:
+	var menu: PauseMenu = _menu_of(_spawn())
+	check(menu != null, "game.tscn has PauseMenu (TDD 4)")
+	if menu == null:
+		return
+	check(not menu.is_open, "closed at the start")
+	_key(KEY_ESCAPE)
+	check(menu.is_open, "Esc opens it, and the same press does not close it again")
+	_key(KEY_ESCAPE)
+	check(not menu.is_open, "Esc closes it, and the same press does not open it again")
+
+
+func test_esc_does_nothing_while_a_choice_panel_is_open() -> void:
+	var game: Game = _spawn()
+	var panel: ChoicePanel = game.get_node("ChoicePanel") as ChoicePanel
+	panel.open("Choose", [ChoiceEntry.make("Item", "")] as Array[ChoiceEntry])
+	_key(KEY_ESCAPE)
+	check(not _menu_of(game).is_open, "the choice panel owns the pause (TDD 4.4)")
+	check(panel.is_open, "and stays open")
+
+
+func test_esc_does_nothing_after_the_run_has_ended() -> void:
+	var game: Game = _spawn()
+	(game.get_node("World/Player") as Player).die(&"health")
+	_key(KEY_ESCAPE)
+	check(not _menu_of(game).is_open, "Run Results is on screen")
+
+
+func test_the_run_begins_below_the_mouth_of_the_well() -> void:
+	var game: Game = _spawn()
+	var menu: PauseMenu = _menu_of(game)
+	var player: Player = game.get_node("World/Player") as Player
+	var start: Vector2 = player.position
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	_key(KEY_ESCAPE)
+	check(not menu.item_ids().has(PauseMenu.ITEM_RESTART), "nothing to restart at the mouth of the well")
+	_key(KEY_ESCAPE)
+	player.position = Vector2(112.0, game.surface_depth + 8.0)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	player.position = start
+	_key(KEY_ESCAPE)
+	check(menu.item_ids().has(PauseMenu.ITEM_RESTART), "once below it, the run goes on even if the cat climbs back")
+
+
+func test_restart_and_quit_from_the_menu_reach_the_game() -> void:
+	var game: CountingGame = _spawn_counting()
+	_menu_of(game).restart_requested.emit()
+	check_eq([game.restarts, game.quits], [1, 0], "restart")
+	_menu_of(game).quit_requested.emit()
+	check_eq([game.restarts, game.quits], [1, 1], "quit")
+
+
+func test_r_no_longer_restarts() -> void:
+	var game: CountingGame = _spawn_counting()
+	_key(KEY_R)
+	check_eq(game.restarts, 0, "one key must not throw a run away (D-31)")
+
+
+func test_the_old_toggle_keys_are_gone() -> void:
+	check(not InputMap.has_action(&"toggle_screen_shake"), "F4 is in the settings now")
+	check(not InputMap.has_action(&"toggle_fullscreen"), "F11 too")
+
+
+func test_settings_are_applied_when_a_run_starts() -> void:
+	SaveData.screen_shake = false
+	DescentCamera.shake_enabled = true
+	_spawn()
+	check(not DescentCamera.shake_enabled, "game.gd applies the saved settings")
+	SaveData.reset_settings()
+	GameSettings.apply()
+
+
+func test_the_debug_overlay_starts_hidden() -> void:
+	var game: Game = _spawn()
+	var overlay: DebugOverlay = game.get_node("DebugOverlay") as DebugOverlay
+	check(not overlay.visible, "players do not see debug text")
+	_key(KEY_F3)
+	check(overlay.visible, "F3 still shows it")
+
+
+func test_the_title_covers_no_terrain() -> void:
+	# Contract with intro.tscn: the mouth of the well leaves room for the game title (TDD 4.6).
+	var game: Game = _spawn()
+	var title: Node = game.get_node_or_null("World/SurfaceTitle")
+	check(title != null, "game.tscn has World/SurfaceTitle")
+	if title == null:
+		return
+	var terrain: TileMapLayer = game.get_node("World/LevelChunks").get_child(0).get_node(TERRAIN_PATH) as TileMapLayer
+	var tile: float = float(LevelChunk.TILE)
+	for label: Node in title.get_children():
+		var area: Rect2 = (label as Label).get_global_rect()
+		check(area.size.x > 0.0 and area.position.y >= 0.0, "%s is inside the level" % label.name)
+		for x: int in range(floori(area.position.x / tile), ceili(area.end.x / tile)):
+			for y: int in range(floori(area.position.y / tile), ceili(area.end.y / tile)):
+				check_eq(terrain.get_cell_source_id(Vector2i(x, y)), -1, "%s covers the terrain at %d, %d" % [label.name, x, y])
+
+
+func test_the_cat_starts_above_the_surface_depth() -> void:
+	# Contract with intro.tscn: the cat rests at the mouth of the well before the run begins.
+	var game: Game = _spawn()
+	var player: Player = game.get_node("World/Player") as Player
+	for frame: int in 60:
+		await get_tree().physics_frame
+	check(player.is_on_floor(), "the cat stands on the first ledge")
+	check(player.global_position.y < game.surface_depth, "above surface_depth, y = %f" % player.global_position.y)

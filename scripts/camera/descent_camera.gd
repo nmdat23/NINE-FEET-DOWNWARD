@@ -6,12 +6,9 @@ extends Camera2D
 ## Position smoothing lets the camera lag a little while falling fast.
 ##
 ## shake() adds a short screen shake through `offset`, so it never fights the
-## following above. The action toggle_screen_shake (F4) turns shake off (GDD 8.6).
+## following above. The settings can turn shake off (GDD 8.6, TDD 4.6).
 
-const TOGGLE_SHAKE_ACTION: StringName = &"toggle_screen_shake"
-
-## Shared by every camera and kept through a restart (R), lost when the game closes.
-## The Phase 2 settings screen sets it and saves it.
+## Shared by every camera. GameSettings sets it from the saved settings.
 static var shake_enabled: bool = true
 
 @export var target: CharacterBody2D
@@ -43,25 +40,12 @@ func _process(delta: float) -> void:
 	_update_shake(delta)
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(TOGGLE_SHAKE_ACTION):
-		toggle_shake()
-
-
 ## Starts a shake of `strength` 0..1. A weaker shake never cuts a stronger one.
 ## Does nothing while shake_enabled is false.
 func shake(strength: float) -> void:
 	if not shake_enabled:
 		return
 	_trauma = maxf(_trauma, clampf(strength, 0.0, 1.0))
-
-
-## Turns screen shake on or off for every camera. Turning it off stops a running shake.
-func toggle_shake() -> void:
-	shake_enabled = not shake_enabled
-	if not shake_enabled:
-		_trauma = 0.0
-		offset = Vector2.ZERO
 
 
 ## Current shake strength 0..1. Read only.
