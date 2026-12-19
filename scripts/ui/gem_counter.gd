@@ -1,7 +1,9 @@
 class_name GemCounter
 extends Control
 ## Gems held, on the HUD (VS-32, TDD 4.2). The number rolls to the new total, up after a pickup
-## and down after a purchase. `Hud` calls set_gems(); nothing else. Child: the label `Count`.
+## and down after a purchase. It keeps rolling while the game is paused (process_mode Always in
+## hud.tscn), so an open shop never shows a half-way number. `Hud` calls set_gems(); nothing else.
+## Child: the label `Count`.
 
 const FRAME: Texture2D = preload("res://assets/sprites/ui/hud/gem_frame.png")
 

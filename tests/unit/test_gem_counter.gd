@@ -40,3 +40,14 @@ func test_the_largest_count_stays_left_of_the_gem() -> void:
 	await get_tree().process_frame
 	var label: Label = counter.get_node("Count") as Label
 	check(label.size.x <= 62.0, "7 digits fit, got %f px" % label.size.x)
+
+
+func test_it_finishes_rolling_while_the_game_is_paused() -> void:
+	# A shop can open right after a pickup. The count must not freeze on a wrong number.
+	var counter: GemCounter = _spawn()
+	counter.set_process(true)
+	counter.set_gems(47)
+	get_tree().paused = true
+	await get_tree().create_timer(counter.roll_time + 0.1).timeout
+	get_tree().paused = false
+	check_eq(counter.shown(), 47, "the real count is shown")

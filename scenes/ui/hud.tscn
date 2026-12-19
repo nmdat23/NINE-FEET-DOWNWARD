@@ -24,6 +24,7 @@ offset_top = 6.0
 offset_right = 520.0
 offset_bottom = 22.0
 mouse_filter = 2
+process_mode = 3
 script = ExtResource("3_gems")
 
 [node name="Count" type="Label" parent="GemCounter"]
