@@ -187,9 +187,20 @@ func test_unaffordable_slots_are_greyed_out() -> void:
 	var entries: Array[ChoiceEntry] = station.build_entries()
 	for entry: ChoiceEntry in entries:
 		check(not entry.enabled, "no gems: every slot is disabled")
+		check(entry.too_expensive, "because of the price")
 	Events.gem_collected.emit(1000)
 	entries = station.build_entries()
-	check(entries[0].cost_text.ends_with("gems"), "the price is shown")
+	check(entries[0].cost_text.is_valid_int(), "the price is a plain number, the panel draws the gem")
+
+
+func test_a_useless_item_is_not_called_too_expensive() -> void:
+	await _setup()
+	station._offer = [_item("repair_kit")]
+	station._sold = [false]
+	Events.gem_collected.emit(1000)
+	var entry: ChoiceEntry = station.build_entries()[0]
+	check(not entry.enabled, "full health: no use for the fish")
+	check(not entry.too_expensive, "but the price is not the reason")
 
 
 func test_buying_armour_plate_raises_max_health_and_heals_one() -> void:

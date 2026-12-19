@@ -156,34 +156,73 @@ func test_taking_a_slot_releases_the_button() -> void:
 	check(not Input.is_action_pressed("jump"), "the button is released on closing")
 
 
+func _slots() -> Array[Node]:
+	return panel.get_node("Slots").get_children()
+
+
+func _info(path: String) -> Label:
+	return panel.get_node("Info/" + path) as Label
+
+
 func test_slots_are_rebuilt_for_each_opening() -> void:
 	panel.open("Choose", _entries(3))
 	panel.confirm()
 	panel.open("Choose", _entries(2))
-	await get_tree().process_frame
-	var row: Node = panel.get_node("Center/Box/Slots")
-	check_eq(row.get_child_count(), 2, "only the new slots are shown")
+	check_eq(_slots().size(), 2, "only the new slots are shown")
 
 
-func _slot(index: int) -> PanelContainer:
-	return panel.get_node("Center/Box/Slots").get_child(index) as PanelContainer
-
-
-func test_only_the_selected_slot_has_the_bright_border() -> void:
+func test_only_the_selected_slot_is_bright_and_raised() -> void:
 	panel.open("Choose", _entries(3))
-	check_eq(_slot(0).theme_type_variation, &"SelectedPanel", "the first slot starts selected")
-	check_eq(_slot(1).theme_type_variation, &"", "the others use the normal panel")
 	panel.move_selection(1)
-	check_eq(_slot(0).theme_type_variation, &"", "the border leaves the old slot")
-	check_eq(_slot(1).theme_type_variation, &"SelectedPanel", "and moves to the new one")
+	for i: int in 3:
+		var icon: TextureRect = _slots()[i] as TextureRect
+		check_eq(icon.modulate, ChoicePanel.SELECTED_COLOR if i == 1 else ChoicePanel.UNSELECTED_COLOR, "tint of %d" % i)
+	check(_slots()[1].position.y < _slots()[0].position.y, "the selected icon is raised")
+	var arrow: Sprite2D = panel.get_node("Arrow") as Sprite2D
+	var icon_centre: float = ChoicePanel.BAND_POSITION.x + _slots()[1].position.x + ChoicePanel.ICON_SIZE / 2.0
+	check_eq(arrow.position.x + 8.0, icon_centre, "the arrow points at it")
+
+
+func test_only_the_selected_slot_is_described() -> void:
+	panel.open("Choose", _entries(3))
+	check_eq(_info("NameLabel").text, "Item 0", "name")
+	check_eq(_info("DescriptionLabel").text, "Does thing 0", "description")
+	check(not (panel.get_node("Info/Cost") as Control).visible, "a free item has no price")
+	panel.move_selection(1)
+	check_eq(_info("NameLabel").text, "Item 1", "the text follows the selection")
+	check_eq(_info("DescriptionLabel").text, "Does thing 1", "and so does the description")
 
 
 func test_a_disabled_slot_stays_grey_when_selected() -> void:
 	var entries: Array[ChoiceEntry] = _entries(2)
 	entries[0].enabled = false
 	panel.open("Shop", entries, true)
-	check_eq(_slot(0).modulate, Color.WHITE, "the border is not tinted")
-	check_eq((_slot(0).get_child(0) as CanvasItem).modulate, ChoicePanel.DISABLED_COLOR, "selected but disabled")
+	check_eq((_slots()[0] as CanvasItem).modulate, ChoicePanel.DISABLED_COLOR, "selected but disabled")
 	panel.move_selection(1)
-	check_eq((_slot(0).get_child(0) as CanvasItem).modulate, ChoicePanel.DISABLED_COLOR, "still grey")
-	check_eq((_slot(1).get_child(0) as CanvasItem).modulate, ChoicePanel.SELECTED_COLOR, "an enabled slot is bright")
+	check_eq((_slots()[0] as CanvasItem).modulate, ChoicePanel.DISABLED_COLOR, "still grey")
+	check_eq((_slots()[1] as CanvasItem).modulate, ChoicePanel.SELECTED_COLOR, "an enabled slot is bright")
+
+
+func test_the_price_is_red_only_when_gems_are_missing() -> void:
+	var entries: Array[ChoiceEntry] = [
+		ChoiceEntry.make("Cheap", "", null, "60"),
+		ChoiceEntry.make("Dear", "", null, "180", false, true),
+		ChoiceEntry.make("Useless", "", null, "60", false, false),
+	]
+	panel.open("Shop", entries, true)
+	var expected: Array[Color] = [ChoicePanel.SELECTED_COLOR, ChoicePanel.TOO_EXPENSIVE_COLOR, ChoicePanel.DISABLED_COLOR]
+	for color: Color in expected:
+		check((panel.get_node("Info/Cost") as Control).visible, "the price is shown")
+		check_eq(_info("Cost/CostLabel").modulate, color, "price colour of %s" % _info("NameLabel").text)
+		panel.move_selection(1)
+	check_eq(_info("NameLabel").text, ChoicePanel.EXIT_TITLE, "the exit slot is last")
+	check(not (panel.get_node("Info/Cost") as Control).visible, "and is free")
+
+
+func test_the_text_slides_back_into_place_while_the_game_is_paused() -> void:
+	panel.open("Choose", _entries(3))
+	panel.move_selection(1)
+	var info: Control = panel.get_node("Info") as Control
+	check(info.position.x > ChoicePanel.BAND_POSITION.x, "the text starts to the side")
+	await get_tree().create_timer(panel.slide_time + 0.1).timeout
+	check_eq(info.position.x, ChoicePanel.BAND_POSITION.x, "and arrives although the game is paused")
