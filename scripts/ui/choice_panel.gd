@@ -16,9 +16,13 @@ signal chosen(index: int)
 ## The player took the exit slot (only when open() was called with allow_exit).
 signal exited
 
-const SELECTED_COLOR: Color = Color(1.0, 1.0, 1.0, 1.0)
-const UNSELECTED_COLOR: Color = Color(0.55, 0.55, 0.6, 1.0)
-const DISABLED_COLOR: Color = Color(0.35, 0.3, 0.3, 1.0)
+## Tint of a slot's content (icon and text). The border comes from the theme (TDD 4.5).
+const SELECTED_COLOR: Color = Color("ffffff")
+const UNSELECTED_COLOR: Color = Color("aca6c6")
+const DISABLED_COLOR: Color = Color("6e6a7c")
+## Theme types (TDD 4.5). An empty name is the default look of the node.
+const SELECTED_PANEL: StringName = &"SelectedPanel"
+const BODY_LABEL: StringName = &"BodyLabel"
 const EXIT_TITLE: String = "Leave"
 
 ## Seconds after opening before the button works. The press that opened the panel must not also
@@ -162,30 +166,34 @@ func _add_slot(entry: ChoiceEntry) -> void:
 		icon.texture = entry.icon
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 		box.add_child(icon)
-	box.add_child(_make_label(entry.title, 14, HORIZONTAL_ALIGNMENT_CENTER))
+	box.add_child(_make_label(entry.title))
 	if entry.description != "":
-		box.add_child(_make_label(entry.description, 10, HORIZONTAL_ALIGNMENT_CENTER))
+		box.add_child(_make_label(entry.description, BODY_LABEL))
 	if entry.cost_text != "":
-		box.add_child(_make_label(entry.cost_text, 12, HORIZONTAL_ALIGNMENT_CENTER))
+		box.add_child(_make_label(entry.cost_text))
 	_slot_row.add_child(slot)
 	_slots.append(slot)
 
 
-func _make_label(text: String, size: int, alignment: HorizontalAlignment) -> Label:
+func _make_label(text: String, variation: StringName = &"") -> Label:
 	var label: Label = Label.new()
 	label.text = text
-	label.horizontal_alignment = alignment
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.custom_minimum_size = Vector2(slot_width - 16.0, 0.0)
-	label.add_theme_font_size_override("font_size", size)
+	label.theme_type_variation = variation
 	return label
 
 
-## Colours the slots: the selected one bright, the others dim, a disabled one dark red-grey.
+## Marks the selected slot with the bright border. Content is dim when not selected and grey when
+## disabled. Only the content is tinted, so the border keeps its theme colour.
 func _refresh_slots() -> void:
 	for i: int in _slots.size():
+		var selected: bool = i == _selected
 		var disabled: bool = i < _entries.size() and not _entries[i].enabled
-		if i == _selected:
-			_slots[i].modulate = DISABLED_COLOR.lightened(0.3) if disabled else SELECTED_COLOR
+		_slots[i].theme_type_variation = SELECTED_PANEL if selected else &""
+		var content: CanvasItem = _slots[i].get_child(0) as CanvasItem
+		if disabled:
+			content.modulate = DISABLED_COLOR
 		else:
-			_slots[i].modulate = DISABLED_COLOR if disabled else UNSELECTED_COLOR
+			content.modulate = SELECTED_COLOR if selected else UNSELECTED_COLOR

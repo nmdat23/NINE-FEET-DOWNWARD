@@ -10,6 +10,7 @@ const NATIVE_SIZE: Dictionary[String, int] = {
 	MAIN_FONT_PATH: 8,
 	BODY_FONT_PATH: 10,
 }
+const SCREEN: Rect2 = Rect2(0.0, 0.0, 640.0, 360.0)
 const POOL_PATH: String = "res://resources/upgrades/upgrade_pool.tres"
 const STOCK_PATH: String = "res://resources/shop/shop_stock.tres"
 
@@ -61,3 +62,86 @@ func test_every_name_fits_on_one_line() -> void:
 	for display_name: String in names:
 		var width: float = font.get_string_size(display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
 		check(width <= 124.0, "\"%s\" is %d px wide, a slot has 124" % [display_name, int(width)])
+
+
+func _exit_tree() -> void:
+	get_tree().paused = false
+	Input.action_release("jump")
+
+
+func _spawn(path: String) -> Node:
+	var node: Node = (load(path) as PackedScene).instantiate()
+	add_child(node)
+	return node
+
+
+func _open_panel(entries: Array[ChoiceEntry], allow_exit: bool) -> ChoicePanel:
+	var panel: ChoicePanel = _spawn("res://scenes/ui/choice_panel.tscn") as ChoicePanel
+	panel.open("Choose an upgrade", entries, allow_exit)
+	# Containers sort their children at the end of the frame.
+	await get_tree().process_frame
+	await get_tree().process_frame
+	return panel
+
+
+## The four upgrades with the longest descriptions.
+func _longest_upgrades() -> Array[ChoiceEntry]:
+	var upgrades: Array[UpgradeData] = (load(POOL_PATH) as UpgradePool).upgrades.duplicate()
+	upgrades.sort_custom(func(a: UpgradeData, b: UpgradeData) -> bool:
+		return a.description.length() > b.description.length())
+	var entries: Array[ChoiceEntry] = []
+	for upgrade: UpgradeData in upgrades.slice(0, 4):
+		entries.append(ChoiceEntry.make(upgrade.display_name, upgrade.description, upgrade.icon))
+	return entries
+
+
+## The three shop items with the longest descriptions, with the longest text the shop can show.
+func _longest_shop_items() -> Array[ChoiceEntry]:
+	var items: Array[ShopItemData] = (load(STOCK_PATH) as ShopStock).items.duplicate()
+	items.sort_custom(func(a: ShopItemData, b: ShopItemData) -> bool:
+		return a.description.length() > b.description.length())
+	var entries: Array[ChoiceEntry] = []
+	for item: ShopItemData in items.slice(0, 3):
+		entries.append(ChoiceEntry.make(item.display_name,
+				"%s (health is full)" % item.description, item.icon, "180 gems"))
+	return entries
+
+
+func _check_text(root: Node, screen: String) -> void:
+	var controls: Array[Node] = root.find_children("*", "Label", true, false)
+	controls.append_array(root.find_children("*", "Button", true, false))
+	check(not controls.is_empty(), "%s has text to check" % screen)
+	for node: Node in controls:
+		var control: Control = node as Control
+		var font: Font = control.get_theme_font(&"font")
+		var size: int = control.get_theme_font_size(&"font_size")
+		var native: int = NATIVE_SIZE.get(font.resource_path, 0)
+		check(native > 0, "%s/%s uses a font of the theme" % [screen, control.name])
+		if native > 0:
+			check_eq(size % native, 0, "%s/%s: size %d is not a multiple of %d" % [screen, control.name, size, native])
+
+
+func _check_inside_screen(panel: ChoicePanel) -> void:
+	var box: Control = panel.get_node("Center/Box") as Control
+	check(SCREEN.encloses(box.get_global_rect()), "the panel fits 640x360, got %s" % box.get_global_rect())
+	for slot: Node in panel.get_node("Center/Box/Slots").get_children():
+		check_eq((slot as Control).size.x, panel.slot_width, "no text makes its slot wider")
+
+
+func test_screens_use_fonts_at_whole_multiples() -> void:
+	_check_text(_spawn("res://scenes/ui/hud.tscn"), "hud")
+	_check_text(_spawn("res://scenes/ui/run_results.tscn"), "run_results")
+	# The overlay's script needs a player next to it. Only its label matters here.
+	var overlay: Node = (load("res://scenes/ui/debug_overlay.tscn") as PackedScene).instantiate()
+	overlay.set_script(null)
+	add_child(overlay)
+	_check_text(overlay, "debug_overlay")
+	_check_text(await _open_panel(_longest_shop_items(), true), "choice_panel")
+
+
+func test_four_longest_upgrades_fit_the_screen() -> void:
+	_check_inside_screen(await _open_panel(_longest_upgrades(), false))
+
+
+func test_a_full_shop_fits_the_screen() -> void:
+	_check_inside_screen(await _open_panel(_longest_shop_items(), true))

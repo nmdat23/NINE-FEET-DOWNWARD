@@ -163,3 +163,27 @@ func test_slots_are_rebuilt_for_each_opening() -> void:
 	await get_tree().process_frame
 	var row: Node = panel.get_node("Center/Box/Slots")
 	check_eq(row.get_child_count(), 2, "only the new slots are shown")
+
+
+func _slot(index: int) -> PanelContainer:
+	return panel.get_node("Center/Box/Slots").get_child(index) as PanelContainer
+
+
+func test_only_the_selected_slot_has_the_bright_border() -> void:
+	panel.open("Choose", _entries(3))
+	check_eq(_slot(0).theme_type_variation, &"SelectedPanel", "the first slot starts selected")
+	check_eq(_slot(1).theme_type_variation, &"", "the others use the normal panel")
+	panel.move_selection(1)
+	check_eq(_slot(0).theme_type_variation, &"", "the border leaves the old slot")
+	check_eq(_slot(1).theme_type_variation, &"SelectedPanel", "and moves to the new one")
+
+
+func test_a_disabled_slot_stays_grey_when_selected() -> void:
+	var entries: Array[ChoiceEntry] = _entries(2)
+	entries[0].enabled = false
+	panel.open("Shop", entries, true)
+	check_eq(_slot(0).modulate, Color.WHITE, "the border is not tinted")
+	check_eq((_slot(0).get_child(0) as CanvasItem).modulate, ChoicePanel.DISABLED_COLOR, "selected but disabled")
+	panel.move_selection(1)
+	check_eq((_slot(0).get_child(0) as CanvasItem).modulate, ChoicePanel.DISABLED_COLOR, "still grey")
+	check_eq((_slot(1).get_child(0) as CanvasItem).modulate, ChoicePanel.SELECTED_COLOR, "an enabled slot is bright")
