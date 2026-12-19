@@ -153,3 +153,13 @@ func test_no_stale_streak_at_start() -> void:
 	check_eq(_meter(hud).streak(), 0, "no stale streak at start")
 	check(not _meter(hud).visible, "nothing on screen")
 	RunState.reset()
+
+
+func test_the_streak_meter_is_gone_once_the_run_is_over() -> void:
+	RunState.reset()
+	var saved_total: int = SaveData.total_gems
+	var hud: Hud = _spawn()
+	Events.gem_collected.emit(_threshold())
+	Events.run_ended.emit(&"health")
+	check(not _meter(hud).visible, "nothing blinks behind the results screen")
+	SaveData.total_gems = saved_total

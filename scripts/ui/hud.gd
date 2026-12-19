@@ -24,6 +24,7 @@ func _ready() -> void:
 	RunState.streak_changed.connect(_on_streak_changed)
 	Events.frenzy_started.connect(_on_frenzy_started)
 	Events.frenzy_ended.connect(_on_frenzy_ended)
+	Events.run_ended.connect(_on_run_ended)
 
 
 func _process(_delta: float) -> void:
@@ -56,3 +57,8 @@ func _on_frenzy_started() -> void:
 
 func _on_frenzy_ended() -> void:
 	_streak_meter.set_frenzy(false)
+
+
+## The streak timer keeps running in RunState, but the meter must not blink behind Run Results.
+func _on_run_ended(_cause: StringName) -> void:
+	_streak_meter.set_streak(0, RunState.streak_tuning.frenzy_threshold)
