@@ -108,8 +108,8 @@ func test_total_is_banked_before_the_results_screen_reads_it() -> void:
 	SaveData.total_gems = 10
 	Events.gem_collected.emit(5)
 	Events.run_ended.emit(&"health")
-	var label: Label = results.get_node("Center/Box/TotalGemsLabel") as Label
-	check(label.text.contains("15"), "results show 10 + 5, got: " + label.text)
+	results.skip()
+	check_eq(results.shown_total(), 15, "results show 10 + 5")
 
 
 func test_dying_in_the_game_banks_the_run() -> void:

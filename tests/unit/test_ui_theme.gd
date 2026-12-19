@@ -43,6 +43,7 @@ func test_theme_has_the_shared_styles() -> void:
 		&"BodyLabel": &"Label",
 		&"HintLabel": &"Label",
 		&"TitleLabel": &"Label",
+		&"CursorButton": &"Button",
 	}
 	for variation: StringName in bases:
 		check_eq(theme.get_type_variation_base(variation), bases[variation], "base of %s" % variation)
