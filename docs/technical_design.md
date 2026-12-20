@@ -369,17 +369,18 @@ Implemented in `scripts/weapons/weapon_mount.gd`. In Frenzy (`Events.frenzy_star
 
 ### 6.3 Visual (FP-32)
 
-`Player/Visual` (`PlayerVisual`, `scripts/player/player_visual.gd`) draws the cat. It holds two `AnimatedSprite2D` nodes, `Sprite` and `MuzzleFlash`. It never reads input or changes the player: `player.gd` calls down to it.
+`Player/Visual` (`PlayerVisual`, `scripts/player/player_visual.gd`) draws the cat. It holds three `AnimatedSprite2D` nodes: `Sprite`, `MuzzleFlash` and `LandDust` (`top_level`, so it stays where the cat landed). It never reads input or changes the player: `player.gd` calls down to it.
 
 | Player state | Call | Shown |
 | :-- | :-- | :-- |
-| On the floor | `update_pose(true)` | `idle` (also while running, until VS-31 adds a run animation) |
-| In the air | `update_pose(false)` | `fall` (also while rising, until VS-31 adds a jump animation) |
-| Each shot | `play_shoot()` | `shoot` and the flash start over from frame 1. `shoot` holds its last frame until landing |
+| On the floor | `update_pose(true, speed_ratio, vertical_speed)` | `idle` when slow or stopped by a wall. Moving: `walk` on two legs for `walk_ticks` (0.4 s), then `run` on four. Both follow the real speed |
+| In the air | `update_pose(false, speed_ratio, vertical_speed)` | `jump` while rising, `fall` while falling. A jump out of `run` shows `leap_up` and `leap_down` on four legs instead, until the cat lands, fires or falls faster than `leap_max_fall_speed`. Moving in the air counts towards `walk_ticks`, so the cat lands running |
+| Landing | `play_land(fall_speed)` | `land`: squashed, then up again (0.12 s). Below `land_hard_speed` it skips the squash and the dust, below `land_min_speed` it shows nothing. Moving or jumping cuts it short, so it never delays the controls |
+| Each shot | `play_shoot()` | `shoot` and the flash start over from frame 1. Once `shoot` has played, the cat goes back to `jump` or `fall`; landing also ends it |
 | Horizontal input | `face(direction)` | Flips the sprite. No input keeps the current side |
 | Dead | `show_dead()` | The current frame, darker |
 
-Player also toggles `Visual.visible` to blink while invulnerable. Frame timing lives in `resources/player/player_frames.tres` and `muzzle_flash_frames.tres`: the speed is 100 FPS, so a frame `duration` of 1 is 10 ms.
+Player also toggles `Visual.visible` to blink while invulnerable. Frame timing lives in `resources/player/player_frames.tres` and `muzzle_flash_frames.tres`: the speed is 100 FPS, so a frame `duration` of 1 is 10 ms. `idle` plays the four frames of `player_idle.png`, then the four of `cat_idle_blink.png`, so the cat blinks once per loop (1.64 s). `MuzzleFlash` sits at y 12, right under the feet and level with `WeaponMount`.
 
 ---
 

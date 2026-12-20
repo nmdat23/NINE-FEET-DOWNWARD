@@ -92,9 +92,10 @@ func _physics_process(delta: float) -> void:
 		_dry_brake_cooldown_left = 0.0
 		_jet_kick_used = false
 		landed.emit(last_fall_speed)
+		_visual.play_land(last_fall_speed)
 		_weapon.refill()
 		_drill_stomp()
-	_visual.update_pose(is_on_floor())
+	_visual.update_pose(is_on_floor(), absf(velocity.x) / tuning.run_speed, velocity.y)
 
 
 ## Drill stomp (extra upgrade): landing on a breakable block breaks it. The block still held the
