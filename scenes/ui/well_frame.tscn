@@ -16,3 +16,15 @@ offset_left = 432.0
 offset_right = 640.0
 offset_bottom = 360.0
 color = Color(0.0509804, 0.0431373, 0.0784314, 1)
+
+[node name="LeftLine" type="ColorRect" parent="."]
+offset_left = 206.0
+offset_right = 208.0
+offset_bottom = 360.0
+color = Color(0.98039216, 0.9764706, 0.98039216, 1)
+
+[node name="RightLine" type="ColorRect" parent="."]
+offset_left = 432.0
+offset_right = 434.0
+offset_bottom = 360.0
+color = Color(0.98039216, 0.9764706, 0.98039216, 1)
