@@ -373,9 +373,9 @@ Implemented in `scripts/weapons/weapon_mount.gd`. In Frenzy (`Events.frenzy_star
 
 | Player state | Call | Shown |
 | :-- | :-- | :-- |
-| On the floor | `update_pose(true)` | `idle` (also while running, until VS-31 adds a run animation) |
-| In the air | `update_pose(false)` | `fall` (also while rising, until VS-31 adds a jump animation) |
-| Each shot | `play_shoot()` | `shoot` and the flash start over from frame 1. `shoot` holds its last frame until landing |
+| On the floor | `update_pose(true, speed_ratio, vertical_speed)` | `idle` when slow or stopped by a wall. Moving: `walk` on two legs for `walk_ticks` (0.4 s), then `run` on four. Both follow the real speed |
+| In the air | `update_pose(false, speed_ratio, vertical_speed)` | `jump` while rising, `fall` while falling. A jump out of `run` shows `leap_up` and `leap_down` on four legs instead, until the cat lands, fires or falls faster than `leap_max_fall_speed`. Moving in the air counts towards `walk_ticks`, so the cat lands running |
+| Each shot | `play_shoot()` | `shoot` and the flash start over from frame 1. Once `shoot` has played, the cat goes back to `jump` or `fall`; landing also ends it |
 | Horizontal input | `face(direction)` | Flips the sprite. No input keeps the current side |
 | Dead | `show_dead()` | The current frame, darker |
 

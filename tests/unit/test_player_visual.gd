@@ -47,11 +47,17 @@ func _wait_for_floor() -> void:
 
 func test_animation_frame_counts_and_loops() -> void:
 	_spawn(false)
-	var expected: Dictionary[StringName, int] = {&"idle": 8, &"fall": 3, &"shoot": 4}
+	var expected: Dictionary[StringName, int] = {&"idle": 8, &"fall": 4, &"shoot": 4, &"run": 5, &"walk": 4, &"jump": 2,
+			&"leap_up": 2, &"leap_down": 2}
 	for animation: StringName in expected:
 		check_eq(sprite.sprite_frames.get_frame_count(animation), expected[animation], animation)
 	check(sprite.sprite_frames.get_animation_loop(&"idle"), "idle loops")
 	check(sprite.sprite_frames.get_animation_loop(&"fall"), "fall loops")
+	check(sprite.sprite_frames.get_animation_loop(&"run"), "run loops")
+	check(sprite.sprite_frames.get_animation_loop(&"walk"), "walk loops")
+	check(sprite.sprite_frames.get_animation_loop(&"jump"), "jump loops")
+	check(sprite.sprite_frames.get_animation_loop(&"leap_up"), "leap_up loops")
+	check(sprite.sprite_frames.get_animation_loop(&"leap_down"), "leap_down loops")
 	check(not sprite.sprite_frames.get_animation_loop(&"shoot"), "shoot holds its last frame")
 	check_eq(flash.sprite_frames.get_frame_count(&"flash"), 3)
 	check(not flash.sprite_frames.get_animation_loop(&"flash"), "the flash plays once")
@@ -85,7 +91,8 @@ func test_hitbox_is_not_taller_than_the_cat() -> void:
 
 func test_cat_is_shorter_than_a_tile() -> void:
 	_spawn(false)
-	for animation: StringName in [&"idle", &"fall", &"shoot"]:
+	for animation: StringName in [&"idle", &"fall", &"shoot", &"run", &"walk", &"jump", &"leap_up",
+			&"leap_down"]:
 		for frame: int in sprite.sprite_frames.get_frame_count(animation):
 			var image: Image = sprite.sprite_frames.get_frame_texture(animation, frame).get_image()
 			var height: int = image.get_used_rect().size.y
@@ -128,7 +135,7 @@ func test_each_shot_restarts_shoot_and_flash() -> void:
 	check_eq(flash.frame, 0, "the flash starts over")
 
 
-func test_firing_shows_the_shoot_pose_until_landing() -> void:
+func test_firing_shows_the_shoot_pose_and_landing_ends_it() -> void:
 	_spawn(true)
 	await _frames(2)
 	Input.action_press("jump")
@@ -176,3 +183,172 @@ func test_frenzy_turns_the_flash_orange_red_and_back() -> void:
 	check(frenzy.r > 0.9 and frenzy.g < 0.6 and frenzy.b < 0.5, "orange-red")
 	Events.frenzy_ended.emit()
 	check_eq(flash.modulate, normal, "back to yellow when Frenzy ends")
+
+
+func test_walks_on_two_legs_before_running_on_four() -> void:
+	_spawn(true)
+	await _wait_for_floor()
+	Input.action_press("move_right")
+	await _frames(8)
+	check_eq(sprite.animation, &"walk", "two legs first")
+	await _frames(_walk_ticks() + 2)
+	check_eq(sprite.animation, &"run", "then four legs")
+	check_eq(sprite.speed_scale, 1.0, "full speed plays the run at its own pace")
+	Input.action_release("move_right")
+	await _frames(20)
+	check_eq(sprite.animation, &"idle", "idles again once it stops")
+	check_eq(sprite.speed_scale, 1.0, "idle plays at its own pace")
+	Input.action_press("move_right")
+	await _frames(8)
+	check_eq(sprite.animation, &"walk", "every new start walks first")
+
+
+func test_turning_around_does_not_flash_idle_or_walk() -> void:
+	_spawn(true)
+	await _wait_for_floor()
+	Input.action_press("move_right")
+	await _frames(_walk_ticks() + 10)
+	Input.action_release("move_right")
+	Input.action_press("move_left")
+	for i: int in 20:
+		await get_tree().physics_frame
+		check_eq(sprite.animation, &"run", "tick %d of the turn" % i)
+
+
+func test_lands_running_after_moving_in_the_air() -> void:
+	_spawn(true)
+	Input.action_press("move_right")
+	await _frames(3)
+	check_eq(sprite.animation, &"fall")
+	(player.get_node("Visual") as PlayerVisual).walk_ticks = 5
+	await _wait_for_floor()
+	check_eq(sprite.animation, &"run", "keeps its momentum")
+
+
+func _walk_ticks() -> int:
+	return (player.get_node("Visual") as PlayerVisual).walk_ticks
+
+
+func test_idles_when_a_wall_stops_it() -> void:
+	_spawn(true)
+	var wall: StaticBody2D = StaticBody2D.new()
+	var shape: CollisionShape2D = CollisionShape2D.new()
+	var rect: RectangleShape2D = RectangleShape2D.new()
+	rect.size = Vector2(16, 200)
+	shape.shape = rect
+	wall.add_child(shape)
+	wall.position = Vector2(40, 0)
+	add_child(wall)
+	await _wait_for_floor()
+	Input.action_press("move_right")
+	await _frames(40)
+	check(player.is_on_wall(), "the cat pushes against the wall")
+	check_eq(sprite.animation, &"idle")
+
+
+func test_falls_instead_of_running_in_the_air() -> void:
+	_spawn(false)
+	Input.action_press("move_right")
+	await _frames(15)
+	check_eq(sprite.animation, &"fall")
+	check_eq(sprite.speed_scale, 1.0)
+
+
+func test_jump_pose_while_rising_and_fall_pose_while_falling() -> void:
+	_spawn(true)
+	await _wait_for_floor()
+	Input.action_press("jump")
+	await _frames(5)
+	check(player.velocity.y < 0.0, "still rising")
+	check_eq(sprite.animation, &"jump")
+	Input.action_release("jump")
+	for i: int in 60:
+		await get_tree().physics_frame
+		if player.velocity.y > 100.0:
+			break
+	check_eq(sprite.animation, &"fall")
+
+
+func test_falls_again_once_the_shoot_pose_has_played() -> void:
+	_spawn(false)
+	var visual: PlayerVisual = player.get_node("Visual") as PlayerVisual
+	visual.play_shoot()
+	await _frames(2)
+	check_eq(sprite.animation, &"shoot", "the pose plays first")
+	for i: int in 60:
+		await get_tree().physics_frame
+		if sprite.animation != &"shoot":
+			break
+	check_eq(sprite.animation, &"fall")
+
+
+func test_holding_fire_keeps_the_shoot_pose() -> void:
+	_spawn(false)
+	await _frames(2)
+	Input.action_press("jump")
+	await _frames(2)
+	var weapon: WeaponMount = player.get_node("WeaponMount") as WeaponMount
+	while not weapon.is_empty():
+		check_eq(sprite.animation, &"shoot", "no fall pose between two shots")
+		await get_tree().physics_frame
+
+
+func test_jumping_out_of_a_run_leaps_on_four_legs() -> void:
+	_spawn(true)
+	await _wait_for_floor()
+	Input.action_press("move_right")
+	await _frames(_walk_ticks() + 10)
+	check_eq(sprite.animation, &"run")
+	Input.action_press("jump")
+	await _frames(4)
+	check_eq(sprite.animation, &"leap_up", "still on four legs while rising")
+	var seen: Dictionary[StringName, bool] = {}
+	for i: int in 90:
+		await get_tree().physics_frame
+		if player.is_on_floor():
+			break
+		seen[sprite.animation] = true
+	check(seen.has(&"leap_down"), "comes down on four legs")
+	check(not seen.has(&"fall") and not seen.has(&"jump"), "never stands up on a level jump")
+	await _frames(2)
+	check_eq(sprite.animation, &"run", "lands running")
+
+
+func test_jumping_out_of_a_walk_stays_on_two_legs() -> void:
+	_spawn(true)
+	await _wait_for_floor()
+	Input.action_press("move_right")
+	await _frames(8)
+	check_eq(sprite.animation, &"walk")
+	Input.action_press("jump")
+	for i: int in 30:
+		await get_tree().physics_frame
+		check(not String(sprite.animation).begins_with("leap"), "no leap on tick %d" % i)
+
+
+func test_a_leap_ends_with_a_shot_or_a_long_fall() -> void:
+	_spawn(false)
+	player.set_physics_process(false)
+	var visual: PlayerVisual = player.get_node("Visual") as PlayerVisual
+	for i: int in visual.walk_ticks + 1:
+		visual.update_pose(true, 1.0, 0.0)
+	visual.update_pose(false, 1.0, -300.0)
+	check_eq(sprite.animation, &"leap_up")
+	visual.update_pose(false, 1.0, visual.leap_max_fall_speed + 1.0)
+	check_eq(sprite.animation, &"fall", "a long fall is upright, ready to fire down")
+	visual.update_pose(false, 1.0, -100.0)
+	check_eq(sprite.animation, &"jump", "and it does not turn back into a leap")
+	visual.update_pose(true, 1.0, 0.0)
+	visual.update_pose(false, 1.0, -300.0)
+	check_eq(sprite.animation, &"leap_up")
+	visual.play_shoot()
+	check_eq(sprite.animation, &"shoot")
+	sprite.stop()
+	visual.update_pose(false, 1.0, 50.0)
+	check_eq(sprite.animation, &"fall", "upright after a shot")
+
+
+func test_a_level_jump_stays_below_the_leap_limit() -> void:
+	_spawn(false)
+	var visual: PlayerVisual = player.get_node("Visual") as PlayerVisual
+	check(visual.leap_max_fall_speed > player.tuning.jump_velocity, "lands on four legs at the same height")
