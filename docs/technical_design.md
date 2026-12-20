@@ -369,12 +369,13 @@ Implemented in `scripts/weapons/weapon_mount.gd`. In Frenzy (`Events.frenzy_star
 
 ### 6.3 Visual (FP-32)
 
-`Player/Visual` (`PlayerVisual`, `scripts/player/player_visual.gd`) draws the cat. It holds two `AnimatedSprite2D` nodes, `Sprite` and `MuzzleFlash`. It never reads input or changes the player: `player.gd` calls down to it.
+`Player/Visual` (`PlayerVisual`, `scripts/player/player_visual.gd`) draws the cat. It holds three `AnimatedSprite2D` nodes: `Sprite`, `MuzzleFlash` and `LandDust` (`top_level`, so it stays where the cat landed). It never reads input or changes the player: `player.gd` calls down to it.
 
 | Player state | Call | Shown |
 | :-- | :-- | :-- |
 | On the floor | `update_pose(true, speed_ratio, vertical_speed)` | `idle` when slow or stopped by a wall. Moving: `walk` on two legs for `walk_ticks` (0.4 s), then `run` on four. Both follow the real speed |
 | In the air | `update_pose(false, speed_ratio, vertical_speed)` | `jump` while rising, `fall` while falling. A jump out of `run` shows `leap_up` and `leap_down` on four legs instead, until the cat lands, fires or falls faster than `leap_max_fall_speed`. Moving in the air counts towards `walk_ticks`, so the cat lands running |
+| Landing | `play_land(fall_speed)` | `land`: squashed, then up again (0.12 s). Below `land_hard_speed` it skips the squash and the dust, below `land_min_speed` it shows nothing. Moving or jumping cuts it short, so it never delays the controls |
 | Each shot | `play_shoot()` | `shoot` and the flash start over from frame 1. Once `shoot` has played, the cat goes back to `jump` or `fall`; landing also ends it |
 | Horizontal input | `face(direction)` | Flips the sprite. No input keeps the current side |
 | Dead | `show_dead()` | The current frame, darker |

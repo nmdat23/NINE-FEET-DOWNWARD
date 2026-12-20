@@ -21,11 +21,18 @@ extends Node2D
 ## Falling speed (px/s) that ends a leap on four legs: the cat stands up to fire downward. Above
 ## `PlayerTuning.jump_velocity`, so a jump to the same height lands on four legs.
 @export var leap_max_fall_speed: float = 350.0
+## Landing slower than this (px/s) shows nothing, so a tiny step does not bob the cat.
+@export var land_min_speed: float = 120.0
+## Landing at least this fast (px/s) squashes the cat and kicks up dust. Above
+## `PlayerTuning.jump_velocity`, so a level jump lands softly.
+@export var land_hard_speed: float = 350.0
 
 ## True from a shot until the shoot pose has played or the player lands.
 var _shooting: bool = false
 ## True from a jump out of a run until the cat lands, fires or falls too fast.
 var _leaping: bool = false
+## True from a landing until its pose has played, or the cat moves or leaves the floor.
+var _landing: bool = false
 ## Ticks since the cat started to move. 0 = standing.
 var _move_ticks: int = 0
 ## Ticks in a row a moving cat has been slower than `run_min_ratio`.
@@ -33,11 +40,15 @@ var _slow_ticks: int = 0
 
 @onready var _sprite: AnimatedSprite2D = $Sprite
 @onready var _flash: AnimatedSprite2D = $MuzzleFlash
+## `top_level`: it stays where the cat landed.
+@onready var _dust: AnimatedSprite2D = $LandDust
 
 
 func _ready() -> void:
 	_flash.visible = false
 	_flash.animation_finished.connect(_on_flash_finished)
+	_dust.visible = false
+	_dust.animation_finished.connect(_on_dust_finished)
 	Events.frenzy_started.connect(_on_frenzy_started)
 	Events.frenzy_ended.connect(_on_frenzy_ended)
 	_sprite.play(&"idle")
@@ -54,6 +65,8 @@ func face(direction: float) -> void:
 ## is in px/s, positive down.
 func update_pose(on_floor: bool, speed_ratio: float, vertical_speed: float) -> void:
 	_count_movement(speed_ratio)
+	if not on_floor or _move_ticks > 0 or not _sprite.is_playing():
+		_landing = false
 	if not on_floor:
 		if _shooting and not _sprite.is_playing():
 			_shooting = false
@@ -62,6 +75,8 @@ func update_pose(on_floor: bool, speed_ratio: float, vertical_speed: float) -> v
 		return
 	_shooting = false
 	_leaping = false
+	if _landing:
+		return
 	if _move_ticks == 0:
 		_play(&"idle")
 	else:
@@ -79,10 +94,28 @@ func play_shoot() -> void:
 	_restart(_flash, &"flash")
 
 
+## Starts the landing pose, and the dust if the cat came down hard. `fall_speed` is in px/s. Call
+## it before update_pose(), which drops the pose again if the cat is moving.
+func play_land(fall_speed: float) -> void:
+	if fall_speed < land_min_speed:
+		return
+	var hard: bool = fall_speed >= land_hard_speed
+	_landing = true
+	_sprite.speed_scale = 1.0
+	_restart(_sprite, &"land")
+	if not hard:
+		_sprite.frame = 1
+		return
+	_dust.global_position = global_position
+	_dust.visible = true
+	_restart(_dust, &"dust")
+
+
 ## Freezes and darkens the cat.
 func show_dead() -> void:
 	visible = true
 	_flash.visible = false
+	_dust.visible = false
 	_sprite.pause()
 	_sprite.modulate = dead_color
 
@@ -122,6 +155,10 @@ func _restart(sprite: AnimatedSprite2D, animation: StringName) -> void:
 
 func _on_flash_finished() -> void:
 	_flash.visible = false
+
+
+func _on_dust_finished() -> void:
+	_dust.visible = false
 
 
 func _on_frenzy_started() -> void:

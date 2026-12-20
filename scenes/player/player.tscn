@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://scripts/player/player_visual.gd" id="6_visual"]
 [ext_resource type="SpriteFrames" path="res://resources/player/player_frames.tres" id="7_frames"]
 [ext_resource type="SpriteFrames" path="res://resources/player/muzzle_flash_frames.tres" id="8_flash"]
+[ext_resource type="SpriteFrames" path="res://resources/player/land_dust_frames.tres" id="9_dust"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(10, 14)
@@ -20,6 +21,12 @@ tuning = ExtResource("2_tuning")
 
 [node name="Visual" type="Node2D" parent="."]
 script = ExtResource("6_visual")
+
+[node name="LandDust" type="AnimatedSprite2D" parent="Visual"]
+visible = false
+top_level = true
+sprite_frames = ExtResource("9_dust")
+animation = &"dust"
 
 [node name="MuzzleFlash" type="AnimatedSprite2D" parent="Visual"]
 visible = false

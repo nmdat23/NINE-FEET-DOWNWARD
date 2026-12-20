@@ -48,7 +48,7 @@ func _wait_for_floor() -> void:
 func test_animation_frame_counts_and_loops() -> void:
 	_spawn(false)
 	var expected: Dictionary[StringName, int] = {&"idle": 8, &"fall": 4, &"shoot": 4, &"run": 5, &"walk": 4, &"jump": 2,
-			&"leap_up": 2, &"leap_down": 2}
+			&"leap_up": 2, &"leap_down": 2, &"land": 2}
 	for animation: StringName in expected:
 		check_eq(sprite.sprite_frames.get_frame_count(animation), expected[animation], animation)
 	check(sprite.sprite_frames.get_animation_loop(&"idle"), "idle loops")
@@ -58,6 +58,7 @@ func test_animation_frame_counts_and_loops() -> void:
 	check(sprite.sprite_frames.get_animation_loop(&"jump"), "jump loops")
 	check(sprite.sprite_frames.get_animation_loop(&"leap_up"), "leap_up loops")
 	check(sprite.sprite_frames.get_animation_loop(&"leap_down"), "leap_down loops")
+	check(not sprite.sprite_frames.get_animation_loop(&"land"), "land plays once")
 	check(not sprite.sprite_frames.get_animation_loop(&"shoot"), "shoot holds its last frame")
 	check_eq(flash.sprite_frames.get_frame_count(&"flash"), 3)
 	check(not flash.sprite_frames.get_animation_loop(&"flash"), "the flash plays once")
@@ -92,7 +93,7 @@ func test_hitbox_is_not_taller_than_the_cat() -> void:
 func test_cat_is_shorter_than_a_tile() -> void:
 	_spawn(false)
 	for animation: StringName in [&"idle", &"fall", &"shoot", &"run", &"walk", &"jump", &"leap_up",
-			&"leap_down"]:
+			&"leap_down", &"land"]:
 		for frame: int in sprite.sprite_frames.get_frame_count(animation):
 			var image: Image = sprite.sprite_frames.get_frame_texture(animation, frame).get_image()
 			var height: int = image.get_used_rect().size.y
@@ -104,6 +105,7 @@ func test_falls_in_the_air_and_idles_on_the_floor() -> void:
 	await _frames(3)
 	check_eq(sprite.animation, &"fall")
 	await _wait_for_floor()
+	await _frames(20)
 	check_eq(sprite.animation, &"idle")
 	check(sprite.is_playing(), "idle is playing")
 
@@ -143,6 +145,8 @@ func test_firing_shows_the_shoot_pose_and_landing_ends_it() -> void:
 	Input.action_release("jump")
 	check_eq(sprite.animation, &"shoot")
 	await _wait_for_floor()
+	check(sprite.animation != &"shoot", "landing ends the pose")
+	await _frames(20)
 	check_eq(sprite.animation, &"idle")
 
 
@@ -352,3 +356,56 @@ func test_a_level_jump_stays_below_the_leap_limit() -> void:
 	_spawn(false)
 	var visual: PlayerVisual = player.get_node("Visual") as PlayerVisual
 	check(visual.leap_max_fall_speed > player.tuning.jump_velocity, "lands on four legs at the same height")
+
+
+func test_a_hard_landing_squashes_the_cat_and_kicks_up_dust() -> void:
+	_spawn(false)
+	player.set_physics_process(false)
+	var visual: PlayerVisual = player.get_node("Visual") as PlayerVisual
+	var dust: AnimatedSprite2D = player.get_node("Visual/LandDust") as AnimatedSprite2D
+	check(not dust.visible, "no dust before a landing")
+	visual.update_pose(false, 0.0, 400.0)
+	visual.play_land(visual.land_hard_speed)
+	visual.update_pose(true, 0.0, 0.0)
+	check_eq(sprite.animation, &"land")
+	check_eq(sprite.frame, 0, "starts squashed")
+	check(dust.visible, "dust")
+	var landed_at: Vector2 = dust.global_position
+	player.position.x += 40.0
+	check_eq(dust.global_position, landed_at, "the dust stays where the cat landed")
+	await get_tree().create_timer(0.4).timeout
+	visual.update_pose(true, 0.0, 0.0)
+	check_eq(sprite.animation, &"idle", "idles once the landing has played")
+	check(not dust.visible, "the dust is over")
+
+
+func test_a_soft_landing_has_no_squash_and_no_dust() -> void:
+	_spawn(false)
+	player.set_physics_process(false)
+	var visual: PlayerVisual = player.get_node("Visual") as PlayerVisual
+	check(visual.land_hard_speed > player.tuning.jump_velocity, "a level jump lands softly")
+	visual.play_land(visual.land_hard_speed - 1.0)
+	visual.update_pose(true, 0.0, 0.0)
+	check_eq(sprite.animation, &"land")
+	check_eq(sprite.frame, 1, "skips the squash")
+	check(not (player.get_node("Visual/LandDust") as AnimatedSprite2D).visible, "no dust")
+
+
+func test_moving_or_jumping_cuts_the_landing_short() -> void:
+	_spawn(false)
+	player.set_physics_process(false)
+	var visual: PlayerVisual = player.get_node("Visual") as PlayerVisual
+	visual.play_land(visual.land_hard_speed)
+	visual.update_pose(true, 1.0, 0.0)
+	check_eq(sprite.animation, &"walk", "moving")
+	visual.play_land(visual.land_hard_speed)
+	visual.update_pose(false, 0.0, -300.0)
+	check_eq(sprite.animation, &"jump", "jumping")
+
+
+func test_landing_for_real_shows_the_landing() -> void:
+	_spawn(true)
+	await _wait_for_floor()
+	check_eq(sprite.animation, &"land")
+	await _frames(20)
+	check_eq(sprite.animation, &"idle")

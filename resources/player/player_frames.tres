@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" uid="uid://bbel5x7vo3g72" path="res://assets/sprites/player/cat_walk.png" id="6_walk"]
 [ext_resource type="Texture2D" uid="uid://coweo76a5sntj" path="res://assets/sprites/player/cat_jump.png" id="7_jump"]
 [ext_resource type="Texture2D" uid="uid://7x2s68cot518" path="res://assets/sprites/player/cat_leap.png" id="8_leap"]
+[ext_resource type="Texture2D" uid="uid://cdln714p73eem" path="res://assets/sprites/player/cat_land.png" id="9_land"]
 
 [sub_resource type="AtlasTexture" id="fall_0"]
 atlas = ExtResource("1_fall")
@@ -132,6 +133,14 @@ region = Rect2(64, 0, 32, 32)
 [sub_resource type="AtlasTexture" id="leap_3"]
 atlas = ExtResource("8_leap")
 region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="land_0"]
+atlas = ExtResource("9_land")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="land_1"]
+atlas = ExtResource("9_land")
+region = Rect2(32, 0, 32, 32)
 
 [resource]
 animations = [{
@@ -266,5 +275,16 @@ animations = [{
 }],
 "loop": 1,
 "name": &"leap_down",
+"speed": 100.0
+}, {
+"frames": [{
+"duration": 6.0,
+"texture": SubResource("land_0")
+}, {
+"duration": 6.0,
+"texture": SubResource("land_1")
+}],
+"loop": 0,
+"name": &"land",
 "speed": 100.0
 }]
