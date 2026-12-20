@@ -2,7 +2,8 @@
 
 [ext_resource type="Texture2D" uid="uid://d1r34ujkom1hg" path="res://assets/sprites/player/player_fall.png" id="1_fall"]
 [ext_resource type="Texture2D" uid="uid://bivrgchn8ht8k" path="res://assets/sprites/player/player_idle.png" id="2_idle"]
-[ext_resource type="Texture2D" uid="uid://bo5m4e6focucb" path="res://assets/sprites/player/player_shoot.png" id="3_shoot"]
+[ext_resource type="Texture2D" uid="uid://8ucfjg40pluq" path="res://assets/sprites/player/cat_idle_blink.png" id="4_blink"]
+[ext_resource type="Texture2D" uid="uid://bspsjp1h6vyg0" path="res://assets/sprites/player/cat_shoot.png" id="3_shoot"]
 
 [sub_resource type="AtlasTexture" id="fall_0"]
 atlas = ExtResource("1_fall")
@@ -30,6 +31,22 @@ region = Rect2(64, 0, 32, 32)
 
 [sub_resource type="AtlasTexture" id="idle_3"]
 atlas = ExtResource("2_idle")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="blink_0"]
+atlas = ExtResource("4_blink")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="blink_1"]
+atlas = ExtResource("4_blink")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="blink_2"]
+atlas = ExtResource("4_blink")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="blink_3"]
+atlas = ExtResource("4_blink")
 region = Rect2(96, 0, 32, 32)
 
 [sub_resource type="AtlasTexture" id="shoot_0"]
@@ -76,22 +93,34 @@ animations = [{
 }, {
 "duration": 18.0,
 "texture": SubResource("idle_3")
+}, {
+"duration": 16.0,
+"texture": SubResource("blink_0")
+}, {
+"duration": 16.0,
+"texture": SubResource("blink_1")
+}, {
+"duration": 16.0,
+"texture": SubResource("blink_2")
+}, {
+"duration": 16.0,
+"texture": SubResource("blink_3")
 }],
 "loop": 1,
 "name": &"idle",
 "speed": 100.0
 }, {
 "frames": [{
-"duration": 6.0,
+"duration": 4.0,
 "texture": SubResource("shoot_0")
 }, {
-"duration": 6.5,
+"duration": 6.0,
 "texture": SubResource("shoot_1")
 }, {
 "duration": 7.0,
 "texture": SubResource("shoot_2")
 }, {
-"duration": 9.0,
+"duration": 8.0,
 "texture": SubResource("shoot_3")
 }],
 "loop": 0,

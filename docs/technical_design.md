@@ -379,7 +379,7 @@ Implemented in `scripts/weapons/weapon_mount.gd`. In Frenzy (`Events.frenzy_star
 | Horizontal input | `face(direction)` | Flips the sprite. No input keeps the current side |
 | Dead | `show_dead()` | The current frame, darker |
 
-Player also toggles `Visual.visible` to blink while invulnerable. Frame timing lives in `resources/player/player_frames.tres` and `muzzle_flash_frames.tres`: the speed is 100 FPS, so a frame `duration` of 1 is 10 ms.
+Player also toggles `Visual.visible` to blink while invulnerable. Frame timing lives in `resources/player/player_frames.tres` and `muzzle_flash_frames.tres`: the speed is 100 FPS, so a frame `duration` of 1 is 10 ms. `idle` plays the four frames of `player_idle.png`, then the four of `cat_idle_blink.png`, so the cat blinks once per loop (1.64 s). `MuzzleFlash` sits at y 12, right under the feet and level with `WeaponMount`.
 
 ---
 

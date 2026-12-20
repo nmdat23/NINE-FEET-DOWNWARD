@@ -23,7 +23,7 @@ script = ExtResource("6_visual")
 
 [node name="MuzzleFlash" type="AnimatedSprite2D" parent="Visual"]
 visible = false
-position = Vector2(0, 9)
+position = Vector2(0, 12)
 sprite_frames = ExtResource("8_flash")
 animation = &"flash"
 

@@ -47,7 +47,7 @@ func _wait_for_floor() -> void:
 
 func test_animation_frame_counts_and_loops() -> void:
 	_spawn(false)
-	var expected: Dictionary[StringName, int] = {&"idle": 4, &"fall": 3, &"shoot": 4}
+	var expected: Dictionary[StringName, int] = {&"idle": 8, &"fall": 3, &"shoot": 4}
 	for animation: StringName in expected:
 		check_eq(sprite.sprite_frames.get_frame_count(animation), expected[animation], animation)
 	check(sprite.sprite_frames.get_animation_loop(&"idle"), "idle loops")
