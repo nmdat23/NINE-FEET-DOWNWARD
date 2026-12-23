@@ -29,6 +29,8 @@ extends Node2D
 
 ## True from a shot until the shoot pose has played or the player lands.
 var _shooting: bool = false
+## True from a hit until the hurt pose has played, the cat lands or fires.
+var _hurting: bool = false
 ## True from a jump out of a run until the cat lands, fires or falls too fast.
 var _leaping: bool = false
 ## True from a landing until its pose has played, or the cat moves or leaves the floor.
@@ -42,6 +44,8 @@ var _slow_ticks: int = 0
 @onready var _flash: AnimatedSprite2D = $MuzzleFlash
 ## `top_level`: it stays where the cat landed.
 @onready var _dust: AnimatedSprite2D = $LandDust
+## `top_level`: it stays where the cat was hit. `z_index` -1 draws it under the cat and the enemies.
+@onready var _burst: AnimatedSprite2D = $HitBurst
 
 
 func _ready() -> void:
@@ -49,14 +53,17 @@ func _ready() -> void:
 	_flash.animation_finished.connect(_on_flash_finished)
 	_dust.visible = false
 	_dust.animation_finished.connect(_on_dust_finished)
+	_burst.visible = false
+	_burst.animation_finished.connect(_on_burst_finished)
 	Events.frenzy_started.connect(_on_frenzy_started)
 	Events.frenzy_ended.connect(_on_frenzy_ended)
 	_sprite.play(&"idle")
 
 
-## Turns the cat. `direction` is the horizontal input: 0 keeps the current side.
+## Turns the cat. `direction` is the horizontal input: 0 keeps the current side. Ignored during the
+## tumble, which faces the way the cat was knocked.
 func face(direction: float) -> void:
-	if direction != 0.0:
+	if direction != 0.0 and not _hurting:
 		_sprite.flip_h = direction < 0.0
 
 
@@ -67,6 +74,10 @@ func update_pose(on_floor: bool, speed_ratio: float, vertical_speed: float) -> v
 	_count_movement(speed_ratio)
 	if not on_floor or _move_ticks > 0 or not _sprite.is_playing():
 		_landing = false
+	if _hurting:
+		if not on_floor and _sprite.is_playing():
+			return
+		_hurting = false
 	if not on_floor:
 		if _shooting and not _sprite.is_playing():
 			_shooting = false
@@ -86,6 +97,7 @@ func update_pose(on_floor: bool, speed_ratio: float, vertical_speed: float) -> v
 
 ## Starts the shoot pose and the flash over from their first frame, once per shot.
 func play_shoot() -> void:
+	_hurting = false
 	_shooting = true
 	_leaping = false
 	_sprite.speed_scale = 1.0
@@ -111,11 +123,36 @@ func play_land(fall_speed: float) -> void:
 	_restart(_dust, &"dust")
 
 
+## Starts the hurt pose (a tumble) and the burst where the cat is (D-33). Call it
+## for a hit that does not kill. The tumble lasts until it has played, the cat lands or fires.
+## `direction` is the way the cat is knocked (-1 left, 1 right): the drawing rolls clockwise, so it
+## is mirrored for a cat knocked left. 0 keeps the current side.
+func play_hurt(direction: float = 0.0) -> void:
+	if direction != 0.0:
+		_sprite.flip_h = direction < 0.0
+	_hurting = true
+	_shooting = false
+	_leaping = false
+	_landing = false
+	_sprite.speed_scale = 1.0
+	_restart(_sprite, &"hurt")
+	_burst.global_position = global_position
+	_burst.visible = true
+	_restart(_burst, &"burst")
+
+
+## Shows or hides the cat for the blink after a hit. Only the cat: the burst and the dust stay.
+func blink(shown: bool) -> void:
+	_sprite.visible = shown
+
+
 ## Freezes and darkens the cat.
 func show_dead() -> void:
 	visible = true
+	_sprite.visible = true
 	_flash.visible = false
 	_dust.visible = false
+	_burst.visible = false
 	_sprite.pause()
 	_sprite.modulate = dead_color
 
@@ -159,6 +196,10 @@ func _on_flash_finished() -> void:
 
 func _on_dust_finished() -> void:
 	_dust.visible = false
+
+
+func _on_burst_finished() -> void:
+	_burst.visible = false
 
 
 func _on_frenzy_started() -> void:

@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" uid="uid://coweo76a5sntj" path="res://assets/sprites/player/cat_jump.png" id="7_jump"]
 [ext_resource type="Texture2D" uid="uid://7x2s68cot518" path="res://assets/sprites/player/cat_leap.png" id="8_leap"]
 [ext_resource type="Texture2D" uid="uid://cdln714p73eem" path="res://assets/sprites/player/cat_land.png" id="9_land"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/cat_hurt.png" id="10_hurt"]
 
 [sub_resource type="AtlasTexture" id="fall_0"]
 atlas = ExtResource("1_fall")
@@ -141,6 +142,38 @@ region = Rect2(0, 0, 32, 32)
 [sub_resource type="AtlasTexture" id="land_1"]
 atlas = ExtResource("9_land")
 region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="hurt_0"]
+atlas = ExtResource("10_hurt")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="hurt_1"]
+atlas = ExtResource("10_hurt")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="hurt_2"]
+atlas = ExtResource("10_hurt")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="hurt_3"]
+atlas = ExtResource("10_hurt")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="hurt_4"]
+atlas = ExtResource("10_hurt")
+region = Rect2(128, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="hurt_5"]
+atlas = ExtResource("10_hurt")
+region = Rect2(160, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="hurt_6"]
+atlas = ExtResource("10_hurt")
+region = Rect2(192, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="hurt_7"]
+atlas = ExtResource("10_hurt")
+region = Rect2(224, 0, 32, 32)
 
 [resource]
 animations = [{
@@ -286,5 +319,34 @@ animations = [{
 }],
 "loop": 0,
 "name": &"land",
+"speed": 100.0
+}, {
+"frames": [{
+"duration": 5.0,
+"texture": SubResource("hurt_0")
+}, {
+"duration": 5.0,
+"texture": SubResource("hurt_1")
+}, {
+"duration": 5.0,
+"texture": SubResource("hurt_2")
+}, {
+"duration": 5.0,
+"texture": SubResource("hurt_3")
+}, {
+"duration": 5.0,
+"texture": SubResource("hurt_4")
+}, {
+"duration": 5.0,
+"texture": SubResource("hurt_5")
+}, {
+"duration": 5.0,
+"texture": SubResource("hurt_6")
+}, {
+"duration": 8.0,
+"texture": SubResource("hurt_7")
+}],
+"loop": 0,
+"name": &"hurt",
 "speed": 100.0
 }]

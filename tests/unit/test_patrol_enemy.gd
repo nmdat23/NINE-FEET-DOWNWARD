@@ -105,6 +105,26 @@ func test_contact_damages_player_once() -> void:
 	check_eq(player.health.current, 2, "one hit, then invulnerable")
 
 
+func test_contact_pushes_the_player_away_from_the_enemy() -> void:
+	_spawn_enemy()
+	# Same setup as test_contact_damages_player_once, with the player a little to the right.
+	var ground: StaticBody2D = StaticBody2D.new()
+	var shape: CollisionShape2D = CollisionShape2D.new()
+	var rect: RectangleShape2D = RectangleShape2D.new()
+	rect.size = Vector2(200, 16)
+	shape.shape = rect
+	ground.add_child(shape)
+	ground.position = Vector2(100, 130)
+	add_child(ground)
+	var player: Player = PLAYER_SCENE.instantiate() as Player
+	player.position = Vector2(108, 114)
+	add_child(player)
+	for i: int in 6:
+		await get_tree().physics_frame
+	check_eq(player.health.current, 2, "hit")
+	check(player.position.x > 110.0, "pushed right, away from the enemy")
+
+
 func test_stomp_from_above_kills_and_bounces() -> void:
 	var enemy: PatrolEnemy = _spawn_enemy()
 	enemy.speed = 0.0

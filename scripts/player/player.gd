@@ -21,16 +21,20 @@ signal ammo_changed(current: int, maximum: int)
 signal interact_requested
 signal died(cause: StringName)
 
-## Blinks per second while invulnerable after a hit (readable damage reaction, GDD 3.6).
-const HURT_BLINK_HZ: float = 10.0
 ## A stomp up to this many physics frames after a floor landing still counts
 ## as coming down: move_and_slide() has already zeroed velocity.y by then.
 ## One frame of slack because Area2D overlaps update one frame late.
 const LANDING_MERGE_FRAMES: int = 1
 
 @export var tuning: PlayerTuning
+## Blinks per second while invulnerable after a hit (readable damage reaction, GDD 3.6, D-33).
+@export var hurt_blink_hz: float = 20.0
 
 var is_dead: bool = false
+## Time of the latest hit, msec. The blink counts from it, so the cat shows on the first frames.
+var _hurt_at_msec: int = 0
+## Way the current hit knocks the cat (-1, 0 or 1), set only while take_damage() runs.
+var _knock_direction: float = 0.0
 ## Vertical speed just before the latest move_and_slide(). Read only from outside.
 var last_fall_speed: float = 0.0
 var _last_landing_speed: float = 0.0
@@ -187,10 +191,18 @@ func stomp_speed() -> float:
 
 
 ## Deals damage through Health. Returns false if the player is dead or invulnerable.
-func take_damage(amount: int) -> bool:
+## `source` is where the hit came from: a hit that does not kill pushes the cat away from it and
+## knocks it up (D-33). Leave it out when the caller moves the cat itself (spikes).
+func take_damage(amount: int, source: Vector2 = Vector2.INF) -> bool:
 	if is_dead:
 		return false
-	return health.take_damage(amount)
+	_knock_direction = signf(global_position.x - source.x) if source.is_finite() else 0.0
+	var applied: bool = health.take_damage(amount)
+	if applied and not is_dead and source.is_finite():
+		velocity.x = _knock_direction * tuning.hurt_knockback
+		hurt_bounce(tuning.hurt_hop)
+	_knock_direction = 0.0
+	return applied
 
 
 ## Marks the player dead and emits `died`. Safe to call more than once.
@@ -282,10 +294,11 @@ func _apply_horizontal(delta: float, on_floor: bool) -> void:
 
 func _update_hurt_blink() -> void:
 	if is_dead or not health.is_invulnerable():
-		_visual.visible = true
+		_visual.blink(true)
 		return
-	var phase: float = fmod(Time.get_ticks_msec() / 1000.0 * HURT_BLINK_HZ, 1.0)
-	_visual.visible = phase < 0.5
+	var since_hit: float = (Time.get_ticks_msec() - _hurt_at_msec) / 1000.0
+	var phase: float = fmod(since_hit * hurt_blink_hz, 1.0)
+	_visual.blink(phase < 0.5)
 
 
 func _on_weapon_fired(recoil: float, max_rise: float) -> void:
@@ -306,9 +319,12 @@ func _on_health_changed(current: int, maximum: int) -> void:
 	Events.player_health_changed.emit(current, maximum)
 
 
-## A hit that does not kill starts the Slow moment, if the run has the upgrade (GDD 3.9).
+## A hit that does not kill shows the hurt pose and the burst (D-33), and starts the Slow moment
+## if the run has the upgrade (GDD 3.9).
 func _on_health_damaged(_amount: int) -> void:
+	_hurt_at_msec = Time.get_ticks_msec()
 	if not health.is_dead():
+		_visual.play_hurt(_knock_direction)
 		RunState.start_slow_moment()
 
 

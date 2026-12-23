@@ -48,7 +48,7 @@ func _wait_for_floor() -> void:
 func test_animation_frame_counts_and_loops() -> void:
 	_spawn(false)
 	var expected: Dictionary[StringName, int] = {&"idle": 8, &"fall": 4, &"shoot": 4, &"run": 5, &"walk": 4, &"jump": 2,
-			&"leap_up": 2, &"leap_down": 2, &"land": 2}
+			&"leap_up": 2, &"leap_down": 2, &"land": 2, &"hurt": 8}
 	for animation: StringName in expected:
 		check_eq(sprite.sprite_frames.get_frame_count(animation), expected[animation], animation)
 	check(sprite.sprite_frames.get_animation_loop(&"idle"), "idle loops")
@@ -58,6 +58,7 @@ func test_animation_frame_counts_and_loops() -> void:
 	check(sprite.sprite_frames.get_animation_loop(&"jump"), "jump loops")
 	check(sprite.sprite_frames.get_animation_loop(&"leap_up"), "leap_up loops")
 	check(sprite.sprite_frames.get_animation_loop(&"leap_down"), "leap_down loops")
+	check(not sprite.sprite_frames.get_animation_loop(&"hurt"), "hurt plays once")
 	check(not sprite.sprite_frames.get_animation_loop(&"land"), "land plays once")
 	check(not sprite.sprite_frames.get_animation_loop(&"shoot"), "shoot holds its last frame")
 	check_eq(flash.sprite_frames.get_frame_count(&"flash"), 3)
@@ -174,8 +175,77 @@ func test_blinks_while_invulnerable() -> void:
 	for i: int in 30:
 		await get_tree().process_frame
 		OS.delay_msec(5)
-		seen[visual.visible] = true
+		seen[sprite.visible] = true
+		check(visual.visible, "only the cat blinks, not the burst or the dust")
 	check_eq(seen.size(), 2, "shown and hidden in turn")
+	await get_tree().create_timer(player.health.invulnerable_time).timeout
+	await _frames(2)
+	check(sprite.visible, "shown again once invulnerability ends")
+
+
+func test_a_hit_tumbles_and_bursts() -> void:
+	_spawn(false)
+	var burst: AnimatedSprite2D = player.get_node("Visual/HitBurst") as AnimatedSprite2D
+	check(not burst.visible, "no burst before a hit")
+	check(burst.z_index < sprite.z_index, "the burst is drawn under the cat")
+	player.take_damage(1)
+	check_eq(sprite.animation, &"hurt")
+	check_eq(sprite.frame, 0, "the tumble starts over")
+	check(burst.visible, "the burst shows")
+	await get_tree().process_frame
+	check(sprite.visible, "the blink starts with the cat shown")
+	check_eq(burst.frame, 0, "the burst starts with the flash")
+	var hit_at: Vector2 = burst.global_position
+	check_eq(hit_at, player.global_position, "the burst starts on the cat")
+	await _frames(3)
+	check_eq(sprite.animation, &"hurt", "falling does not cut the tumble short")
+	player.position.x += 40.0
+	check_eq(burst.global_position, hit_at, "the burst stays where the cat was hit")
+	await get_tree().create_timer(0.6).timeout
+	await _frames(1)
+	check_eq(sprite.animation, &"fall", "falls again once the tumble has played")
+	check(not burst.visible, "the burst is over")
+
+
+func test_the_tumble_rolls_the_way_the_cat_is_knocked() -> void:
+	_spawn(false)
+	player.position = Vector2(100, 0)
+	player.take_damage(1, Vector2(120, 0))
+	check(sprite.flip_h, "knocked left: the drawing is mirrored")
+	await _frames(2)
+	check(sprite.flip_h, "input does not turn the cat during the tumble")
+
+
+func test_a_hit_without_a_source_keeps_the_facing() -> void:
+	_spawn(false)
+	var visual: PlayerVisual = player.get_node("Visual") as PlayerVisual
+	visual.face(-1.0)
+	visual.play_hurt(0.0)
+	check(sprite.flip_h, "still facing left")
+	visual.play_hurt(1.0)
+	check(not sprite.flip_h, "knocked right: the drawing as it is")
+	visual.face(-1.0)
+	check(not sprite.flip_h, "face() waits for the tumble to end")
+
+
+func test_landing_or_firing_ends_the_tumble() -> void:
+	_spawn(false)
+	player.set_physics_process(false)
+	var visual: PlayerVisual = player.get_node("Visual") as PlayerVisual
+	visual.play_hurt()
+	visual.update_pose(true, 0.0, 0.0)
+	check_eq(sprite.animation, &"idle", "landing")
+	visual.play_hurt()
+	visual.play_shoot()
+	visual.update_pose(false, 0.0, 100.0)
+	check_eq(sprite.animation, &"shoot", "firing")
+
+
+func test_a_lethal_hit_shows_no_tumble_or_burst() -> void:
+	_spawn(false)
+	player.take_damage(player.health.current)
+	check(sprite.animation != &"hurt", "no tumble")
+	check(not (player.get_node("Visual/HitBurst") as AnimatedSprite2D).visible, "no burst")
 
 
 func test_frenzy_turns_the_flash_orange_red_and_back() -> void:
