@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://kemjvel7o21m"
-path="res://.godot/imported/cat_hurt.png-aff3430cd928e23a113bb59f5fa88c73.ctex"
+path="res://.godot/imported/cat_tumble.png-58748d891335985748d390fb8ff16998.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/player/cat_hurt.png"
-dest_files=["res://.godot/imported/cat_hurt.png-aff3430cd928e23a113bb59f5fa88c73.ctex"]
+source_file="res://assets/sprites/player/cat_tumble.png"
+dest_files=["res://.godot/imported/cat_tumble.png-58748d891335985748d390fb8ff16998.ctex"]
 
 [params]
 

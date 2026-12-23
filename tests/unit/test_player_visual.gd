@@ -48,7 +48,7 @@ func _wait_for_floor() -> void:
 func test_animation_frame_counts_and_loops() -> void:
 	_spawn(false)
 	var expected: Dictionary[StringName, int] = {&"idle": 8, &"fall": 4, &"shoot": 4, &"run": 5, &"walk": 4, &"jump": 2,
-			&"leap_up": 2, &"leap_down": 2, &"land": 2, &"hurt": 8}
+			&"leap_up": 2, &"leap_down": 2, &"land": 2, &"tumble": 8}
 	for animation: StringName in expected:
 		check_eq(sprite.sprite_frames.get_frame_count(animation), expected[animation], animation)
 	check(sprite.sprite_frames.get_animation_loop(&"idle"), "idle loops")
@@ -58,7 +58,7 @@ func test_animation_frame_counts_and_loops() -> void:
 	check(sprite.sprite_frames.get_animation_loop(&"jump"), "jump loops")
 	check(sprite.sprite_frames.get_animation_loop(&"leap_up"), "leap_up loops")
 	check(sprite.sprite_frames.get_animation_loop(&"leap_down"), "leap_down loops")
-	check(not sprite.sprite_frames.get_animation_loop(&"hurt"), "hurt plays once")
+	check(not sprite.sprite_frames.get_animation_loop(&"tumble"), "tumble plays once")
 	check(not sprite.sprite_frames.get_animation_loop(&"land"), "land plays once")
 	check(not sprite.sprite_frames.get_animation_loop(&"shoot"), "shoot holds its last frame")
 	check_eq(flash.sprite_frames.get_frame_count(&"flash"), 3)
@@ -189,7 +189,7 @@ func test_a_hit_tumbles_and_bursts() -> void:
 	check(not burst.visible, "no burst before a hit")
 	check(burst.z_index < sprite.z_index, "the burst is drawn under the cat")
 	player.take_damage(1)
-	check_eq(sprite.animation, &"hurt")
+	check_eq(sprite.animation, &"tumble")
 	check_eq(sprite.frame, 0, "the tumble starts over")
 	check(burst.visible, "the burst shows")
 	await get_tree().process_frame
@@ -198,7 +198,7 @@ func test_a_hit_tumbles_and_bursts() -> void:
 	var hit_at: Vector2 = burst.global_position
 	check_eq(hit_at, player.global_position, "the burst starts on the cat")
 	await _frames(3)
-	check_eq(sprite.animation, &"hurt", "falling does not cut the tumble short")
+	check_eq(sprite.animation, &"tumble", "falling does not cut the tumble short")
 	player.position.x += 40.0
 	check_eq(burst.global_position, hit_at, "the burst stays where the cat was hit")
 	await get_tree().create_timer(0.6).timeout
@@ -228,6 +228,15 @@ func test_a_hit_without_a_source_keeps_the_facing() -> void:
 	check(not sprite.flip_h, "face() waits for the tumble to end")
 
 
+func test_a_stomp_tumbles_without_a_burst() -> void:
+	_spawn(false)
+	player.bounce(330.0)
+	check_eq(sprite.animation, &"tumble")
+	check(not (player.get_node("Visual/HitBurst") as AnimatedSprite2D).visible, "a stomp is not a hit")
+	await _frames(3)
+	check_eq(sprite.animation, &"tumble", "rising does not cut the tumble short")
+
+
 func test_landing_or_firing_ends_the_tumble() -> void:
 	_spawn(false)
 	player.set_physics_process(false)
@@ -244,7 +253,7 @@ func test_landing_or_firing_ends_the_tumble() -> void:
 func test_a_lethal_hit_shows_no_tumble_or_burst() -> void:
 	_spawn(false)
 	player.take_damage(player.health.current)
-	check(sprite.animation != &"hurt", "no tumble")
+	check(sprite.animation != &"tumble", "no tumble")
 	check(not (player.get_node("Visual/HitBurst") as AnimatedSprite2D).visible, "no burst")
 
 

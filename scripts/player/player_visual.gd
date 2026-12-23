@@ -29,8 +29,8 @@ extends Node2D
 
 ## True from a shot until the shoot pose has played or the player lands.
 var _shooting: bool = false
-## True from a hit until the hurt pose has played, the cat lands or fires.
-var _hurting: bool = false
+## True from a hit or a stomp until the tumble has played, the cat lands or fires.
+var _tumbling: bool = false
 ## True from a jump out of a run until the cat lands, fires or falls too fast.
 var _leaping: bool = false
 ## True from a landing until its pose has played, or the cat moves or leaves the floor.
@@ -61,9 +61,9 @@ func _ready() -> void:
 
 
 ## Turns the cat. `direction` is the horizontal input: 0 keeps the current side. Ignored during the
-## tumble, which faces the way the cat was knocked.
+## tumble, which keeps the side it started with.
 func face(direction: float) -> void:
-	if direction != 0.0 and not _hurting:
+	if direction != 0.0 and not _tumbling:
 		_sprite.flip_h = direction < 0.0
 
 
@@ -74,10 +74,10 @@ func update_pose(on_floor: bool, speed_ratio: float, vertical_speed: float) -> v
 	_count_movement(speed_ratio)
 	if not on_floor or _move_ticks > 0 or not _sprite.is_playing():
 		_landing = false
-	if _hurting:
+	if _tumbling:
 		if not on_floor and _sprite.is_playing():
 			return
-		_hurting = false
+		_tumbling = false
 	if not on_floor:
 		if _shooting and not _sprite.is_playing():
 			_shooting = false
@@ -97,7 +97,7 @@ func update_pose(on_floor: bool, speed_ratio: float, vertical_speed: float) -> v
 
 ## Starts the shoot pose and the flash over from their first frame, once per shot.
 func play_shoot() -> void:
-	_hurting = false
+	_tumbling = false
 	_shooting = true
 	_leaping = false
 	_sprite.speed_scale = 1.0
@@ -123,19 +123,24 @@ func play_land(fall_speed: float) -> void:
 	_restart(_dust, &"dust")
 
 
-## Starts the hurt pose (a tumble) and the burst where the cat is (D-33). Call it
-## for a hit that does not kill. The tumble lasts until it has played, the cat lands or fires.
-## `direction` is the way the cat is knocked (-1 left, 1 right): the drawing rolls clockwise, so it
-## is mirrored for a cat knocked left. 0 keeps the current side.
-func play_hurt(direction: float = 0.0) -> void:
+## Starts one tumble in the air: after a stomp, and in play_hurt() (D-33). It lasts until it has
+## played, the cat lands or fires. `direction` is the way the cat flies (-1 left, 1 right): the
+## drawing rolls clockwise, so it is mirrored for a cat flying left. 0 keeps the current side.
+func play_tumble(direction: float = 0.0) -> void:
 	if direction != 0.0:
 		_sprite.flip_h = direction < 0.0
-	_hurting = true
+	_tumbling = true
 	_shooting = false
 	_leaping = false
 	_landing = false
 	_sprite.speed_scale = 1.0
-	_restart(_sprite, &"hurt")
+	_restart(_sprite, &"tumble")
+
+
+## Starts the tumble and the burst where the cat is (D-33). Call it for a hit that does not kill.
+## `direction` is the way the cat is knocked, as in play_tumble().
+func play_hurt(direction: float = 0.0) -> void:
+	play_tumble(direction)
 	_burst.global_position = global_position
 	_burst.visible = true
 	_restart(_burst, &"burst")

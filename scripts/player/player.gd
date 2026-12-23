@@ -135,11 +135,13 @@ func apply_recoil(force: float, max_rise: float) -> void:
 
 
 ## Sets an upward speed after stomping an enemy. Not limited by the recoil cap.
-## Works like a jump (D-06): letting go cuts it, and firing needs a new press.
+## Works like a jump (D-06): letting go cuts it, and firing needs a new press. The cat tumbles.
 func bounce(force: float) -> void:
 	if is_dead:
 		return
 	velocity.y = -force * tuning.bounce_scale
+	# A stomp rolls the cat the way it moves, like a hit does (D-33).
+	_visual.play_tumble(signf(velocity.x))
 	_jump_cuttable = true
 	_fire_armed = false
 	_jet_kick_used = false
