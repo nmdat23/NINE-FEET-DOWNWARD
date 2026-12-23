@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" uid="uid://coweo76a5sntj" path="res://assets/sprites/player/cat_jump.png" id="7_jump"]
 [ext_resource type="Texture2D" uid="uid://7x2s68cot518" path="res://assets/sprites/player/cat_leap.png" id="8_leap"]
 [ext_resource type="Texture2D" uid="uid://cdln714p73eem" path="res://assets/sprites/player/cat_land.png" id="9_land"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/cat_tumble.png" id="10_tumble"]
 
 [sub_resource type="AtlasTexture" id="fall_0"]
 atlas = ExtResource("1_fall")
@@ -141,6 +142,38 @@ region = Rect2(0, 0, 32, 32)
 [sub_resource type="AtlasTexture" id="land_1"]
 atlas = ExtResource("9_land")
 region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="tumble_0"]
+atlas = ExtResource("10_tumble")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="tumble_1"]
+atlas = ExtResource("10_tumble")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="tumble_2"]
+atlas = ExtResource("10_tumble")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="tumble_3"]
+atlas = ExtResource("10_tumble")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="tumble_4"]
+atlas = ExtResource("10_tumble")
+region = Rect2(128, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="tumble_5"]
+atlas = ExtResource("10_tumble")
+region = Rect2(160, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="tumble_6"]
+atlas = ExtResource("10_tumble")
+region = Rect2(192, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="tumble_7"]
+atlas = ExtResource("10_tumble")
+region = Rect2(224, 0, 32, 32)
 
 [resource]
 animations = [{
@@ -286,5 +319,34 @@ animations = [{
 }],
 "loop": 0,
 "name": &"land",
+"speed": 100.0
+}, {
+"frames": [{
+"duration": 5.0,
+"texture": SubResource("tumble_0")
+}, {
+"duration": 5.0,
+"texture": SubResource("tumble_1")
+}, {
+"duration": 5.0,
+"texture": SubResource("tumble_2")
+}, {
+"duration": 5.0,
+"texture": SubResource("tumble_3")
+}, {
+"duration": 5.0,
+"texture": SubResource("tumble_4")
+}, {
+"duration": 5.0,
+"texture": SubResource("tumble_5")
+}, {
+"duration": 5.0,
+"texture": SubResource("tumble_6")
+}, {
+"duration": 8.0,
+"texture": SubResource("tumble_7")
+}],
+"loop": 0,
+"name": &"tumble",
 "speed": 100.0
 }]

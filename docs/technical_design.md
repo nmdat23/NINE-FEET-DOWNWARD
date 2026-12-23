@@ -262,7 +262,7 @@ Rules:
 | Component | Node type | Role |
 |---|---|---|
 | `HealthComponent` | Node | Holds HP. Emits `damaged(amount)` and `died`. `kill()` drops HP to 0 ignoring invulnerability (stomp kills), so every death emits `died`. |
-| `Hitbox` | Area2D | **Deals** damage (bullets, spikes, enemy bodies). |
+| `Hitbox` | Area2D | **Deals** damage (bullets, spikes, enemy bodies). Calls `take_damage(damage, global_position)` on the body, so the player is pushed away from it (GDD D-33). |
 | `Hurtbox` | Area2D | **Receives** damage and forwards it to `HealthComponent`. |
 | `StompBox` | Area2D on top of an enemy | Detects the player landing on it from above. |
 | `SpikeTop` | Area2D on top of an enemy | Detects the player landing on it from above, then costs 1 health and knocks the cat up (`damage`, `bounce_force`). Used by the spiked enemy (D-17) and by `TerrainSpikes` (5.6). |
@@ -369,7 +369,7 @@ Implemented in `scripts/weapons/weapon_mount.gd`. In Frenzy (`Events.frenzy_star
 
 ### 6.3 Visual (FP-32)
 
-`Player/Visual` (`PlayerVisual`, `scripts/player/player_visual.gd`) draws the cat. It holds three `AnimatedSprite2D` nodes: `Sprite`, `MuzzleFlash` and `LandDust` (`top_level`, so it stays where the cat landed). It never reads input or changes the player: `player.gd` calls down to it.
+`Player/Visual` (`PlayerVisual`, `scripts/player/player_visual.gd`) draws the cat. It holds four `AnimatedSprite2D` nodes: `HitBurst` (`top_level`, so it stays where the cat was hit, and `z_index` -1, so it is drawn under the cat, the enemies and the terrain), `LandDust` (`top_level`, so it stays where the cat landed), `MuzzleFlash` and `Sprite`. It never reads input or changes the player: `player.gd` calls down to it.
 
 | Player state | Call | Shown |
 | :-- | :-- | :-- |
@@ -378,9 +378,11 @@ Implemented in `scripts/weapons/weapon_mount.gd`. In Frenzy (`Events.frenzy_star
 | Landing | `play_land(fall_speed)` | `land`: squashed, then up again (0.12 s). Below `land_hard_speed` it skips the squash and the dust, below `land_min_speed` it shows nothing. Moving or jumping cuts it short, so it never delays the controls |
 | Each shot | `play_shoot()` | `shoot` and the flash start over from frame 1. Once `shoot` has played, the cat goes back to `jump` or `fall`; landing also ends it |
 | Horizontal input | `face(direction)` | Flips the sprite. No input keeps the current side |
+| Stomp | `play_tumble(direction)`, from `Player.bounce()` | `tumble`: one roll of 8 frames (`cat_tumble.png`, 0.43 s). The drawing rolls clockwise, so it is mirrored for a cat flying left (`direction` -1, the sign of the horizontal speed; 0 keeps the side); `face()` waits until the tumble ends. Landing or firing ends it (GDD D-33) |
+| Hit that does not kill | `play_hurt(direction)` | `tumble` the way the cat is knocked, and `HitBurst` plays `burst` where the cat is: a white disc for one frame, a ring, then white and red shards (`hit_burst.png`, 0.26 s) |
 | Dead | `show_dead()` | The current frame, darker |
 
-Player also toggles `Visual.visible` to blink while invulnerable. Frame timing lives in `resources/player/player_frames.tres` and `muzzle_flash_frames.tres`: the speed is 100 FPS, so a frame `duration` of 1 is 10 ms. `idle` plays the four frames of `player_idle.png`, then the four of `cat_idle_blink.png`, so the cat blinks once per loop (1.64 s). `MuzzleFlash` sits at y 12, right under the feet and level with `WeaponMount`.
+Player calls `blink(shown)` every frame while invulnerable, `hurt_blink_hz` (20) times a second counted from the hit, so the cat shows on the first frames. Only `Sprite` blinks: the burst and the dust stay visible. A hit through `Player.take_damage(amount, source)` with a `source` position pushes the cat away from it at `PlayerTuning.hurt_knockback` and knocks it up at `hurt_hop`; spikes call it without a source and bounce the cat themselves. Frame timing lives in `resources/player/player_frames.tres` and `muzzle_flash_frames.tres`: the speed is 100 FPS, so a frame `duration` of 1 is 10 ms. `idle` plays the four frames of `player_idle.png`, then the four of `cat_idle_blink.png`, so the cat blinks once per loop (1.64 s). `MuzzleFlash` sits at y 12, right under the feet and level with `WeaponMount`.
 
 ---
 

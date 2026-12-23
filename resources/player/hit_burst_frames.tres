@@ -1,0 +1,60 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/fx/hit_burst.png" id="1_burst"]
+
+[sub_resource type="AtlasTexture" id="burst_0"]
+atlas = ExtResource("1_burst")
+region = Rect2(0, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="burst_1"]
+atlas = ExtResource("1_burst")
+region = Rect2(48, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="burst_2"]
+atlas = ExtResource("1_burst")
+region = Rect2(96, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="burst_3"]
+atlas = ExtResource("1_burst")
+region = Rect2(144, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="burst_4"]
+atlas = ExtResource("1_burst")
+region = Rect2(192, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="burst_5"]
+atlas = ExtResource("1_burst")
+region = Rect2(240, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="burst_6"]
+atlas = ExtResource("1_burst")
+region = Rect2(288, 0, 48, 48)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 3.0,
+"texture": SubResource("burst_0")
+}, {
+"duration": 3.0,
+"texture": SubResource("burst_1")
+}, {
+"duration": 4.0,
+"texture": SubResource("burst_2")
+}, {
+"duration": 4.0,
+"texture": SubResource("burst_3")
+}, {
+"duration": 4.0,
+"texture": SubResource("burst_4")
+}, {
+"duration": 4.0,
+"texture": SubResource("burst_5")
+}, {
+"duration": 4.0,
+"texture": SubResource("burst_6")
+}],
+"loop": 0,
+"name": &"burst",
+"speed": 100.0
+}]

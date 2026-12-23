@@ -59,3 +59,38 @@ func test_die_does_not_emit_run_ended() -> void:
 	Events.run_ended.disconnect(listener)
 	check_eq(died.size(), 1, "died is emitted once")
 	check_eq(ended.size(), 0, "the player never ends the run, game.gd does (TDD 2.4)")
+
+
+
+func test_a_hit_from_the_side_knocks_the_cat_away_and_up() -> void:
+	var player: Player = _spawn()
+	player.position = Vector2(100, 0)
+	check(player.take_damage(1, Vector2(90, 0)), "damage should apply")
+	check_eq(player.velocity.x, player.tuning.hurt_knockback, "pushed away from the source, to the right")
+	check_eq(player.velocity.y, -player.tuning.hurt_hop, "hops up")
+
+
+func test_a_hit_from_the_right_pushes_left() -> void:
+	var player: Player = _spawn()
+	player.position = Vector2(100, 0)
+	player.take_damage(1, Vector2(110, 0))
+	check_eq(player.velocity.x, -player.tuning.hurt_knockback)
+
+
+func test_a_hit_without_a_source_does_not_push() -> void:
+	var player: Player = _spawn()
+	player.take_damage(1)
+	check_eq(player.velocity, Vector2.ZERO, "spikes bounce the cat themselves")
+
+
+func test_an_ignored_hit_does_not_push() -> void:
+	var player: Player = _spawn()
+	player.take_damage(1)
+	check(not player.take_damage(1, Vector2(-50, 0)), "invulnerable")
+	check_eq(player.velocity, Vector2.ZERO)
+
+
+func test_a_lethal_hit_does_not_push() -> void:
+	var player: Player = _spawn()
+	player.take_damage(player.health.current, Vector2(-50, 0))
+	check_eq(player.velocity, Vector2.ZERO)

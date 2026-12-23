@@ -32,6 +32,14 @@ extends Resource
 ## the last bullet brakes at once.
 @export var dry_brake_cooldown: float = 0.35
 
+@export_group("Hurt")
+## A contact hit pushes the cat away from the enemy at this sideways speed, px/s (D-33). Air
+## acceleration (900 px/s²) takes it back in about 0.13 s, so holding a direction wins quickly.
+@export var hurt_knockback: float = 120.0
+## A contact hit also knocks the cat up at this speed, px/s, so the tumble plays in the air (D-33).
+## 200 keeps a cat hit on the floor in the air for about 0.4 s, as long as the tumble.
+@export var hurt_hop: float = 200.0
+
 @export_group("Interaction")
 ## The button opens a power-up room or shop panel instead of jumping only while the cat stands
 ## this still, px/s (D-26). Wide enough to ignore the last bit of sliding after the cat lets go

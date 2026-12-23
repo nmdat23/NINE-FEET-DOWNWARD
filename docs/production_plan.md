@@ -143,7 +143,7 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
 | | **VS-32** | **Xong 19-12-2026** (GDD D-32, TDD 4.2–4.4). HUD bản cuối bằng sprite: máu, đạn, gem ở hai dải hai bên giếng, streak trên đỉnh giếng. Đổi giao diện Run Results và bảng chọn | |
 | | **VS-04** | **Xong 19-12-2026** (GDD D-31, TDD 4.6). Màn hình đầu là miệng giếng, pause, settings. Main scene vẫn là `game.tscn` | |
 | **3. Vật của hệ thống run** | **VS-31b** | Sprite trạm power-up, shop, gem lớn (**gem lớn xong 17-12-2026, trạm power-up và người bán của shop xong 18-12-2026; shop không có biển**). Icon 24×24 cho 12 upgrade và 4 món của shop: **xong 18-12-2026**. Sprite quái mới theo VS-26 | Systems Programmer và Level Designer, nhưng họ dùng placeholder trong lúc chờ |
-| **4. Animation hoàn thiện** | **VS-35** | Mèo: chạy, nhảy, tiếp đất, trúng đòn, chết (GDD 6.6), kèm sửa `player_visual.gd` để chọn đúng animation. VFX: quái chết, nhặt gem, tia lửa khi đạn vỡ trên mai rùa (thay placeholder của VS-08) | |
+| **4. Animation hoàn thiện** | **VS-35** | Mèo: chạy, nhảy, tiếp đất, trúng đòn, chết (GDD 6.6), kèm sửa `player_visual.gd` để chọn đúng animation (**chạy, nhảy, bắn, tiếp đất xong 20-12-2026; trúng đòn kèm lóe và mảnh vỡ xong 23-12-2026, GDD D-33; còn chết**). VFX: quái chết, nhặt gem, tia lửa khi đạn vỡ trên mai rùa (thay placeholder của VS-08) | |
 | | **VS-36** | Nên có: hoa văn vách giếng ở hai dải hai bên, độ tương phản thấp (GDD 7.1) | |
 
 **Phối hợp:**
