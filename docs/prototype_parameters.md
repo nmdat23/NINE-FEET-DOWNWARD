@@ -22,6 +22,8 @@ Cập nhật: 13-12-2026. Đây là nơi duy nhất ghi giá trị thông số c
 | `dry_brake` | 240 | Hết đạn: mỗi lần hãm trừ vào tốc độ rơi (px/s, D-16) |
 | `dry_brake_max_rise` | 60 | Hãm không đẩy lên nhanh hơn mức này (px/s) |
 | `dry_brake_cooldown` | 0,35 | Giây giữa hai lần hãm khi giữ nút; lần bấm đầu sau viên đạn cuối hãm ngay |
+| `hurt_knockback` | 120 | Chạm thân quái: mèo bị đẩy ra xa quái với tốc độ ngang này (px/s, D-33) |
+| `hurt_hop` | 200 | Chạm thân quái: mèo bị hất lên với tốc độ này (px/s), đủ để lộn hết một vòng trên không (D-33) |
 
 ### 1.2. `WeaponData` (`resources/weapons/basic_blaster.tres`)
 
@@ -46,6 +48,7 @@ Cập nhật: 13-12-2026. Đây là nơi duy nhất ghi giá trị thông số c
 | Ở đâu | Thông số | Giá trị |
 | :-- | :-- | :-- |
 | `Health` trong `player.tscn` | `max_health`, `invulnerable_time` | 3, 1,0 s |
+| `Player` | `hurt_blink_hz` | 20 lần mỗi giây, tính từ lúc trúng đòn (D-33) |
 | `PatrolEnemy` | `speed`, `patrol_distance` | Quái tuần tra 15 px/s như rùa cạn của Downwell (0,25 px mỗi khung × 60), quái gai 40 px/s. Chỉnh theo từng quái. `patrol_distance` = 0 (hoặc `speed` = 0) là đứng yên một chỗ, quay mặt một phía |
 | `Health` trong `patrol_enemy.tscn` và `spiked_enemy.tscn` | `max_health` | 15 (2 phát súng thường, D-19). Quái mới dùng bội số của 15 |
 | `Health` trong `breakable_block.tscn` | `max_health` | 10 (1 phát súng thường, D-19) |
@@ -188,3 +191,4 @@ Số khởi điểm theo GDD 3.9 và 3.8. Các dòng "đề xuất" do Systems P
 | 15-12-2026 | `frenzy_damage`, `frenzy_threshold`, `streak_time` | mới, 15, 30, 5 s | VS-10: số khởi điểm theo GDD 3.8 (D-09). `frenzy_scale` 1,6 và `frenzy_color` do Systems Programmer đề xuất |
 | 15-12-2026 | `interact_max_speed`, `confirm_lock`, vùng 64×32, `jet_brake_decel`, `jet_brake_fall_speed`, `jet_brake_lift_speed` | mới, 10 px/s, 0,25 s, 64×32 px, 1500, 120, 200 | VS-12, VS-13: số khởi điểm do Systems Programmer đề xuất, chưa chơi thử |
 | 17-12-2026 | `frenzy_scale`, `frenzy_color` → `frenzy_flash_color` | 1,6 và vàng nhạt → bỏ; mới `Color(1, 0.35, 0.25)` | D-30 (Lead): đạn Frenzy giữ hình và cỡ, lửa đầu nòng chuyển cam đỏ |
+| 23-12-2026 | Nhấp nháy khi bất tử, `hurt_knockback`, `hurt_hop` | 10 → 20 lần/s; mới 120, 200 px/s | D-33 (Lead, VS-35): mèo lộn nhào khi trúng đòn, chạm thân quái thì bị đẩy ra và hất lên để lộn trên không |
