@@ -71,3 +71,32 @@ func test_toggle_hides_and_shows_the_overlay() -> void:
 	check(not overlay.visible, "one toggle hides it")
 	overlay.toggle()
 	check(overlay.visible, "the next toggle shows it again")
+
+
+func _press(overlay: DebugOverlay, key: Key) -> void:
+	var event: InputEventKey = InputEventKey.new()
+	event.keycode = key
+	event.pressed = true
+	overlay._unhandled_input(event)
+
+
+func test_add_heart_key_raises_max_health_and_heals() -> void:
+	var nodes: Array[Node] = _spawn()
+	var player: Player = nodes[0] as Player
+	var overlay: DebugOverlay = nodes[1] as DebugOverlay
+	player.take_damage(1)
+	_press(overlay, DebugOverlay.ADD_HEART_KEY)
+	check_eq(player.health.max_health, 4, "one more heart")
+	check_eq(player.health.current, 4, "full health")
+
+
+func test_god_mode_key_toggles_invincibility() -> void:
+	var nodes: Array[Node] = _spawn()
+	var player: Player = nodes[0] as Player
+	var overlay: DebugOverlay = nodes[1] as DebugOverlay
+	_press(overlay, DebugOverlay.GOD_MODE_KEY)
+	check(not player.take_damage(1), "no damage in god mode")
+	await get_tree().process_frame
+	check(_text(overlay).contains("GOD"), "the overlay says so: " + _text(overlay))
+	_press(overlay, DebugOverlay.GOD_MODE_KEY)
+	check(player.take_damage(1), "damage again")

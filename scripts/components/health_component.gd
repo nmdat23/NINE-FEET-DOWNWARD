@@ -13,6 +13,8 @@ signal died
 ## Seconds of invulnerability after taking damage. Enemies use 0.
 @export var invulnerable_time: float = 1.0
 
+## Debug only (god mode of DebugOverlay): take_damage() is ignored. kill() still works.
+var invincible: bool = false
 var current: int = 0
 var _invulnerable_left: float = 0.0
 
@@ -29,7 +31,7 @@ func _physics_process(delta: float) -> void:
 
 ## Returns true if the damage was applied. Ignored while invulnerable or dead.
 func take_damage(amount: int) -> bool:
-	if amount <= 0 or is_dead() or is_invulnerable():
+	if amount <= 0 or invincible or is_dead() or is_invulnerable():
 		return false
 	current = maxi(current - amount, 0)
 	_invulnerable_left = invulnerable_time
