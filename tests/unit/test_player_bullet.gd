@@ -55,6 +55,38 @@ func test_a_bullet_that_hits_the_terrain_leaves_an_impact() -> void:
 	wall.free()
 
 
+func test_the_impact_sits_on_the_surface_not_inside_the_ground() -> void:
+	# A bullet moves several pixels per tick, so it is already inside the ground when it touches
+	# it. The impact must still sit on the top of the ground.
+	var effects: Node2D = add_container(Groups.EFFECTS)
+	var ground: StaticBody2D = StaticBody2D.new()
+	ground.collision_layer = 1
+	ground.position = Vector2(30, 216)
+	var box: CollisionShape2D = CollisionShape2D.new()
+	var rect: RectangleShape2D = RectangleShape2D.new()
+	rect.size = Vector2(200, 32)
+	box.shape = rect
+	ground.add_child(box)
+	add_child(ground)
+	var bullet: PlayerBullet = _bullet()
+	bullet.speed = 900.0
+	# 15 px a tick from y = 87: the bullet first overlaps the ground with its centre at y = 207.
+	bullet.position.y = 87.0
+	for i: int in 30:
+		await get_tree().physics_frame
+		if _impacts(effects).size() > 0:
+			break
+	var impacts: Array[Node] = _impacts(effects)
+	check_eq(impacts.size(), 1, "one impact")
+	if impacts.size() == 1:
+		var at: Vector2 = (impacts[0] as Node2D).global_position
+		check(absf(at.y - 200.0) < 0.5, "the impact is on the top of the ground (y = 200), got %s" % at)
+		check_eq(at.x, 30.0, "the impact is under the bullet")
+	if is_instance_valid(bullet):
+		bullet.free()
+	ground.free()
+
+
 func test_a_bullet_that_hits_an_enemy_or_a_block_leaves_no_impact() -> void:
 	var effects: Node2D = add_container(Groups.EFFECTS)
 	var enemy: FakeEnemy = FakeEnemy.new()

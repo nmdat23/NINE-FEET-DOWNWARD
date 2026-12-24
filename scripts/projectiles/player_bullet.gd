@@ -8,6 +8,9 @@ extends Area2D
 ## Where it breaks on the terrain (a body without take_hit) it leaves `impact_effect`. On a
 ## bullet-proof Hurtbox (the turtle, D-29) it breaks with `spark_effect` and does no damage.
 ## Effects go into the `effects` container (TDD 5.9).
+##
+## A bullet moves several pixels a tick, so it is already inside the terrain when it touches it.
+## The impact is put on the surface the bullet crossed, found with a ray along its last step.
 
 var speed: float = 600.0
 var damage: int = 1
@@ -25,6 +28,7 @@ var pierce: int = 0
 @export var spark_effect: PackedScene = preload("res://scenes/fx/shell_spark.tscn")
 
 @onready var _notifier: VisibleOnScreenNotifier2D = $VisibleOnScreenNotifier2D
+@onready var _shape: CollisionShape2D = $CollisionShape2D
 
 
 func _ready() -> void:
@@ -50,7 +54,7 @@ func _on_hit(target: Node2D) -> void:
 		target.call("take_hit", damage)
 	else:
 		# The terrain: enemies and blocks show their own effects when hit.
-		Effects.spawn(self, impact_effect, global_position)
+		Effects.spawn(self, impact_effect, _surface_point(target))
 	# Only enemies (Hurtbox, an Area2D) can be passed through. Blocks and walls are bodies: they
 	# always stop the bullet.
 	if pierce > 0 and target is Area2D:
@@ -58,3 +62,17 @@ func _on_hit(target: Node2D) -> void:
 		return
 	queue_free()
 
+
+
+## The point where the bullet's front crossed into `target` during its last step. Falls back to the
+## bullet's position when the ray finds no surface of `target` (it started inside, or no shape).
+func _surface_point(target: Node2D) -> Vector2:
+	var half_height: float = _shape.shape.get_rect().size.y * 0.5
+	var step: float = speed * get_physics_process_delta_time()
+	var from: Vector2 = global_position - Vector2(0.0, step + half_height)
+	var to: Vector2 = global_position + Vector2(0.0, half_height)
+	var query: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.create(from, to, collision_mask)
+	var hit: Dictionary = get_world_2d().direct_space_state.intersect_ray(query)
+	if hit.is_empty() or hit["collider"] != target:
+		return global_position
+	return Vector2(global_position.x, (hit["position"] as Vector2).y)
