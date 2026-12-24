@@ -357,12 +357,13 @@ Short pictures that show what happened. No rule depends on them: the gems, damag
 | `death_smoke.tscn` | 8 × 24×24, 60 ms | Same | Same |
 | `bullet_impact.tscn` | 5 × 16×16, 40 ms | A player bullet breaks on the terrain (a body without `take_hit()`) | `PlayerBullet.impact_effect` |
 | `shell_spark.tscn` | 5 × 16×16, 50 ms | A player bullet breaks on a `bullet_proof` Hurtbox (D-29) | `PlayerBullet.spark_effect` |
+| `gem_get.tscn` | 4 × 32×16, 20 ms | A gem is picked up, where the gem was | `Gem.collect_effect` |
 
 * **Debris:** `debris.tscn`, a `DebrisPiece` (`Sprite2D`, 4 frames of 8×8 that are the piece at different angles). `Breakable` throws `debris_count` (4) pieces up and out; each falls (`gravity`), turns and frees itself after `lifetime` (0.6 s). No collision.
 * **The turtle's shell (D-34):** `turtle_shell.tscn`, a `FadingCorpse` (`Sprite2D`, 24×24 like the turtle, `z_index = -1` so it is under the cat and the enemies). `PatrolEnemy.corpse_scene` spawns it where the enemy died, facing the way the enemy faced, and hides the enemy for the rest of its death flash. It stays `hold_time` (1 s), fades out over `fade_time` (1 s) and frees itself, or frees itself sooner if it leaves the screen. Only a picture: no collision, it gives nothing; the gems drop at once through `GemDropper` as before. Only the turtle sets `corpse_scene`.
 * **Draw order:** `World/Effects` comes after the player, the enemies and the gems, so flashes and smoke draw over them; the shell uses its negative `z_index` to go under.
 * **Art:** every PNG is the Lead's to draw (VS-35). Until then they are blank sheets of the right size, so the code runs and nothing shows. A sheet with a different frame count needs its `*_frames.tres` (or `hframes`) updated.
-* **Tests:** `test_effects.gd`, `test_player_bullet.gd`, and effect tests in `test_patrol_enemy.gd`, `test_spiked_enemy.gd`, `test_breakable.gd`. The containers: `test_game.gd`, `test_level_containers.gd`.
+* **Tests:** `test_effects.gd`, `test_player_bullet.gd`, and effect tests in `test_patrol_enemy.gd`, `test_spiked_enemy.gd`, `test_breakable.gd`, `test_gem.gd`. The containers: `test_game.gd`, `test_level_containers.gd`.
 
 ---
 
@@ -633,4 +634,4 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
 | v0.51 | 19-12-2026 | VS-34: pixel fonts and the project-wide UI theme (4.5). The choice panel marks the selected slot with a border (4.4). |
 | v0.52 | 19-12-2026 | VS-04: title screen, pause menu and settings (4.6, 9). `main.tscn`, `FullscreenToggle`, F4 and F11 are gone; R works only in the sandbox scenes (2.2, 2.4, 4). The debug overlay starts hidden (4.2). |
 | v0.53 | 19-12-2026 | VS-32: HUD widgets with sprites, the streak meter inside the well (4.2), Run Results sequence (4.3), choice band and `ChoiceEntry.too_expensive` (4.4, 5.8), `CursorButton` replaces `SelectedPanel` (4.5). |
-| v0.54 | 24-12-2026 | VS-35, VS-08: the `effects` container and its no-error exception (4.1); `Hurtbox.bullet_proof`, the turtle is bullet-proof (5.1, 5.2); 5.9 Effects (flash, smoke, debris, bullet impact, shell spark, the turtle's shell). |
+| v0.54 | 24-12-2026 | VS-35, VS-08: the `effects` container and its no-error exception (4.1); `Hurtbox.bullet_proof`, the turtle is bullet-proof (5.1, 5.2); 5.9 Effects (flash, smoke, debris, bullet impact, shell spark, gem pickup, the turtle's shell). |

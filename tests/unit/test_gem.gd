@@ -184,3 +184,19 @@ func _drawn_rect(sprite: AnimatedSprite2D, frame: int) -> Rect2i:
 	var used: Rect2i = image.get_used_rect()
 	var half: Vector2i = Vector2i(image.get_size() / 2)
 	return Rect2i(used.position - half + Vector2i(sprite.offset), used.size)
+
+
+func test_collecting_leaves_one_gem_get_effect_where_the_gem_was() -> void:
+	var effects: Node2D = add_container(Groups.EFFECTS)
+	var gem: Gem = GEM_SCENE.instantiate() as Gem
+	gem.position = Vector2(40, 30)
+	add_child(gem)
+	gem.collect()
+	gem.collect()
+	var found: Array[Node] = []
+	for child: Node in effects.get_children():
+		if child.scene_file_path == "res://scenes/fx/gem_get.tscn":
+			found.append(child)
+	check_eq(found.size(), 1, "one gem_get effect, even if collect() runs twice")
+	if found.size() == 1:
+		check_eq((found[0] as Node2D).global_position, Vector2(40, 30), "the effect is where the gem was")

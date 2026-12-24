@@ -8,6 +8,7 @@ const IMPACT: PackedScene = preload("res://scenes/fx/bullet_impact.tscn")
 const SPARK: PackedScene = preload("res://scenes/fx/shell_spark.tscn")
 const DEBRIS: PackedScene = preload("res://scenes/fx/debris.tscn")
 const SHELL: PackedScene = preload("res://scenes/fx/turtle_shell.tscn")
+const GEM_GET: PackedScene = preload("res://scenes/fx/gem_get.tscn")
 
 
 func test_spawn_puts_the_effect_in_the_container_at_the_point() -> void:
@@ -30,7 +31,7 @@ func test_spawn_of_no_scene_spawns_nothing() -> void:
 
 func test_one_shot_effects_play_once_and_free_themselves() -> void:
 	add_container(Groups.EFFECTS)
-	for scene: PackedScene in [FLASH, SMOKE, IMPACT, SPARK]:
+	for scene: PackedScene in [FLASH, SMOKE, IMPACT, SPARK, GEM_GET]:
 		var effect: AnimatedSprite2D = Effects.spawn(self, scene, Vector2.ZERO) as AnimatedSprite2D
 		check(effect is OneShotEffect, "%s is a OneShotEffect" % scene.resource_path)
 		check(effect.is_playing(), "%s plays at once" % scene.resource_path)
@@ -45,7 +46,7 @@ func test_one_shot_effects_play_once_and_free_themselves() -> void:
 
 func test_effect_frame_counts_match_the_art() -> void:
 	add_container(Groups.EFFECTS)
-	var expected: Dictionary[PackedScene, int] = {FLASH: 3, SMOKE: 8, IMPACT: 5, SPARK: 5}
+	var expected: Dictionary[PackedScene, int] = {FLASH: 3, SMOKE: 8, IMPACT: 5, SPARK: 5, GEM_GET: 4}
 	for scene: PackedScene in expected:
 		var effect: AnimatedSprite2D = Effects.spawn(self, scene, Vector2.ZERO) as AnimatedSprite2D
 		check_eq(effect.sprite_frames.get_frame_count(effect.animation), expected[scene],
