@@ -357,7 +357,7 @@ Short pictures that show what happened. No rule depends on them: the gems, damag
 | `death_smoke.tscn` | 8 × 24×24, 60 ms | Same | Same |
 | `bullet_impact.tscn` | 6 × 24×24, 30 ms; `offset` (0, −8) puts the foot of the splash on the surface | A player bullet breaks on the terrain (a body without `take_hit()`); spawned on the surface the bullet crossed (a ray along its last step), not where it ended up inside the ground | `PlayerBullet.impact_effect` |
 | `shell_spark.tscn` | 5 × 16×16, 50 ms | A player bullet breaks on a `bullet_proof` Hurtbox (D-29) | `PlayerBullet.spark_effect` |
-| `gem_get.tscn` | 4 × 32×16, 20 ms | A gem is picked up, where the gem was | `Gem.collect_effect` |
+| `gem_get.tscn` | 4 × 48×16, 20 ms | A gem is picked up, where the gem was | `Gem.collect_effect` |
 
 * **Debris:** `debris.tscn`, a `DebrisPiece` (`Sprite2D`, 4 frames of 8×8 that are the piece at different angles). `Breakable` throws `debris_count` (4) pieces up and out; each falls (`gravity`), turns and frees itself after `lifetime` (0.6 s). No collision.
 * **The turtle's shell (D-34):** `turtle_shell.tscn`, a `FadingCorpse` (`Sprite2D`, 24×24; the turtle's walk frames are 24×16, its feet on the bottom row, `z_index = -1` so it is under the cat and the enemies). `PatrolEnemy.corpse_scene` spawns it where the enemy died, facing the way the enemy faced, and hides the enemy for the rest of its death flash. It stays `hold_time` (1 s), fades out over `fade_time` (1 s) and frees itself, or frees itself sooner if it leaves the screen. Only a picture: no collision, it gives nothing; the gems drop at once through `GemDropper` as before. Only the turtle sets `corpse_scene`.
