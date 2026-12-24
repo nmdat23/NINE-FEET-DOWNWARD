@@ -8,6 +8,8 @@ extends Node2D
 ## A hit that does not kill makes it flash and pause its walk for hit_flash_time (GDD 3.4).
 ## On death it stops, turns off its areas, flashes for death_flash_time and emits
 ## Events.enemy_killed, then frees itself (FP-05). Gems drop at once (GemDropper).
+## It also leaves `death_effects` where it died and, if set, a `corpse_scene` that takes its place:
+## the turtle leaves its shell (D-34, TDD 5.9).
 ##
 ## It does not collide with the world: place it on a platform by hand, with its
 ## centre 8 px above the platform top, and keep patrol_distance inside the platform.
@@ -17,6 +19,8 @@ extends Node2D
 
 ## Walk frame shown while the enemy stands still: legs together (VS-31).
 const STANDING_FRAME: int = 1
+const DEATH_FLASH: PackedScene = preload("res://scenes/fx/death_flash.tscn")
+const DEATH_SMOKE: PackedScene = preload("res://scenes/fx/death_smoke.tscn")
 
 @export var speed: float = 40.0
 ## Distance in px it walks to each side of its start position.
@@ -29,6 +33,11 @@ const STANDING_FRAME: int = 1
 @export var hit_flash_time: float = 0.06
 ## Colour of the enemy while it flashes from a hit that does not kill it.
 @export var hit_flash_color: Color = Color(4.0, 4.0, 4.0, 1.0)
+## Effects spawned where the enemy dies (TDD 5.9).
+@export var death_effects: Array[PackedScene] = [DEATH_FLASH, DEATH_SMOKE]
+## Optional picture left where the enemy died, in its place: the turtle's shell (D-34).
+## A FadingCorpse; it faces the way the enemy faced. Null leaves nothing.
+@export var corpse_scene: PackedScene
 
 var _origin_x: float = 0.0
 var _direction: float = 1.0
@@ -87,6 +96,7 @@ func die() -> void:
 			area.set_deferred("monitorable", false)
 	modulate = death_flash_color
 	Events.enemy_killed.emit(global_position)
+	_leave_remains()
 	if death_flash_time <= 0.0:
 		queue_free()
 		return
@@ -97,6 +107,18 @@ func die() -> void:
 	timer.timeout.connect(queue_free)
 	add_child(timer)
 	timer.start()
+
+
+func _leave_remains() -> void:
+	for effect: PackedScene in death_effects:
+		Effects.spawn(self, effect, global_position)
+	var corpse: Sprite2D = Effects.spawn(self, corpse_scene, global_position) as Sprite2D
+	if corpse == null:
+		return
+	if _sprite != null:
+		corpse.flip_h = _sprite.flip_h
+	# The corpse takes the body's place; the enemy only waits out its flash, unseen.
+	visible = false
 
 
 func _on_damaged(_amount: int) -> void:

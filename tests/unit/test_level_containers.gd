@@ -1,6 +1,6 @@
 extends TestCase
 ## TDD 4.1 contract: the sandbox level has exactly one container per group,
-## so bullets and gems have somewhere to go.
+## so bullets, gems and effects have somewhere to go.
 
 const TEST_LEVEL: String = "res://scenes/levels/test_level.tscn"
 
@@ -8,7 +8,7 @@ const TEST_LEVEL: String = "res://scenes/levels/test_level.tscn"
 func _check_containers(path: String) -> void:
 	var level: Node = (load(path) as PackedScene).instantiate()
 	add_child(level)
-	for group: StringName in [Groups.PROJECTILES, Groups.PICKUPS]:
+	for group: StringName in [Groups.PROJECTILES, Groups.PICKUPS, Groups.EFFECTS]:
 		var nodes: Array[Node] = get_tree().get_nodes_in_group(group)
 		check_eq(nodes.size(), 1, "%s: one node in group %s" % [path, group])
 		if nodes.size() == 1:
