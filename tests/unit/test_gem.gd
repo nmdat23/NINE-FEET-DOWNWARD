@@ -263,6 +263,104 @@ func _drawn_rect(sprite: AnimatedSprite2D, frame: int) -> Rect2i:
 	return Rect2i(used.position - half + Vector2i(sprite.offset), used.size)
 
 
+# --- Pickup sound ---
+
+func _sound_players() -> Array[Node]:
+	return get_tree().get_nodes_in_group(OneShotSfx.GROUP)
+
+
+func _clear_sounds() -> void:
+	for node: Node in _sound_players():
+		node.free()
+
+
+## A gem with no wait between sounds, so each pickup in a test is heard.
+func _gem_with_interval(interval: float) -> Gem:
+	var gem: Gem = _add_gem(Vector2(0, -500))
+	gem.tuning = gem.tuning.duplicate() as GemTuning
+	gem.tuning.collect_sound_interval = interval
+	return gem
+
+
+func test_the_real_tuning_has_a_pickup_sound() -> void:
+	var tuning: GemTuning = load("res://resources/pickups/gem_tuning.tres") as GemTuning
+	check(tuning.collect_sound != null, "gem_tuning.tres has a pickup sound")
+
+
+func test_picking_up_a_gem_plays_the_sound_on_the_sfx_bus() -> void:
+	RunState.reset()
+	Gem.reset_sound_throttle()
+	_clear_sounds()
+	var gem: Gem = _gem_with_interval(0.0)
+	gem.collect()
+	await get_tree().process_frame
+	var sounds: Array[Node] = _sound_players()
+	check_eq(sounds.size(), 1, "one pickup sound")
+	if sounds.size() == 1:
+		check_eq((sounds[0] as AudioStreamPlayer).bus, &"SFX", "on the SFX bus, so the volume setting works")
+	_clear_sounds()
+	RunState.reset()
+
+
+func test_a_longer_streak_makes_a_higher_sound() -> void:
+	RunState.reset()
+	Gem.reset_sound_throttle()
+	_clear_sounds()
+	_gem_with_interval(0.0).collect()
+	_gem_with_interval(0.0).collect()
+	_gem_with_interval(0.0).collect()
+	await get_tree().process_frame
+	var pitches: Array[float] = []
+	for node: Node in _sound_players():
+		pitches.append((node as AudioStreamPlayer).pitch_scale)
+	check_eq(pitches.size(), 3, "three sounds")
+	if pitches.size() == 3:
+		check(is_equal_approx(pitches[0], 1.015), "gem 1 of the streak: 1.015, got %f" % pitches[0])
+		check(is_equal_approx(pitches[1], 1.03), "gem 2: 1.03, got %f" % pitches[1])
+		check(is_equal_approx(pitches[2], 1.045), "gem 3: 1.045, got %f" % pitches[2])
+	_clear_sounds()
+	RunState.reset()
+
+
+func test_the_pitch_stops_rising_at_the_top_of_the_streak() -> void:
+	RunState.reset()
+	Gem.reset_sound_throttle()
+	_clear_sounds()
+	for i: int in 40:
+		_gem_with_interval(0.0).collect()
+	await get_tree().process_frame
+	var highest: float = 0.0
+	for node: Node in _sound_players():
+		highest = maxf(highest, (node as AudioStreamPlayer).pitch_scale)
+	check(is_equal_approx(highest, 1.45), "the highest pitch is 1.45, got %f" % highest)
+	_clear_sounds()
+	RunState.reset()
+
+
+func test_gems_picked_up_at_once_make_one_sound() -> void:
+	RunState.reset()
+	Gem.reset_sound_throttle()
+	_clear_sounds()
+	for i: int in 30:
+		_gem_with_interval(5.0).collect()
+	await get_tree().process_frame
+	check_eq(_sound_players().size(), 1, "30 gems in one frame: one sound")
+	check_eq(RunState.gems, 30, "and every gem still counts")
+	_clear_sounds()
+	RunState.reset()
+
+
+func test_a_gem_without_a_sound_is_silent_and_still_counts() -> void:
+	RunState.reset()
+	Gem.reset_sound_throttle()
+	_clear_sounds()
+	var gem: Gem = _gem_with_interval(0.0)
+	gem.tuning.collect_sound = null
+	gem.collect()
+	await get_tree().process_frame
+	check_eq(_sound_players().size(), 0, "no sound set: silent")
+	check_eq(RunState.gems, 1, "the gem counted")
+	RunState.reset()
 func test_collecting_leaves_one_gem_get_effect_where_the_gem_was() -> void:
 	var effects: Node2D = add_container(Groups.EFFECTS)
 	var gem: Gem = GEM_SCENE.instantiate() as Gem

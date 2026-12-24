@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="GemTuning" format=3]
 
 [ext_resource type="Script" path="res://scripts/pickups/gem_tuning.gd" id="1_tuning"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/collect-gem.mp3" id="2_collect"]
 
 [resource]
 script = ExtResource("1_tuning")
@@ -10,6 +11,10 @@ magnet_delay = 0.25
 magnet_start_speed = 250.0
 magnet_acceleration = 800.0
 magnet_speed = 600.0
+collect_sound = ExtResource("2_collect")
+collect_sound_interval = 0.04
+collect_pitch_step = 0.015
+collect_pitch_max_streak = 30
 toss_speed = 140.0
 toss_spread = 100.0
 gravity = 250.0

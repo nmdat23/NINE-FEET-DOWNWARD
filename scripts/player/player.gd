@@ -31,6 +31,8 @@ const LANDING_MERGE_FRAMES: int = 1
 @export var hurt_blink_hz: float = 20.0
 ## When false, disables in-air firing, dry brake, and jet brake (e.g. on the main menu).
 @export var can_fire: bool = true
+## Sound when the cat loses health, also for the hit that kills (TDD 2.5). Null = silent.
+@export var hurt_sound: AudioStream = preload("res://assets/audio/sfx/hurt.mp3")
 
 var is_dead: bool = false
 ## Time of the latest hit, msec. The blink counts from it, so the cat shows on the first frames.
@@ -350,6 +352,8 @@ func _on_health_changed(current: int, maximum: int) -> void:
 ## if the run has the upgrade (GDD 3.9).
 func _on_health_damaged(_amount: int) -> void:
 	_hurt_at_msec = Time.get_ticks_msec()
+	# Also for the hit that kills. Its own player (OneShotSfx), so it never cuts another sound.
+	OneShotSfx.play(get_tree(), hurt_sound, 0.03)
 	if not health.is_dead():
 		_visual.play_hurt(_knock_direction)
 		RunState.start_slow_moment()

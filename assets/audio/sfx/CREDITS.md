@@ -5,4 +5,5 @@ enemy-defeat.mp3: https://pixabay.com/sound-effects/film-special-effects-8-bit-e
 block-break.mp3: https://pixabay.com/sound-effects/film-special-effects-crate-break-1-93926/ - kevinkace (Freesound)
 block-hit.mp3: https://pixabay.com/sound-effects/film-special-effects-hit-rock-01-266301/ - u_xjrmmgxfru
 block-gem-break.mp3: https://pixabay.com/sound-effects/film-special-effects-glass-shatter-1-46837/ - lurpsis (Freesound)
-
+collect-gem.mp3: https://pixabay.com/sound-effects/film-special-effects-retro-coin-4-236671/ - Driken5482
+hurt.mp3: https://pixabay.com/sound-effects/film-special-effects-8-bit-hurt-634753/ - Chisper

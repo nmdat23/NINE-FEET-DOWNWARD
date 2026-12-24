@@ -37,6 +37,11 @@ enum FlowState {
 @export var hurt_shake: float = 1.0
 ## Camera shake 0..1 when an enemy dies (FP-05).
 @export var kill_shake: float = 0.35
+## Sound of an enemy dying, from a shot or a stomp. Null = silent.
+@export var enemy_defeat_sound: AudioStream = preload("res://assets/audio/sfx/enemy-defeat.mp3")
+## Each defeat sound is played at a pitch between 1 - this and 1 + this, so the same sound does not
+## repeat exactly (0 = always the same).
+@export_range(0.0, 0.3, 0.01) var defeat_pitch_range: float = 0.05
 ## Legacy threshold kept for runs launched with neither menu nor tutorial assigned, px (TDD 4.6).
 @export var surface_depth: float = 192.0
 ## Advances straight to the next zone when no cutscene listener is wired yet.
@@ -58,6 +63,11 @@ var _in_run: bool = false
 ## Rolls the class's chance of healing on a kill (RunState.roll_kill_heal).
 var _heal_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _transitioning_zone: bool = false
+## Plays the defeat sound on the `SFX` bus. Owned by the game, not by the enemy: the enemy is
+## freed at once and would cut it.
+var _defeat_player: AudioStreamPlayer
+## The background music: the mouth of the well, the descent, game over (TDD 2.5).
+var _music: MusicPlayer
 
 @onready var _world: Node2D = $World
 @onready var _player: Player = $World/Player
@@ -83,6 +93,12 @@ static func reset_intro_flags() -> void:
 func _ready() -> void:
 	# A restart during a freeze must not start the new run frozen.
 	_heal_rng.randomize()
+	_music = MusicPlayer.new()
+	add_child(_music)
+	_defeat_player = AudioStreamPlayer.new()
+	_defeat_player.bus = &"SFX"
+	_defeat_player.max_polyphony = 4
+	add_child(_defeat_player)
 	HitStop.reset()
 	GameSettings.apply()
 	if _fade_rect != null:
@@ -111,6 +127,7 @@ func _ready() -> void:
 func _physics_process(_delta: float) -> void:
 	if _state == FlowState.PLAYING and not _in_run and _player.global_position.y > surface_depth:
 		_in_run = true
+		_music.play_state(MusicPlayer.State.ZONE)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -155,6 +172,11 @@ func advance_to_next_zone() -> void:
 	load_zone(current_zone + 1, true)
 
 
+## True while a defeat sound is still playing.
+func is_defeat_sound_playing() -> bool:
+	return _defeat_player != null and _defeat_player.playing
+
+
 func _show_main_menu() -> void:
 	_state = FlowState.MAIN_MENU
 	current_zone = 0
@@ -162,6 +184,7 @@ func _show_main_menu() -> void:
 	_transitioning_zone = false
 	_set_well_presentation(false)
 	_world.process_mode = Node.PROCESS_MODE_DISABLED
+	_music.play_state(MusicPlayer.State.START)
 
 	_active_menu = main_menu_scene.instantiate() as Node2D
 	add_child(_active_menu)
@@ -224,6 +247,8 @@ func _start_tutorial() -> void:
 	_player.velocity = Vector2.ZERO
 	_world.process_mode = Node.PROCESS_MODE_INHERIT
 	_camera.snap_to_target()
+	# Change to MusicPlayer.State.ZONE if the tutorial should play descent music.
+	_music.play_state(MusicPlayer.State.START)
 
 
 func _finish_tutorial() -> void:
@@ -249,6 +274,7 @@ func _start_run(reposition_player: bool) -> void:
 	Events.run_started.emit()
 	_player.use_run_data(RunState.player_tuning, RunState.weapon)
 	_player.health.start_run(RunState.max_health)
+	_music.play_state(MusicPlayer.State.ZONE if _in_run else MusicPlayer.State.START)
 
 
 func _set_well_presentation(active: bool) -> void:
@@ -322,6 +348,11 @@ func _end_run(cause: StringName) -> void:
 		return
 	_run_over = true
 	Events.run_ended.emit(cause)
+	# Game over starts almost at once; a cleared biome lets the music fade out.
+	if cause == &"biome_cleared":
+		_music.play_state(MusicPlayer.State.NONE)
+	else:
+		_music.play_state(MusicPlayer.State.GAME_OVER, 0.2)
 
 
 func _on_player_damaged(_amount: int) -> void:
@@ -335,9 +366,18 @@ func _on_enemy_killed(_position: Vector2) -> void:
 	if _state == FlowState.MAIN_MENU:
 		return
 	_camera.shake(kill_shake)
+	_play_defeat_sound()
 	var healed: int = RunState.roll_kill_heal(_heal_rng)
 	if healed > 0:
 		_player.health.heal(healed)
+
+
+func _play_defeat_sound() -> void:
+	if enemy_defeat_sound == null:
+		return
+	_defeat_player.stream = enemy_defeat_sound
+	_defeat_player.pitch_scale = 1.0 + _heal_rng.randf_range(-defeat_pitch_range, defeat_pitch_range)
+	_defeat_player.play()
 
 
 func _on_player_died(cause: StringName) -> void:
