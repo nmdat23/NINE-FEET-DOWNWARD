@@ -1,0 +1,83 @@
+From c79c499bc93e6378bce6f446bbc01d3e5a7e0e26 Mon Sep 17 00:00:00 2001
+From: x <x@x>
+Date: Fri, 18 Dec 2026 09:51:51 +0000
+Subject: [PATCH] feat(shop): rename the shop items
+
+---
+ docs/prototype_parameters.md         | 2 +-
+ docs/technical_design.md             | 4 ++--
+ resources/shop/armour_plate.tres     | 2 +-
+ resources/shop/large_repair_kit.tres | 2 +-
+ resources/shop/repair_kit.tres       | 2 +-
+ 5 files changed, 6 insertions(+), 6 deletions(-)
+
+diff --git a/docs/prototype_parameters.md b/docs/prototype_parameters.md
+index ea91335..ecbb2fb 100644
+--- a/docs/prototype_parameters.md
++++ b/docs/prototype_parameters.md
+@@ -123,7 +123,7 @@ Số khởi điểm theo GDD 3.9 và 3.8. Các dòng "đề xuất" do Systems P
+ | `GemMagnetUpgrade.radius_scale` | 2,0 (đề xuất) | Gem magnet (upgrade thêm): tầm hút gem 48 px thành 96 px. Tốc độ bay giữ 600 px/s. Không tăng số gem nhận được nên không đụng tiền tệ lâu dài trong SaveData. Cần Lead duyệt |
+ | `DrillStompUpgrade.damage` | 100 (đề xuất) | Drill stomp (upgrade thêm): đáp xuống khối phá được thì khối vỡ, bất kể khối dày bao nhiêu (khối hiện có 10 máu). Mèo vẫn đáp bình thường rồi rơi qua lỗ, nạp lại đạn như mọi lần đáp. Cần Lead duyệt, nhất là việc đáp phá được khối ngay cả khi không muốn |
+ | `MemberCardUpgrade.price_scale` | 0,9 (GDD 3.9 dòng 12) | Member card: mọi giá shop nhân 0,9 rồi làm tròn tới bội số 10 (đề xuất cách làm tròn): 60 thành 50, 100 thành 90, 180 thành 160. Nhân thêm với `ShopStation.price_scale` của biome |
+-| `ShopStock.gems_per_unit` | 60 gem (đề xuất, GDD 3.8) | 1× giá shop. Repair Kit 1× = 60, Large Repair Kit 1,7× = 100, Extra Magazine 1× = 60, Armour Plate 3× = 180 |
++| `ShopStock.gems_per_unit` | 60 gem (đề xuất, GDD 3.8) | 1× giá shop. Small Fish 1× = 60, Cat Bowl 1,7× = 100, Extra Magazine 1× = 60, Onigiri 3× = 180 (tên trong game; GDD 3.8 gọi là Repair Kit, Large Repair Kit, Extra Magazine, Armour Plate) |
+ | `ShopStock.round_to` | 10 (đề xuất) | Giá làm tròn tới bội số này |
+ | `ShopStation.choice_count` | 3 | Số món mỗi shop (không tính ô Leave) |
+ | `ShopStation.price_scale` | 1,0 | Hệ số giá theo biome ("biome sau giá cao hơn"). Chưa chốt giá trị cho biome sau |
+diff --git a/docs/technical_design.md b/docs/technical_design.md
+index 80dd779..2572189 100644
+--- a/docs/technical_design.md
++++ b/docs/technical_design.md
+@@ -539,8 +539,8 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
+ 
+ `scenes/rooms/shop_station.tscn`, script `scripts/rooms/shop_station.gd` (`class_name ShopStation`, an `Area2D` like `PowerUpStation`). Level Designer places it at the `Shop` marker of `shop_1.tscn` (VS-23). It is not placed in any chunk yet.
+ 
+-* **Data:** `ShopItemData` (`scripts/shop/shop_item_data.gd`, one `.tres` per item in `resources/shop/`): `price_units`, `heal`, `max_health`, `max_ammo`, `is_basic_heal`. `ShopStock` (`resources/shop/shop_stock.tres`): the list of items, `gems_per_unit` (60) and `round_to` (10). Four items from GDD 3.8: Repair Kit (1x, heal 1), Large Repair Kit (1.7x, heal 2), Extra Magazine (1x, +1 max ammo), Armour Plate (3x, +1 max health and heal 1). Prices: 60 / 100 / 60 / 180 gems.
+-* **Offer:** `ShopStation.pick_offer()` picks `choice_count` (3) different items. Slot 1 is a random cheap item (1x or less); if the cat has 1 health or less it is the Repair Kit. The offer is rolled the first time the shop opens and kept, so leaving and returning does not reroll it.
++* **Data:** `ShopItemData` (`scripts/shop/shop_item_data.gd`, one `.tres` per item in `resources/shop/`): `price_units`, `heal`, `max_health`, `max_ammo`, `is_basic_heal`. `ShopStock` (`resources/shop/shop_stock.tres`): the list of items, `gems_per_unit` (60) and `round_to` (10). Four items from GDD 3.8: Small Fish (1x, heal 1), Cat Bowl (1.7x, heal 2), Extra Magazine (1x, +1 max ammo), Onigiri (3x, +1 max health and heal 1). The GDD calls them Repair Kit, Large Repair Kit, Extra Magazine and Armour Plate; only `display_name` was renamed, so the file names and ids (`repair_kit`, `large_repair_kit`, `extra_magazine`, `armour_plate`) stay. Prices: 60 / 100 / 60 / 180 gems.
++* **Offer:** `ShopStation.pick_offer()` picks `choice_count` (3) different items. Slot 1 is a random cheap item (1x or less); if the cat has 1 health or less it is the Small Fish (`is_basic_heal`). The offer is rolled the first time the shop opens and kept, so leaving and returning does not reroll it.
+ * **Buying:** the panel opens with `allow_exit = true`. A slot is disabled if the cat holds fewer gems than the price, or if a plain heal would do nothing at full health. `buy(index)` spends through `RunState.spend_gems()`, then calls `HealthComponent.heal()` / `raise_max()` or `RunState.add_max_ammo()`. The panel closes after each purchase and the button opens it again; a bought slot shows "Sold out" and the shop is spent when all are sold.
+ * **Biome prices:** `price_scale` (default 1.0) multiplies every price. The shop of a later biome sets it above 1 (value not decided).
+ * **Member card (GDD 3.9 row 12):** `MemberCardUpgrade` sets `RunState.shop_price_scale` to 0.9; `price_at()` multiplies it with the biome `price_scale` and rounds as before (60 becomes 50, 100 becomes 90, 180 becomes 160). Test: `test_upgrade_member_card.gd`.
+diff --git a/resources/shop/armour_plate.tres b/resources/shop/armour_plate.tres
+index 29e7f0e..8d04bbb 100644
+--- a/resources/shop/armour_plate.tres
++++ b/resources/shop/armour_plate.tres
+@@ -5,7 +5,7 @@
+ [resource]
+ script = ExtResource("1_item")
+ id = &"armour_plate"
+-display_name = "Armour Plate"
++display_name = "Onigiri"
+ description = "Adds 1 max health and restores 1."
+ price_units = 3.0
+ max_health = 1
+diff --git a/resources/shop/large_repair_kit.tres b/resources/shop/large_repair_kit.tres
+index a1b0079..1d48362 100644
+--- a/resources/shop/large_repair_kit.tres
++++ b/resources/shop/large_repair_kit.tres
+@@ -5,7 +5,7 @@
+ [resource]
+ script = ExtResource("1_item")
+ id = &"large_repair_kit"
+-display_name = "Large Repair Kit"
++display_name = "Cat Bowl"
+ description = "Restores 2 health."
+ price_units = 1.7
+ heal = 2
+diff --git a/resources/shop/repair_kit.tres b/resources/shop/repair_kit.tres
+index e607ffa..a728dcf 100644
+--- a/resources/shop/repair_kit.tres
++++ b/resources/shop/repair_kit.tres
+@@ -5,7 +5,7 @@
+ [resource]
+ script = ExtResource("1_item")
+ id = &"repair_kit"
+-display_name = "Repair Kit"
++display_name = "Small Fish"
+ description = "Restores 1 health."
+ price_units = 1.0
+ heal = 1
+-- 
+2.34.1
+

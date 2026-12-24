@@ -1,0 +1,647 @@
+From 432508b2fee2f0ed07a33b2bca20a04199258b85 Mon Sep 17 00:00:00 2001
+From: x <x@x>
+Date: Thu, 24 Dec 2026 08:52:44 +0000
+Subject: [PATCH] feat(classes): add four character classes
+
+---
+ docs/production_plan.md                |   1 +
+ docs/prototype_parameters.md           |   3 +
+ docs/technical_design.md               |  20 +++
+ resources/classes/balanced.tres        |  10 ++
+ resources/classes/lucky.tres           |  11 ++
+ resources/classes/prospector.tres      |  12 ++
+ resources/classes/sturdy.tres          |  11 ++
+ scripts/autoloads/run_state.gd         |  36 ++++
+ scripts/classes/character_class.gd     |  27 +++
+ scripts/components/gem_dropper.gd      |  10 +-
+ scripts/components/health_component.gd |   9 +
+ scripts/game/game.gd                   |  10 +-
+ scripts/levels/chunk_loader.gd         |  16 +-
+ tests/unit/test_character_classes.gd   | 224 +++++++++++++++++++++++++
+ tests/unit/test_health_component.gd    |  13 ++
+ 15 files changed, 404 insertions(+), 9 deletions(-)
+ create mode 100644 resources/classes/balanced.tres
+ create mode 100644 resources/classes/lucky.tres
+ create mode 100644 resources/classes/prospector.tres
+ create mode 100644 resources/classes/sturdy.tres
+ create mode 100644 scripts/classes/character_class.gd
+ create mode 100644 tests/unit/test_character_classes.gd
+
+diff --git a/docs/production_plan.md b/docs/production_plan.md
+index 41f1804..e97798d 100644
+--- a/docs/production_plan.md
++++ b/docs/production_plan.md
+@@ -125,6 +125,7 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
+ | :-- | :-- | :-- |
+ | **VS-16** | Gem lớn (D-28): 30 máu, vỡ ra 30 gem. **Code xong 17-12-2026, chờ review:** `scenes/breakables/big_gem.tscn` (thân hình gò rộng 32 px, cao 24 px từ VS-31b; chưa gắn vào chunk), test `test_big_gem.gd` | Level Designer: VS-23 |
+ | **VS-14** | Shop (GDD 3.8, D-20, D-26, D-27). Tự chốt món bán, giá và đơn vị giá (gộp VS-06). **Code xong 17-12-2026**: `ShopStation`, 4 món, gem giữ và gem đã nhặt (TDD 5.8). Chưa đặt vào màn, chờ VS-23 | Level Designer: VS-23 |
++| **Class nhân vật** (24-12-2026, ngoài GDD, chờ Lead duyệt) | 4 class: dữ liệu và luật đã code (TDD 5.9). Chưa có màn chọn class và chưa lưu lựa chọn | Lead: chỗ đặt màn chọn |
+ | **VS-13** | Đã code 11 món (9 của GDD 3.9 và 2 món thêm). Còn lại: chốt bộ cuối cùng cho biome 1 sau khi chơi thử, ghi 4 món thêm và các số "đề xuất" vào GDD 3.9 và decision log (`prototype_parameters.md` mục 1.8 đang ghi chúng là "cần Lead duyệt", từ 16-12-2026 Systems Programmer tự chốt) | Lead (icon) |
+ | **VS-33** | Âm thanh (chuyển từ Lead sang): SFX cho các hành động ở GDD 2.7 trước, rồi nhạc biome 1 và `MusicPlayer` nếu còn thời gian. Theo quy tắc license và credits ở mục 1 | Buổi chơi thử cuối |
+ | **VS-17** | Build Windows, chạy thử trên máy khác | Buổi chơi thử cuối |
+diff --git a/docs/prototype_parameters.md b/docs/prototype_parameters.md
+index 7d9d947..8aaa8f3 100644
+--- a/docs/prototype_parameters.md
++++ b/docs/prototype_parameters.md
+@@ -127,6 +127,9 @@ Số khởi điểm theo GDD 3.9 và 3.8. Các dòng "đề xuất" do Systems P
+ | `DrillStompUpgrade.damage` | 100 (đề xuất) | Drill stomp (upgrade thêm): đáp xuống khối phá được thì khối vỡ, bất kể khối dày bao nhiêu (khối hiện có 10 máu). Mèo vẫn đáp bình thường rồi rơi qua lỗ, nạp lại đạn như mọi lần đáp. Cần Lead duyệt, nhất là việc đáp phá được khối ngay cả khi không muốn |
+ | `MemberCardUpgrade.price_scale` | 0,9 (GDD 3.9 dòng 12) | Member card: mọi giá shop nhân 0,9 rồi làm tròn tới bội số 10 (đề xuất cách làm tròn): 60 thành 50, 100 thành 90, 180 thành 160. Nhân thêm với `ShopStation.price_scale` của biome |
+ | `ShopStock.gems_per_unit` | 60 gem (đề xuất, GDD 3.8) | 1× giá shop. Small Fish 1× = 60, Cat Bowl 1,7× = 100, Extra Magazine 1× = 60, Onigiri 3× = 180 (tên trong game; GDD 3.8 gọi là Repair Kit, Large Repair Kit, Extra Magazine, Armour Plate) |
++| `CharacterClass` `sturdy` | 5 máu, damage ×0,5 (đề xuất) | Damage 10 thành 5, Frenzy 15 thành 8. Quái thường (15 máu) cần 3 phát, khối phá được (10 máu) cần 2 phát |
++| `CharacterClass` `lucky` | 2 máu, hồi 1 máu với xác suất 10% mỗi quái giết (đề xuất) | Chỉ tính quái, không tính khối |
++| `CharacterClass` `prospector` | 3 máu, gem ×1,5, `room_chance_scale` 0,5 (đề xuất) | Quái 3 gem thành 5 (làm tròn), gem lớn 30 thành 45. Phòng upgrade và shop (kể cả phòng upgrade thứ hai) xuất hiện với xác suất bằng nửa. Phòng gem lớn không đổi |
+ | `ShopStock.round_to` | 10 (đề xuất) | Giá làm tròn tới bội số này |
+ | `ShopStation.choice_count` | 3 | Số món mỗi shop (không tính ô Leave) |
+ | `ShopStation.price_scale` | 1,0 | Hệ số giá theo biome ("biome sau giá cao hơn"). Chưa chốt giá trị cho biome sau |
+diff --git a/docs/technical_design.md b/docs/technical_design.md
+index 36465a4..74c991f 100644
+--- a/docs/technical_design.md
++++ b/docs/technical_design.md
+@@ -603,6 +603,25 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
+ * **Member card (GDD 3.9 row 12):** `MemberCardUpgrade` sets `RunState.shop_price_scale` to 0.9; `price_at()` multiplies it with the biome `price_scale` and rounds as before (60 becomes 50, 100 becomes 90, 180 becomes 160). Test: `test_upgrade_member_card.gd`.
+ * **Art (VS-31b):** the child `Sprite` is a `Sprite2D` showing `assets/sprites/rooms/shop_keeper.png` (24×30 px, one frame): an old cat in a purple hooded cloak with glasses and a cane, drawn by the Lead with colours outside the biome palette. Its bottom sits 8 px below the node, where the old 16×16 box ended, so a shop at a `Shop` marker stands on the same floor. No text prompt, like the power-up station. A spent shop tints her with `spent_color`. No shop sign (Lead, 18-12-2026).
+ * **Tests:** `tests/unit/test_shop.gd`.
++
++### 5.9 Character classes (proposal, not in the GDD yet)
++
++Four classes, each one a `CharacterClass` resource (`scripts/classes/character_class.gd`, files in `resources/classes/`): `max_health`, `damage_scale`, `kill_heal_chance` and `kill_heal_amount`, `gem_drop_scale`, `room_chance_scale`. Names and numbers are proposals for the Lead; there is no class screen yet.
++
++| Class | Health | Damage | Other |
++| :-- | :-- | :-- | :-- |
++| `balanced` | 3 | 10 (Frenzy 15) | none |
++| `sturdy` | 5 | 5 (Frenzy 8) | none |
++| `lucky` | 2 | normal | a kill gives back 1 health with a 10% chance |
++| `prospector` | 3 | normal | 1.5x gems from every dropper; power-up rooms and shops half as likely |
++
++* **Choice:** `RunState.selected_class` (never null, default `balanced`). It is not run data, so `reset()` keeps it and a restart plays the same class, and `game.gd` may read it in `_ready()` (the level needs it before `run_started`). Until a class screen exists it is set from code.
++* **At the start of a run:** `RunState.reset()` copies the class's numbers (`max_health`, `gem_drop_scale`, `kill_heal_chance`, `kill_heal_amount`) and scales `damage` and `frenzy_damage` of the run's weapon copy, so no `.tres` changes. `game.gd` then calls `HealthComponent.start_run(RunState.max_health)`.
++* **Heal on a kill:** `game.gd` calls `RunState.roll_kill_heal()` on `Events.enemy_killed` and heals the cat through `HealthComponent.heal()`. Only enemies count, not blocks.
++* **Gems:** `GemDropper.drop_count()` is `count` times `RunState.gem_drop_scale`, rounded. It also scales big gem veins (30 become 45) and blocks. `RunState.gems_collected` and the streak count the extra gems like any other.
++* **Rooms:** `ChunkLoader.build_sequence()` and `populate_stack()` take `room_chance_scale` and multiply the chance of the power-up rooms and the shop (the second power-up room too). Big gem rooms are not scaled. At 0.5 about half of the levels have no shop.
++* **Not in this task:** the class screen, saving the choice, art, and gem shot damage (it does not follow `damage_scale`).
++* **Tests:** `tests/unit/test_character_classes.gd`, `start_run` in `test_health_component.gd`.
+ | v0.46 | 17-12-2026 | Removed the extra upgrades Heavy rounds and Big magazine: GDD 3.9 forbids upgrades that add damage or max ammo (D-19, D-20), shops sell max ammo. |
+ | v0.47 | 17-12-2026 | Upgrade Member card (GDD 3.9 row 12): `RunState.shop_price_scale`, `ShopStation.price_at()` (5.8). |
+ | v0.48 | 17-12-2026 | VS-31b: art of the huge gem vein, `GemVeinSprite` (5.5). |
+@@ -611,3 +630,4 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
+ | v0.51 | 19-12-2026 | VS-34: pixel fonts and the project-wide UI theme (4.5). The choice panel marks the selected slot with a border (4.4). |
+ | v0.52 | 19-12-2026 | VS-04: title screen, pause menu and settings (4.6, 9). `main.tscn`, `FullscreenToggle`, F4 and F11 are gone; R works only in the sandbox scenes (2.2, 2.4, 4). The debug overlay starts hidden (4.2). |
+ | v0.53 | 19-12-2026 | VS-32: HUD widgets with sprites, the streak meter inside the well (4.2), Run Results sequence (4.3), choice band and `ChoiceEntry.too_expensive` (4.4, 5.8), `CursorButton` replaces `SelectedPanel` (4.5). |
++| v0.54 | 24-12-2026 | Character classes (proposal): `CharacterClass`, `RunState.selected_class`, `HealthComponent.start_run()`, `GemDropper.drop_count()`, `room_chance_scale` of `ChunkLoader` (5.9). |
+diff --git a/resources/classes/balanced.tres b/resources/classes/balanced.tres
+new file mode 100644
+index 0000000..e420943
+--- /dev/null
++++ b/resources/classes/balanced.tres
+@@ -0,0 +1,10 @@
++[gd_resource type="Resource" script_class="CharacterClass" format=3]
++
++[ext_resource type="Script" path="res://scripts/classes/character_class.gd" id="1_class"]
++
++[resource]
++script = ExtResource("1_class")
++id = &"balanced"
++display_name = "Balanced"
++description = "3 health. No tricks."
++max_health = 3
+diff --git a/resources/classes/lucky.tres b/resources/classes/lucky.tres
+new file mode 100644
+index 0000000..af5aca6
+--- /dev/null
++++ b/resources/classes/lucky.tres
+@@ -0,0 +1,11 @@
++[gd_resource type="Resource" script_class="CharacterClass" format=3]
++
++[ext_resource type="Script" path="res://scripts/classes/character_class.gd" id="1_class"]
++
++[resource]
++script = ExtResource("1_class")
++id = &"lucky"
++display_name = "Lucky"
++description = "2 health. Kills sometimes give 1 health back."
++max_health = 2
++kill_heal_chance = 0.1
+diff --git a/resources/classes/prospector.tres b/resources/classes/prospector.tres
+new file mode 100644
+index 0000000..2bdb1f7
+--- /dev/null
++++ b/resources/classes/prospector.tres
+@@ -0,0 +1,12 @@
++[gd_resource type="Resource" script_class="CharacterClass" format=3]
++
++[ext_resource type="Script" path="res://scripts/classes/character_class.gd" id="1_class"]
++
++[resource]
++script = ExtResource("1_class")
++id = &"prospector"
++display_name = "Prospector"
++description = "3 health. 50% more gems, but power-up rooms and shops are rarer."
++max_health = 3
++gem_drop_scale = 1.5
++room_chance_scale = 0.5
+diff --git a/resources/classes/sturdy.tres b/resources/classes/sturdy.tres
+new file mode 100644
+index 0000000..343b2f2
+--- /dev/null
++++ b/resources/classes/sturdy.tres
+@@ -0,0 +1,11 @@
++[gd_resource type="Resource" script_class="CharacterClass" format=3]
++
++[ext_resource type="Script" path="res://scripts/classes/character_class.gd" id="1_class"]
++
++[resource]
++script = ExtResource("1_class")
++id = &"sturdy"
++display_name = "Sturdy"
++description = "5 health, but your bullets deal half damage."
++max_health = 5
++damage_scale = 0.5
+diff --git a/scripts/autoloads/run_state.gd b/scripts/autoloads/run_state.gd
+index ad5a02e..7cf0d86 100644
+--- a/scripts/autoloads/run_state.gd
++++ b/scripts/autoloads/run_state.gd
+@@ -62,6 +62,17 @@ var gem_magnet_scale: float = 1.0
+ ## Multiplier of every shop price (the Member card upgrade). 1.0 = full price. ShopStation reads it
+ ## each time it prices an item. `reset()` clears it.
+ var shop_price_scale: float = 1.0
++## The character class of the next runs. NOT run data: `reset()` keeps it, so a restart plays the
++## same class, and game.gd may read it in `_ready()` (the level needs it before `run_started`).
++## Until a class screen exists, set it from code. Never null.
++var selected_class: CharacterClass = preload("res://resources/classes/balanced.tres")
++## Health the cat starts this run with (from the class). game.gd gives it to the player.
++var max_health: int = 3
++## Multiplier of the gems every dropper drops (from the class). GemDropper reads it.
++var gem_drop_scale: float = 1.0
++## Chance and amount of health a kill gives back (from the class). See `roll_kill_heal()`.
++var kill_heal_chance: float = 0.0
++var kill_heal_amount: int = 1
+ ## Damage a Drill stomp deals to the block the cat lands on. Set by the upgrade, cleared by `reset()`.
+ var drill_stomp_damage: int = 0
+ ## Streak and Frenzy numbers. Tests may swap it for a smaller one.
+@@ -93,6 +104,7 @@ func reset() -> void:
+ 	weapon = _base_weapon.duplicate() as WeaponData if _base_weapon != null else null
+ 	player_tuning = _base_tuning.duplicate() as PlayerTuning if _base_tuning != null else null
+ 	upgrades.clear()
++	_apply_class()
+ 	extra_choices = 0
+ 	gem_magnet_scale = 1.0
+ 	shop_price_scale = 1.0
+@@ -104,6 +116,30 @@ func reset() -> void:
+ 	upgrades_changed.emit()
+ 
+ 
++## Takes the numbers of `selected_class` for this run: health, gem and heal rules, and the damage of
++## this run's weapon copy. Called by `reset()` after the copies are made.
++func _apply_class() -> void:
++	if selected_class == null:
++		selected_class = preload("res://resources/classes/balanced.tres")
++	max_health = selected_class.max_health
++	gem_drop_scale = selected_class.gem_drop_scale
++	kill_heal_chance = selected_class.kill_heal_chance
++	kill_heal_amount = selected_class.kill_heal_amount
++	if weapon != null and not is_equal_approx(selected_class.damage_scale, 1.0):
++		weapon.damage = maxi(roundi(weapon.damage * selected_class.damage_scale), 1)
++		weapon.frenzy_damage = maxi(roundi(weapon.frenzy_damage * selected_class.damage_scale), 1)
++
++
++## Rolls the class's chance of a heal for one enemy kill. Returns the health to give back: 0 for no
++## heal. game.gd calls it on `Events.enemy_killed`.
++func roll_kill_heal(rng: RandomNumberGenerator) -> int:
++	if kill_heal_chance <= 0.0 or kill_heal_amount <= 0:
++		return 0
++	if kill_heal_chance >= 1.0 or rng.randf() < kill_heal_chance:
++		return kill_heal_amount
++	return 0
++
++
+ ## Tells RunState which resources to copy at the start of each run. game.gd passes the player's
+ ## and the weapon's own `.tres` resources before it emits `run_started`. Takes effect at the next reset().
+ func set_bases(base_tuning: PlayerTuning, base_weapon: WeaponData) -> void:
+diff --git a/scripts/classes/character_class.gd b/scripts/classes/character_class.gd
+new file mode 100644
+index 0000000..43a86df
+--- /dev/null
++++ b/scripts/classes/character_class.gd
+@@ -0,0 +1,27 @@
++class_name CharacterClass
++extends Resource
++## One character class: the numbers that differ between the cats a run can start with.
++##
++## One `.tres` per class in `resources/classes/`. RunState copies the numbers at the start of each
++## run (`RunState.reset()`), so a class never changes a `.tres` of the weapon or the player.
++## Not in GDD 3.9 yet: the four classes and their numbers are proposals for the Lead.
++
++## Unique name. Lower snake_case.
++@export var id: StringName = &""
++## Shown on the class screen. English (D-25).
++@export var display_name: String = ""
++## One line under the name. English (D-25).
++@export_multiline var description: String = ""
++## Health the cat starts the run with, and its maximum.
++@export var max_health: int = 3
++## Multiplier of the weapon's damage and Frenzy damage, rounded (never below 1).
++@export var damage_scale: float = 1.0
++## Chance, from 0 to 1, that killing an enemy gives back `kill_heal_amount` health.
++@export_range(0.0, 1.0, 0.01) var kill_heal_chance: float = 0.0
++## Health given back by a kill that heals.
++@export var kill_heal_amount: int = 1
++## Multiplier of the number of gems every gem dropper drops, rounded.
++@export var gem_drop_scale: float = 1.0
++## Multiplier of the chance of power-up rooms and shops (not big gem rooms) in the level.
++## 1.0 = as GDD 3.8 and 3.9 say; 0.5 = half as likely.
++@export_range(0.0, 1.0, 0.05) var room_chance_scale: float = 1.0
+diff --git a/scripts/components/gem_dropper.gd b/scripts/components/gem_dropper.gd
+index 64a3914..34aeb17 100644
+--- a/scripts/components/gem_dropper.gd
++++ b/scripts/components/gem_dropper.gd
+@@ -29,14 +29,20 @@ func _on_died() -> void:
+ 	_drop_gems.call_deferred(global_position)
+ 
+ 
++## How many gems one death drops: `count` times the class's `RunState.gem_drop_scale`, rounded.
++func drop_count() -> int:
++	return maxi(roundi(float(count) * RunState.gem_drop_scale), 0)
++
++
+ func _drop_gems(at: Vector2) -> void:
+-	if count <= 0:
++	var amount: int = drop_count()
++	if amount <= 0:
+ 		return
+ 	var container: Node = get_tree().get_first_node_in_group(Groups.PICKUPS)
+ 	if container == null:
+ 		push_error("GemDropper: no node in group 'pickups' (TDD 4.1)")
+ 		return
+-	for i: int in count:
++	for i: int in amount:
+ 		var gem: Gem = gem_scene.instantiate() as Gem
+ 		container.add_child(gem)
+ 		gem.global_position = at
+diff --git a/scripts/components/health_component.gd b/scripts/components/health_component.gd
+index ca33119..89bd234 100644
+--- a/scripts/components/health_component.gd
++++ b/scripts/components/health_component.gd
+@@ -52,6 +52,15 @@ func kill() -> void:
+ 	died.emit()
+ 
+ 
++## Starts a run with this maximum, full health, and tells the listeners. A character class sets it
++## (RunState.max_health); the invulnerability of an earlier life does not carry over.
++func start_run(maximum: int) -> void:
++	max_health = maxi(maximum, 1)
++	current = max_health
++	_invulnerable_left = 0.0
++	health_changed.emit(current, max_health)
++
++
+ ## Gives back up to `amount` health, never above the maximum. Returns true if anything changed.
+ ## A dead holder stays dead (shops, VS-14).
+ func heal(amount: int) -> bool:
+diff --git a/scripts/game/game.gd b/scripts/game/game.gd
+index c94ba29..38b5628 100644
+--- a/scripts/game/game.gd
++++ b/scripts/game/game.gd
+@@ -27,6 +27,8 @@ extends Node2D
+ 
+ var _run_over: bool = false
+ var _in_run: bool = false
++## Rolls the class's chance of healing on a kill (RunState.roll_kill_heal).
++var _heal_rng: RandomNumberGenerator = RandomNumberGenerator.new()
+ 
+ @onready var _world: Node2D = $World
+ @onready var _player: Player = $World/Player
+@@ -40,10 +42,12 @@ var _in_run: bool = false
+ 
+ func _ready() -> void:
+ 	# A restart during a freeze must not start the new run frozen.
++	_heal_rng.randomize()
+ 	HitStop.reset()
+ 	GameSettings.apply()
+ 	# Before the floor: it sits under the last chunk.
+-	ChunkLoader.populate_stack(_level_chunks, biome)
++	# The class is not run data, so it is safe to read before run_started (TDD 5.9).
++	ChunkLoader.populate_stack(_level_chunks, biome, null, RunState.selected_class.room_chance_scale)
+ 	_place_level_floor()
+ 	_player.died.connect(_on_player_died)
+ 	_player.landed.connect(_on_player_landed)
+@@ -60,6 +64,7 @@ func _ready() -> void:
+ 	RunState.set_bases(_player.tuning, _player.weapon_data())
+ 	Events.run_started.emit()
+ 	_player.use_run_data(RunState.player_tuning, RunState.weapon)
++	_player.health.start_run(RunState.max_health)
+ 
+ 
+ func _physics_process(_delta: float) -> void:
+@@ -111,6 +116,9 @@ func _on_player_damaged(_amount: int) -> void:
+ 
+ func _on_enemy_killed(_position: Vector2) -> void:
+ 	_camera.shake(kill_shake)
++	var healed: int = RunState.roll_kill_heal(_heal_rng)
++	if healed > 0:
++		_player.health.heal(healed)
+ 
+ 
+ func _on_player_died(cause: StringName) -> void:
+diff --git a/scripts/levels/chunk_loader.gd b/scripts/levels/chunk_loader.gd
+index 6585e90..bd24e3f 100644
+--- a/scripts/levels/chunk_loader.gd
++++ b/scripts/levels/chunk_loader.gd
+@@ -4,7 +4,10 @@ extends RefCounted
+ 
+ 
+ ## Picks a complete chunk sequence (begin, 3 height-measured zones with boundary rooms, transition).
+-static func build_sequence(biome: BiomeData, rng: RandomNumberGenerator = null) -> Array[PackedScene]:
++## `room_chance_scale` multiplies the chance of power-up rooms and shops (a class that finds them
++## rarely passes less than 1.0). Big gem rooms are not scaled.
++static func build_sequence(biome: BiomeData, rng: RandomNumberGenerator = null,
++		room_chance_scale: float = 1.0) -> Array[PackedScene]:
+ 	if biome == null:
+ 		return []
+ 	var generator: RandomNumberGenerator = rng
+@@ -28,15 +31,15 @@ static func build_sequence(biome: BiomeData, rng: RandomNumberGenerator = null)
+ 
+ 	# Boundary after Zone 1: Big Gem (50%) -> Power-up (100%)
+ 	last_picked = _maybe_append_special(out, biome.big_gem_chunks, biome.big_gem_chance, generator, last_picked)
+-	last_picked = _maybe_append_special(out, biome.power_up_chunks, 1.0, generator, last_picked)
++	last_picked = _maybe_append_special(out, biome.power_up_chunks, 1.0 * room_chance_scale, generator, last_picked)
+ 
+ 	# 2. Zone 2
+ 	last_picked = _append_zone(out, biome.zone_2_chunks, biome.zone_height_units, generator, last_picked)
+ 
+ 	# Boundary after Zone 2: Big Gem (50%) -> Shop (100%) -> Second Power-up (50%)
+ 	last_picked = _maybe_append_special(out, biome.big_gem_chunks, biome.big_gem_chance, generator, last_picked)
+-	last_picked = _maybe_append_special(out, biome.shop_chunks, 1.0, generator, last_picked)
+-	last_picked = _maybe_append_special(out, biome.power_up_chunks, biome.second_power_up_chance, generator, last_picked)
++	last_picked = _maybe_append_special(out, biome.shop_chunks, 1.0 * room_chance_scale, generator, last_picked)
++	last_picked = _maybe_append_special(out, biome.power_up_chunks, biome.second_power_up_chance * room_chance_scale, generator, last_picked)
+ 
+ 	# 3. Zone 3
+ 	last_picked = _append_zone(out, biome.zone_3_chunks, biome.zone_height_units, generator, last_picked)
+@@ -49,10 +52,11 @@ static func build_sequence(biome: BiomeData, rng: RandomNumberGenerator = null)
+ 
+ 
+ ## Generates a biome sequence and rebuilds `stack` in place.
+-static func populate_stack(stack: ChunkStack, biome: BiomeData, rng: RandomNumberGenerator = null) -> void:
++static func populate_stack(stack: ChunkStack, biome: BiomeData, rng: RandomNumberGenerator = null,
++		room_chance_scale: float = 1.0) -> void:
+ 	if stack == null or biome == null:
+ 		return
+-	stack.chunks = build_sequence(biome, rng)
++	stack.chunks = build_sequence(biome, rng, room_chance_scale)
+ 	stack.tileset_atlas = biome.tileset_atlas
+ 	stack.build()
+ 
+diff --git a/tests/unit/test_character_classes.gd b/tests/unit/test_character_classes.gd
+new file mode 100644
+index 0000000..ec5440d
+--- /dev/null
++++ b/tests/unit/test_character_classes.gd
+@@ -0,0 +1,224 @@
++extends TestCase
++## Character classes (proposal, TDD 5.9): four classes change health, damage, healing on kills,
++## gem drops and how often power-up rooms and shops appear. The class never changes a `.tres`.
++
++const BALANCED: CharacterClass = preload("res://resources/classes/balanced.tres")
++const STURDY: CharacterClass = preload("res://resources/classes/sturdy.tres")
++const LUCKY: CharacterClass = preload("res://resources/classes/lucky.tres")
++const PROSPECTOR: CharacterClass = preload("res://resources/classes/prospector.tres")
++const GAME_PATH: String = "res://scenes/game/game.tscn"
++
++
++func _ready() -> void:
++	var base: WeaponData = load("res://resources/weapons/basic_blaster.tres") as WeaponData
++	RunState.set_bases(load("res://resources/player/player_tuning.tres") as PlayerTuning, base)
++	RunState.selected_class = BALANCED
++	RunState.reset()
++
++
++func _exit_tree() -> void:
++	RunState.selected_class = BALANCED
++	RunState.reset()
++
++
++func _start(chosen: CharacterClass) -> void:
++	RunState.selected_class = chosen
++	RunState.reset()
++
++
++func test_the_four_classes_follow_the_proposal() -> void:
++	check_eq(BALANCED.max_health, 3, "balanced: 3 health")
++	check_eq(BALANCED.damage_scale, 1.0, "balanced: normal damage")
++	check_eq(STURDY.max_health, 5, "sturdy: 5 health")
++	check_eq(STURDY.damage_scale, 0.5, "sturdy: half damage")
++	check_eq(LUCKY.max_health, 2, "lucky: 2 health")
++	check_eq(LUCKY.kill_heal_chance, 0.1, "lucky: 10% heal on a kill")
++	check_eq(LUCKY.kill_heal_amount, 1, "lucky: 1 health")
++	check_eq(PROSPECTOR.max_health, 3, "prospector: 3 health")
++	check_eq(PROSPECTOR.gem_drop_scale, 1.5, "prospector: 50% more gems")
++	check_eq(PROSPECTOR.room_chance_scale, 0.5, "prospector: half as many rooms and shops")
++
++
++func test_a_run_without_a_choice_is_the_balanced_class() -> void:
++	check_eq(RunState.max_health, 3, "3 health")
++	check_eq(RunState.weapon.damage, 10, "normal damage")
++	check_eq(RunState.gem_drop_scale, 1.0, "normal gems")
++	check_eq(RunState.kill_heal_chance, 0.0, "no heal on a kill")
++
++
++func test_sturdy_halves_the_damage_of_this_runs_copy_only() -> void:
++	_start(STURDY)
++	check_eq(RunState.max_health, 5, "5 health")
++	check_eq(RunState.weapon.damage, 5, "damage 10 becomes 5")
++	check_eq(RunState.weapon.frenzy_damage, 8, "Frenzy damage 15 becomes 8 (7.5 rounded)")
++	var base: WeaponData = load("res://resources/weapons/basic_blaster.tres") as WeaponData
++	check_eq(base.damage, 10, "the .tres keeps 10")
++	check_eq(base.frenzy_damage, 15, "the .tres keeps 15")
++
++
++func test_the_choice_stays_for_the_next_runs_and_can_change() -> void:
++	_start(STURDY)
++	RunState.reset()
++	check_eq(RunState.max_health, 5, "a restart plays the same class")
++	_start(BALANCED)
++	check_eq(RunState.max_health, 3, "back to balanced")
++	check_eq(RunState.weapon.damage, 10, "and the damage is back")
++
++
++func test_a_missing_class_falls_back_to_balanced() -> void:
++	RunState.selected_class = null
++	RunState.reset()
++	check(RunState.selected_class != null, "a class is chosen again")
++	check_eq(RunState.max_health, 3, "balanced")
++
++
++func test_lucky_heals_on_about_one_kill_in_ten() -> void:
++	_start(LUCKY)
++	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
++	rng.seed = 12345
++	var healed: int = 0
++	for i: int in 2000:
++		healed += RunState.roll_kill_heal(rng)
++	check(healed > 140 and healed < 260, "about 200 heals in 2000 kills, got %d" % healed)
++
++
++func test_other_classes_never_heal_on_a_kill() -> void:
++	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
++	for chosen: CharacterClass in [BALANCED, STURDY, PROSPECTOR]:
++		_start(chosen)
++		for i: int in 200:
++			check_eq(RunState.roll_kill_heal(rng), 0, "%s never heals" % chosen.display_name)
++
++
++func test_a_certain_heal_always_happens() -> void:
++	RunState.kill_heal_chance = 1.0
++	RunState.kill_heal_amount = 1
++	check_eq(RunState.roll_kill_heal(RandomNumberGenerator.new()), 1, "chance 1 heals")
++
++
++func test_a_kill_in_the_game_heals_the_lucky_cat() -> void:
++	_start(LUCKY)
++	var game: Game = (load(GAME_PATH) as PackedScene).instantiate() as Game
++	add_child(game)
++	# The game's run_started reset the numbers: make the heal certain only now.
++	RunState.kill_heal_chance = 1.0
++	var player: Player = game.get_node("World/Player") as Player
++	check_eq(player.health.max_health, 2, "the lucky cat has 2 health")
++	# Set directly: a real hit would freeze the game for a moment (HitStop).
++	player.health.current = 1
++	Events.enemy_killed.emit(Vector2.ZERO)
++	check_eq(player.health.current, 2, "the kill gave 1 back")
++	Events.enemy_killed.emit(Vector2.ZERO)
++	check_eq(player.health.current, 2, "never above the maximum")
++	game.free()
++
++
++func test_the_game_starts_with_the_classes_health() -> void:
++	_start(STURDY)
++	var game: Game = (load(GAME_PATH) as PackedScene).instantiate() as Game
++	add_child(game)
++	var player: Player = game.get_node("World/Player") as Player
++	check_eq(player.health.max_health, 5, "5 health")
++	check_eq(player.health.current, 5, "starts full")
++	check_eq(player.weapon_data().damage, 5, "the weapon deals 5")
++	game.free()
++
++
++func test_prospector_drops_half_again_as_many_gems() -> void:
++	var dropper: GemDropper = GemDropper.new()
++	dropper.count = 3
++	check_eq(dropper.drop_count(), 3, "normal: 3")
++	_start(PROSPECTOR)
++	check_eq(dropper.drop_count(), 5, "3 x 1.5 = 4.5 rounds to 5")
++	dropper.count = 30
++	check_eq(dropper.drop_count(), 45, "a big gem vein drops 45")
++	dropper.count = 0
++	check_eq(dropper.drop_count(), 0, "nothing stays nothing")
++	dropper.free()
++
++
++# --- Rooms and shops ---
++
++func _chunk() -> PackedScene:
++	var root: LevelChunk = LevelChunk.new()
++	root.height_units = 1
++	var scene: PackedScene = PackedScene.new()
++	scene.pack(root)
++	root.free()
++	return scene
++
++
++func _biome() -> BiomeData:
++	var biome: BiomeData = BiomeData.new()
++	biome.begin_chunk = _chunk()
++	biome.transition_chunk = _chunk()
++	biome.zone_1_chunks = [_chunk(), _chunk()] as Array[PackedScene]
++	biome.zone_2_chunks = [_chunk(), _chunk()] as Array[PackedScene]
++	biome.zone_3_chunks = [_chunk(), _chunk()] as Array[PackedScene]
++	biome.shop_chunks = [_chunk()] as Array[PackedScene]
++	biome.power_up_chunks = [_chunk()] as Array[PackedScene]
++	biome.big_gem_chunks = [_chunk()] as Array[PackedScene]
++	biome.zone_height_units = 3
++	return biome
++
++
++## How many shop and power-up rooms 200 levels hold with this scale.
++func _rooms(biome: BiomeData, scale: float) -> Dictionary:
++	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
++	rng.seed = 99
++	var shops: int = 0
++	var power_ups: int = 0
++	var big_gems: int = 0
++	for i: int in 200:
++		for scene: PackedScene in ChunkLoader.build_sequence(biome, rng, scale):
++			if scene == biome.shop_chunks[0]:
++				shops += 1
++			elif scene == biome.power_up_chunks[0]:
++				power_ups += 1
++			elif scene == biome.big_gem_chunks[0]:
++				big_gems += 1
++	return {"shops": shops, "power_ups": power_ups, "big_gems": big_gems}
++
++
++func test_the_default_scale_keeps_the_gdd_rooms() -> void:
++	var rooms: Dictionary = _rooms(_biome(), 1.0)
++	check_eq(rooms["shops"], 200, "one shop in every level")
++	check(rooms["power_ups"] >= 200 and rooms["power_ups"] <= 400, "one or two power-up rooms")
++
++
++func test_half_the_scale_makes_rooms_and_shops_rarer() -> void:
++	var biome: BiomeData = _biome()
++	var rooms: Dictionary = _rooms(biome, 0.5)
++	check(rooms["shops"] > 60 and rooms["shops"] < 140, "about half the levels have a shop, got %d" % rooms["shops"])
++	check(rooms["power_ups"] > 60 and rooms["power_ups"] < 180, "far fewer power-up rooms, got %d" % rooms["power_ups"])
++
++
++func test_big_gem_rooms_are_not_scaled() -> void:
++	var biome: BiomeData = _biome()
++	var full: Dictionary = _rooms(biome, 1.0)
++	var rare: Dictionary = _rooms(biome, 0.5)
++	check(rare["big_gems"] > full["big_gems"] * 0.7, "about as many big gem rooms")
++	check(rare["big_gems"] < full["big_gems"] * 1.3, "about as many big gem rooms")
++
++
++func test_a_scale_of_zero_leaves_no_room_or_shop() -> void:
++	var rooms: Dictionary = _rooms(_biome(), 0.0)
++	check_eq(rooms["shops"], 0, "no shop")
++	check_eq(rooms["power_ups"], 0, "no power-up room")
++
++
++func test_the_game_asks_for_the_classes_room_scale() -> void:
++	_start(PROSPECTOR)
++	var shops: int = 0
++	var first: Game = (load(GAME_PATH) as PackedScene).instantiate() as Game
++	var biome: BiomeData = first.biome
++	first.free()
++	for i: int in 40:
++		var game: Game = (load(GAME_PATH) as PackedScene).instantiate() as Game
++		add_child(game)
++		for scene: PackedScene in (game.get_node("World/LevelChunks") as ChunkStack).chunks:
++			if biome.shop_chunks.has(scene):
++				shops += 1
++		game.free()
++	check(shops < 40, "with half the chance, some of 40 levels have no shop, got %d" % shops)
++	check(shops > 0, "and some still have one")
+diff --git a/tests/unit/test_health_component.gd b/tests/unit/test_health_component.gd
+index bc66fae..bb1cbef 100644
+--- a/tests/unit/test_health_component.gd
++++ b/tests/unit/test_health_component.gd
+@@ -71,3 +71,16 @@ func test_invincible_ignores_damage_but_not_kill() -> void:
+ 	check_eq(health.current, 3)
+ 	health.kill()
+ 	check(health.is_dead(), "kill() still works")
++
++
++func test_start_run_sets_the_maximum_and_fills_it() -> void:
++	var health: HealthComponent = HealthComponent.new()
++	health.max_health = 3
++	add_child(health)
++	health.take_damage(2)
++	health.start_run(5)
++	check_eq(health.max_health, 5, "maximum 5")
++	check_eq(health.current, 5, "full")
++	check(not health.is_invulnerable(), "no invulnerability carried over")
++	health.start_run(0)
++	check_eq(health.max_health, 1, "never below 1")
+-- 
+2.34.1
+

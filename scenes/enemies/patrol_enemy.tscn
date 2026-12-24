@@ -8,6 +8,7 @@
 [ext_resource type="Resource" path="res://resources/enemies/stomp_rules.tres" id="6_stomp_rules"]
 [ext_resource type="Script" path="res://scripts/components/gem_dropper.gd" id="7_dropper"]
 [ext_resource type="SpriteFrames" path="res://resources/enemies/patrol_frames.tres" id="8_frames"]
+[ext_resource type="PackedScene" path="res://scenes/fx/turtle_shell.tscn" id="9_shell"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hurtbox"]
 size = Vector2(16, 16)
@@ -23,6 +24,7 @@ script = ExtResource("1_enemy")
 speed = 15.0
 death_flash_color = Color(1, 0.88235295, 0.3019608, 1)
 hit_flash_color = Color(1, 0.88235295, 0.3019608, 1)
+corpse_scene = ExtResource("9_shell")
 
 [node name="Sprite" type="AnimatedSprite2D" parent="."]
 sprite_frames = ExtResource("8_frames")
@@ -44,6 +46,7 @@ collision_mask = 0
 monitoring = false
 script = ExtResource("3_hurtbox")
 health = NodePath("../Health")
+bullet_proof = true
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
 shape = SubResource("RectangleShape2D_hurtbox")

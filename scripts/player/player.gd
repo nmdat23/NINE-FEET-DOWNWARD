@@ -57,9 +57,15 @@ var _interact_zones: int = 0
 @onready var health: HealthComponent = $Health
 @onready var _visual: PlayerVisual = $Visual
 @onready var _weapon: WeaponMount = $WeaponMount
+## Plays the cat's own sound effects on the `SFX` bus (TDD 2.5), see `play_sfx()`.
+var _sfx_player: AudioStreamPlayer
 
 
 func _ready() -> void:
+	_sfx_player = AudioStreamPlayer.new()
+	_sfx_player.bus = &"SFX"
+	_sfx_player.max_polyphony = 4
+	add_child(_sfx_player)
 	_weapon.fired.connect(_on_weapon_fired)
 	_weapon.ammo_changed.connect(_on_weapon_ammo_changed)
 	health.health_changed.connect(_on_health_changed)
@@ -134,6 +140,20 @@ func use_run_data(run_tuning: PlayerTuning, run_weapon: WeaponData) -> void:
 func apply_recoil(force: float, max_rise: float) -> void:
 	velocity.y = recoil_velocity(velocity.y, force, max_rise)
 	_jump_cuttable = false
+
+
+## Plays a sound effect of the cat on the `SFX` bus. Up to 4 overlap. A null stream is silent.
+## Things that die at once (a stomped enemy) call this instead of playing their own sound.
+func play_sfx(stream: AudioStream) -> void:
+	if stream == null:
+		return
+	_sfx_player.stream = stream
+	_sfx_player.play()
+
+
+## True while a sound played through `play_sfx()` is still playing.
+func is_sfx_playing() -> bool:
+	return _sfx_player != null and _sfx_player.playing
 
 
 ## Sets an upward speed after stomping an enemy. Not limited by the recoil cap.

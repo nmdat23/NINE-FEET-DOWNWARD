@@ -113,7 +113,7 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
 
 | ID | Việc | Ai chờ |
 | :-- | :-- | :-- |
-| **VS-08** | Rùa chỉ dẫm được (D-29, chuyển từ Lead sang). Đạn chạm rùa thì vỡ, có tia lửa, rùa không mất máu. Cách làm tự chọn, ghi vào TDD 5.1–5.3, có test | VS-25 |
+| **VS-08** | **Xong 24-12-2026** (Lead làm cùng VS-35, TDD 5.1, 5.2, 5.9). Rùa chỉ dẫm được (D-29). Đạn chạm rùa thì vỡ, có tia lửa (`shell_spark`, hình chờ Lead vẽ), rùa không mất máu | VS-25 |
 | **VS-26** | Chốt bộ quái biome 1: giữ rùa và quái gai, thêm loại nào (GDD 6.3 có dơi, sứa, ốc gai khổng lồ cho biome 1, hoặc quái tự nghĩ). Ghi vào GDD 6.3 và decision log. Code quái mới, đặt vào chunk | Lead (sprite quái mới) |
 | **VS-25** | Soát màn: màn mở đầu dạy đủ (`level_metrics.md` mục 7), rùa nào cũng dẫm được, nhịp đạn hợp lý | |
 | **VS-23** | Đặt trạm power-up, shop, gem lớn vào chunk đặc biệt (`power_*`, `shop_1`, `big_gem_*`) | Cần scene từ Systems Programmer. Trạm power-up đã có, làm được ngay |
@@ -125,6 +125,7 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
 | :-- | :-- | :-- |
 | **VS-16** | Gem lớn (D-28): 30 máu, vỡ ra 30 gem. **Code xong 17-12-2026, chờ review:** `scenes/breakables/big_gem.tscn` (thân hình gò rộng 32 px, cao 24 px từ VS-31b; chưa gắn vào chunk), test `test_big_gem.gd` | Level Designer: VS-23 |
 | **VS-14** | Shop (GDD 3.8, D-20, D-26, D-27). Tự chốt món bán, giá và đơn vị giá (gộp VS-06). **Code xong 17-12-2026**: `ShopStation`, 4 món, gem giữ và gem đã nhặt (TDD 5.8). Chưa đặt vào màn, chờ VS-23 | Level Designer: VS-23 |
+| **Class nhân vật** (24-12-2026, ngoài GDD, chờ Lead duyệt) | 4 class: dữ liệu và luật đã code (TDD 5.9). Chưa có màn chọn class và chưa lưu lựa chọn | Lead: chỗ đặt màn chọn |
 | **VS-13** | Đã code 11 món (9 của GDD 3.9 và 2 món thêm). Còn lại: chốt bộ cuối cùng cho biome 1 sau khi chơi thử, ghi 4 món thêm và các số "đề xuất" vào GDD 3.9 và decision log (`prototype_parameters.md` mục 1.8 đang ghi chúng là "cần Lead duyệt", từ 16-12-2026 Systems Programmer tự chốt) | Lead (icon) |
 | **VS-33** | Âm thanh (chuyển từ Lead sang): SFX cho các hành động ở GDD 2.7 trước, rồi nhạc biome 1 và `MusicPlayer` nếu còn thời gian. Theo quy tắc license và credits ở mục 1 | Buổi chơi thử cuối |
 | **VS-17** | Build Windows, chạy thử trên máy khác | Buổi chơi thử cuối |
@@ -143,7 +144,7 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
 | | **VS-32** | **Xong 19-12-2026** (GDD D-32, TDD 4.2–4.4). HUD bản cuối bằng sprite: máu, đạn, gem ở hai dải hai bên giếng, streak trên đỉnh giếng. Đổi giao diện Run Results và bảng chọn | |
 | | **VS-04** | **Xong 19-12-2026** (GDD D-31, TDD 4.6). Màn hình đầu là miệng giếng, pause, settings. Main scene vẫn là `game.tscn` | |
 | **3. Vật của hệ thống run** | **VS-31b** | Sprite trạm power-up, shop, gem lớn (**gem lớn xong 17-12-2026, trạm power-up và người bán của shop xong 18-12-2026; shop không có biển**). Icon 24×24 cho 12 upgrade và 4 món của shop: **xong 18-12-2026**. Sprite quái mới theo VS-26 | Systems Programmer và Level Designer, nhưng họ dùng placeholder trong lúc chờ |
-| **4. Animation hoàn thiện** | **VS-35** | Mèo: chạy, nhảy, tiếp đất, trúng đòn, chết (GDD 6.6), kèm sửa `player_visual.gd` để chọn đúng animation (**chạy, nhảy, bắn, tiếp đất xong 20-12-2026; trúng đòn kèm lóe và mảnh vỡ xong 23-12-2026, GDD D-33; còn chết**). VFX: quái chết, nhặt gem, tia lửa khi đạn vỡ trên mai rùa (thay placeholder của VS-08) | |
+| **4. Animation hoàn thiện** | **VS-35** | Mèo: chạy, nhảy, tiếp đất, trúng đòn, chết (GDD 6.6), kèm sửa `player_visual.gd` để chọn đúng animation (**chạy, nhảy, bắn, tiếp đất xong 20-12-2026; trúng đòn kèm lóe và mảnh vỡ xong 23-12-2026, GDD D-33; còn chết**). VFX (**code xong 24-12-2026, GDD D-34, TDD 5.9; hình chờ Lead vẽ**): lóe và khói khi quái chết và khối vỡ, mảnh đá, đạn chạm nền, tia lửa khi đạn vỡ trên mai rùa, nhặt gem (`gem_get`), mai rùa mờ dần | |
 | | **VS-36** | Nên có: hoa văn vách giếng ở hai dải hai bên, độ tương phản thấp (GDD 7.1) | |
 
 **Phối hợp:**

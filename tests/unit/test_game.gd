@@ -77,7 +77,7 @@ func _on_run_ended(cause: StringName) -> void:
 func test_has_the_tdd_scene_tree() -> void:
 	var game: Game = _spawn()
 	for path: String in ["World/LevelChunks", "World/Player", "World/Enemies", "World/Projectiles",
-			"World/Pickups", "DescentCamera", "WellFrame", "DebugOverlay", "HUD"]:
+			"World/Pickups", "World/Effects", "DescentCamera", "WellFrame", "DebugOverlay", "HUD"]:
 		check(game.has_node(path), "game.tscn has %s" % path)
 
 
@@ -172,6 +172,7 @@ func test_containers_are_the_only_nodes_in_their_groups() -> void:
 	var expected: Dictionary[StringName, String] = {
 		Groups.PROJECTILES: "World/Projectiles",
 		Groups.PICKUPS: "World/Pickups",
+		Groups.EFFECTS: "World/Effects",
 	}
 	for group: StringName in expected:
 		var nodes: Array[Node] = get_tree().get_nodes_in_group(group)
@@ -321,6 +322,35 @@ func test_enemy_killed_shakes_lightly() -> void:
 	Events.enemy_killed.emit(Vector2.ZERO)
 	check_eq(camera.trauma(), game.kill_shake, "a kill shakes the camera lightly (FP-05)")
 	check(not HitStop.is_frozen(), "a kill never freezes the game")
+
+
+func test_a_kill_plays_the_defeat_sound_on_the_sfx_bus() -> void:
+	var game: Game = _spawn()
+	check(game.enemy_defeat_sound != null, "the game has a defeat sound")
+	check(not game.is_defeat_sound_playing(), "silent before a kill")
+	Events.enemy_killed.emit(Vector2.ZERO)
+	check(game.is_defeat_sound_playing(), "a kill plays the defeat sound")
+	var on_sfx: int = 0
+	for node: Node in game.find_children("*", "AudioStreamPlayer", false, false):
+		if (node as AudioStreamPlayer).bus == &"SFX":
+			on_sfx += 1
+	check_eq(on_sfx, 1, "its player is on the SFX bus, so the volume setting works")
+
+
+func test_the_defeat_sound_pitch_stays_inside_its_range() -> void:
+	var game: Game = _spawn()
+	game.defeat_pitch_range = 0.05
+	for i: int in 30:
+		Events.enemy_killed.emit(Vector2.ZERO)
+		var pitch: float = (game.find_children("*", "AudioStreamPlayer", false, false)[0] as AudioStreamPlayer).pitch_scale
+		check(pitch >= 0.95 and pitch <= 1.05, "pitch %f is inside 0.95 to 1.05" % pitch)
+
+
+func test_a_game_without_a_defeat_sound_stays_silent() -> void:
+	var game: Game = _spawn()
+	game.enemy_defeat_sound = null
+	Events.enemy_killed.emit(Vector2.ZERO)
+	check(not game.is_defeat_sound_playing(), "no sound set: silent")
 
 
 func test_a_new_run_is_never_frozen() -> void:

@@ -1,0 +1,604 @@
+diff --git a/docs/production_plan.md b/docs/production_plan.md
+index 9db16e6..9236a70 100644
+--- a/docs/production_plan.md
++++ b/docs/production_plan.md
+@@ -288,7 +288,7 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
+ 
+ | ID | Việc | Chi tiết |
+ | :-- | :-- | :-- |
+-| **VS-10** | Gem streak và Frenzy | D-09: streak 30 gem, timer 5 s, mỗi gem reset timer. `WeaponData` thêm damage khi Frenzy (súng thường 15). Đạn to và sáng hơn khi Frenzy, hitbox không đổi. Phát `Events.frenzy_started` và `frenzy_ended`. Timer streak phải tạm dừng được, cho VS-12 và VS-14 (D-26) |
++| **VS-10** | Gem streak và Frenzy | D-09: streak 30 gem, timer 5 s, mỗi gem reset timer. `WeaponData` thêm damage khi Frenzy (súng thường 15). Đạn to và sáng hơn khi Frenzy, hitbox không đổi. Phát `Events.frenzy_started` và `frenzy_ended`. Timer streak phải tạm dừng được, cho VS-12 và VS-14 (D-26). **Code xong 15-12-2026, chờ review:** `StreakTuning` (30 gem, 5 s), streak nằm trong `RunState`, `Events.frenzy_started/ended`, `WeaponData.frenzy_damage`, đạn Frenzy to và sáng hơn (TDD 2.4, 6.2) |
+ | **VS-11** | Kiến trúc upgrade | Theo mục 4.2 và TDD 8: bản sao tuning (`game.gd` đưa xuống cho player và súng), `UpgradeData`, `RunState.add_upgrade()` và `has_upgrade()`, contract test |
+ | **VS-12** | Phòng power-up | Chọn 1 trong 3, miễn phí, mỗi món một lần mỗi run (D-20). Làm bảng chọn dùng chung với shop (D-26). Cần VS-11 |
+ | **VS-13** | 9 upgrade cho vertical slice | Các món đánh dấu VS ở GDD 3.9, mỗi món một `.tres` trong `resources/upgrades/`, mỗi món có test. Chặng 1 làm 4 món: Blast stomp, Spring legs, Gem reload, Jet brake. Chặng 2 làm 5 món còn lại. Cần VS-11 |
+diff --git a/docs/prototype_parameters.md b/docs/prototype_parameters.md
+index 883379b..41f6afc 100644
+--- a/docs/prototype_parameters.md
++++ b/docs/prototype_parameters.md
+@@ -27,6 +27,7 @@ Cập nhật: 13-12-2026. Đây là nơi duy nhất ghi giá trị thông số c
+ 
+ | Thông số | Giá trị | Ý nghĩa |
+ | :-- | :-- | :-- |
++| `frenzy_damage` | 15 | Sát thương mỗi viên khi đang Frenzy (D-09). Đủ giết quái thường 15 máu bằng một phát |
+ | `damage` | 10 | Sát thương mỗi viên. Thang damage theo D-19: quái thường 15 máu (2 phát), khối 10 máu (1 phát) |
+ | `fire_rate` | 8 | Phát mỗi giây |
+ | `projectile_speed` | 600 | Tốc độ đạn cơ bản (px/s), cộng thêm tốc độ rơi lúc bắn |
+@@ -90,6 +91,19 @@ Số gem rơi ra mỗi lần chết là `count` của node `GemDropper` trong t
+ | `spiked_enemy.tscn` | 3 | Lead chốt 06-12-2026 (FP-06). Chỉ bắn chết được (D-17) |
+ | `breakable_block.tscn` | 2 (đề xuất) | Systems Programmer đặt trong PR FP-12, chờ Lead duyệt |
+ 
++### 1.7. Gem streak và Frenzy (VS-10, `StreakTuning` trong `resources/game/streak_tuning.tres`)
++
++Số khởi điểm theo GDD 3.8 (D-09), chỉnh sau playtest.
++
++| Thông số | Giá trị | Ý nghĩa |
++| :-- | :-- | :-- |
++| `frenzy_threshold` | 30 gem | Nhặt đủ chừng này gem liên tiếp thì Frenzy tự bật (khoảng 10 quái giết liền) |
++| `streak_time` | 5 s | Mỗi gem nhặt reset đồng hồ về giá trị này. Hết giờ thì streak về 0 và Frenzy tắt |
++| `PlayerBullet.frenzy_scale` | 1,6 (đề xuất) | Đạn Frenzy vẽ to gấp chừng này. Hitbox không đổi |
++| `PlayerBullet.frenzy_color` | `Color(1, 1, 0.8)` (đề xuất) | Đạn Frenzy sáng hơn đạn thường (vàng `Color(1, 0.85, 0.3)`). Chỉ áp dụng cho hình placeholder `Placeholder`; khi Artist thay bằng sprite (VS-31) thì đổi theo |
++
++Các dòng "đề xuất" do Systems Programmer đặt trong PR VS-10, chờ Lead duyệt. Tốc độ bắn và recoil không đổi trong Frenzy (D-03).
++
+ ---
+ 
+ ## 2. Con số suy ra từ giá trị hiện tại
+@@ -140,3 +154,4 @@ Số gem rơi ra mỗi lần chết là `count` của node `GemDropper` trong t
+ | 15-12-2026 | `speed` của quái tuần tra (`patrol_enemy.tscn`) | 40 → 15 px/s | Lead: rùa đi nhanh quá. Theo rùa cạn của Downwell (`enmGroundTurtle`: 0,25 px mỗi khung, 60 khung/s). Quái gai và các quái đã tự đặt `speed` trong chunk không đổi |
+ | 15-12-2026 | `hit_flash_color`, `death_flash_color` của quái tuần tra | trắng → vàng `Color(1, 0.88, 0.3)` | Quái tuần tra giờ là rùa trắng (VS-31), nháy trắng sẽ không thấy (style guide mục 6) |
+ | 14-12-2026 | Hitbox của player | 10×16 → 10×14 | Lead: mèo vẽ lại thấp hơn 1 tile như Downwell, hitbox không được cao hơn hình. Giữ nguyên đáy nên chân, súng và tiếp đất không đổi |
++| 15-12-2026 | `frenzy_damage`, `frenzy_threshold`, `streak_time` | mới, 15, 30, 5 s | VS-10: số khởi điểm theo GDD 3.8 (D-09). `frenzy_scale` 1,6 và `frenzy_color` do Systems Programmer đề xuất |
+diff --git a/docs/technical_design.md b/docs/technical_design.md
+index 7465d7d..89c3370 100644
+--- a/docs/technical_design.md
++++ b/docs/technical_design.md
+@@ -85,12 +85,14 @@ Code must only use these action names — never raw key codes or `ui_*` actions
+ | `run_ended(cause)` | `game.gd`, once per run: on `player.died` (FP-04a), or when the player lands on `LevelFloor` (VS-02) | `SaveData` (FP-17), Run Results (FP-15) | `player.gd` only emits `died`. Causes: `&"health"`; `&"biome_cleared"` when the player lands on `LevelFloor`, the bottom of the biome (GDD D-24, VS-02) |
+ | `gem_collected(amount)` | `gem.gd` (FP-10) | `RunState` (FP-13) | |
+ | `player_health_changed(current, maximum)` | `player.gd` | HUD (FP-14), debug overlay | `WellFrame` no longer listens since FP-14 (4.2) |
+-| `frenzy_started()`, `frenzy_ended()` | `RunState` (VS-10) | Weapon (Frenzy damage, bigger bullets), HUD (VS-05), audio, camera | **Approved 10-12-2026, not built yet.** GDD D-09: Frenzy starts when the gem streak reaches the threshold and ends when the streak timer runs out |
++| `frenzy_started()`, `frenzy_ended()` | `RunState` (VS-10) | `WeaponMount` (Frenzy damage, bigger bullets), HUD (VS-05), audio, camera | **Built in VS-10.** GDD D-09: Frenzy starts when the gem streak reaches the threshold and ends when the streak timer runs out. `RunState.reset()` also emits `frenzy_ended` if Frenzy was on |
+ | `enemy_killed(position)` | `patrol_enemy.gd`, once per enemy in `die()` (FP-05) | `game.gd` (light camera shake) | No score (GDD D-09). Frenzy is driven by gems, not kills. Later: combo, if one is added |
+ 
+ `RunState` is the only writer of the run's gem count (`RunState.gems`, read only from outside). It emits its own `gems_changed(total)` signal (not on `Events`). The HUD and the debug overlay listen to that, not to `gem_collected`, so they never read the count before `RunState` has updated it.
+ 
+-**Planned for the vertical slice (approved 10-12-2026).** `RunState` also owns the gem streak and the run's upgrades, with local signals like `gems_changed`: `streak_changed(streak)`, `streak_time_left` (the HUD reads it every frame to draw the timer, no per-frame signal), `add_upgrade(data)`, `has_upgrade(id)` and `upgrades_changed()`. The power-up room calls `RunState.add_upgrade()` directly; there is no global upgrade signal. Architecture in 8.
++**Gem streak and Frenzy (VS-10).** `RunState` owns the streak: `streak`, `streak_time_left`, `is_frenzy` and the signal `streak_changed(streak)` (local, like `gems_changed`). The HUD reads `streak_time_left` every frame to draw the timer, so there is no per-frame signal. Each gem adds its `amount` to the streak and restarts the timer; reaching `StreakTuning.frenzy_threshold` emits `Events.frenzy_started` once, and the timer running out drops the streak to 0, emitting `Events.frenzy_ended` if Frenzy was on. Numbers: `resources/game/streak_tuning.tres` (30 gems, 5 s). The timer counts in `RunState._process(delta)`, so it stops by itself while the tree is paused and while HitStop freezes time. A test pauses the tree to keep it that way.
++
++**Planned for the vertical slice (approved 10-12-2026).** `RunState` also owns the run's upgrades: `add_upgrade(data)`, `has_upgrade(id)` and `upgrades_changed()`. The power-up room calls `RunState.add_upgrade()` directly; there is no global upgrade signal. Architecture in 8.
+ 
+ **Gems held and gems collected (approved 13-12-2026, GDD D-27, built in VS-14).** `RunState.gems` stays the gems the player holds: shops subtract from it, and the HUD shows it through `gems_changed`. A second count, `RunState.gems_collected`, only grows. `SaveData` banks `gems_collected` and Run Results shows it. Only `RunState` writes either count, so a shop asks `RunState` to spend gems and never changes `gems` itself. The whole game pauses while a shop or power-up panel is open (D-26), so the gem streak timer must stop with it: it may not run on real time or keep processing while the tree is paused.
+ 
+@@ -274,7 +276,7 @@ Jetpack                            ← escape sequence only (GDD 4.4)
+ 
+ A `WeaponMount` child node fires downward using a `WeaponData` resource (see 8). Weapon modules (GDD 3.9) swap or modify that resource.
+ 
+-Implemented in `scripts/weapons/weapon_mount.gd`. The player calls `try_fire(shooter_vy)` and `refill()`; the mount reports recoil through its `fired(recoil, max_rise)` signal. Values: `docs/prototype_parameters.md`.
++Implemented in `scripts/weapons/weapon_mount.gd`. In Frenzy (`Events.frenzy_started` to `frenzy_ended`, D-09) the mount fires bullets with `WeaponData.frenzy_damage` and sets `PlayerBullet.frenzy`, which draws the bullet bigger and brighter. Hitbox, fire rate and recoil stay the same. The player calls `try_fire(shooter_vy)` and `refill()`; the mount reports recoil through its `fired(recoil, max_rise)` signal. Values: `docs/prototype_parameters.md`.
+ 
+ ### 6.3 Visual (FP-32)
+ 
+@@ -450,3 +452,4 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
+ | v0.25 | 14-12-2026 | F11 `toggle_fullscreen` (2.2) and the `FullscreenToggle` node in `game.tscn` (4). |
+ | v0.26 | 15-12-2026 | VS-20, VS-15: zone-based chunk naming (`chunk_z<zone>_<height>_<desc>`), `BiomeData` 3-zone pools and height-measured `ChunkLoader` with boundary special rooms (7). |
+ | v0.27 | 15-12-2026 | VS-31: optional `Sprite` child of `PatrolEnemy` plays `walk` and faces the walking direction (5.2). |
++| v0.28 | 15-12-2026 | VS-10: gem streak and Frenzy in `RunState` (2.4), `StreakTuning`, `WeaponData.frenzy_damage` and Frenzy bullets (6.2). |
+diff --git a/resources/game/streak_tuning.tres b/resources/game/streak_tuning.tres
+new file mode 100644
+index 0000000..4e48637
+--- /dev/null
++++ b/resources/game/streak_tuning.tres
+@@ -0,0 +1,8 @@
++[gd_resource type="Resource" script_class="StreakTuning" format=3]
++
++[ext_resource type="Script" path="res://scripts/game/streak_tuning.gd" id="1_streak"]
++
++[resource]
++script = ExtResource("1_streak")
++frenzy_threshold = 30
++streak_time = 5.0
+diff --git a/resources/weapons/basic_blaster.tres b/resources/weapons/basic_blaster.tres
+index c5821d9..1b202ac 100644
+--- a/resources/weapons/basic_blaster.tres
++++ b/resources/weapons/basic_blaster.tres
+@@ -6,6 +6,7 @@
+ [resource]
+ script = ExtResource("1_weapon")
+ damage = 10
++frenzy_damage = 15
+ fire_rate = 8.0
+ projectile_speed = 600.0
+ projectile_scene = ExtResource("2_bullet")
+diff --git a/scripts/autoloads/events.gd b/scripts/autoloads/events.gd
+index 08d05a6..a1bad15 100644
+--- a/scripts/autoloads/events.gd
++++ b/scripts/autoloads/events.gd
+@@ -25,3 +25,13 @@ signal player_health_changed(current: int, maximum: int)
+ ## game.gd shakes the camera. There is no score (GDD D-09), and Frenzy counts gems, not kills.
+ @warning_ignore("unused_signal")
+ signal enemy_killed(position: Vector2)
++
++## Frenzy started (GDD 3.8, D-09): the gem streak reached the threshold.
++## Only RunState emits it. The weapon listens (more damage, bigger bullets).
++@warning_ignore("unused_signal")
++signal frenzy_started
++
++## Frenzy ended: the streak timer ran out, or a new run began during Frenzy.
++## Only RunState emits it.
++@warning_ignore("unused_signal")
++signal frenzy_ended
+diff --git a/scripts/autoloads/run_state.gd b/scripts/autoloads/run_state.gd
+index ecfa99e..fdb0d22 100644
+--- a/scripts/autoloads/run_state.gd
++++ b/scripts/autoloads/run_state.gd
+@@ -2,20 +2,33 @@ extends Node
+ ## State of the CURRENT run (autoload: RunState).
+ ##
+ ## Everything here is temporary and is cleared when a new run starts (GDD 3.6, 3.11):
+-## gems collected this run, and later health, run upgrades, current weapon, etc.
++## gems collected this run, the gem streak and Frenzy, and later run upgrades.
+ ## Persistent data (total gems, unlocks, settings) belongs in SaveData, NOT here.
+ ##
+-## RunState is the only writer of the run's gem count (TDD 2.4). It listens to
+-## `Events.gem_collected` and `Events.run_started`. UI listens to `gems_changed`,
+-## never to `gem_collected`, so it cannot read the count before it has been updated.
++## RunState is the only writer of the run's gem count and of the gem streak (TDD 2.4).
++## It listens to `Events.gem_collected` and `Events.run_started`. UI listens to its own
++## signals, never to `gem_collected`, so it cannot read a value before it was updated.
+ ## Nodes inside game.tscn must not read RunState in `_ready()`: it still holds the
+ ## previous run until `run_started` (TDD 2.4, start-of-run order).
++##
++## The streak timer counts in `_process(delta)`, so it stops while the tree is paused
++## (choice panels, D-26) and while HitStop freezes the game (time scale 0).
+ 
+ ## Emitted after every change of `gems`, including the reset to 0.
+ signal gems_changed(total: int)
++## Emitted after every change of `streak`, including the drop to 0.
++signal streak_changed(streak: int)
+ 
+ ## Gems collected in this run. Read only from outside.
+ var gems: int = 0
++## Gems collected in a row without the timer running out (GDD 3.8, D-09). Read only from outside.
++var streak: int = 0
++## Seconds left before the streak drops to 0. 0 when there is no streak. The HUD reads it every frame.
++var streak_time_left: float = 0.0
++## True from the gem that reaches the threshold until the streak timer runs out.
++var is_frenzy: bool = false
++## Streak and Frenzy numbers. Tests may swap it for a smaller one.
++var streak_tuning: StreakTuning = preload("res://resources/game/streak_tuning.tres")
+ 
+ 
+ func _ready() -> void:
+@@ -23,10 +36,25 @@ func _ready() -> void:
+ 	Events.gem_collected.connect(_on_gem_collected)
+ 
+ 
++func _process(delta: float) -> void:
++	advance_streak(delta)
++
++
+ ## Clears all run-only state. Called on `Events.run_started` (new run, including after R or death).
+ func reset() -> void:
+ 	gems = 0
+ 	gems_changed.emit(gems)
++	_end_streak()
++
++
++## Runs the streak timer by `delta` seconds. Called every frame by `_process`, which does not
++## run while the game is paused. Does nothing without a streak.
++func advance_streak(delta: float) -> void:
++	if streak <= 0:
++		return
++	streak_time_left -= delta
++	if streak_time_left <= 0.0:
++		_end_streak()
+ 
+ 
+ func _on_gem_collected(amount: int) -> void:
+@@ -34,3 +62,25 @@ func _on_gem_collected(amount: int) -> void:
+ 		return
+ 	gems += amount
+ 	gems_changed.emit(gems)
++	_add_to_streak(amount)
++
++
++func _add_to_streak(amount: int) -> void:
++	streak += amount
++	streak_time_left = streak_tuning.streak_time
++	streak_changed.emit(streak)
++	if not is_frenzy and streak >= streak_tuning.frenzy_threshold:
++		is_frenzy = true
++		Events.frenzy_started.emit()
++
++
++## Drops the streak to 0 and ends Frenzy if it was on. Announces only real changes.
++func _end_streak() -> void:
++	var had_streak: bool = streak != 0
++	streak = 0
++	streak_time_left = 0.0
++	if had_streak:
++		streak_changed.emit(streak)
++	if is_frenzy:
++		is_frenzy = false
++		Events.frenzy_ended.emit()
+diff --git a/scripts/game/streak_tuning.gd b/scripts/game/streak_tuning.gd
+new file mode 100644
+index 0000000..f57aeec
+--- /dev/null
++++ b/scripts/game/streak_tuning.gd
+@@ -0,0 +1,10 @@
++class_name StreakTuning
++extends Resource
++## Tuning of the gem streak and Frenzy (GDD 3.8, D-09). Read by RunState.
++##
++## Starting values, tuned in playtests (prototype_parameters.md).
++
++## Gems in a row that start Frenzy.
++@export var frenzy_threshold: int = 30
++## Seconds a gem keeps the streak alive. Every gem collected restarts it.
++@export var streak_time: float = 5.0
+diff --git a/scripts/game/streak_tuning.gd.uid b/scripts/game/streak_tuning.gd.uid
+new file mode 100644
+index 0000000..bf09cf6
+--- /dev/null
++++ b/scripts/game/streak_tuning.gd.uid
+@@ -0,0 +1 @@
++uid://dw8udirv48xfc
+diff --git a/scripts/projectiles/player_bullet.gd b/scripts/projectiles/player_bullet.gd
+index 5764447..c7024ba 100644
+--- a/scripts/projectiles/player_bullet.gd
++++ b/scripts/projectiles/player_bullet.gd
+@@ -5,13 +5,22 @@ extends Area2D
+ ## Contract for enemies and breakables: implement `take_hit(damage: int)`
+ ## on the body or Area2D (hurtbox) that the bullet touches.
+ 
++## Frenzy bullets are drawn this many times bigger (D-09). The hitbox does not change.
++@export var frenzy_scale: float = 1.6
++## Colour of a Frenzy bullet, brighter than the normal one (D-09).
++@export var frenzy_color: Color = Color(1.0, 1.0, 0.8, 1.0)
++
+ var speed: float = 600.0
+ var damage: int = 1
++## Set by the weapon before the bullet enters the tree. True for a Frenzy bullet.
++var frenzy: bool = false
+ 
+ @onready var _notifier: VisibleOnScreenNotifier2D = $VisibleOnScreenNotifier2D
+ 
+ 
+ func _ready() -> void:
++	if frenzy:
++		_apply_frenzy_look()
+ 	body_entered.connect(_on_hit)
+ 	area_entered.connect(_on_hit)
+ 	_notifier.screen_exited.connect(queue_free)
+@@ -27,3 +36,12 @@ func _on_hit(target: Node2D) -> void:
+ 	if target.has_method("take_hit"):
+ 		target.call("take_hit", damage)
+ 	queue_free()
++
++
++## Draws the bullet bigger and brighter. Only the picture changes, never the CollisionShape2D.
++func _apply_frenzy_look() -> void:
++	var look: Polygon2D = get_node_or_null("Placeholder") as Polygon2D
++	if look == null:
++		return
++	look.scale = Vector2.ONE * frenzy_scale
++	look.color = frenzy_color
+diff --git a/scripts/weapons/weapon_data.gd b/scripts/weapons/weapon_data.gd
+index 7460175..980aaeb 100644
+--- a/scripts/weapons/weapon_data.gd
++++ b/scripts/weapons/weapon_data.gd
+@@ -3,6 +3,8 @@ extends Resource
+ ## Stats of one weapon (TDD 8). Recoil and ammo follow GDD decisions D-03 and D-04 (GDD 15.4).
+ 
+ @export var damage: int = 1
++## Damage per bullet during Frenzy (GDD 3.8, D-09). Each weapon declares its own.
++@export var frenzy_damage: int = 1
+ ## Shots per second. The cooldown between shots is 1 / fire_rate.
+ @export var fire_rate: float = 8.0
+ ## Base bullet speed in px/s. The shooter's falling speed is added on top.
+diff --git a/scripts/weapons/weapon_mount.gd b/scripts/weapons/weapon_mount.gd
+index 52d71f7..7905043 100644
+--- a/scripts/weapons/weapon_mount.gd
++++ b/scripts/weapons/weapon_mount.gd
+@@ -12,10 +12,14 @@ signal ammo_changed(current: int, maximum: int)
+ 
+ var ammo: int = 0
+ var _cooldown: float = 0.0
++## True from `Events.frenzy_started` to `Events.frenzy_ended` (D-09). Bullets fired now hit harder.
++var _frenzy: bool = false
+ 
+ 
+ func _ready() -> void:
+ 	ammo = data.max_ammo
++	Events.frenzy_started.connect(_on_frenzy_started)
++	Events.frenzy_ended.connect(_on_frenzy_ended)
+ 	# Deferred so listeners that connect in their own _ready() get the first value.
+ 	ammo_changed.emit.call_deferred(ammo, data.max_ammo)
+ 
+@@ -57,7 +61,17 @@ func _spawn_bullet(container: Node, shooter_vy: float) -> void:
+ 	var bullet: PlayerBullet = data.projectile_scene.instantiate() as PlayerBullet
+ 	# Inherit the fall speed so bullets stay ahead of a fast-falling player.
+ 	bullet.speed = data.projectile_speed + maxf(shooter_vy, 0.0)
+-	bullet.damage = data.damage
++	# Frenzy changes damage and looks only: fire rate and recoil stay the same (D-09, D-03).
++	bullet.damage = data.frenzy_damage if _frenzy else data.damage
++	bullet.frenzy = _frenzy
+ 	# Bullets live in the world container, not under the player (TDD 4.1).
+ 	container.add_child(bullet)
+ 	bullet.global_position = global_position
++
++
++func _on_frenzy_started() -> void:
++	_frenzy = true
++
++
++func _on_frenzy_ended() -> void:
++	_frenzy = false
+diff --git a/tests/unit/test_run_state_streak.gd b/tests/unit/test_run_state_streak.gd
+new file mode 100644
+index 0000000..0015d53
+--- /dev/null
++++ b/tests/unit/test_run_state_streak.gd
+@@ -0,0 +1,146 @@
++extends TestCase
++## VS-10: the gem streak and Frenzy (GDD 3.8, D-09). RunState is the only writer of the
++## streak and the only emitter of Events.frenzy_started and frenzy_ended (TDD 2.4).
++
++var streaks: Array[int] = []
++var started: int = 0
++var ended: int = 0
++
++
++func _on_streak_changed(value: int) -> void:
++	streaks.append(value)
++
++
++func _on_frenzy_started() -> void:
++	started += 1
++
++
++func _on_frenzy_ended() -> void:
++	ended += 1
++
++
++func _ready() -> void:
++	# RunState is an autoload shared by all tests: start each test from a clean run.
++	RunState.reset()
++	RunState.streak_changed.connect(_on_streak_changed)
++	Events.frenzy_started.connect(_on_frenzy_started)
++	Events.frenzy_ended.connect(_on_frenzy_ended)
++
++
++func _exit_tree() -> void:
++	get_tree().paused = false
++	RunState.reset()
++
++
++func test_default_numbers_follow_the_gdd() -> void:
++	check_eq(RunState.streak_tuning.frenzy_threshold, 30, "30 gems start Frenzy (D-09)")
++	check_eq(RunState.streak_tuning.streak_time, 5.0, "5 s streak timer (D-09)")
++
++
++func test_a_new_run_has_no_streak() -> void:
++	check_eq(RunState.streak, 0, "no streak after reset")
++	check_eq(RunState.streak_time_left, 0.0, "no timer after reset")
++	check(not RunState.is_frenzy, "no Frenzy after reset")
++
++
++func test_gems_add_to_the_streak_and_restart_the_timer() -> void:
++	Events.gem_collected.emit(2)
++	check_eq(RunState.streak, 2, "streak counts the gems")
++	check_eq(RunState.streak_time_left, 5.0, "timer starts full")
++	RunState.advance_streak(3.0)
++	Events.gem_collected.emit(1)
++	check_eq(RunState.streak, 3, "streak keeps adding")
++	check_eq(RunState.streak_time_left, 5.0, "each gem restarts the timer")
++	check_eq(streaks, [2, 3] as Array[int], "streak_changed carries the running streak")
++
++
++func test_the_thirtieth_gem_starts_frenzy_once() -> void:
++	Events.gem_collected.emit(29)
++	check(not RunState.is_frenzy, "29 gems are not enough")
++	check_eq(started, 0, "no frenzy_started yet")
++	Events.gem_collected.emit(1)
++	check(RunState.is_frenzy, "30 gems start Frenzy")
++	check_eq(started, 1, "frenzy_started once")
++	Events.gem_collected.emit(5)
++	check_eq(started, 1, "more gems in Frenzy do not start it again")
++	check_eq(RunState.streak, 35, "the streak keeps counting in Frenzy")
++
++
++func test_a_big_pickup_can_cross_the_threshold() -> void:
++	Events.gem_collected.emit(30)
++	check(RunState.is_frenzy, "one pickup worth 30 starts Frenzy")
++
++
++func test_streak_drops_to_zero_when_the_timer_runs_out() -> void:
++	Events.gem_collected.emit(4)
++	RunState.advance_streak(4.9)
++	check_eq(RunState.streak, 4, "still alive just before 5 s")
++	RunState.advance_streak(0.2)
++	check_eq(RunState.streak, 0, "dropped after 5 s with no gem")
++	check_eq(RunState.streak_time_left, 0.0, "no timer without a streak")
++	check_eq(streaks.back(), 0, "streak_changed(0) announced the drop")
++	check_eq(ended, 0, "no frenzy_ended: Frenzy never started")
++
++
++func test_frenzy_ends_with_the_streak() -> void:
++	Events.gem_collected.emit(30)
++	RunState.advance_streak(4.0)
++	check(RunState.is_frenzy, "Frenzy lasts while gems keep the timer alive")
++	Events.gem_collected.emit(1)
++	RunState.advance_streak(4.0)
++	check(RunState.is_frenzy, "a gem restarted the timer")
++	RunState.advance_streak(1.5)
++	check(not RunState.is_frenzy, "Frenzy ends when the timer runs out")
++	check_eq(ended, 1, "frenzy_ended once")
++	check_eq(RunState.streak, 0, "the streak dropped too")
++
++
++func test_a_new_streak_after_frenzy_can_start_it_again() -> void:
++	Events.gem_collected.emit(30)
++	RunState.advance_streak(6.0)
++	Events.gem_collected.emit(30)
++	check_eq(started, 2, "a second Frenzy starts after the first one ended")
++
++
++func test_advancing_without_a_streak_does_nothing() -> void:
++	RunState.advance_streak(10.0)
++	check_eq(RunState.streak_time_left, 0.0, "the timer never goes negative")
++	check_eq(streaks.size(), 0, "nothing announced")
++
++
++func test_reset_ends_frenzy_and_the_streak() -> void:
++	Events.gem_collected.emit(30)
++	RunState.reset()
++	check_eq(RunState.streak, 0, "reset clears the streak")
++	check(not RunState.is_frenzy, "reset ends Frenzy")
++	check_eq(ended, 1, "frenzy_ended announces it")
++	check_eq(streaks.back(), 0, "streak_changed(0) announces it")
++
++
++func test_run_started_clears_the_streak() -> void:
++	Events.gem_collected.emit(10)
++	Events.run_started.emit()
++	check_eq(RunState.streak, 0, "a new run (death or R) starts without a streak")
++
++
++func test_a_paused_game_does_not_run_the_streak_timer() -> void:
++	Events.gem_collected.emit(3)
++	get_tree().paused = true
++	for i: int in 5:
++		await get_tree().process_frame
++	var left: float = RunState.streak_time_left
++	get_tree().paused = false
++	check_eq(left, 5.0, "the timer stood still while the tree was paused (D-26)")
++
++
++func test_the_timer_runs_when_the_game_is_not_paused() -> void:
++	Events.gem_collected.emit(3)
++	for i: int in 5:
++		await get_tree().process_frame
++	check(RunState.streak_time_left < 5.0, "the timer runs in normal play")
++
++
++func test_ignored_amounts_leave_the_streak_alone() -> void:
++	Events.gem_collected.emit(0)
++	Events.gem_collected.emit(-3)
++	check_eq(RunState.streak, 0, "only positive amounts count")
+diff --git a/tests/unit/test_run_state_streak.gd.uid b/tests/unit/test_run_state_streak.gd.uid
+new file mode 100644
+index 0000000..addf354
+--- /dev/null
++++ b/tests/unit/test_run_state_streak.gd.uid
+@@ -0,0 +1 @@
++uid://chs0e6w0rwl1y
+diff --git a/tests/unit/test_weapon_frenzy.gd b/tests/unit/test_weapon_frenzy.gd
+new file mode 100644
+index 0000000..b70fa50
+--- /dev/null
++++ b/tests/unit/test_weapon_frenzy.gd
+@@ -0,0 +1,95 @@
++extends TestCase
++## VS-10: in Frenzy the weapon deals its Frenzy damage with bigger, brighter bullets (D-09).
++## Fire rate, recoil and the hitbox do not change.
++
++const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
++const BASIC_WEAPON: WeaponData = preload("res://resources/weapons/basic_blaster.tres")
++
++var container: Node2D
++var weapon: WeaponMount
++
++
++func _ready() -> void:
++	container = add_container(Groups.PROJECTILES)
++	var player: Player = PLAYER_SCENE.instantiate() as Player
++	add_child(player)
++	weapon = player.get_node("WeaponMount") as WeaponMount
++
++
++func _exit_tree() -> void:
++	RunState.reset()
++
++
++## Fires one bullet and returns it. Waits out the cooldown between shots first.
++func _shoot() -> PlayerBullet:
++	for i: int in 12:
++		await get_tree().physics_frame
++	weapon.refill()
++	var before: int = container.get_child_count()
++	check(weapon.try_fire(0.0), "the weapon fired")
++	check_eq(container.get_child_count(), before + 1, "one bullet in the container")
++	return container.get_child(container.get_child_count() - 1) as PlayerBullet
++
++
++func test_basic_weapon_declares_fifteen_frenzy_damage() -> void:
++	check_eq(BASIC_WEAPON.frenzy_damage, 15, "basic weapon: 10 -> 15 in Frenzy (D-09, D-19)")
++
++
++func test_frenzy_kills_a_common_enemy_in_one_shot() -> void:
++	# D-19: enemy health is 15, so a Frenzy bullet must be enough on its own.
++	for path: String in ["res://scenes/enemies/patrol_enemy.tscn", "res://scenes/enemies/spiked_enemy.tscn"]:
++		var enemy: Node = (load(path) as PackedScene).instantiate()
++		var health: int = (enemy.get_node("Health") as HealthComponent).max_health
++		enemy.free()
++		check(BASIC_WEAPON.frenzy_damage >= health, "%s dies to one Frenzy shot (health %d)" % [path, health])
++
++
++func test_normal_bullets_use_normal_damage() -> void:
++	var bullet: PlayerBullet = await _shoot()
++	check_eq(bullet.damage, 10, "normal damage outside Frenzy")
++	check(not bullet.frenzy, "not a Frenzy bullet")
++
++
++func test_frenzy_bullets_use_frenzy_damage() -> void:
++	Events.frenzy_started.emit()
++	var bullet: PlayerBullet = await _shoot()
++	check_eq(bullet.damage, 15, "Frenzy damage during Frenzy")
++	check(bullet.frenzy, "a Frenzy bullet")
++
++
++func test_damage_goes_back_when_frenzy_ends() -> void:
++	Events.frenzy_started.emit()
++	Events.frenzy_ended.emit()
++	var bullet: PlayerBullet = await _shoot()
++	check_eq(bullet.damage, 10, "normal damage after Frenzy")
++
++
++func test_frenzy_bullets_look_bigger_and_brighter() -> void:
++	var normal: PlayerBullet = await _shoot()
++	Events.frenzy_started.emit()
++	var frenzy: PlayerBullet = await _shoot()
++	var normal_look: Polygon2D = normal.get_node("Placeholder") as Polygon2D
++	var frenzy_look: Polygon2D = frenzy.get_node("Placeholder") as Polygon2D
++	check(frenzy_look.scale.x > normal_look.scale.x, "a Frenzy bullet is drawn bigger")
++	check(frenzy_look.color.get_luminance() > normal_look.color.get_luminance(), "a Frenzy bullet is brighter")
++
++
++func test_frenzy_bullets_keep_the_same_hitbox() -> void:
++	var normal: PlayerBullet = await _shoot()
++	Events.frenzy_started.emit()
++	var frenzy: PlayerBullet = await _shoot()
++	var normal_shape: RectangleShape2D = (normal.get_node("CollisionShape2D") as CollisionShape2D).shape as RectangleShape2D
++	var frenzy_shape: RectangleShape2D = (frenzy.get_node("CollisionShape2D") as CollisionShape2D).shape as RectangleShape2D
++	check_eq(frenzy_shape.size, normal_shape.size, "the hitbox does not grow in Frenzy (D-09)")
++	check_eq((frenzy.get_node("CollisionShape2D") as CollisionShape2D).scale, Vector2.ONE, "the collision shape is not scaled")
++
++
++func test_frenzy_does_not_change_recoil_or_fire_rate() -> void:
++	var recoils: Array[float] = []
++	weapon.fired.connect(func(recoil: float, _max_rise: float) -> void: recoils.append(recoil))
++	await _shoot()
++	Events.frenzy_started.emit()
++	await _shoot()
++	check_eq(recoils.size(), 2, "two shots")
++	check_eq(recoils[1], recoils[0], "recoil is the same in Frenzy (D-03)")
++	check_eq(weapon.data.fire_rate, 8.0, "fire rate is untouched")
+diff --git a/tests/unit/test_weapon_frenzy.gd.uid b/tests/unit/test_weapon_frenzy.gd.uid
+new file mode 100644
+index 0000000..23d2da5
+--- /dev/null
++++ b/tests/unit/test_weapon_frenzy.gd.uid
+@@ -0,0 +1 @@
++uid://cyc24gn1apnnc

@@ -1,0 +1,161 @@
+diff --git a/docs/art/style_guide.md b/docs/art/style_guide.md
+index c3af4df..f13938c 100644
+--- a/docs/art/style_guide.md
++++ b/docs/art/style_guide.md
+@@ -60,7 +60,7 @@ Vẽ ở cỡ 1×. Tâm khung = tâm vùng va chạm, trừ mèo. Cột "Hình v
+ | Lửa khi bắn | không có | 16×16 | Khoảng 14×10, vàng lõi trắng, không viền | chớp 3 | `sprMuzzleflash1` |
+ | Đạn | 4×8 | 8×16 | Khoảng 4×8 | 1 | `sprBullet1` |
+ | Đạn Frenzy | 4×8 | 16×16 | Khoảng 8×12, vàng lõi trắng | 1 | `sprBullet1` |
+-| Khối phá được | 16×16 | 16×16 | Kín ô, có vết nứt | 1 | |
++| Khối phá được (2 loại) | 16×16 | 16×16 | Kín ô, có vết nứt. **Loại có gem** có hình thoi gem nhỏ ở giữa, **loại không gem** thì không có. Hai loại khác nhau bằng hình dạng chứ không chỉ bằng màu (người mù màu vẫn phân biệt được). Placeholder: `breakable_block.tscn` (cam) và `breakable_block_plain.tscn` (nâu xỉn) | 1 mỗi loại | |
+ | Gai địa hình | 12×16 | 24×24 | 16×16, y từ 4 đến 20. Chân gai rộng kín ô, đầu nhọn chạm y = 4. Không viền cạnh đáy | 1 | `sprSpikeTrap` |
+ | Tile | 16×16 | 16×16 | Kín ô, viền nằm trong ô, chỉ vát góc và khuyết nhẹ ở đáy | 16 ô và 4 mảnh góc lõm | `sprTile2` |
+ 
+diff --git a/docs/level_metrics.md b/docs/level_metrics.md
+index 04adfb4..30898b9 100644
+--- a/docs/level_metrics.md
++++ b/docs/level_metrics.md
+@@ -71,7 +71,7 @@ Luật: camera nhìn xuống được khoảng 9 tile dưới chân khi rơi h
+ | Đạn của player | 4×8 px | |
+ | Gem | thân va chạm 8×8 px. Hình vẽ 6×6 px, kể cả viền là 8×8, vừa khít thân va chạm (`docs/art/style_guide.md` mục 4). Vùng nhặt là hình tròn bán kính 8 px, vùng hút bán kính 48 px (`GemTuning.magnet_radius`) | |
+ | Trạm power-up | thân 16×16 px, tâm nằm giữa thân. Vùng nhận biết 64×32 px quanh tâm | `scenes/rooms/power_up_station.tscn` (VS-12): đặt vào chỗ của marker `PowerUp` (mục 6.6). Player đứng yên trong vùng thì nút nhảy thành nút mở bảng chọn, nên cạnh trạm phải có sàn rộng ít nhất 2 ô mỗi bên. Thân không chặn đường (không va chạm với player) |
+-| Đồ vật phá được | 16×16 px (một ô), tâm nằm giữa ô | `scenes/breakables/breakable_block.tscn`: đặt thẳng dưới `Breakables`, thay cho ô `breakable_marker`. Màu cam có vết nứt, khác tường xám. Player đứng lên được, một phát súng thường là vỡ (10 máu, D-19), rơi 2 gem |
++| Đồ vật phá được | 16×16 px (một ô), tâm nằm giữa ô | Hai loại, cùng kích thước và cùng va chạm, đặt thẳng dưới `Breakables`, thay cho ô `breakable_marker`: **có gem** `scenes/breakables/breakable_block.tscn` (cam, có vết nứt, có hình thoi cyan ở giữa, rơi 2 gem) và **không gem** `scenes/breakables/breakable_block_plain.tscn` (nâu xỉn, có vết nứt, không có hình thoi, vỡ không rơi gì). Dùng loại không gem để che lối đi hoặc chặn đường mà không thưởng gem. Player đứng lên được, một phát súng thường là vỡ (10 máu, D-19) |
+ 
+ ## 6. Quy chuẩn chunk
+ 
+diff --git a/docs/technical_design.md b/docs/technical_design.md
+index 92ae25b..8bf2408 100644
+--- a/docs/technical_design.md
++++ b/docs/technical_design.md
+@@ -258,6 +258,7 @@ Movement behaviour (tracking, horizontal patrol, wall crawling) is a separate sc
+ * **Collision:** layer `breakable`, mask none (5.3). The player's mask already has `breakable`, so the cat stands on it. Player bullets also mask it and call `take_hit(damage)` on the body (the `PlayerBullet` contract).
+ * **Components:** `Health` (`HealthComponent`, 1 hit) and `GemDropper` (`count` 2, a proposal for the Lead to tune). The block frees itself on `Health.died`. Nothing calls `queue_free()` to break it directly.
+ * **Placing:** level designers put instances straight under a chunk's `Breakables` node, at the centre of a tile, in place of the `breakable_marker` tile (`level_metrics.md` 6.4).
++* **Two kinds (GDD 3.5):** `breakable_block.tscn` is the block with gems (orange, a cyan `GemMark` diamond, `GemDropper` with `count` 2). `breakable_block_plain.tscn` is the block without gems (dull brown, no mark, no `GemDropper`; same script, layer and 10 health). Same size and collision, so the level builder chooses by scene alone. The mark means the kinds differ by shape and not by colour alone. When a plain block breaks nothing is dropped, so it needs no `pickups` container. Tests: `test_breakable.gd`.
+ 
+ ### 5.6 Terrain spikes (VS-03)
+ 
+@@ -495,3 +496,4 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
+ | v0.29 | 15-12-2026 | VS-11: run copies of `PlayerTuning` and `WeaponData` in `RunState`, `UpgradeData`, `add_upgrade()` / `has_upgrade()` / `upgrades_changed`; `game.gd` gives the copies to the player (8). |
+ | v0.30 | 15-12-2026 | VS-12: `ChoicePanel` (4.4), `PowerUpStation` (5.7), `Player.interact_requested` and `can_interact()` (6.1), `Groups.CHOICE_PANEL`, `ChoicePanel` added to `game.tscn` (4). |
+ | v0.31 | 15-12-2026 | VS-13: Blast stomp, Spring legs, Gem reload and Jet brake with `UpgradePool` (8), `PlayerTuning.bounce_scale` and jet brake numbers, `WeaponData.gem_reload_ratio`, `StompRules.blast_*`. |
++| v0.32 | 16-12-2026 | 5.5: second kind of breakable block without gems (`breakable_block_plain.tscn`), `GemMark` on the gem block. |
+diff --git a/scenes/breakables/breakable_block.tscn b/scenes/breakables/breakable_block.tscn
+index 07f3f20..7b6c36b 100644
+--- a/scenes/breakables/breakable_block.tscn
++++ b/scenes/breakables/breakable_block.tscn
+@@ -21,6 +21,10 @@ points = PackedVector2Array(-8, -3, -2, -1, -4, 3, 3, 4, 8, 1)
+ width = 1.0
+ default_color = Color(0.35, 0.15, 0.05, 1)
+ 
++[node name="GemMark" type="Polygon2D" parent="."]
++color = Color(0.35, 0.95, 0.95, 1)
++polygon = PackedVector2Array(0, -4, 3, 0, 0, 4, -3, 0)
++
+ [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+ shape = SubResource("RectangleShape2D_body")
+ 
+diff --git a/scenes/breakables/breakable_block_plain.tscn b/scenes/breakables/breakable_block_plain.tscn
+new file mode 100755
+index 0000000..df2af6c
+--- /dev/null
++++ b/scenes/breakables/breakable_block_plain.tscn
+@@ -0,0 +1,29 @@
++[gd_scene format=3]
++
++[ext_resource type="Script" path="res://scripts/breakables/breakable.gd" id="1_breakable"]
++[ext_resource type="Script" path="res://scripts/components/health_component.gd" id="2_health"]
++
++[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
++size = Vector2(16, 16)
++
++[node name="BreakableBlockPlain" type="StaticBody2D"]
++collision_layer = 128
++collision_mask = 0
++script = ExtResource("1_breakable")
++
++[node name="Placeholder" type="Polygon2D" parent="."]
++color = Color(0.55, 0.42, 0.32, 1)
++polygon = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
++
++[node name="Cracks" type="Line2D" parent="."]
++points = PackedVector2Array(-8, -3, -2, -1, -4, 3, 3, 4, 8, 1)
++width = 1.0
++default_color = Color(0.2, 0.12, 0.08, 1)
++
++[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
++shape = SubResource("RectangleShape2D_body")
++
++[node name="Health" type="Node" parent="."]
++script = ExtResource("2_health")
++max_health = 10
++invulnerable_time = 0.0
+diff --git a/tests/unit/test_breakable.gd b/tests/unit/test_breakable.gd
+index e3c214b..437b6da 100644
+--- a/tests/unit/test_breakable.gd
++++ b/tests/unit/test_breakable.gd
+@@ -2,6 +2,7 @@ extends TestCase
+ ## FP-12: a breakable block is solid, shot to pieces by bullets, and drops gems (D-07, GDD 3.5).
+ 
+ const BREAKABLE_SCENE: PackedScene = preload("res://scenes/breakables/breakable_block.tscn")
++const PLAIN_SCENE: PackedScene = preload("res://scenes/breakables/breakable_block_plain.tscn")
+ const BULLET_SCENE: PackedScene = preload("res://scenes/projectiles/player_bullet.tscn")
+ const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
+ const BASIC_WEAPON: WeaponData = preload("res://resources/weapons/basic_blaster.tres")
+@@ -91,3 +92,55 @@ func test_a_player_can_stand_on_it() -> void:
+ 	check(player.is_on_floor(), "the player lands and stands on the block")
+ 	check(is_instance_valid(block) and not block.is_queued_for_deletion(), "standing does not break it")
+ 	check(player.global_position.y < 0.0, "the player is above the block, not inside it")
++
++
++# --- The two kinds: the block with gems and the plain block without (GDD 3.5, D-07) ---
++
++func _spawn_plain() -> Breakable:
++	var block: Breakable = PLAIN_SCENE.instantiate() as Breakable
++	add_child(block)
++	return block
++
++
++func test_the_plain_block_is_solid_and_on_the_same_layer() -> void:
++	var block: Breakable = PLAIN_SCENE.instantiate() as Breakable
++	check(block != null, "the plain block is a Breakable too")
++	check_eq(block.collision_layer, LAYER_BREAKABLE, "same layer as the gem block (TDD 5.3)")
++	check_eq(block.collision_mask, 0, "and detects nothing")
++	block.free()
++
++
++func test_the_plain_block_has_no_gem_dropper() -> void:
++	var block: Breakable = _spawn_plain()
++	check(block.get_node_or_null("GemDropper") == null, "nothing to drop gems")
++	check((block.get_node("Health") as HealthComponent).max_health == 10, "still one basic shot (D-19)")
++
++
++func test_breaking_the_plain_block_drops_no_gems() -> void:
++	var container: Node2D = add_container(Groups.PICKUPS)
++	var block: Breakable = _spawn_plain()
++	block.take_hit(BASIC_WEAPON.damage)
++	await _frames(3)
++	check(block.is_queued_for_deletion() or not is_instance_valid(block), "it still breaks with one basic shot")
++	check_eq(_gems_in(container), 0, "but no gem comes out")
++
++
++func test_the_plain_block_needs_no_pickups_container() -> void:
++	# No GemDropper means no "no node in group 'pickups'" error when the block breaks.
++	var block: Breakable = _spawn_plain()
++	block.take_hit(BASIC_WEAPON.damage)
++	await _frames(3)
++	check(not is_instance_valid(block) or block.is_queued_for_deletion(), "it breaks without any container")
++
++
++func test_the_gem_block_shows_a_gem_and_the_plain_block_does_not() -> void:
++	# Players must tell them apart before shooting, and not by colour alone (colour-blind players).
++	var gem_block: Breakable = BREAKABLE_SCENE.instantiate() as Breakable
++	var plain_block: Breakable = PLAIN_SCENE.instantiate() as Breakable
++	check(gem_block.get_node_or_null("GemMark") != null, "the gem block carries a gem mark")
++	check(plain_block.get_node_or_null("GemMark") == null, "the plain block has none")
++	var gem_colour: Color = (gem_block.get_node("Placeholder") as Polygon2D).color
++	var plain_colour: Color = (plain_block.get_node("Placeholder") as Polygon2D).color
++	check(gem_colour != plain_colour, "and the two blocks have different colours")
++	gem_block.free()
++	plain_block.free()

@@ -29,6 +29,8 @@ func apply_stomp(player: Player) -> void:
 		return
 	player.refill_ammo()
 	player.bounce(rules.bounce_force)
+	# Through the player: the enemy dies at once and would cut a sound that belongs to it.
+	player.play_sfx(rules.sound)
 	if RunState.has_upgrade(&"blast_stomp"):
 		_blast()
 

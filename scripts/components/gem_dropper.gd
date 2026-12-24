@@ -29,14 +29,20 @@ func _on_died() -> void:
 	_drop_gems.call_deferred(global_position)
 
 
+## How many gems one death drops: `count` times the class's `RunState.gem_drop_scale`, rounded.
+func drop_count() -> int:
+	return maxi(roundi(float(count) * RunState.gem_drop_scale), 0)
+
+
 func _drop_gems(at: Vector2) -> void:
-	if count <= 0:
+	var amount: int = drop_count()
+	if amount <= 0:
 		return
 	var container: Node = get_tree().get_first_node_in_group(Groups.PICKUPS)
 	if container == null:
 		push_error("GemDropper: no node in group 'pickups' (TDD 4.1)")
 		return
-	for i: int in count:
+	for i: int in amount:
 		var gem: Gem = gem_scene.instantiate() as Gem
 		container.add_child(gem)
 		gem.global_position = at

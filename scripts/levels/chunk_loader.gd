@@ -35,12 +35,14 @@ static func end_chunk_for_zone(biome: BiomeData, zone_index: int) -> PackedScene
 
 ## Generates the chunk sequence for a single zone (1..ZONE_COUNT).
 ## Pass `spawned_mid_power_up_in_run` to apply the dynamic PowerUp chance across zones.
+## `room_chance_scale` multiplies the chance of power-up rooms and shops (big gem rooms are not scaled).
 static func build_zone_sequence(
 	biome: BiomeData,
 	zone_index: int,
 	rng: RandomNumberGenerator = null,
 	previous_chunk: PackedScene = null,
-	spawned_mid_power_up_in_run: bool = false
+	spawned_mid_power_up_in_run: bool = false,
+	room_chance_scale: float = 1.0
 ) -> Array[PackedScene]:
 	if biome == null:
 		return []
@@ -73,7 +75,7 @@ static func build_zone_sequence(
 
 	# 2. Roll special rooms and clamp count into [min_special, max_special].
 	var specials: Array[Dictionary] = _build_special_plan(
-		biome, generator, spawned_mid_power_up_in_run, zone_index
+		biome, generator, spawned_mid_power_up_in_run, zone_index, room_chance_scale
 	)
 
 	# 3. Insert special rooms respecting preferred range and no adjacent duplicate type/scene.
@@ -93,7 +95,13 @@ static func build_zone_sequence(
 
 
 ## Builds all zones in order (each zone wrapped by its own begin/end chunks).
-static func build_sequence(biome: BiomeData, rng: RandomNumberGenerator = null) -> Array[PackedScene]:
+## `room_chance_scale` multiplies the chance of power-up rooms and shops (a class that finds them
+## rarely passes less than 1.0). Big gem rooms are not scaled.
+static func build_sequence(
+	biome: BiomeData,
+	rng: RandomNumberGenerator = null,
+	room_chance_scale: float = 1.0
+) -> Array[PackedScene]:
 	if biome == null:
 		return []
 	var generator: RandomNumberGenerator = rng if rng != null else RandomNumberGenerator.new()
@@ -106,7 +114,7 @@ static func build_sequence(biome: BiomeData, rng: RandomNumberGenerator = null) 
 
 	for zone_index: int in range(1, ZONE_COUNT + 1):
 		var zone_chunks: Array[PackedScene] = build_zone_sequence(
-			biome, zone_index, generator, last_picked, spawned_mid_power_up
+			biome, zone_index, generator, last_picked, spawned_mid_power_up, room_chance_scale
 		)
 		if zone_chunks.is_empty():
 			continue
@@ -127,26 +135,28 @@ static func populate_zone(
 	zone_index: int,
 	rng: RandomNumberGenerator = null,
 	previous_chunk: PackedScene = null,
-	spawned_mid_power_up_in_run: bool = false
+	spawned_mid_power_up_in_run: bool = false,
+	room_chance_scale: float = 1.0
 ) -> void:
 	if stack == null or biome == null:
 		return
 	stack.chunks = build_zone_sequence(
-		biome, zone_index, rng, previous_chunk, spawned_mid_power_up_in_run
+		biome, zone_index, rng, previous_chunk, spawned_mid_power_up_in_run, room_chance_scale
 	)
 	stack.tileset_atlas = biome.tileset_atlas
 	stack.build()
 
 
-## Rebuilds `stack` with a complete multi-zone biome sequence (kept for game.gd).
+## Rebuilds `stack` with a complete multi-zone biome sequence.
 static func populate_stack(
 	stack: ChunkStack,
 	biome: BiomeData,
-	rng: RandomNumberGenerator = null
+	rng: RandomNumberGenerator = null,
+	room_chance_scale: float = 1.0
 ) -> void:
 	if stack == null or biome == null:
 		return
-	stack.chunks = build_sequence(biome, rng)
+	stack.chunks = build_sequence(biome, rng, room_chance_scale)
 	stack.tileset_atlas = biome.tileset_atlas
 	stack.build()
 
@@ -166,7 +176,8 @@ static func _build_special_plan(
 	biome: BiomeData,
 	rng: RandomNumberGenerator,
 	spawned_mid_power_up_in_run: bool,
-	zone_index: int
+	zone_index: int,
+	room_chance_scale: float = 1.0
 ) -> Array[Dictionary]:
 	var selected: Array[Dictionary] = []
 	var counts: Dictionary = {&"power_up": 0, &"shop": 0, &"big_gem": 0}
@@ -175,18 +186,18 @@ static func _build_special_plan(
 	# PowerUp (max 1)
 	var pu_scene: PackedScene = _pick_random(biome.power_up_chunks, rng)
 	if pu_scene != null:
-		var pu_chance: float = _power_up_chance_for_zone(biome, zone_index, spawned_mid_power_up_in_run)
+		var pu_chance: float = _power_up_chance_for_zone(biome, zone_index, spawned_mid_power_up_in_run) * room_chance_scale
 		if rng.randf() < pu_chance:
 			selected.append({"type": &"power_up", "scene": pu_scene})
 			counts[&"power_up"] = 1
 
 	# Shop (max 1)
 	var shop_scene: PackedScene = _pick_random(biome.shop_chunks, rng)
-	if shop_scene != null and rng.randf() < biome.shop_chance:
+	if shop_scene != null and rng.randf() < biome.shop_chance * room_chance_scale:
 		selected.append({"type": &"shop", "scene": shop_scene})
 		counts[&"shop"] = 1
 
-	# BigGem (max max_big_gems_per_zone)
+	# BigGem (max max_big_gems_per_zone; not scaled by room_chance_scale)
 	if _has_valid_scene(biome.big_gem_chunks):
 		var last_gem: PackedScene = null
 		for _i: int in max_gems:

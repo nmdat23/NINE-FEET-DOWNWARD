@@ -1,0 +1,1328 @@
+diff --git a/docs/level_metrics.md b/docs/level_metrics.md
+index edf33fd..500cc2c 100644
+--- a/docs/level_metrics.md
++++ b/docs/level_metrics.md
+@@ -70,6 +70,7 @@ Luật: camera nhìn xuống được khoảng 9 tile dưới chân khi rơi h
+ | Gai địa hình | hình 16×16 px (một ô), vùng gây sát thương 12×16 px | `scenes/hazards/terrain_spikes.tscn` (VS-03): đặt thẳng dưới `Hazards`, tâm nằm giữa ô. Hở 2 px mỗi bên nên đứng ở ô bên cạnh không bị trúng, nhưng giữa hai gai liền nhau không có chỗ lọt |
+ | Đạn của player | 4×8 px | |
+ | Gem | thân va chạm 8×8 px, hình thoi 8×10 px màu cyan (placeholder). Vùng nhặt là hình tròn bán kính 8 px, vùng hút bán kính 48 px (`GemTuning.magnet_radius`) | |
++| Trạm power-up | thân 16×16 px, tâm nằm giữa thân. Vùng nhận biết 64×32 px quanh tâm | `scenes/rooms/power_up_station.tscn` (VS-12): đặt vào chỗ của marker `PowerUp` (mục 6.6). Player đứng yên trong vùng thì nút nhảy thành nút mở bảng chọn, nên cạnh trạm phải có sàn rộng ít nhất 2 ô mỗi bên. Thân không chặn đường (không va chạm với player) |
+ | Đồ vật phá được | 16×16 px (một ô), tâm nằm giữa ô | `scenes/breakables/breakable_block.tscn`: đặt thẳng dưới `Breakables`, thay cho ô `breakable_marker`. Màu cam có vết nứt, khác tường xám. Player đứng lên được, một phát súng thường là vỡ (10 máu, D-19), rơi 2 gem |
+ 
+ ## 6. Quy chuẩn chunk
+diff --git a/docs/production_plan.md b/docs/production_plan.md
+index 499ff01..84882eb 100644
+--- a/docs/production_plan.md
++++ b/docs/production_plan.md
+@@ -290,7 +290,7 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
+ | :-- | :-- | :-- |
+ | **VS-10** | Gem streak và Frenzy | D-09: streak 30 gem, timer 5 s, mỗi gem reset timer. `WeaponData` thêm damage khi Frenzy (súng thường 15). Đạn to và sáng hơn khi Frenzy, hitbox không đổi. Phát `Events.frenzy_started` và `frenzy_ended`. Timer streak phải tạm dừng được, cho VS-12 và VS-14 (D-26). **Code xong 15-12-2026, chờ review:** `StreakTuning` (30 gem, 5 s), streak nằm trong `RunState`, `Events.frenzy_started/ended`, `WeaponData.frenzy_damage`, đạn Frenzy to và sáng hơn (TDD 2.4, 6.2) |
+ | **VS-11** | Kiến trúc upgrade | Theo mục 4.2 và TDD 8: bản sao tuning (`game.gd` đưa xuống cho player và súng), `UpgradeData`, `RunState.add_upgrade()` và `has_upgrade()`, contract test. **Code xong 15-12-2026, chờ review:** `game.gd` gọi `RunState.set_bases()` rồi đưa bản sao xuống `Player.use_run_data()` (TDD 8) |
+-| **VS-12** | Phòng power-up | Chọn 1 trong 3, miễn phí, mỗi món một lần mỗi run (D-20). Làm bảng chọn dùng chung với shop (D-26). Cần VS-11 |
++| **VS-12** | Phòng power-up | Chọn 1 trong 3, miễn phí, mỗi món một lần mỗi run (D-20). Làm bảng chọn dùng chung với shop (D-26). Cần VS-11. **Code xong 15-12-2026, chờ review:** `ChoicePanel` (đã thêm vào `game.tscn`), `PowerUpStation`, `Player.interact_requested` (TDD 4.4, 5.7). **Chưa đặt vào chunk:** VS-23 đặt `power_up_station.tscn` vào chỗ marker `PowerUp` của `power_1.tscn`, `power_2.tscn` |
+ | **VS-13** | 9 upgrade cho vertical slice | Các món đánh dấu VS ở GDD 3.9, mỗi món một `.tres` trong `resources/upgrades/`, mỗi món có test. Chặng 1 làm 4 món: Blast stomp, Spring legs, Gem reload, Jet brake. Chặng 2 làm 5 món còn lại. Cần VS-11 |
+ | **VS-14** | Shop | GDD 3.8: 4 món tiêu hao, hiện 3 món ngẫu nhiên, ô 1 là món rẻ (là +1 máu khi còn ≤ 1 máu). Giá tạm 1× = 60 gem cho tới VS-06, để trong `.tres`. Dùng lại bảng chọn của VS-12. Tách gem đang có và gem đã nhặt trong `RunState`, `SaveData` (D-27). Cần VS-12 |
+ | **VS-16** | Gem lớn | D-28: scene đồ vật phá được, 30 máu, vỡ ra 30 gem, dùng `HealthComponent` và `GemDropper`. Ghi kích thước vào `level_metrics.md` mục 5. Không phụ thuộc task nào |
+diff --git a/docs/prototype_parameters.md b/docs/prototype_parameters.md
+index 41f6afc..65763ce 100644
+--- a/docs/prototype_parameters.md
++++ b/docs/prototype_parameters.md
+@@ -104,6 +104,17 @@ Số khởi điểm theo GDD 3.8 (D-09), chỉnh sau playtest.
+ 
+ Các dòng "đề xuất" do Systems Programmer đặt trong PR VS-10, chờ Lead duyệt. Tốc độ bắn và recoil không đổi trong Frenzy (D-03).
+ 
++### 1.8. Phòng power-up và bốn upgrade đầu (VS-12, VS-13)
++
++Số khởi điểm theo GDD 3.9 và 3.8. Các dòng "đề xuất" do Systems Programmer đặt trong PR, chờ Lead duyệt.
++
++| Thông số | Giá trị | Ý nghĩa |
++| :-- | :-- | :-- |
++| `PlayerTuning.interact_max_speed` | 10 px/s (đề xuất) | Dưới tốc độ ngang này thì tính là "đứng yên", nút nhảy mới mở bảng chọn (D-26). Chạy qua phòng vẫn nhảy được |
++| `PowerUpStation.choice_count` | 3 | Số upgrade trên bảng (GDD 3.9). Upgrade Extra choice sau này đổi thành 4 |
++| `ChoicePanel.confirm_lock` | 0,25 s thời gian thật (đề xuất) | Nút chưa lấy được món trong khoảng này sau khi mở, để cú bấm mở bảng hoặc bấm đúp nhanh không lấy nhầm |
++| Vùng nhận biết của `PowerUpStation` | 64×32 px (đề xuất) | Đứng trong vùng này thì nút nhảy thành nút mở bảng |
++
+ ---
+ 
+ ## 2. Con số suy ra từ giá trị hiện tại
+@@ -155,3 +166,4 @@ Các dòng "đề xuất" do Systems Programmer đặt trong PR VS-10, chờ Lea
+ | 15-12-2026 | `hit_flash_color`, `death_flash_color` của quái tuần tra | trắng → vàng `Color(1, 0.88, 0.3)` | Quái tuần tra giờ là rùa trắng (VS-31), nháy trắng sẽ không thấy (style guide mục 6) |
+ | 14-12-2026 | Hitbox của player | 10×16 → 10×14 | Lead: mèo vẽ lại thấp hơn 1 tile như Downwell, hitbox không được cao hơn hình. Giữ nguyên đáy nên chân, súng và tiếp đất không đổi |
+ | 15-12-2026 | `frenzy_damage`, `frenzy_threshold`, `streak_time` | mới, 15, 30, 5 s | VS-10: số khởi điểm theo GDD 3.8 (D-09). `frenzy_scale` 1,6 và `frenzy_color` do Systems Programmer đề xuất |
++| 15-12-2026 | `interact_max_speed`, `confirm_lock`, vùng 64×32 | mới, 10 px/s, 0,25 s, 64×32 px | VS-12: số khởi điểm do Systems Programmer đề xuất, chưa chơi thử |
+diff --git a/docs/technical_design.md b/docs/technical_design.md
+index b67b335..d80ec51 100644
+--- a/docs/technical_design.md
++++ b/docs/technical_design.md
+@@ -140,6 +140,7 @@ Game (scenes/game/game.tscn, scripts/game/game.gd)
+ ├── DebugOverlay (CanvasLayer)
+ ├── HUD (CanvasLayer)            ← hud.tscn (FP-14, 4.2)
+ ├── RunResults (CanvasLayer)     ← run_results.tscn (FP-15, 4.3), until main.tscn exists
++├── ChoicePanel (CanvasLayer)    ← choice_panel.tscn (VS-12, 4.4), group `choice_panel`, process_mode = Always
+ ├── FullscreenToggle (Node)     ← F11 (2.2), also works while paused
+ └── PauseMenu (CanvasLayer, process_mode = Always)   ← Phase 2
+ ```
+@@ -186,6 +187,17 @@ Rules:
+ * **Wiring (done 06-12-2026):** `game.tscn` instances `run_results.tscn` as `RunResults`, and `game.gd` connects its `retry_requested` to `_restart()`, the same reload as the `restart` action. `test_game.gd` checks both.
+ * **New causes:** add a line to `RunResults.CAUSE_TEXT` when a run ends in a way that is not a plain loss.
+ 
++### 4.4 Choice panel (VS-12)
++
++`scenes/ui/choice_panel.tscn`, script `scripts/ui/choice_panel.gd` (`class_name ChoicePanel`, a `CanvasLayer` on layer 10, hidden, `process_mode` Always, in group `Groups.CHOICE_PANEL`). One instance lives in `game.tscn`. Power-up rooms and the shop (VS-14) share it (GDD D-26).
++
++* **API:** `open(title, entries: Array[ChoiceEntry], allow_exit = false)`, `close()`, `move_selection(step)`, `confirm()`. Signals: `chosen(index)` and `exited`. `ChoiceEntry` (`scripts/ui/choice_entry.gd`, a `RefCounted`) is only what the player sees: `title`, `description`, `icon`, `cost_text` (empty = free) and `enabled` (false greys the slot out and refuses it). The panel knows nothing about upgrades or prices: the room that opened it keeps its own list and acts on the index.
++* **Input:** only the existing actions. `move_left` and `move_right` move the selection (wrapping), `jump` takes the selected slot. It handles input itself and marks it handled. `allow_exit` adds one last slot, "Leave": a shop passes it, a power-up room does not (the upgrade is free).
++* **Pause (D-26):** `open()` sets `get_tree().paused = true`, `close()` clears it. Enemies, bullets, the player and the gem streak timer (`RunState._process`, 2.4) all stand still; the panel and `FullscreenToggle` keep working. `_exit_tree()` clears the pause if the panel is freed while open. A pause menu (VS-04) must not share the same flag without checking it first.
++* **The opening press cannot take a slot:** `confirm()` does nothing for `confirm_lock` seconds after opening (0.25 s of real time, proposed). On closing, the panel releases the `jump` action so the press that took a slot does not also jump the cat.
++* **Layout:** a dim background, a title, one `PanelContainer` per slot (`slot_width` 140 px, so four slots still fit 640 px), and a hint line. Slots are built in code from the entries, the selected one is bright. Placeholder look until VS-32.
++* **Tests:** `tests/unit/test_choice_panel.gd`, and `test_game.gd` checks that `game.tscn` holds exactly one `ChoicePanel` in the group.
++
+ ---
+ 
+ ## 5. Combat Components (Proposed)
+@@ -258,6 +270,18 @@ Movement behaviour (tracking, horizontal patrol, wall crawling) is a separate sc
+ 
+ ---
+ 
++### 5.7 Power-up station (VS-12)
++
++`scenes/rooms/power_up_station.tscn`, script `scripts/rooms/power_up_station.gd` (`class_name PowerUpStation`, an `Area2D`). The object of a power-up room (GDD 3.9, D-20, D-26): a 16×16 placeholder box, a "JUMP" prompt while the cat is next to it, and a detection zone of 64×32 px centred on it (layer none, mask `player`).
++
++* **Opening:** the station calls `Player.enter_interact_zone()` when the cat enters its zone and connects to `Player.interact_requested`. The player emits that signal instead of jumping when the button is pressed on the ground while standing still next to a room or shop (`Player.can_interact()`: zone count above 0, on the floor, `abs(velocity.x) <= PlayerTuning.interact_max_speed`, 10 px/s proposed). The station then draws `choice_count` (3) upgrades with `UpgradePool.pick()` (random, no repeats, never one the run already has) and opens the panel (4.4) without an exit slot. The panel is found by group; without one the station logs `push_error()` and does nothing.
++* **Taking one:** `RunState.add_upgrade()` applies it, the station turns grey and is spent for the run. A spent station no longer takes over the button, so the cat jumps past it. A pool with fewer than `choice_count` upgrades left offers fewer; an empty one opens nothing.
++* **Pool:** `@export pool` is an `UpgradePool` (`resources/upgrades/upgrade_pool.tres`, the four upgrades of stage 1). Stage 2 adds the other five VS upgrades to it.
++* **Placing it:** instance the scene at the `PowerUp` marker of a power-up chunk (VS-23, `level_metrics.md` 6.6). The cat needs floor to stand on next to it. Nothing places it automatically yet.
++* **Tests:** `test_power_up_station.gd`, `test_player_interact.gd`, `test_upgrade_pool.gd`.
++
++---
++
+ ## 6. Player (Proposed)
+ 
+ ### 6.1 State machine
+@@ -272,6 +296,8 @@ Jetpack                            ← escape sequence only (GDD 4.4)
+ * **Maximum fall speed:** clamp `velocity.y` to a terminal velocity. Besides game feel, this prevents tunnelling: at 60 physics ticks per second, a 16 px tall body moving faster than ~960 px/s can pass through thin platforms.
+ * **Escape sequence (GDD 4.4)** inverts the rules (thrust up, camera scrolls up). It is a separate `Jetpack` state, not `if is_escaping` checks scattered through the code.
+ 
++* **Interaction (VS-12, D-26):** the one button opens a room or shop panel instead of jumping when `can_interact()` is true (5.7). Elsewhere it works as before. In the air nothing changes.
++
+ ### 6.2 Weapon
+ 
+ A `WeaponMount` child node fires downward using a `WeaponData` resource (see 8). Weapon modules (GDD 3.9) swap or modify that resource.
+@@ -456,3 +482,4 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
+ | v0.27 | 15-12-2026 | VS-31: optional `Sprite` child of `PatrolEnemy` plays `walk` and faces the walking direction (5.2). |
+ | v0.28 | 15-12-2026 | VS-10: gem streak and Frenzy in `RunState` (2.4), `StreakTuning`, `WeaponData.frenzy_damage` and Frenzy bullets (6.2). |
+ | v0.29 | 15-12-2026 | VS-11: run copies of `PlayerTuning` and `WeaponData` in `RunState`, `UpgradeData`, `add_upgrade()` / `has_upgrade()` / `upgrades_changed`; `game.gd` gives the copies to the player (8). |
++| v0.30 | 15-12-2026 | VS-12: `ChoicePanel` (4.4), `PowerUpStation` (5.7), `Player.interact_requested` and `can_interact()` (6.1), `Groups.CHOICE_PANEL`, `ChoicePanel` added to `game.tscn` (4). |
+diff --git a/resources/upgrades/upgrade_pool.tres b/resources/upgrades/upgrade_pool.tres
+new file mode 100644
+index 0000000..004f943
+--- /dev/null
++++ b/resources/upgrades/upgrade_pool.tres
+@@ -0,0 +1,6 @@
++[gd_resource type="Resource" script_class="UpgradePool" format=3]
++
++[ext_resource type="Script" path="res://scripts/upgrades/upgrade_pool.gd" id="1_pool"]
++
++[resource]
++script = ExtResource("1_pool")
+diff --git a/scenes/game/game.tscn b/scenes/game/game.tscn
+index 4de34a0..e8f592f 100644
+--- a/scenes/game/game.tscn
++++ b/scenes/game/game.tscn
+@@ -11,6 +11,7 @@
+ [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="11_hud"]
+ [ext_resource type="PackedScene" path="res://scenes/ui/run_results.tscn" id="12_results"]
+ [ext_resource type="Script" uid="uid://368eqqexkyve" path="res://scripts/game/fullscreen_toggle.gd" id="13_fullscreen"]
++[ext_resource type="PackedScene" path="res://scenes/ui/choice_panel.tscn" id="14_choice_panel"]
+ 
+ [sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
+ 
+@@ -56,5 +57,7 @@ stomp_rules = ExtResource("10_stomp_rules")
+ 
+ [node name="RunResults" parent="." instance=ExtResource("12_results")]
+ 
++[node name="ChoicePanel" parent="." instance=ExtResource("14_choice_panel")]
++
+ [node name="FullscreenToggle" type="Node" parent="."]
+ script = ExtResource("13_fullscreen")
+diff --git a/scenes/rooms/power_up_station.tscn b/scenes/rooms/power_up_station.tscn
+new file mode 100644
+index 0000000..14a4f5d
+--- /dev/null
++++ b/scenes/rooms/power_up_station.tscn
+@@ -0,0 +1,36 @@
++[gd_scene format=3]
++
++[ext_resource type="Script" path="res://scripts/rooms/power_up_station.gd" id="1_station"]
++[ext_resource type="Resource" path="res://resources/upgrades/upgrade_pool.tres" id="2_pool"]
++
++[sub_resource type="RectangleShape2D" id="RectangleShape2D_zone"]
++size = Vector2(64, 32)
++
++[node name="PowerUpStation" type="Area2D"]
++collision_layer = 0
++collision_mask = 2
++script = ExtResource("1_station")
++pool = ExtResource("2_pool")
++
++[node name="Placeholder" type="Node2D" parent="."]
++
++[node name="Base" type="Polygon2D" parent="Placeholder"]
++color = Color(0.25, 0.7, 0.85, 1)
++polygon = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
++
++[node name="Gem" type="Polygon2D" parent="Placeholder"]
++position = Vector2(0, -2)
++color = Color(0.85, 1, 1, 1)
++polygon = PackedVector2Array(0, -5, 4, 0, 0, 5, -4, 0)
++
++[node name="Zone" type="CollisionShape2D" parent="."]
++shape = SubResource("RectangleShape2D_zone")
++
++[node name="Prompt" type="Label" parent="."]
++offset_left = -20.0
++offset_top = -26.0
++offset_right = 20.0
++offset_bottom = -12.0
++theme_override_font_sizes/font_size = 8
++text = "JUMP"
++horizontal_alignment = 1
+diff --git a/scenes/ui/choice_panel.tscn b/scenes/ui/choice_panel.tscn
+new file mode 100644
+index 0000000..a8f7813
+--- /dev/null
++++ b/scenes/ui/choice_panel.tscn
+@@ -0,0 +1,45 @@
++[gd_scene format=3]
++
++[ext_resource type="Script" path="res://scripts/ui/choice_panel.gd" id="1_panel"]
++
++[node name="ChoicePanel" type="CanvasLayer" groups=["choice_panel"]]
++process_mode = 3
++visible = false
++layer = 10
++script = ExtResource("1_panel")
++
++[node name="Dim" type="ColorRect" parent="."]
++anchors_preset = 15
++anchor_right = 1.0
++anchor_bottom = 1.0
++grow_horizontal = 2
++grow_vertical = 2
++color = Color(0, 0, 0, 0.7)
++
++[node name="Center" type="CenterContainer" parent="."]
++anchors_preset = 15
++anchor_right = 1.0
++anchor_bottom = 1.0
++grow_horizontal = 2
++grow_vertical = 2
++
++[node name="Box" type="VBoxContainer" parent="Center"]
++layout_mode = 2
++theme_override_constants/separation = 12
++
++[node name="TitleLabel" type="Label" parent="Center/Box"]
++layout_mode = 2
++theme_override_font_sizes/font_size = 20
++text = "Choose"
++horizontal_alignment = 1
++
++[node name="Slots" type="HBoxContainer" parent="Center/Box"]
++layout_mode = 2
++theme_override_constants/separation = 8
++alignment = 1
++
++[node name="HintLabel" type="Label" parent="Center/Box"]
++layout_mode = 2
++theme_override_font_sizes/font_size = 10
++text = "Left / Right: choose     Jump: take"
++horizontal_alignment = 1
+diff --git a/scripts/game/groups.gd b/scripts/game/groups.gd
+index 22d06ba..45c9b93 100644
+--- a/scripts/game/groups.gd
++++ b/scripts/game/groups.gd
+@@ -8,3 +8,5 @@ extends RefCounted
+ const PROJECTILES: StringName = &"projectiles"
+ ## Container for gems (`World/Pickups` in game.tscn).
+ const PICKUPS: StringName = &"pickups"
++## The one choice panel (`ChoicePanel` in game.tscn, TDD 4.4). Power-up rooms and shops open it.
++const CHOICE_PANEL: StringName = &"choice_panel"
+diff --git a/scripts/player/player.gd b/scripts/player/player.gd
+index 1ccbf1b..eb28125 100644
+--- a/scripts/player/player.gd
++++ b/scripts/player/player.gd
+@@ -3,7 +3,8 @@ extends CharacterBody2D
+ ## The cat in its mech suit. Public API: the signals and public methods below.
+ ##
+ ## One button (action `jump`, D-14): on the floor it jumps, in the air it
+-## fires while held, but only after a press that started in the air.
++## fires while held, but only after a press that started in the air. Standing still next to
++## a power-up room or shop, it opens that room's panel instead (D-26).
+ ## Touching down is always safe (D-13): it only refills ammo.
+ ## With no ammo, the held button brakes a little instead, at most once per dry_brake_cooldown (D-16).
+ ##
+@@ -15,6 +16,9 @@ signal shot_fired
+ ## Emitted when an in-air press with no ammo brakes instead of firing (D-16).
+ signal dry_braked
+ signal ammo_changed(current: int, maximum: int)
++## The button was pressed while the cat stands still on the ground next to a room or shop (D-26).
++## The room that registered with enter_interact_zone() opens its panel; the cat does not jump.
++signal interact_requested
+ signal died(cause: StringName)
+ 
+ ## Blinks per second while invulnerable after a hit (readable damage reaction, GDD 3.6).
+@@ -37,6 +41,8 @@ var _fire_armed: bool = false
+ var _jump_cuttable: bool = false
+ ## Seconds until the next dry brake is allowed (D-16).
+ var _dry_brake_cooldown_left: float = 0.0
++## How many rooms or shops the cat is next to. While above 0, the button can open a panel (D-26).
++var _interact_zones: int = 0
+ 
+ ## Read only from outside. Deal damage through take_damage().
+ @onready var health: HealthComponent = $Health
+@@ -123,6 +129,23 @@ func hurt_bounce(force: float) -> void:
+ 	_fire_armed = false
+ 
+ 
++## A power-up room or shop calls this when the cat steps next to it, and exit_interact_zone()
++## when it leaves. Counted, so two rooms side by side cannot cancel each other.
++func enter_interact_zone() -> void:
++	_interact_zones += 1
++
++
++func exit_interact_zone() -> void:
++	_interact_zones = maxi(_interact_zones - 1, 0)
++
++
++## True when a button press would open a panel instead of jumping (D-26): next to a room or shop,
++## on the ground and standing still.
++func can_interact() -> bool:
++	return not is_dead and _interact_zones > 0 and is_on_floor() \
++			and absf(velocity.x) <= tuning.interact_max_speed
++
++
+ func refill_ammo() -> void:
+ 	_weapon.refill()
+ 
+@@ -171,6 +194,9 @@ func _apply_action_button(on_floor: bool) -> void:
+ 	var held: bool = Input.is_action_pressed("jump")
+ 	if on_floor:
+ 		_fire_armed = false
++		if pressed and can_interact():
++			interact_requested.emit()
++			return
+ 		if pressed:
+ 			velocity.y = -tuning.jump_velocity
+ 			_jump_cuttable = true
+diff --git a/scripts/player/player_tuning.gd b/scripts/player/player_tuning.gd
+index 3b2e773..e83d311 100644
+--- a/scripts/player/player_tuning.gd
++++ b/scripts/player/player_tuning.gd
+@@ -29,3 +29,9 @@ extends Resource
+ ## Seconds between two brakes while the button is held. The first press after
+ ## the last bullet brakes at once.
+ @export var dry_brake_cooldown: float = 0.35
++
++@export_group("Interaction")
++## The button opens a power-up room or shop panel instead of jumping only while the cat stands
++## this still, px/s (D-26). Wide enough to ignore the last bit of sliding after the cat lets go
++## of the run keys, narrow enough that a running cat still jumps past the room.
++@export var interact_max_speed: float = 10.0
+diff --git a/scripts/rooms/power_up_station.gd b/scripts/rooms/power_up_station.gd
+new file mode 100644
+index 0000000..5696a71
+--- /dev/null
++++ b/scripts/rooms/power_up_station.gd
+@@ -0,0 +1,95 @@
++class_name PowerUpStation
++extends Area2D
++## The object of a power-up room (VS-12, GDD 3.9, D-20, D-26, TDD 4.4).
++##
++## When the cat stands still on the ground next to it, the one button opens the choice panel
++## with `choice_count` random upgrades from `pool` (never one the run already has). The player
++## takes one for free, RunState applies it, and the station is spent for the rest of the run.
++## There is no exit slot: the upgrade is free (D-26).
++##
++## It reaches the player only through `Player.enter_interact_zone()` and the signal
++## `Player.interact_requested`. The panel is found by group (Groups.CHOICE_PANEL); without one it
++## logs an error and does nothing.
++
++## Upgrades this room draws from.
++@export var pool: UpgradePool
++## Slots on the panel. 3 in the GDD; the Extra choice upgrade will make it 4.
++@export var choice_count: int = 3
++@export var panel_title: String = "Choose an upgrade"
++## Look of a spent station.
++@export var spent_color: Color = Color(0.35, 0.35, 0.4, 1.0)
++
++## True once the player took an upgrade here. Read only from outside.
++var is_spent: bool = false
++
++var _player: Player
++var _offered: Array[UpgradeData] = []
++var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
++
++@onready var _body: Node2D = $Placeholder
++@onready var _prompt: Label = $Prompt
++
++
++func _ready() -> void:
++	_rng.randomize()
++	_prompt.hide()
++	body_entered.connect(_on_body_entered)
++	body_exited.connect(_on_body_exited)
++
++
++## Opens the panel with this room's offer. Called by the player's `interact_requested`.
++func open_panel() -> void:
++	if is_spent:
++		return
++	var panel: ChoicePanel = get_tree().get_first_node_in_group(Groups.CHOICE_PANEL) as ChoicePanel
++	if panel == null:
++		push_error("PowerUpStation: no node in group 'choice_panel' (TDD 4.4)")
++		return
++	if pool == null:
++		push_error("PowerUpStation: no upgrade pool")
++		return
++	_offered = UpgradePool.pick(pool.upgrades, choice_count, _rng, RunState.upgrades)
++	if _offered.is_empty():
++		return
++	var entries: Array[ChoiceEntry] = []
++	for upgrade: UpgradeData in _offered:
++		entries.append(ChoiceEntry.make(upgrade.display_name, upgrade.description, upgrade.icon))
++	panel.chosen.connect(_on_panel_chosen, CONNECT_ONE_SHOT)
++	panel.open(panel_title, entries, false)
++
++
++func _on_panel_chosen(index: int) -> void:
++	RunState.add_upgrade(_offered[index])
++	_spend()
++
++
++func _spend() -> void:
++	is_spent = true
++	_release_player()
++	_prompt.hide()
++	_body.modulate = spent_color
++
++
++func _on_body_entered(body: Node2D) -> void:
++	var player: Player = body as Player
++	if player == null or _player != null or is_spent:
++		return
++	_player = player
++	_player.enter_interact_zone()
++	_player.interact_requested.connect(open_panel)
++	_prompt.show()
++
++
++func _on_body_exited(body: Node2D) -> void:
++	if body == _player:
++		_release_player()
++		_prompt.hide()
++
++
++func _release_player() -> void:
++	if _player == null:
++		return
++	_player.exit_interact_zone()
++	if _player.interact_requested.is_connected(open_panel):
++		_player.interact_requested.disconnect(open_panel)
++	_player = null
+diff --git a/scripts/rooms/power_up_station.gd.uid b/scripts/rooms/power_up_station.gd.uid
+new file mode 100644
+index 0000000..2c911e0
+--- /dev/null
++++ b/scripts/rooms/power_up_station.gd.uid
+@@ -0,0 +1 @@
++uid://nxv502nk77jm
+diff --git a/scripts/ui/choice_entry.gd b/scripts/ui/choice_entry.gd
+new file mode 100644
+index 0000000..147a70a
+--- /dev/null
++++ b/scripts/ui/choice_entry.gd
+@@ -0,0 +1,26 @@
++class_name ChoiceEntry
++extends RefCounted
++## One slot of the choice panel (TDD 4.4): what the player sees, nothing about what it does.
++##
++## The room that opens the panel keeps its own list of what each slot means and acts on the
++## index the panel reports. A power-up room fills `title` and `description` from an UpgradeData;
++## a shop (VS-14) also fills `cost_text` and `enabled`.
++
++var title: String = ""
++var description: String = ""
++var icon: Texture2D
++## Price line, e.g. "60 gems". Empty means free (power-up rooms).
++var cost_text: String = ""
++## False greys the slot out and makes it refuse to be taken (a shop item the player cannot afford).
++var enabled: bool = true
++
++
++static func make(new_title: String, new_description: String, new_icon: Texture2D = null,
++		new_cost_text: String = "", new_enabled: bool = true) -> ChoiceEntry:
++	var entry: ChoiceEntry = ChoiceEntry.new()
++	entry.title = new_title
++	entry.description = new_description
++	entry.icon = new_icon
++	entry.cost_text = new_cost_text
++	entry.enabled = new_enabled
++	return entry
+diff --git a/scripts/ui/choice_entry.gd.uid b/scripts/ui/choice_entry.gd.uid
+new file mode 100644
+index 0000000..84494b2
+--- /dev/null
++++ b/scripts/ui/choice_entry.gd.uid
+@@ -0,0 +1 @@
++uid://ddfqlnuk8sy7p
+diff --git a/scripts/ui/choice_panel.gd b/scripts/ui/choice_panel.gd
+new file mode 100644
+index 0000000..a8cbbbd
+--- /dev/null
++++ b/scripts/ui/choice_panel.gd
+@@ -0,0 +1,191 @@
++class_name ChoicePanel
++extends CanvasLayer
++## Choice panel shared by power-up rooms and shops (VS-12, GDD D-26, TDD 4.4).
++##
++## `open()` pauses the whole game: enemies, bullets and the gem streak timer stand still until the
++## panel closes, so choosing never costs health or Frenzy. Left and right (`move_left`, `move_right`)
++## move the selection, the one button (`jump`) takes the selected slot. A shop passes `allow_exit`
++## to get one extra slot that leaves without taking anything; a power-up room has none.
++##
++## The panel knows nothing about upgrades or prices. It reports the chosen index through `chosen`
++## (or `exited`) and the room that opened it does the rest.
++## Lives in game.tscn, in group Groups.CHOICE_PANEL, with process_mode Always so it works while paused.
++
++## The player took slot `index` of the entries passed to open().
++signal chosen(index: int)
++## The player took the exit slot (only when open() was called with allow_exit).
++signal exited
++
++const SELECTED_COLOR: Color = Color(1.0, 1.0, 1.0, 1.0)
++const UNSELECTED_COLOR: Color = Color(0.55, 0.55, 0.6, 1.0)
++const DISABLED_COLOR: Color = Color(0.35, 0.3, 0.3, 1.0)
++const EXIT_TITLE: String = "Leave"
++
++## Seconds after opening before the button works. The press that opened the panel must not also
++## take a slot, and a fast double press should not either. Real time (the game is paused).
++@export var confirm_lock: float = 0.25
++## Width of one slot, px. Four slots (the Extra choice upgrade) still fit the 640 px screen.
++@export var slot_width: float = 140.0
++
++## True while the panel is shown. Read only from outside.
++var is_open: bool = false
++
++var _entries: Array[ChoiceEntry] = []
++var _allow_exit: bool = false
++var _selected: int = 0
++var _opened_at_msec: int = 0
++var _slots: Array[PanelContainer] = []
++
++@onready var _title_label: Label = $Center/Box/TitleLabel
++@onready var _slot_row: HBoxContainer = $Center/Box/Slots
++
++
++func _ready() -> void:
++	hide()
++	set_process_unhandled_input(false)
++
++
++func _exit_tree() -> void:
++	# A panel freed while open (scene reload) must not leave the next scene paused.
++	if is_open and is_inside_tree():
++		get_tree().paused = false
++
++
++## Shows the panel with these slots (plus an exit slot if `allow_exit`) and pauses the game.
++## Does nothing if the panel is already open or there is nothing to choose.
++func open(title: String, entries: Array[ChoiceEntry], allow_exit: bool = false) -> void:
++	if is_open or entries.is_empty():
++		return
++	_entries = entries
++	_allow_exit = allow_exit
++	_selected = 0
++	_title_label.text = title
++	_rebuild_slots()
++	is_open = true
++	_opened_at_msec = Time.get_ticks_msec()
++	show()
++	set_process_unhandled_input(true)
++	get_tree().paused = true
++
++
++## Hides the panel and resumes the game. The button is released so the press that took a slot
++## does not also jump the cat when play resumes.
++func close() -> void:
++	if not is_open:
++		return
++	is_open = false
++	hide()
++	set_process_unhandled_input(false)
++	get_tree().paused = false
++	Input.action_release(&"jump")
++
++
++## Number of slots on screen, including the exit slot.
++func slot_count() -> int:
++	return _entries.size() + (1 if _allow_exit else 0)
++
++
++## Index of the selected slot. The exit slot, if there is one, comes last.
++func selected_index() -> int:
++	return _selected
++
++
++## True while the selected slot is the exit slot.
++func is_exit_selected() -> bool:
++	return _allow_exit and _selected == _entries.size()
++
++
++## Moves the selection by `step` slots, wrapping around at both ends.
++func move_selection(step: int) -> void:
++	if not is_open:
++		return
++	_selected = posmod(_selected + step, slot_count())
++	_refresh_slots()
++
++
++## Takes the selected slot: closes the panel, then emits `chosen` or `exited`. Does nothing during
++## the lock after opening, or on a disabled slot.
++func confirm() -> void:
++	if not is_open or is_locked():
++		return
++	if is_exit_selected():
++		close()
++		exited.emit()
++		return
++	if not _entries[_selected].enabled:
++		return
++	var index: int = _selected
++	close()
++	chosen.emit(index)
++
++
++## True during the first `confirm_lock` seconds after open().
++func is_locked() -> bool:
++	return float(Time.get_ticks_msec() - _opened_at_msec) / 1000.0 < confirm_lock
++
++
++func _unhandled_input(event: InputEvent) -> void:
++	if event.is_echo():
++		return
++	if event.is_action_pressed(&"move_left"):
++		move_selection(-1)
++	elif event.is_action_pressed(&"move_right"):
++		move_selection(1)
++	elif event.is_action_pressed(&"jump"):
++		confirm()
++	else:
++		return
++	# The panel owns the input while it is open.
++	get_viewport().set_input_as_handled()
++
++
++func _rebuild_slots() -> void:
++	for slot: PanelContainer in _slots:
++		_slot_row.remove_child(slot)
++		slot.queue_free()
++	_slots.clear()
++	for entry: ChoiceEntry in _entries:
++		_add_slot(entry)
++	if _allow_exit:
++		_add_slot(ChoiceEntry.make(EXIT_TITLE, ""))
++	_refresh_slots()
++
++
++func _add_slot(entry: ChoiceEntry) -> void:
++	var slot: PanelContainer = PanelContainer.new()
++	slot.custom_minimum_size = Vector2(slot_width, 110.0)
++	var box: VBoxContainer = VBoxContainer.new()
++	box.add_theme_constant_override("separation", 4)
++	slot.add_child(box)
++	if entry.icon != null:
++		var icon: TextureRect = TextureRect.new()
++		icon.texture = entry.icon
++		icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
++		box.add_child(icon)
++	box.add_child(_make_label(entry.title, 14, HORIZONTAL_ALIGNMENT_CENTER))
++	if entry.description != "":
++		box.add_child(_make_label(entry.description, 10, HORIZONTAL_ALIGNMENT_CENTER))
++	if entry.cost_text != "":
++		box.add_child(_make_label(entry.cost_text, 12, HORIZONTAL_ALIGNMENT_CENTER))
++	_slot_row.add_child(slot)
++	_slots.append(slot)
++
++
++func _make_label(text: String, size: int, alignment: HorizontalAlignment) -> Label:
++	var label: Label = Label.new()
++	label.text = text
++	label.horizontal_alignment = alignment
++	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
++	label.custom_minimum_size = Vector2(slot_width - 16.0, 0.0)
++	label.add_theme_font_size_override("font_size", size)
++	return label
++
++
++## Colours the slots: the selected one bright, the others dim, a disabled one dark red-grey.
++func _refresh_slots() -> void:
++	for i: int in _slots.size():
++		var disabled: bool = i < _entries.size() and not _entries[i].enabled
++		if i == _selected:
++			_slots[i].modulate = DISABLED_COLOR.lightened(0.3) if disabled else SELECTED_COLOR
++		else:
++			_slots[i].modulate = DISABLED_COLOR if disabled else UNSELECTED_COLOR
+diff --git a/scripts/ui/choice_panel.gd.uid b/scripts/ui/choice_panel.gd.uid
+new file mode 100644
+index 0000000..736f2a6
+--- /dev/null
++++ b/scripts/ui/choice_panel.gd.uid
+@@ -0,0 +1 @@
++uid://dp717p3e5cqnf
+diff --git a/scripts/upgrades/upgrade_pool.gd b/scripts/upgrades/upgrade_pool.gd
+new file mode 100644
+index 0000000..2fbed1e
+--- /dev/null
++++ b/scripts/upgrades/upgrade_pool.gd
+@@ -0,0 +1,30 @@
++class_name UpgradePool
++extends Resource
++## The upgrades a power-up room can offer (GDD 3.9). One `.tres`: `resources/upgrades/upgrade_pool.tres`.
++
++@export var upgrades: Array[UpgradeData] = []
++
++
++## Picks up to `count` different upgrades at random from `candidates`, skipping any whose id is
++## already in `taken` (each upgrade once per run, D-20). Returns fewer than `count` when not
++## enough are left. `rng` is passed in so tests can seed it.
++static func pick(candidates: Array[UpgradeData], count: int, rng: RandomNumberGenerator,
++		taken: Array[UpgradeData]) -> Array[UpgradeData]:
++	var available: Array[UpgradeData] = []
++	for upgrade: UpgradeData in candidates:
++		if upgrade == null or _has_id(taken, upgrade.id) or _has_id(available, upgrade.id):
++			continue
++		available.append(upgrade)
++	var picked: Array[UpgradeData] = []
++	while picked.size() < count and not available.is_empty():
++		var index: int = rng.randi_range(0, available.size() - 1)
++		picked.append(available[index])
++		available.remove_at(index)
++	return picked
++
++
++static func _has_id(list: Array[UpgradeData], id: StringName) -> bool:
++	for upgrade: UpgradeData in list:
++		if upgrade.id == id:
++			return true
++	return false
+diff --git a/scripts/upgrades/upgrade_pool.gd.uid b/scripts/upgrades/upgrade_pool.gd.uid
+new file mode 100644
+index 0000000..c8a58af
+--- /dev/null
++++ b/scripts/upgrades/upgrade_pool.gd.uid
+@@ -0,0 +1 @@
++uid://gejv5e5hwps1
+diff --git a/tests/unit/test_choice_panel.gd b/tests/unit/test_choice_panel.gd
+new file mode 100644
+index 0000000..6b6fce1
+--- /dev/null
++++ b/tests/unit/test_choice_panel.gd
+@@ -0,0 +1,165 @@
++extends TestCase
++## VS-12: the choice panel shared by power-up rooms and shops (GDD D-26, TDD 4.4).
++## Opening pauses the whole game, left and right move the selection, the button takes a slot.
++
++const PANEL_SCENE: PackedScene = preload("res://scenes/ui/choice_panel.tscn")
++
++var panel: ChoicePanel
++var taken: Array[int] = []
++var exits: int = 0
++
++
++func _ready() -> void:
++	panel = PANEL_SCENE.instantiate() as ChoicePanel
++	panel.confirm_lock = 0.0
++	add_child(panel)
++	panel.chosen.connect(_on_chosen)
++	panel.exited.connect(_on_exited)
++
++
++func _exit_tree() -> void:
++	get_tree().paused = false
++	Input.action_release("jump")
++
++
++func _on_chosen(index: int) -> void:
++	taken.append(index)
++
++
++func _on_exited() -> void:
++	exits += 1
++
++
++func _entries(count: int) -> Array[ChoiceEntry]:
++	var entries: Array[ChoiceEntry] = []
++	for i: int in count:
++		entries.append(ChoiceEntry.make("Item %d" % i, "Does thing %d" % i))
++	return entries
++
++
++func _action(action_name: StringName) -> InputEventAction:
++	var event: InputEventAction = InputEventAction.new()
++	event.action = action_name
++	event.pressed = true
++	return event
++
++
++func test_the_panel_is_hidden_and_in_its_group() -> void:
++	check(not panel.visible, "hidden until opened")
++	check(panel.is_in_group(Groups.CHOICE_PANEL), "found by group (TDD 4.1)")
++	check_eq(panel.process_mode, Node.PROCESS_MODE_ALWAYS, "it must keep working while the game is paused")
++
++
++func test_open_shows_the_slots_and_pauses_the_game() -> void:
++	panel.open("Choose", _entries(3))
++	check(panel.visible, "visible")
++	check(panel.is_open, "open")
++	check(get_tree().paused, "the whole game is paused while choosing (D-26)")
++	check_eq(panel.slot_count(), 3, "three slots")
++	check_eq(panel.selected_index(), 0, "the first slot starts selected")
++
++
++func test_opening_with_nothing_to_choose_does_nothing() -> void:
++	panel.open("Choose", _entries(0))
++	check(not panel.is_open, "stays closed")
++	check(not get_tree().paused, "the game keeps running")
++
++
++func test_opening_twice_keeps_the_first_choice() -> void:
++	panel.open("Choose", _entries(3))
++	panel.move_selection(1)
++	panel.open("Again", _entries(2))
++	check_eq(panel.slot_count(), 3, "still the first set of slots")
++	check_eq(panel.selected_index(), 1, "the selection is not reset")
++
++
++func test_selection_wraps_in_both_directions() -> void:
++	panel.open("Choose", _entries(3))
++	panel.move_selection(-1)
++	check_eq(panel.selected_index(), 2, "left of the first slot is the last")
++	panel.move_selection(1)
++	check_eq(panel.selected_index(), 0, "right of the last slot is the first")
++	panel.move_selection(1)
++	check_eq(panel.selected_index(), 1, "right moves on")
++
++
++func test_confirm_reports_the_slot_closes_and_resumes() -> void:
++	panel.open("Choose", _entries(3))
++	panel.move_selection(1)
++	panel.confirm()
++	check_eq(taken, [1] as Array[int], "chosen(1) once")
++	check(not panel.is_open and not panel.visible, "closed")
++	check(not get_tree().paused, "the game runs again")
++
++
++func test_a_power_up_panel_has_no_exit_slot() -> void:
++	panel.open("Choose", _entries(3), false)
++	check_eq(panel.slot_count(), 3, "no extra slot")
++	check(not panel.is_exit_selected(), "nothing to leave through")
++
++
++func test_a_shop_panel_has_an_exit_slot_that_takes_nothing() -> void:
++	panel.open("Shop", _entries(3), true)
++	check_eq(panel.slot_count(), 4, "three items and the exit")
++	panel.move_selection(-1)
++	check(panel.is_exit_selected(), "the exit slot is last")
++	panel.confirm()
++	check_eq(exits, 1, "exited once")
++	check_eq(taken.size(), 0, "nothing was taken")
++	check(not get_tree().paused, "the game runs again")
++
++
++func test_a_disabled_slot_cannot_be_taken() -> void:
++	var entries: Array[ChoiceEntry] = _entries(2)
++	entries[0].enabled = false
++	panel.open("Shop", entries, true)
++	panel.confirm()
++	check_eq(taken.size(), 0, "a slot the player cannot afford does nothing")
++	check(panel.is_open, "the panel stays open")
++	panel.move_selection(1)
++	panel.confirm()
++	check_eq(taken, [1] as Array[int], "an enabled slot still works")
++
++
++func test_the_press_that_opened_it_cannot_take_a_slot() -> void:
++	panel.confirm_lock = 10.0
++	panel.open("Choose", _entries(3))
++	check(panel.is_locked(), "locked right after opening")
++	panel.confirm()
++	check_eq(taken.size(), 0, "no choice during the lock")
++	check(panel.is_open, "still open")
++
++
++func test_input_actions_move_and_take() -> void:
++	panel.open("Choose", _entries(3))
++	panel._unhandled_input(_action(&"move_right"))
++	check_eq(panel.selected_index(), 1, "move_right selects the next slot")
++	panel._unhandled_input(_action(&"move_left"))
++	panel._unhandled_input(_action(&"move_left"))
++	check_eq(panel.selected_index(), 2, "move_left selects the previous slot")
++	panel._unhandled_input(_action(&"jump"))
++	check_eq(taken, [2] as Array[int], "the one button takes the selected slot")
++
++
++func test_other_actions_are_ignored() -> void:
++	panel.open("Choose", _entries(3))
++	panel._unhandled_input(_action(&"pause"))
++	check_eq(panel.selected_index(), 0, "nothing moved")
++	check(panel.is_open, "nothing closed")
++
++
++func test_taking_a_slot_releases_the_button() -> void:
++	# Otherwise the press that took the slot would also jump the cat when play resumes.
++	Input.action_press("jump")
++	panel.open("Choose", _entries(2))
++	panel.confirm()
++	check(not Input.is_action_pressed("jump"), "the button is released on closing")
++
++
++func test_slots_are_rebuilt_for_each_opening() -> void:
++	panel.open("Choose", _entries(3))
++	panel.confirm()
++	panel.open("Choose", _entries(2))
++	await get_tree().process_frame
++	var row: Node = panel.get_node("Center/Box/Slots")
++	check_eq(row.get_child_count(), 2, "only the new slots are shown")
+diff --git a/tests/unit/test_choice_panel.gd.uid b/tests/unit/test_choice_panel.gd.uid
+new file mode 100644
+index 0000000..042a79e
+--- /dev/null
++++ b/tests/unit/test_choice_panel.gd.uid
+@@ -0,0 +1 @@
++uid://lv50hbclcmki
+diff --git a/tests/unit/test_game.gd b/tests/unit/test_game.gd
+index 747be96..d502598 100644
+--- a/tests/unit/test_game.gd
++++ b/tests/unit/test_game.gd
+@@ -335,3 +335,12 @@ func test_an_upgrade_taken_in_a_run_never_changes_the_resource_files() -> void:
+ 	RunState.player_tuning.jump_velocity *= 3.0
+ 	check_eq(player.tuning.jump_velocity, jump * 3.0, "the player sees the change in its run copy")
+ 	check_eq(base_tuning.jump_velocity, jump, "the .tres keeps its value (TDD 8)")
++
++
++func test_the_game_has_one_choice_panel_in_its_group() -> void:
++	# Power-up rooms and shops find the panel by group (TDD 4.1, 4.4).
++	_spawn()
++	var panels: Array[Node] = get_tree().get_nodes_in_group(Groups.CHOICE_PANEL)
++	check_eq(panels.size(), 1, "exactly one node in group choice_panel")
++	check(panels.size() == 1 and panels[0] is ChoicePanel, "it is the ChoicePanel")
++	check(panels.size() == 1 and not (panels[0] as ChoicePanel).visible, "closed at the start of a run")
+diff --git a/tests/unit/test_player_interact.gd b/tests/unit/test_player_interact.gd
+new file mode 100644
+index 0000000..d817350
+--- /dev/null
++++ b/tests/unit/test_player_interact.gd
+@@ -0,0 +1,124 @@
++extends TestCase
++## VS-12 (GDD D-26): standing still on the ground next to a power-up room or shop, the one
++## button asks the room to open its panel instead of jumping. In every other case it works as before.
++
++const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
++
++var player: Player
++var requests: int = 0
++
++
++func _exit_tree() -> void:
++	Input.action_release("jump")
++
++
++func _spawn(with_ground: bool = true) -> void:
++	add_container(Groups.PROJECTILES)
++	if with_ground:
++		var ground: StaticBody2D = StaticBody2D.new()
++		var shape: CollisionShape2D = CollisionShape2D.new()
++		var rect: RectangleShape2D = RectangleShape2D.new()
++		rect.size = Vector2(400, 16)
++		shape.shape = rect
++		ground.add_child(shape)
++		ground.position = Vector2(0, 40)
++		add_child(ground)
++	player = PLAYER_SCENE.instantiate() as Player
++	add_child(player)
++	player.interact_requested.connect(_on_interact_requested)
++
++
++func _on_interact_requested() -> void:
++	requests += 1
++
++
++func _frames(count: int) -> void:
++	for i: int in count:
++		await get_tree().physics_frame
++
++
++func _wait_for_floor() -> void:
++	for i: int in 60:
++		await get_tree().physics_frame
++		if player.is_on_floor():
++			return
++	check(false, "player never reached the floor")
++
++
++func test_default_still_speed() -> void:
++	_spawn(false)
++	check_eq(player.tuning.interact_max_speed, 10.0, "a cat slower than 10 px/s counts as standing still")
++
++
++func test_press_next_to_a_room_asks_it_to_open_and_does_not_jump() -> void:
++	_spawn()
++	await _wait_for_floor()
++	player.enter_interact_zone()
++	Input.action_press("jump")
++	await _frames(2)
++	check_eq(requests, 1, "interact_requested once")
++	check(player.velocity.y > -50.0, "the cat did not jump, vy = %f" % player.velocity.y)
++	check(player.can_interact(), "still able to interact")
++
++
++func test_press_away_from_a_room_jumps_as_usual() -> void:
++	_spawn()
++	await _wait_for_floor()
++	Input.action_press("jump")
++	await _frames(2)
++	check_eq(requests, 0, "no request without a room")
++	check(player.velocity.y < -200.0, "jumped, vy = %f" % player.velocity.y)
++
++
++func test_a_running_cat_jumps_past_the_room() -> void:
++	_spawn()
++	await _wait_for_floor()
++	player.enter_interact_zone()
++	player.velocity.x = 150.0
++	check(not player.can_interact(), "a running cat cannot interact")
++	Input.action_press("jump")
++	await _frames(2)
++	check_eq(requests, 0, "no request while running")
++	check(player.velocity.y < -200.0, "the cat jumped, vy = %f" % player.velocity.y)
++
++
++func test_a_press_in_the_air_does_not_interact() -> void:
++	_spawn(false)
++	player.enter_interact_zone()
++	await _frames(3)
++	check(not player.can_interact(), "no interaction in the air")
++	Input.action_press("jump")
++	await _frames(2)
++	check_eq(requests, 0, "the press only fires or brakes in the air")
++
++
++func test_leaving_the_room_turns_the_jump_back_on() -> void:
++	_spawn()
++	await _wait_for_floor()
++	player.enter_interact_zone()
++	player.exit_interact_zone()
++	Input.action_press("jump")
++	await _frames(2)
++	check_eq(requests, 0, "no request after leaving")
++	check(player.velocity.y < -200.0, "jumped, vy = %f" % player.velocity.y)
++
++
++func test_two_rooms_at_once_need_two_exits() -> void:
++	_spawn()
++	await _wait_for_floor()
++	player.enter_interact_zone()
++	player.enter_interact_zone()
++	player.exit_interact_zone()
++	check(player.can_interact(), "still next to one room")
++	player.exit_interact_zone()
++	check(not player.can_interact(), "next to none")
++	player.exit_interact_zone()
++	check(not player.can_interact(), "extra exits never go below zero")
++
++
++func test_a_dead_cat_cannot_interact() -> void:
++	_spawn()
++	await _wait_for_floor()
++	player.enter_interact_zone()
++	player.die(&"health")
++	check(not player.can_interact(), "no interaction after death")
+diff --git a/tests/unit/test_player_interact.gd.uid b/tests/unit/test_player_interact.gd.uid
+new file mode 100644
+index 0000000..670d2db
+--- /dev/null
++++ b/tests/unit/test_player_interact.gd.uid
+@@ -0,0 +1 @@
++uid://d0if2tx2pb41u
+diff --git a/tests/unit/test_power_up_station.gd b/tests/unit/test_power_up_station.gd
+new file mode 100644
+index 0000000..e38762a
+--- /dev/null
++++ b/tests/unit/test_power_up_station.gd
+@@ -0,0 +1,155 @@
++extends TestCase
++## VS-12: the power-up room object (GDD 3.9, D-20, D-26). Standing still next to it and pressing the
++## button opens the choice panel with 3 free upgrades; taking one applies it and spends the room.
++
++const STATION_SCENE: PackedScene = preload("res://scenes/rooms/power_up_station.tscn")
++const PANEL_SCENE: PackedScene = preload("res://scenes/ui/choice_panel.tscn")
++const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
++
++var station: PowerUpStation
++var panel: ChoicePanel
++var player: Player
++
++
++## Stat upgrade for the tests: only counts how often it was applied.
++class Counted:
++	extends UpgradeData
++	var applied: int = 0
++
++	func apply(_run_state: Node) -> void:
++		applied += 1
++
++
++func _exit_tree() -> void:
++	get_tree().paused = false
++	Input.action_release("jump")
++	RunState.reset()
++
++
++func _pool(count: int) -> UpgradePool:
++	var pool: UpgradePool = UpgradePool.new()
++	for i: int in count:
++		var upgrade: Counted = Counted.new()
++		upgrade.id = StringName("test_%d" % i)
++		upgrade.display_name = "Test %d" % i
++		upgrade.description = "Does %d" % i
++		pool.upgrades.append(upgrade)
++	return pool
++
++
++## Ground, player standing still on it, the panel, and a station right next to the player.
++func _setup(pool_size: int = 5, with_panel: bool = true) -> void:
++	RunState.reset()
++	add_container(Groups.PROJECTILES)
++	var ground: StaticBody2D = StaticBody2D.new()
++	var shape: CollisionShape2D = CollisionShape2D.new()
++	var rect: RectangleShape2D = RectangleShape2D.new()
++	rect.size = Vector2(400, 16)
++	shape.shape = rect
++	ground.add_child(shape)
++	ground.position = Vector2(0, 40)
++	add_child(ground)
++	if with_panel:
++		panel = PANEL_SCENE.instantiate() as ChoicePanel
++		panel.confirm_lock = 0.0
++		add_child(panel)
++	player = PLAYER_SCENE.instantiate() as Player
++	add_child(player)
++	station = STATION_SCENE.instantiate() as PowerUpStation
++	station.pool = _pool(pool_size)
++	station.position = Vector2(20, 24)
++	add_child(station)
++	for i: int in 60:
++		await get_tree().physics_frame
++		if player.is_on_floor():
++			break
++	# Let the station's Area2D notice the player.
++	await get_tree().physics_frame
++	await get_tree().physics_frame
++
++
++func _press_and_wait() -> void:
++	Input.action_press("jump")
++	await get_tree().physics_frame
++	await get_tree().physics_frame
++	Input.action_release("jump")
++
++
++func test_the_scene_has_a_pool_of_the_first_four_upgrades() -> void:
++	var fresh: PowerUpStation = STATION_SCENE.instantiate() as PowerUpStation
++	check(fresh.pool != null, "the scene comes with an upgrade pool")
++	check_eq(fresh.choice_count, 3, "a power-up room offers 3 upgrades (GDD 3.9)")
++	fresh.free()
++
++
++func test_standing_next_to_it_makes_the_button_an_open_button() -> void:
++	await _setup()
++	check(player.can_interact(), "the cat can interact next to the station")
++	await _press_and_wait()
++	check(panel.is_open, "the panel opened")
++	check(get_tree().paused, "the game is paused while choosing")
++	check_eq(panel.slot_count(), 3, "three upgrades offered")
++	check(player.velocity.y > -50.0, "the cat did not jump")
++
++
++func test_taking_an_upgrade_applies_it_and_spends_the_room() -> void:
++	await _setup()
++	await _press_and_wait()
++	var offered: Array[UpgradeData] = station._offered.duplicate()
++	panel.move_selection(1)
++	panel.confirm()
++	check_eq(RunState.upgrades.size(), 1, "the run has one upgrade")
++	check(RunState.upgrades[0] == offered[1], "it is the selected one")
++	check_eq((offered[1] as Counted).applied, 1, "applied once")
++	check(station.is_spent, "the room is spent")
++	check(not get_tree().paused, "the game runs again")
++
++
++func test_a_spent_room_does_not_open_again_and_the_cat_jumps() -> void:
++	await _setup()
++	await _press_and_wait()
++	panel.confirm()
++	await get_tree().physics_frame
++	await _press_and_wait()
++	check(not panel.is_open, "a spent room stays closed")
++	check_eq(RunState.upgrades.size(), 1, "no second upgrade")
++	check(not player.can_interact(), "the cat is free to jump again")
++
++
++func test_it_never_offers_an_upgrade_the_run_already_has() -> void:
++	await _setup(4)
++	var taken: Counted = station.pool.upgrades[0] as Counted
++	RunState.add_upgrade(taken)
++	await _press_and_wait()
++	for upgrade: UpgradeData in station._offered:
++		check(upgrade != taken, "the taken upgrade is not offered")
++	check_eq(station._offered.size(), 3, "three of the three left")
++
++
++func test_a_pool_with_fewer_left_offers_fewer() -> void:
++	await _setup(2)
++	await _press_and_wait()
++	check_eq(panel.slot_count(), 2, "only two upgrades exist")
++
++
++func test_an_empty_pool_does_not_open_the_panel() -> void:
++	await _setup(0)
++	await _press_and_wait()
++	check(not panel.is_open, "nothing to offer")
++	check(not get_tree().paused, "the game keeps running")
++
++
++func test_without_a_panel_it_logs_an_error_and_does_nothing() -> void:
++	await _setup(5, false)
++	expect_error("no node in group 'choice_panel'")
++	await _press_and_wait()
++	check_eq(RunState.upgrades.size(), 0, "nothing taken")
++	check(not get_tree().paused, "the game keeps running")
++
++
++func test_walking_away_returns_the_jump() -> void:
++	await _setup()
++	player.global_position = Vector2(300, 24)
++	for i: int in 4:
++		await get_tree().physics_frame
++	check(not player.can_interact(), "far from the room the button jumps")
+diff --git a/tests/unit/test_power_up_station.gd.uid b/tests/unit/test_power_up_station.gd.uid
+new file mode 100644
+index 0000000..d5265c5
+--- /dev/null
++++ b/tests/unit/test_power_up_station.gd.uid
+@@ -0,0 +1 @@
++uid://cvmiray7es1os
+diff --git a/tests/unit/test_upgrade_pool.gd b/tests/unit/test_upgrade_pool.gd
+new file mode 100644
+index 0000000..dd73e75
+--- /dev/null
++++ b/tests/unit/test_upgrade_pool.gd
+@@ -0,0 +1,90 @@
++extends TestCase
++## VS-12: a power-up room draws different upgrades at random and never offers one the run
++## already has (GDD 3.9, D-20).
++
++
++func _upgrade(id: StringName) -> UpgradeData:
++	var upgrade: UpgradeData = UpgradeData.new()
++	upgrade.id = id
++	return upgrade
++
++
++func _list(ids: Array[StringName]) -> Array[UpgradeData]:
++	var list: Array[UpgradeData] = []
++	for id: StringName in ids:
++		list.append(_upgrade(id))
++	return list
++
++
++func _ids(list: Array[UpgradeData]) -> Array[StringName]:
++	var ids: Array[StringName] = []
++	for upgrade: UpgradeData in list:
++		ids.append(upgrade.id)
++	return ids
++
++
++func _rng(seed_value: int) -> RandomNumberGenerator:
++	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
++	rng.seed = seed_value
++	return rng
++
++
++func test_picks_the_requested_number_of_different_upgrades() -> void:
++	var pool: Array[UpgradeData] = _list([&"a", &"b", &"c", &"d", &"e"])
++	for seed_value: int in 20:
++		var picked: Array[UpgradeData] = UpgradePool.pick(pool, 3, _rng(seed_value), [] as Array[UpgradeData])
++		check_eq(picked.size(), 3, "three upgrades (seed %d)" % seed_value)
++		var ids: Array[StringName] = _ids(picked)
++		check_eq(ids.size(), _unique(ids).size(), "no upgrade twice in one offer (seed %d)" % seed_value)
++
++
++func _unique(ids: Array[StringName]) -> Array[StringName]:
++	var seen: Array[StringName] = []
++	for id: StringName in ids:
++		if not seen.has(id):
++			seen.append(id)
++	return seen
++
++
++func test_never_offers_a_taken_upgrade() -> void:
++	var pool: Array[UpgradeData] = _list([&"a", &"b", &"c", &"d", &"e"])
++	var taken: Array[UpgradeData] = _list([&"a", &"c"])
++	for seed_value: int in 30:
++		var ids: Array[StringName] = _ids(UpgradePool.pick(pool, 3, _rng(seed_value), taken))
++		check(not ids.has(&"a") and not ids.has(&"c"), "taken upgrades stay out (seed %d)" % seed_value)
++		check_eq(ids.size(), 3, "the rest still fills three slots (seed %d)" % seed_value)
++
++
++func test_offers_fewer_when_few_are_left() -> void:
++	var pool: Array[UpgradeData] = _list([&"a", &"b", &"c"])
++	var taken: Array[UpgradeData] = _list([&"a"])
++	check_eq(UpgradePool.pick(pool, 3, _rng(1), taken).size(), 2, "only two are left to offer")
++
++
++func test_nothing_left_offers_nothing() -> void:
++	var pool: Array[UpgradeData] = _list([&"a"])
++	check_eq(UpgradePool.pick(pool, 3, _rng(1), _list([&"a"])).size(), 0, "everything is taken")
++	check_eq(UpgradePool.pick([] as Array[UpgradeData], 3, _rng(1), [] as Array[UpgradeData]).size(), 0, "an empty pool offers nothing")
++
++
++func test_the_same_seed_gives_the_same_offer() -> void:
++	var pool: Array[UpgradeData] = _list([&"a", &"b", &"c", &"d", &"e", &"f"])
++	var first: Array[StringName] = _ids(UpgradePool.pick(pool, 3, _rng(42), [] as Array[UpgradeData]))
++	var second: Array[StringName] = _ids(UpgradePool.pick(pool, 3, _rng(42), [] as Array[UpgradeData]))
++	check_eq(first, second, "picking is deterministic for a seed (testable)")
++
++
++func test_every_upgrade_can_show_up() -> void:
++	var pool: Array[UpgradeData] = _list([&"a", &"b", &"c", &"d"])
++	var seen: Array[StringName] = []
++	var rng: RandomNumberGenerator = _rng(5)
++	for i: int in 80:
++		for id: StringName in _ids(UpgradePool.pick(pool, 2, rng, [] as Array[UpgradeData])):
++			if not seen.has(id):
++				seen.append(id)
++	check_eq(seen.size(), 4, "random picking reaches all four upgrades")
++
++
++func test_a_repeated_id_in_the_pool_is_offered_once() -> void:
++	var pool: Array[UpgradeData] = _list([&"a", &"a", &"b"])
++	check_eq(UpgradePool.pick(pool, 3, _rng(1), [] as Array[UpgradeData]).size(), 2, "one slot per id")
+diff --git a/tests/unit/test_upgrade_pool.gd.uid b/tests/unit/test_upgrade_pool.gd.uid
+new file mode 100644
+index 0000000..cbfd962
+--- /dev/null
++++ b/tests/unit/test_upgrade_pool.gd.uid
+@@ -0,0 +1 @@
++uid://bes28hdset22p

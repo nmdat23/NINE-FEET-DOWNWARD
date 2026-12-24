@@ -10,6 +10,8 @@ extends Resource
 ## Base bullet speed in px/s. The shooter's falling speed is added on top.
 @export var projectile_speed: float = 600.0
 @export var projectile_scene: PackedScene
+## Sound played when the weapon fires. Null = silent (a weapon without a sound still works).
+@export var shot_sound: AudioStream
 
 @export_group("Recoil")
 ## Upward push per shot, in px/s, subtracted from the falling speed.

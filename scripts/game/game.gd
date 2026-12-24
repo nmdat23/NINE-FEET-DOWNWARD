@@ -55,6 +55,8 @@ var _state: FlowState = FlowState.PLAYING
 var _active_menu: Node2D = null
 var _run_over: bool = false
 var _in_run: bool = false
+## Rolls the class's chance of healing on a kill (RunState.roll_kill_heal).
+var _heal_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _transitioning_zone: bool = false
 
 @onready var _world: Node2D = $World
@@ -80,6 +82,7 @@ static func reset_intro_flags() -> void:
 
 func _ready() -> void:
 	# A restart during a freeze must not start the new run frozen.
+	_heal_rng.randomize()
 	HitStop.reset()
 	GameSettings.apply()
 	if _fade_rect != null:
@@ -130,7 +133,9 @@ func load_zone(zone_index: int, reposition_player: bool = true) -> void:
 	_transitioning_zone = false
 	_clear_children(_projectiles)
 	_clear_children(_pickups)
-	ChunkLoader.populate_zone(_level_chunks, biome, current_zone)
+	# The class is not run data, so it is safe to read before run_started (TDD 5.9).
+	var room_scale: float = RunState.selected_class.room_chance_scale if RunState.selected_class != null else 1.0
+	ChunkLoader.populate_zone(_level_chunks, biome, current_zone, null, null, false, room_scale)
 	_place_level_floor()
 	if _surface_title != null:
 		var use_legacy_surface: bool = (main_menu_scene == null and tutorial_scene == null)
@@ -243,8 +248,7 @@ func _start_run(reposition_player: bool) -> void:
 	RunState.set_bases(_player.tuning, _player.weapon_data())
 	Events.run_started.emit()
 	_player.use_run_data(RunState.player_tuning, RunState.weapon)
-	# Restore HP in case the player took damage inside the tutorial chunk.
-	_player.health.heal(_player.health.max_health)
+	_player.health.start_run(RunState.max_health)
 
 
 func _set_well_presentation(active: bool) -> void:
@@ -331,6 +335,9 @@ func _on_enemy_killed(_position: Vector2) -> void:
 	if _state == FlowState.MAIN_MENU:
 		return
 	_camera.shake(kill_shake)
+	var healed: int = RunState.roll_kill_heal(_heal_rng)
+	if healed > 0:
+		_player.health.heal(healed)
 
 
 func _on_player_died(cause: StringName) -> void:

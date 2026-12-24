@@ -19,9 +19,16 @@ var _gem_ammo: float = 0.0
 ## The magazine size the ammo count was last adjusted for. A stat upgrade that changes `max_ammo`
 ## (a shop's Extra Magazine) is noticed through `RunState.upgrades_changed`.
 var _known_max: int = 0
+## Plays the shot sound on the `SFX` bus (TDD 2.5). Several shots may overlap, so fast fire is not
+## cut off by its own sound.
+var _shot_player: AudioStreamPlayer
 
 
 func _ready() -> void:
+	_shot_player = AudioStreamPlayer.new()
+	_shot_player.bus = &"SFX"
+	_shot_player.max_polyphony = 4
+	add_child(_shot_player)
 	ammo = data.max_ammo
 	_known_max = data.max_ammo
 	RunState.upgrades_changed.connect(_on_upgrades_changed)
@@ -49,8 +56,21 @@ func try_fire(shooter_vy: float) -> bool:
 	_cooldown = 1.0 / data.fire_rate
 	_spawn_bullet(container, shooter_vy)
 	ammo_changed.emit(ammo, data.max_ammo)
+	_play_shot_sound()
 	fired.emit(data.recoil, data.max_recoil_rise)
 	return true
+
+
+## True while a shot sound is still playing.
+func is_shot_sound_playing() -> bool:
+	return _shot_player != null and _shot_player.playing
+
+
+func _play_shot_sound() -> void:
+	if data.shot_sound == null:
+		return
+	_shot_player.stream = data.shot_sound
+	_shot_player.play()
 
 
 ## Switches to another set of weapon stats (this run's copy, TDD 8) and fills the magazine.

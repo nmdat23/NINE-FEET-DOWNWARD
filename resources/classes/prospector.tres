@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CharacterClass" format=3]
+
+[ext_resource type="Script" path="res://scripts/classes/character_class.gd" id="1_class"]
+
+[resource]
+script = ExtResource("1_class")
+id = &"prospector"
+display_name = "Prospector"
+description = "3 health. 50% more gems, but power-up rooms and shops are rarer."
+max_health = 3
+gem_drop_scale = 1.5
+room_chance_scale = 0.5

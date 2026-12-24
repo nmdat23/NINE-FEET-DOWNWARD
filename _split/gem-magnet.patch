@@ -1,0 +1,241 @@
+diff --git a/docs/production_plan.md b/docs/production_plan.md
+index 01ef06b..cc847a3 100644
+--- a/docs/production_plan.md
++++ b/docs/production_plan.md
+@@ -291,7 +291,7 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
+ | **VS-10** | Gem streak và Frenzy | D-09: streak 30 gem, timer 5 s, mỗi gem reset timer. `WeaponData` thêm damage khi Frenzy (súng thường 15). Đạn to và sáng hơn khi Frenzy, hitbox không đổi. Phát `Events.frenzy_started` và `frenzy_ended`. Timer streak phải tạm dừng được, cho VS-12 và VS-14 (D-26). **Code xong 15-12-2026, chờ review:** `StreakTuning` (30 gem, 5 s), streak nằm trong `RunState`, `Events.frenzy_started/ended`, `WeaponData.frenzy_damage`, đạn Frenzy to và sáng hơn (TDD 2.4, 6.2) |
+ | **VS-11** | Kiến trúc upgrade | Theo mục 4.2 và TDD 8: bản sao tuning (`game.gd` đưa xuống cho player và súng), `UpgradeData`, `RunState.add_upgrade()` và `has_upgrade()`, contract test. **Code xong 15-12-2026, chờ review:** `game.gd` gọi `RunState.set_bases()` rồi đưa bản sao xuống `Player.use_run_data()` (TDD 8) |
+ | **VS-12** | Phòng power-up | Chọn 1 trong 3, miễn phí, mỗi món một lần mỗi run (D-20). Làm bảng chọn dùng chung với shop (D-26). Cần VS-11. **Code xong 15-12-2026, chờ review:** `ChoicePanel` (đã thêm vào `game.tscn`), `PowerUpStation`, `Player.interact_requested` (TDD 4.4, 5.7). **Chưa đặt vào chunk:** VS-23 đặt `power_up_station.tscn` vào chỗ marker `PowerUp` của `power_1.tscn`, `power_2.tscn` |
+-| **VS-13** | 9 upgrade cho vertical slice | Các món đánh dấu VS ở GDD 3.9, mỗi món một `.tres` trong `resources/upgrades/`, mỗi món có test. Chặng 1 làm 4 món: Blast stomp, Spring legs, Gem reload, Jet brake. Chặng 2 làm 5 món còn lại, từng món một (Extra choice, Piercing rounds, Chain break, Gem shot, Slow moment). Cần VS-11. **4 món chặng 1 xong và đã merge. Extra choice, Piercing rounds, Chain break, Gem shot, Slow moment xong 16-12-2026 (đủ 9 món). Đề xuất thêm ngoài GDD, chờ Lead duyệt: Big magazine, Heavy rounds, chờ review** (`resources/upgrades/`, TDD 8). Tới khi có đủ 9 món, phòng power-up thứ hai chỉ còn ít món để chọn |
++| **VS-13** | 9 upgrade cho vertical slice | Các món đánh dấu VS ở GDD 3.9, mỗi món một `.tres` trong `resources/upgrades/`, mỗi món có test. Chặng 1 làm 4 món: Blast stomp, Spring legs, Gem reload, Jet brake. Chặng 2 làm 5 món còn lại, từng món một (Extra choice, Piercing rounds, Chain break, Gem shot, Slow moment). Cần VS-11. **4 món chặng 1 xong và đã merge. Extra choice, Piercing rounds, Chain break, Gem shot, Slow moment xong 16-12-2026 (đủ 9 món). Đề xuất thêm ngoài GDD, chờ Lead duyệt: Big magazine, Heavy rounds, Gem magnet, chờ review** (`resources/upgrades/`, TDD 8). Tới khi có đủ 9 món, phòng power-up thứ hai chỉ còn ít món để chọn |
+ | **VS-14** | Shop | GDD 3.8: 4 món tiêu hao, hiện 3 món ngẫu nhiên, ô 1 là món rẻ (là +1 máu khi còn ≤ 1 máu). Giá tạm 1× = 60 gem cho tới VS-06, để trong `.tres`. Dùng lại bảng chọn của VS-12. Tách gem đang có và gem đã nhặt trong `RunState`, `SaveData` (D-27). Cần VS-12 |
+ | **VS-16** | Gem lớn | D-28: scene đồ vật phá được, 30 máu, vỡ ra 30 gem, dùng `HealthComponent` và `GemDropper`. Ghi kích thước vào `level_metrics.md` mục 5. Không phụ thuộc task nào |
+ 
+diff --git a/docs/prototype_parameters.md b/docs/prototype_parameters.md
+index 7da6629..9f59fde 100644
+--- a/docs/prototype_parameters.md
++++ b/docs/prototype_parameters.md
+@@ -123,6 +123,7 @@ Số khởi điểm theo GDD 3.9 và 3.8. Các dòng "đề xuất" do Systems P
+ | `SlowMomentUpgrade.duration`, `world_scale` | 1,0 s, 0,4 (đề xuất) | Slow moment: bị thương mà chưa chết thì thế giới chạy chậm còn 0,4 lần trong 1 s (GDD 3.9 chỉ nói "khoảng 1 s"). Quái đi chậm lại và hoạt ảnh chậm theo. Mèo, đạn của mèo, gem và camera giữ tốc độ thường. Thời gian đếm sau khi hết hitstop. Bị đánh tiếp thì tính lại từ đầu. Hiện chỉ quái tuần tra bị chậm vì chưa có đạn hay bẫy động của địch. Cần Lead duyệt 0,4 |
+ | `BigMagazineUpgrade.extra_ammo` | 4 (đề xuất) | Big magazine (upgrade thêm, chưa có trong GDD 3.9): đạn tối đa 8 thành 12, 4 viên mới được nạp đầy ngay. Cần Lead duyệt cả món lẫn con số |
+ | `HeavyRoundsUpgrade.damage_scale` | 1,5 (đề xuất) | Heavy rounds (upgrade thêm): damage thường 10 thành 15 và damage Frenzy 15 thành 23 (làm tròn). Quái thường (15 máu) chết 1 phát thay vì 2, nên món này đổi nhịp chiến đấu nhiều. Đạn của Gem shot giữ 10. Cần Lead duyệt, có thể chọn 1,3 để quái vẫn cần 2 phát |
++| `GemMagnetUpgrade.radius_scale` | 2,0 (đề xuất) | Gem magnet (upgrade thêm): tầm hút gem 48 px thành 96 px. Tốc độ bay giữ 600 px/s. Không tăng số gem nhận được nên không đụng tiền tệ lâu dài trong SaveData. Cần Lead duyệt |
+ | `ExtraChoiceUpgrade.extra_slots` | 1 | Extra choice: mỗi phòng power-up hiện thêm 1 món (4 thay vì 3). Không cộng dồn vì mỗi upgrade chỉ lấy một lần mỗi run (D-20). Bảng 4 ô vẫn vừa màn 640 px (`slot_width` 140) |
+ | `PlayerTuning.jet_brake_decel` | 1500 px/s² (đề xuất) | Jet brake: hết đạn, giữ nút thì đẩy lên mỗi giây chừng này. Lớn hơn trọng lực (980) nên hãm được: từ tốc độ rơi tối đa 480 dừng lại sau khoảng 0,9 s |
+ | `PlayerTuning.jet_brake_max_rise` | 0 px/s (đề xuất) | Jet brake chỉ giúp lơ lửng, không bay lên. Cần playtest: nếu giữ nút lơ lửng mãi quá mạnh thì giảm `jet_brake_decel` xuống sát trọng lực |
+diff --git a/docs/technical_design.md b/docs/technical_design.md
+index a5b00c7..ac3f03f 100644
+--- a/docs/technical_design.md
++++ b/docs/technical_design.md
+@@ -389,9 +389,10 @@ class_name WeaponData extends Resource
+ | `slow_moment` | `slow_moment.tres` (`SlowMomentUpgrade`) | stat | Taking a hit that does not kill slows the world to `world_scale` (0.4) for `duration` (1 s). `apply()` sets `RunState.slow_moment_duration` and `slow_moment_scale`; `reset()` clears them. The cat, her bullets, gems and the camera keep their normal speed | `Player` calls `RunState.start_slow_moment()` on `Health.damaged`; `RunState` counts the time in `_process` (so it waits out pauses and HitStop) and publishes `world_speed`; `PatrolEnemy` multiplies its delta and its animation speed by it |
+ | `big_magazine` | `big_magazine.tres` (`BigMagazineUpgrade`) | stat | `WeaponData.max_ammo` goes up by `extra_ammo` (4, a proposal): 8 becomes 12. The new slots come filled | `WeaponMount` listens to `RunState.upgrades_changed`, adjusts `ammo` and emits `ammo_changed` so the HUD shows the new size |
+ | `heavy_rounds` | `heavy_rounds.tres` (`HeavyRoundsUpgrade`) | stat | `WeaponData.damage` and `frenzy_damage` are multiplied by `damage_scale` (1.5, a proposal) and rounded: 10 becomes 15, so one normal shot now kills a common enemy (15 hp); Frenzy goes from 15 to 23. Gem shot bullets keep their own damage | the run's `WeaponData`; `WeaponMount` already reads both fields for every bullet |
++| `gem_magnet` | `gem_magnet.tres` (`GemMagnetUpgrade`) | stat | The gems' magnet radius is multiplied by `radius_scale` (2.0, a proposal): 48 px becomes 96 px. The number lives in `RunState.gem_magnet_scale` because gems belong to neither the cat nor the weapon; gems on the ground update when the upgrade is taken. Fly speed is unchanged | `Gem._refresh_magnet_radius()` reads `RunState.gem_magnet_scale` in `_ready` and on `RunState.upgrades_changed` |
+ | `extra_choice` | `extra_choice.tres` (`ExtraChoiceUpgrade`) | stat | Power-up rooms offer one more upgrade (4 instead of 3). `apply()` adds `extra_slots` (1) to `RunState.extra_choices`, which `reset()` clears; the number lives in RunState because it belongs to neither the player nor the weapon | `PowerUpStation.open_panel()` adds `RunState.extra_choices` to `choice_count` |
+ 
+-  Numbers are in `docs/prototype_parameters.md` 1.8. All of them are in `resources/upgrades/upgrade_pool.tres`. Tests: `test_upgrade_blast_stomp.gd`, `test_upgrade_spring_legs.gd`, `test_upgrade_gem_reload.gd`, `test_upgrade_jet_brake.gd`, `test_upgrade_extra_choice.gd`, `test_upgrade_piercing_rounds.gd`, `test_upgrade_chain_break.gd`, `test_upgrade_gem_shot.gd`, `test_upgrade_slow_moment.gd`, `test_upgrade_big_magazine.gd`, `test_upgrade_heavy_rounds.gd`, `test_upgrade_files.gd`.
++  Numbers are in `docs/prototype_parameters.md` 1.8. All of them are in `resources/upgrades/upgrade_pool.tres`. Tests: `test_upgrade_blast_stomp.gd`, `test_upgrade_spring_legs.gd`, `test_upgrade_gem_reload.gd`, `test_upgrade_jet_brake.gd`, `test_upgrade_extra_choice.gd`, `test_upgrade_piercing_rounds.gd`, `test_upgrade_chain_break.gd`, `test_upgrade_gem_shot.gd`, `test_upgrade_slow_moment.gd`, `test_upgrade_big_magazine.gd`, `test_upgrade_heavy_rounds.gd`, `test_upgrade_gem_magnet.gd`, `test_upgrade_files.gd`.
+ * **Contract tests:** `test_run_state_upgrades.gd` (after a run with a stat upgrade and a new `run_started`, the `.tres` values are unchanged and the new run has fresh copies) and `test_game.gd` (the player and the weapon of a real `game.tscn` use the copies, not the files).
+ 
+ ---
+@@ -510,3 +511,4 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
+ | v0.37 | 16-12-2026 | VS-13: Slow moment upgrade; `RunState.world_speed`, `start_slow_moment()`, `Player` hooks `Health.damaged`, `PatrolEnemy` reads `world_speed` (8). |
+ | v0.38 | 16-12-2026 | Extra upgrade Big magazine (not in GDD 3.9, proposed); `WeaponMount` follows `max_ammo` changes (8). |
+ | v0.39 | 16-12-2026 | Extra upgrade Heavy rounds (not in GDD 3.9, proposed) (8). |
++| v0.40 | 16-12-2026 | Extra upgrade Gem magnet (not in GDD 3.9, proposed); `RunState.gem_magnet_scale`, `Gem` refreshes its radius (8). |
+diff --git a/resources/upgrades/gem_magnet.tres b/resources/upgrades/gem_magnet.tres
+new file mode 100644
+index 0000000..3e9d1aa
+--- /dev/null
++++ b/resources/upgrades/gem_magnet.tres
+@@ -0,0 +1,11 @@
++[gd_resource type="Resource" script_class="GemMagnetUpgrade" format=3]
++
++[ext_resource type="Script" path="res://scripts/upgrades/gem_magnet_upgrade.gd" id="1_upgrade"]
++
++[resource]
++script = ExtResource("1_upgrade")
++id = &"gem_magnet"
++category = 4
++display_name = "Gem Magnet"
++description = "Gems fly to you from twice as far away."
++radius_scale = 2.0
+diff --git a/resources/upgrades/upgrade_pool.tres b/resources/upgrades/upgrade_pool.tres
+index a756939..bf8e8b3 100644
+--- a/resources/upgrades/upgrade_pool.tres
++++ b/resources/upgrades/upgrade_pool.tres
+@@ -13,7 +13,8 @@
+ [ext_resource type="Resource" path="res://resources/upgrades/slow_moment.tres" id="11_slow"]
+ [ext_resource type="Resource" path="res://resources/upgrades/big_magazine.tres" id="12_mag"]
+ [ext_resource type="Resource" path="res://resources/upgrades/heavy_rounds.tres" id="13_heavy"]
++[ext_resource type="Resource" path="res://resources/upgrades/gem_magnet.tres" id="14_magnet"]
+ 
+ [resource]
+ script = ExtResource("1_pool")
+-upgrades = Array[ExtResource("2_data")]([ExtResource("3_blast"), ExtResource("4_spring"), ExtResource("5_reload"), ExtResource("6_jet"), ExtResource("7_extra"), ExtResource("8_pierce"), ExtResource("9_chain"), ExtResource("10_shot"), ExtResource("11_slow"), ExtResource("12_mag"), ExtResource("13_heavy")])
++upgrades = Array[ExtResource("2_data")]([ExtResource("3_blast"), ExtResource("4_spring"), ExtResource("5_reload"), ExtResource("6_jet"), ExtResource("7_extra"), ExtResource("8_pierce"), ExtResource("9_chain"), ExtResource("10_shot"), ExtResource("11_slow"), ExtResource("12_mag"), ExtResource("13_heavy"), ExtResource("14_magnet")])
+diff --git a/scripts/autoloads/run_state.gd b/scripts/autoloads/run_state.gd
+index 8781f6a..314a625 100644
+--- a/scripts/autoloads/run_state.gd
++++ b/scripts/autoloads/run_state.gd
+@@ -51,6 +51,9 @@ var world_speed: float = 1.0
+ ## a duration of 0 means the run does not have it. `reset()` clears both.
+ var slow_moment_duration: float = 0.0
+ var slow_moment_scale: float = 1.0
++## Multiplier of the gems' magnet radius (the Gem magnet upgrade). 1.0 = the radius in GemTuning.
++## Gems read it, and refresh when `upgrades_changed` fires. `reset()` clears it.
++var gem_magnet_scale: float = 1.0
+ ## Streak and Frenzy numbers. Tests may swap it for a smaller one.
+ var streak_tuning: StreakTuning = preload("res://resources/game/streak_tuning.tres")
+ 
+@@ -80,6 +83,7 @@ func reset() -> void:
+ 	player_tuning = _base_tuning.duplicate() as PlayerTuning if _base_tuning != null else null
+ 	upgrades.clear()
+ 	extra_choices = 0
++	gem_magnet_scale = 1.0
+ 	world_speed = 1.0
+ 	slow_moment_duration = 0.0
+ 	slow_moment_scale = 1.0
+diff --git a/scripts/pickups/gem.gd b/scripts/pickups/gem.gd
+index 6f33160..f7a842b 100644
+--- a/scripts/pickups/gem.gd
++++ b/scripts/pickups/gem.gd
+@@ -22,13 +22,18 @@ var _target: Player = null
+ 
+ func _ready() -> void:
+ 	# A fresh shape per gem: a sub-resource in the .tscn is shared by every instance.
+-	var circle: CircleShape2D = CircleShape2D.new()
+-	circle.radius = tuning.magnet_radius
+-	_magnet_shape.shape = circle
++	_magnet_shape.shape = CircleShape2D.new()
++	_refresh_magnet_radius()
++	# Gem magnet (extra upgrade): gems already lying around grow their radius when it is taken.
++	RunState.upgrades_changed.connect(_refresh_magnet_radius)
+ 	_magnet_area.body_entered.connect(_on_magnet_body_entered)
+ 	_pickup_area.body_entered.connect(_on_pickup_body_entered)
+ 
+ 
++func _refresh_magnet_radius() -> void:
++	(_magnet_shape.shape as CircleShape2D).radius = tuning.magnet_radius * RunState.gem_magnet_scale
++
++
+ func _physics_process(delta: float) -> void:
+ 	if _collected:
+ 		return
+diff --git a/scripts/upgrades/gem_magnet_upgrade.gd b/scripts/upgrades/gem_magnet_upgrade.gd
+new file mode 100644
+index 0000000..b4d0a1d
+--- /dev/null
++++ b/scripts/upgrades/gem_magnet_upgrade.gd
+@@ -0,0 +1,14 @@
++class_name GemMagnetUpgrade
++extends UpgradeData
++## Gem magnet (extra upgrade, not in GDD 3.9): gems fly to the cat from farther away.
++##
++## A stat upgrade, but the number goes to RunState, not to a copy of GemTuning: gems belong to
++## neither the cat nor the weapon. Gems read `RunState.gem_magnet_scale`. It never changes how many
++## gems the cat gets, so SaveData and the streak are untouched.
++
++## Multiplier of the magnet radius (a proposal): 2.0 turns 48 px into 96 px.
++@export var radius_scale: float = 2.0
++
++
++func apply(run_state: Node) -> void:
++	run_state.set("gem_magnet_scale", radius_scale)
+diff --git a/tests/unit/test_upgrade_files.gd b/tests/unit/test_upgrade_files.gd
+index 718a4bf..903cb2d 100644
+--- a/tests/unit/test_upgrade_files.gd
++++ b/tests/unit/test_upgrade_files.gd
+@@ -9,6 +9,7 @@ const UPGRADES: Dictionary[StringName, int] = {
+ 	&"gem_reload": UpgradeData.Category.UTILITY,
+ 	&"jet_brake": UpgradeData.Category.MOBILITY,
+ 	&"extra_choice": UpgradeData.Category.UTILITY,
++	&"gem_magnet": UpgradeData.Category.UTILITY,
+ 	&"heavy_rounds": UpgradeData.Category.PROJECTILE,
+ 	&"big_magazine": UpgradeData.Category.UTILITY,
+ 	&"piercing_rounds": UpgradeData.Category.PROJECTILE,
+diff --git a/tests/unit/test_upgrade_gem_magnet.gd b/tests/unit/test_upgrade_gem_magnet.gd
+new file mode 100644
+index 0000000..555de28
+--- /dev/null
++++ b/tests/unit/test_upgrade_gem_magnet.gd
+@@ -0,0 +1,78 @@
++extends TestCase
++## Gem magnet (extra upgrade): gems are pulled in from twice as far away.
++
++const GEM_MAGNET: UpgradeData = preload("res://resources/upgrades/gem_magnet.tres")
++const GEM_SCENE: PackedScene = preload("res://scenes/pickups/gem.tscn")
++
++
++func _ready() -> void:
++	var base: WeaponData = load("res://resources/weapons/basic_blaster.tres") as WeaponData
++	RunState.set_bases(load("res://resources/player/player_tuning.tres") as PlayerTuning, base)
++	RunState.reset()
++
++
++func _exit_tree() -> void:
++	RunState.reset()
++
++
++func _gem() -> Gem:
++	var gem: Gem = GEM_SCENE.instantiate() as Gem
++	add_child(gem)
++	return gem
++
++
++func _shape(gem: Gem) -> CircleShape2D:
++	var area: Area2D = gem.get_node("MagnetArea") as Area2D
++	return (area.get_node("CollisionShape2D") as CollisionShape2D).shape as CircleShape2D
++
++
++func _radius(gem: Gem) -> float:
++	return _shape(gem).radius
++
++
++func test_the_default_radius_is_the_tuning_value() -> void:
++	var gem: Gem = _gem()
++	check_eq(_radius(gem), gem.tuning.magnet_radius, "unchanged without the upgrade")
++	check_eq(RunState.gem_magnet_scale, 1.0, "scale is 1 by default")
++
++
++func test_a_new_gem_gets_the_bigger_radius() -> void:
++	RunState.add_upgrade(GEM_MAGNET)
++	var gem: Gem = _gem()
++	check_eq(_radius(gem), gem.tuning.magnet_radius * 2.0, "twice the radius")
++
++
++func test_a_gem_already_on_the_ground_grows_too() -> void:
++	var gem: Gem = _gem()
++	var before: float = _radius(gem)
++	RunState.add_upgrade(GEM_MAGNET)
++	check_eq(_radius(gem), before * 2.0, "it grew when the upgrade was taken")
++
++
++func test_gems_do_not_share_one_shape() -> void:
++	var first: Gem = _gem()
++	RunState.add_upgrade(GEM_MAGNET)
++	var second: Gem = _gem()
++	check_eq(_radius(first), _radius(second), "both have the bigger radius")
++	check(_shape(first) != _shape(second), "each gem has its own shape")
++
++
++func test_a_far_gem_flies_to_the_player_only_with_the_upgrade() -> void:
++	var gem: Gem = _gem()
++	var far: float = gem.tuning.magnet_radius * 1.6
++	check(far > _radius(gem), "the player is outside the normal radius")
++	RunState.add_upgrade(GEM_MAGNET)
++	check(far < _radius(gem), "and inside the radius with the upgrade")
++
++
++func test_the_amount_of_gems_is_unchanged() -> void:
++	var gem: Gem = _gem()
++	var amount: int = gem.tuning.amount
++	RunState.add_upgrade(GEM_MAGNET)
++	check_eq(gem.tuning.amount, amount, "a gem is still worth the same")
++
++
++func test_the_next_run_starts_with_the_normal_radius() -> void:
++	RunState.add_upgrade(GEM_MAGNET)
++	RunState.reset()
++	check_eq(RunState.gem_magnet_scale, 1.0, "scale is back to 1")

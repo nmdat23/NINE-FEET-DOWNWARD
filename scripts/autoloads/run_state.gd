@@ -62,6 +62,17 @@ var gem_magnet_scale: float = 1.0
 ## Multiplier of every shop price (the Member card upgrade). 1.0 = full price. ShopStation reads it
 ## each time it prices an item. `reset()` clears it.
 var shop_price_scale: float = 1.0
+## The character class of the next runs. NOT run data: `reset()` keeps it, so a restart plays the
+## same class, and game.gd may read it in `_ready()` (the level needs it before `run_started`).
+## Until a class screen exists, set it from code. Never null.
+var selected_class: CharacterClass = preload("res://resources/classes/balanced.tres")
+## Health the cat starts this run with (from the class). game.gd gives it to the player.
+var max_health: int = 3
+## Multiplier of the gems every dropper drops (from the class). GemDropper reads it.
+var gem_drop_scale: float = 1.0
+## Chance and amount of health a kill gives back (from the class). See `roll_kill_heal()`.
+var kill_heal_chance: float = 0.0
+var kill_heal_amount: int = 1
 ## Damage a Drill stomp deals to the block the cat lands on. Set by the upgrade, cleared by `reset()`.
 var drill_stomp_damage: int = 0
 ## Streak and Frenzy numbers. Tests may swap it for a smaller one.
@@ -93,6 +104,7 @@ func reset() -> void:
 	weapon = _base_weapon.duplicate() as WeaponData if _base_weapon != null else null
 	player_tuning = _base_tuning.duplicate() as PlayerTuning if _base_tuning != null else null
 	upgrades.clear()
+	_apply_class()
 	extra_choices = 0
 	gem_magnet_scale = 1.0
 	shop_price_scale = 1.0
@@ -102,6 +114,30 @@ func reset() -> void:
 	slow_moment_scale = 1.0
 	_slow_left = 0.0
 	upgrades_changed.emit()
+
+
+## Takes the numbers of `selected_class` for this run: health, gem and heal rules, and the damage of
+## this run's weapon copy. Called by `reset()` after the copies are made.
+func _apply_class() -> void:
+	if selected_class == null:
+		selected_class = preload("res://resources/classes/balanced.tres")
+	max_health = selected_class.max_health
+	gem_drop_scale = selected_class.gem_drop_scale
+	kill_heal_chance = selected_class.kill_heal_chance
+	kill_heal_amount = selected_class.kill_heal_amount
+	if weapon != null and not is_equal_approx(selected_class.damage_scale, 1.0):
+		weapon.damage = maxi(roundi(weapon.damage * selected_class.damage_scale), 1)
+		weapon.frenzy_damage = maxi(roundi(weapon.frenzy_damage * selected_class.damage_scale), 1)
+
+
+## Rolls the class's chance of a heal for one enemy kill. Returns the health to give back: 0 for no
+## heal. game.gd calls it on `Events.enemy_killed`.
+func roll_kill_heal(rng: RandomNumberGenerator) -> int:
+	if kill_heal_chance <= 0.0 or kill_heal_amount <= 0:
+		return 0
+	if kill_heal_chance >= 1.0 or rng.randf() < kill_heal_chance:
+		return kill_heal_amount
+	return 0
 
 
 ## Tells RunState which resources to copy at the start of each run. game.gd passes the player's

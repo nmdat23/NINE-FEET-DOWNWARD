@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CharacterClass" format=3]
+
+[ext_resource type="Script" path="res://scripts/classes/character_class.gd" id="1_class"]
+
+[resource]
+script = ExtResource("1_class")
+id = &"balanced"
+display_name = "Balanced"
+description = "3 health. No tricks."
+max_health = 3

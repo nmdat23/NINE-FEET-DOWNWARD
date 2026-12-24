@@ -71,3 +71,16 @@ func test_invincible_ignores_damage_but_not_kill() -> void:
 	check_eq(health.current, 3)
 	health.kill()
 	check(health.is_dead(), "kill() still works")
+
+
+func test_start_run_sets_the_maximum_and_fills_it() -> void:
+	var health: HealthComponent = HealthComponent.new()
+	health.max_health = 3
+	add_child(health)
+	health.take_damage(2)
+	health.start_run(5)
+	check_eq(health.max_health, 5, "maximum 5")
+	check_eq(health.current, 5, "full")
+	check(not health.is_invulnerable(), "no invulnerability carried over")
+	health.start_run(0)
+	check_eq(health.max_health, 1, "never below 1")

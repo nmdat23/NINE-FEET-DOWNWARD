@@ -1,0 +1,354 @@
+diff --git a/docs/production_plan.md b/docs/production_plan.md
+index 3e84615..576c881 100644
+--- a/docs/production_plan.md
++++ b/docs/production_plan.md
+@@ -291,7 +291,7 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
+ | **VS-10** | Gem streak và Frenzy | D-09: streak 30 gem, timer 5 s, mỗi gem reset timer. `WeaponData` thêm damage khi Frenzy (súng thường 15). Đạn to và sáng hơn khi Frenzy, hitbox không đổi. Phát `Events.frenzy_started` và `frenzy_ended`. Timer streak phải tạm dừng được, cho VS-12 và VS-14 (D-26). **Code xong 15-12-2026, chờ review:** `StreakTuning` (30 gem, 5 s), streak nằm trong `RunState`, `Events.frenzy_started/ended`, `WeaponData.frenzy_damage`, đạn Frenzy to và sáng hơn (TDD 2.4, 6.2) |
+ | **VS-11** | Kiến trúc upgrade | Theo mục 4.2 và TDD 8: bản sao tuning (`game.gd` đưa xuống cho player và súng), `UpgradeData`, `RunState.add_upgrade()` và `has_upgrade()`, contract test. **Code xong 15-12-2026, chờ review:** `game.gd` gọi `RunState.set_bases()` rồi đưa bản sao xuống `Player.use_run_data()` (TDD 8) |
+ | **VS-12** | Phòng power-up | Chọn 1 trong 3, miễn phí, mỗi món một lần mỗi run (D-20). Làm bảng chọn dùng chung với shop (D-26). Cần VS-11. **Code xong 15-12-2026, chờ review:** `ChoicePanel` (đã thêm vào `game.tscn`), `PowerUpStation`, `Player.interact_requested` (TDD 4.4, 5.7). **Chưa đặt vào chunk:** VS-23 đặt `power_up_station.tscn` vào chỗ marker `PowerUp` của `power_1.tscn`, `power_2.tscn` |
+-| **VS-13** | 9 upgrade cho vertical slice | Các món đánh dấu VS ở GDD 3.9, mỗi món một `.tres` trong `resources/upgrades/`, mỗi món có test. Chặng 1 làm 4 món: Blast stomp, Spring legs, Gem reload, Jet brake. Chặng 2 làm 5 món còn lại, từng món một (Extra choice, Piercing rounds, Chain break, Gem shot, Slow moment). Cần VS-11. **4 món chặng 1 xong và đã merge. Extra choice, Piercing rounds, Chain break, Gem shot xong 16-12-2026, chờ review** (`resources/upgrades/`, TDD 8). Tới khi có đủ 9 món, phòng power-up thứ hai chỉ còn ít món để chọn |
++| **VS-13** | 9 upgrade cho vertical slice | Các món đánh dấu VS ở GDD 3.9, mỗi món một `.tres` trong `resources/upgrades/`, mỗi món có test. Chặng 1 làm 4 món: Blast stomp, Spring legs, Gem reload, Jet brake. Chặng 2 làm 5 món còn lại, từng món một (Extra choice, Piercing rounds, Chain break, Gem shot, Slow moment). Cần VS-11. **4 món chặng 1 xong và đã merge. Extra choice, Piercing rounds, Chain break, Gem shot, Slow moment xong 16-12-2026 (đủ 9 món), chờ review** (`resources/upgrades/`, TDD 8). Tới khi có đủ 9 món, phòng power-up thứ hai chỉ còn ít món để chọn |
+ | **VS-14** | Shop | GDD 3.8: 4 món tiêu hao, hiện 3 món ngẫu nhiên, ô 1 là món rẻ (là +1 máu khi còn ≤ 1 máu). Giá tạm 1× = 60 gem cho tới VS-06, để trong `.tres`. Dùng lại bảng chọn của VS-12. Tách gem đang có và gem đã nhặt trong `RunState`, `SaveData` (D-27). Cần VS-12 |
+ | **VS-16** | Gem lớn | D-28: scene đồ vật phá được, 30 máu, vỡ ra 30 gem, dùng `HealthComponent` và `GemDropper`. Ghi kích thước vào `level_metrics.md` mục 5. Không phụ thuộc task nào |
+ 
+diff --git a/docs/prototype_parameters.md b/docs/prototype_parameters.md
+index bcf1c36..aa810ad 100644
+--- a/docs/prototype_parameters.md
++++ b/docs/prototype_parameters.md
+@@ -120,6 +120,7 @@ Số khởi điểm theo GDD 3.9 và 3.8. Các dòng "đề xuất" do Systems P
+ | `PiercingRoundsUpgrade.pierce_count` | 1 (đề xuất) | Piercing rounds: đạn xuyên qua 1 quái rồi mới hết. Khối phá được và tường vẫn chặn đạn. Mỗi upgrade chỉ lấy một lần mỗi run nên không cộng dồn. Đạn xuyên vẫn gây đủ damage cho mỗi quái |
+ | `Breakable.chain_delay` | 0,08 s | Chain break: khối vỡ thì 4 khối kề (trên, dưới, trái, phải) vỡ sau 0,08 s, rồi lan tiếp (GDD 3.9). Không lan chéo. Mỗi khối vẫn rơi gem của nó |
+ | `GemShotUpgrade.shot_damage` | 10 | Gem shot: mỗi gem nhặt được bắn thêm 1 viên đạn thẳng xuống, 10 damage (GDD 3.9), không tốn đạn và không giật. Đạn bay với `projectile_speed` (600 px/s, nhanh hơn tốc độ rơi tối đa 480). Một quái thường rơi 3 gem nên cho 3 viên (đề xuất: chưa có giới hạn, cần playtest) |
++| `SlowMomentUpgrade.duration`, `world_scale` | 1,0 s, 0,4 (đề xuất) | Slow moment: bị thương mà chưa chết thì thế giới chạy chậm còn 0,4 lần trong 1 s (GDD 3.9 chỉ nói "khoảng 1 s"). Quái đi chậm lại và hoạt ảnh chậm theo. Mèo, đạn của mèo, gem và camera giữ tốc độ thường. Thời gian đếm sau khi hết hitstop. Bị đánh tiếp thì tính lại từ đầu. Hiện chỉ quái tuần tra bị chậm vì chưa có đạn hay bẫy động của địch. Cần Lead duyệt 0,4 |
+ | `ExtraChoiceUpgrade.extra_slots` | 1 | Extra choice: mỗi phòng power-up hiện thêm 1 món (4 thay vì 3). Không cộng dồn vì mỗi upgrade chỉ lấy một lần mỗi run (D-20). Bảng 4 ô vẫn vừa màn 640 px (`slot_width` 140) |
+ | `PlayerTuning.jet_brake_decel` | 1500 px/s² (đề xuất) | Jet brake: hết đạn, giữ nút thì đẩy lên mỗi giây chừng này. Lớn hơn trọng lực (980) nên hãm được: từ tốc độ rơi tối đa 480 dừng lại sau khoảng 0,9 s |
+ | `PlayerTuning.jet_brake_max_rise` | 0 px/s (đề xuất) | Jet brake chỉ giúp lơ lửng, không bay lên. Cần playtest: nếu giữ nút lơ lửng mãi quá mạnh thì giảm `jet_brake_decel` xuống sát trọng lực |
+diff --git a/docs/technical_design.md b/docs/technical_design.md
+index bbabf01..2e6f2f8 100644
+--- a/docs/technical_design.md
++++ b/docs/technical_design.md
+@@ -386,9 +386,10 @@ class_name WeaponData extends Resource
+ | `piercing_rounds` | `piercing_rounds.tres` (`PiercingRoundsUpgrade`) | stat | `WeaponData.pierce` goes up by `pierce_count` (1): a bullet passes through one enemy before it is spent. Only enemies (`Hurtbox`, an `Area2D`) can be passed through; breakable blocks and walls are bodies and always stop the bullet | `WeaponMount._spawn_bullet()` copies `pierce` to the bullet; `PlayerBullet._on_hit()` counts it down |
+ | `chain_break` | `chain_break.tres` (`UpgradeData`) | behaviour | A block that breaks also breaks the blocks touching it (up, down, left, right), one after another every `Breakable.chain_delay` (0.08 s). Every kind of block chains, and each one drops its own gems | `Breakable._on_died()` asks `has_upgrade`; blocks find each other through the group `breakable_blocks` |
+ | `gem_shot` | `gem_shot.tres` (`GemShotUpgrade`) | stat | `WeaponData.gem_shot_damage` becomes 10: every gem collected fires one extra bullet straight down from the cat (`amount` bullets for a pickup worth more than 1), using no ammo and no recoil. They are normal `PlayerBullet`s, so Piercing rounds applies to them; they never get the Frenzy look | `WeaponMount` listens to `Events.gem_collected` and fires deferred (gems are collected inside a physics callback) |
++| `slow_moment` | `slow_moment.tres` (`SlowMomentUpgrade`) | stat | Taking a hit that does not kill slows the world to `world_scale` (0.4) for `duration` (1 s). `apply()` sets `RunState.slow_moment_duration` and `slow_moment_scale`; `reset()` clears them. The cat, her bullets, gems and the camera keep their normal speed | `Player` calls `RunState.start_slow_moment()` on `Health.damaged`; `RunState` counts the time in `_process` (so it waits out pauses and HitStop) and publishes `world_speed`; `PatrolEnemy` multiplies its delta and its animation speed by it |
+ | `extra_choice` | `extra_choice.tres` (`ExtraChoiceUpgrade`) | stat | Power-up rooms offer one more upgrade (4 instead of 3). `apply()` adds `extra_slots` (1) to `RunState.extra_choices`, which `reset()` clears; the number lives in RunState because it belongs to neither the player nor the weapon | `PowerUpStation.open_panel()` adds `RunState.extra_choices` to `choice_count` |
+ 
+-  Numbers are in `docs/prototype_parameters.md` 1.8. All of them are in `resources/upgrades/upgrade_pool.tres`. Tests: `test_upgrade_blast_stomp.gd`, `test_upgrade_spring_legs.gd`, `test_upgrade_gem_reload.gd`, `test_upgrade_jet_brake.gd`, `test_upgrade_extra_choice.gd`, `test_upgrade_piercing_rounds.gd`, `test_upgrade_chain_break.gd`, `test_upgrade_gem_shot.gd`, `test_upgrade_files.gd`.
++  Numbers are in `docs/prototype_parameters.md` 1.8. All of them are in `resources/upgrades/upgrade_pool.tres`. Tests: `test_upgrade_blast_stomp.gd`, `test_upgrade_spring_legs.gd`, `test_upgrade_gem_reload.gd`, `test_upgrade_jet_brake.gd`, `test_upgrade_extra_choice.gd`, `test_upgrade_piercing_rounds.gd`, `test_upgrade_chain_break.gd`, `test_upgrade_gem_shot.gd`, `test_upgrade_slow_moment.gd`, `test_upgrade_files.gd`.
+ * **Contract tests:** `test_run_state_upgrades.gd` (after a run with a stat upgrade and a new `run_started`, the `.tres` values are unchanged and the new run has fresh copies) and `test_game.gd` (the player and the weapon of a real `game.tscn` use the copies, not the files).
+ 
+ ---
+@@ -504,3 +505,4 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
+ | v0.34 | 16-12-2026 | VS-13: Piercing rounds upgrade; `WeaponData.pierce` and `PlayerBullet.pierce` (8). |
+ | v0.35 | 16-12-2026 | VS-13: Chain break upgrade; `Breakable` joins group `breakable_blocks` and gets `chain_delay`, `chain_break()` (5.5, 8). |
+ | v0.36 | 16-12-2026 | VS-13: Gem shot upgrade; `WeaponData.gem_shot_damage`, `WeaponMount._fire_gem_shots()` (8). |
++| v0.37 | 16-12-2026 | VS-13: Slow moment upgrade; `RunState.world_speed`, `start_slow_moment()`, `Player` hooks `Health.damaged`, `PatrolEnemy` reads `world_speed` (8). |
+diff --git a/resources/upgrades/slow_moment.tres b/resources/upgrades/slow_moment.tres
+new file mode 100644
+index 0000000..097c47c
+--- /dev/null
++++ b/resources/upgrades/slow_moment.tres
+@@ -0,0 +1,12 @@
++[gd_resource type="Resource" script_class="SlowMomentUpgrade" format=3]
++
++[ext_resource type="Script" path="res://scripts/upgrades/slow_moment_upgrade.gd" id="1_upgrade"]
++
++[resource]
++script = ExtResource("1_upgrade")
++id = &"slow_moment"
++category = 2
++display_name = "Slow Moment"
++description = "When you get hurt, the world slows down for a second. Use it to escape."
++duration = 1.0
++world_scale = 0.4
+diff --git a/resources/upgrades/upgrade_pool.tres b/resources/upgrades/upgrade_pool.tres
+index 79ada03..dc66547 100644
+--- a/resources/upgrades/upgrade_pool.tres
++++ b/resources/upgrades/upgrade_pool.tres
+@@ -10,7 +10,8 @@
+ [ext_resource type="Resource" path="res://resources/upgrades/piercing_rounds.tres" id="8_pierce"]
+ [ext_resource type="Resource" path="res://resources/upgrades/chain_break.tres" id="9_chain"]
+ [ext_resource type="Resource" path="res://resources/upgrades/gem_shot.tres" id="10_shot"]
++[ext_resource type="Resource" path="res://resources/upgrades/slow_moment.tres" id="11_slow"]
+ 
+ [resource]
+ script = ExtResource("1_pool")
+-upgrades = Array[ExtResource("2_data")]([ExtResource("3_blast"), ExtResource("4_spring"), ExtResource("5_reload"), ExtResource("6_jet"), ExtResource("7_extra"), ExtResource("8_pierce"), ExtResource("9_chain"), ExtResource("10_shot")])
++upgrades = Array[ExtResource("2_data")]([ExtResource("3_blast"), ExtResource("4_spring"), ExtResource("5_reload"), ExtResource("6_jet"), ExtResource("7_extra"), ExtResource("8_pierce"), ExtResource("9_chain"), ExtResource("10_shot"), ExtResource("11_slow")])
+diff --git a/scripts/autoloads/run_state.gd b/scripts/autoloads/run_state.gd
+index 172d69c..8781f6a 100644
+--- a/scripts/autoloads/run_state.gd
++++ b/scripts/autoloads/run_state.gd
+@@ -43,11 +43,21 @@ var upgrades: Array[UpgradeData] = []
+ ## Slots a power-up room offers on top of its own `choice_count` (the Extra choice upgrade, GDD 3.9).
+ ## Read only from outside; only upgrades change it, and `reset()` clears it.
+ var extra_choices: int = 0
++## How fast the world around the cat runs: 1.0 normally, `slow_moment_scale` during a Slow moment
++## (GDD 3.9). Enemies multiply their own delta by it. The cat, her bullets, gems and the camera
++## never read it, so the cat keeps her normal speed. Read only from outside.
++var world_speed: float = 1.0
++## Seconds a Slow moment lasts, and how slow the world gets. Set by the Slow moment upgrade;
++## a duration of 0 means the run does not have it. `reset()` clears both.
++var slow_moment_duration: float = 0.0
++var slow_moment_scale: float = 1.0
+ ## Streak and Frenzy numbers. Tests may swap it for a smaller one.
+ var streak_tuning: StreakTuning = preload("res://resources/game/streak_tuning.tres")
+ 
+ var _base_weapon: WeaponData
+ var _base_tuning: PlayerTuning
++## Seconds of Slow moment left. Counts in `_process`, so it waits out pauses and HitStop.
++var _slow_left: float = 0.0
+ 
+ 
+ func _ready() -> void:
+@@ -57,6 +67,7 @@ func _ready() -> void:
+ 
+ func _process(delta: float) -> void:
+ 	advance_streak(delta)
++	advance_slow_moment(delta)
+ 
+ 
+ ## Clears all run-only state. Called on `Events.run_started` (new run, including after R or death).
+@@ -69,6 +80,10 @@ func reset() -> void:
+ 	player_tuning = _base_tuning.duplicate() as PlayerTuning if _base_tuning != null else null
+ 	upgrades.clear()
+ 	extra_choices = 0
++	world_speed = 1.0
++	slow_moment_duration = 0.0
++	slow_moment_scale = 1.0
++	_slow_left = 0.0
+ 	upgrades_changed.emit()
+ 
+ 
+@@ -108,6 +123,26 @@ func advance_streak(delta: float) -> void:
+ 		_end_streak()
+ 
+ 
++## Slows the world for `slow_moment_duration` seconds. The player calls it when she is hurt but
++## still alive. Does nothing without the Slow moment upgrade. A new hit restarts the time.
++func start_slow_moment() -> void:
++	if slow_moment_duration <= 0.0:
++		return
++	world_speed = slow_moment_scale
++	_slow_left = slow_moment_duration
++
++
++## Runs the Slow moment timer by `delta` seconds. Called every frame by `_process`, which does not
++## run while the game is paused or frozen by HitStop. Does nothing outside a Slow moment.
++func advance_slow_moment(delta: float) -> void:
++	if _slow_left <= 0.0:
++		return
++	_slow_left -= delta
++	if _slow_left <= 0.0:
++		_slow_left = 0.0
++		world_speed = 1.0
++
++
+ func _on_gem_collected(amount: int) -> void:
+ 	if amount <= 0:
+ 		return
+diff --git a/scripts/enemies/patrol_enemy.gd b/scripts/enemies/patrol_enemy.gd
+index e59651a..8439502 100644
+--- a/scripts/enemies/patrol_enemy.gd
++++ b/scripts/enemies/patrol_enemy.gd
+@@ -63,12 +63,16 @@ func _physics_process(delta: float) -> void:
+ 	# Spikes next: a player landing on them gets the spike reaction instead of a plain hit.
+ 	if _spike_top == null or not _spike_top.try_spike():
+ 		_hitbox.hit_overlapping()
++	# Slow moment (GDD 3.9): the world runs slower, the cat does not.
++	var world_delta: float = delta * RunState.world_speed
++	if _sprite != null:
++		_sprite.speed_scale = RunState.world_speed
+ 	if _hit_flash_left > 0.0:
+-		_hit_flash_left -= delta
++		_hit_flash_left -= world_delta
+ 		if _hit_flash_left <= 0.0:
+ 			modulate = _normal_modulate
+ 		return
+-	_patrol(delta)
++	_patrol(world_delta)
+ 
+ 
+ ## Runs on Health.died. Kill the enemy through its HealthComponent, never by calling this.
+diff --git a/scripts/player/player.gd b/scripts/player/player.gd
+index 9c1dcec..0f5fa4d 100644
+--- a/scripts/player/player.gd
++++ b/scripts/player/player.gd
+@@ -54,6 +54,7 @@ func _ready() -> void:
+ 	_weapon.fired.connect(_on_weapon_fired)
+ 	_weapon.ammo_changed.connect(_on_weapon_ammo_changed)
+ 	health.health_changed.connect(_on_health_changed)
++	health.damaged.connect(_on_health_damaged)
+ 	health.died.connect(_on_health_died)
+ 
+ 
+@@ -273,5 +274,11 @@ func _on_health_changed(current: int, maximum: int) -> void:
+ 	Events.player_health_changed.emit(current, maximum)
+ 
+ 
++## A hit that does not kill starts the Slow moment, if the run has the upgrade (GDD 3.9).
++func _on_health_damaged(_amount: int) -> void:
++	if not health.is_dead():
++		RunState.start_slow_moment()
++
++
+ func _on_health_died() -> void:
+ 	die(&"health")
+diff --git a/scripts/upgrades/slow_moment_upgrade.gd b/scripts/upgrades/slow_moment_upgrade.gd
+new file mode 100644
+index 0000000..33f41cf
+--- /dev/null
++++ b/scripts/upgrades/slow_moment_upgrade.gd
+@@ -0,0 +1,17 @@
++class_name SlowMomentUpgrade
++extends UpgradeData
++## Slow moment (GDD 3.9, #7): taking damage slows everything around the cat for about 1 s.
++##
++## A stat upgrade, but the numbers go to RunState, not to a copy of the tuning: the world's speed
++## belongs to neither the cat nor the weapon. `Player` starts the slowdown when she is hurt and
++## alive, and the enemies read `RunState.world_speed`. The cat herself is never slowed.
++
++## Seconds the world stays slow after a hit (GDD 3.9: about 1 s).
++@export var duration: float = 1.0
++## Speed of the world during the slow moment, as a share of normal. 0.4 = 40% (a proposal).
++@export_range(0.05, 1.0) var world_scale: float = 0.4
++
++
++func apply(run_state: Node) -> void:
++	run_state.set("slow_moment_duration", duration)
++	run_state.set("slow_moment_scale", world_scale)
+diff --git a/tests/unit/test_upgrade_files.gd b/tests/unit/test_upgrade_files.gd
+index 004fa95..355f5d5 100644
+--- a/tests/unit/test_upgrade_files.gd
++++ b/tests/unit/test_upgrade_files.gd
+@@ -12,6 +12,7 @@ const UPGRADES: Dictionary[StringName, int] = {
+ 	&"piercing_rounds": UpgradeData.Category.PROJECTILE,
+ 	&"chain_break": UpgradeData.Category.OFFENSIVE,
+ 	&"gem_shot": UpgradeData.Category.PROJECTILE,
++	&"slow_moment": UpgradeData.Category.DEFENSIVE,
+ }
+ const POOL_PATH: String = "res://resources/upgrades/upgrade_pool.tres"
+ 
+diff --git a/tests/unit/test_upgrade_slow_moment.gd b/tests/unit/test_upgrade_slow_moment.gd
+new file mode 100644
+index 0000000..8c0fa12
+--- /dev/null
++++ b/tests/unit/test_upgrade_slow_moment.gd
+@@ -0,0 +1,116 @@
++extends TestCase
++## VS-13, Slow moment (GDD 3.9 #7): taking damage slows the world around the cat for about 1 s.
++## The cat keeps her normal speed.
++
++const SLOW_MOMENT: UpgradeData = preload("res://resources/upgrades/slow_moment.tres")
++const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
++const ENEMY_SCENE: PackedScene = preload("res://scenes/enemies/patrol_enemy.tscn")
++
++
++func _ready() -> void:
++	var base: WeaponData = load("res://resources/weapons/basic_blaster.tres") as WeaponData
++	RunState.set_bases(load("res://resources/player/player_tuning.tres") as PlayerTuning, base)
++	RunState.reset()
++
++
++func _exit_tree() -> void:
++	RunState.reset()
++
++
++func _player() -> Player:
++	var player: Player = PLAYER_SCENE.instantiate() as Player
++	add_child(player)
++	return player
++
++
++func test_the_world_runs_at_normal_speed_by_default() -> void:
++	check_eq(RunState.world_speed, 1.0, "normal speed")
++	check_eq(RunState.slow_moment_duration, 0.0, "no slow moment without the upgrade")
++
++
++func test_without_the_upgrade_a_hit_slows_nothing() -> void:
++	var player: Player = _player()
++	player.take_damage(1)
++	check_eq(RunState.world_speed, 1.0, "the world is unchanged")
++
++
++func test_taking_the_upgrade_sets_the_numbers() -> void:
++	RunState.add_upgrade(SLOW_MOMENT)
++	check_eq(RunState.slow_moment_duration, 1.0, "about one second")
++	check(RunState.slow_moment_scale > 0.0 and RunState.slow_moment_scale < 1.0, "slower than normal")
++	check_eq(RunState.world_speed, 1.0, "still normal until she is hurt")
++
++
++func test_a_hit_slows_the_world() -> void:
++	RunState.add_upgrade(SLOW_MOMENT)
++	var player: Player = _player()
++	check(player.take_damage(1), "the hit landed")
++	check_eq(RunState.world_speed, RunState.slow_moment_scale, "the world slowed down")
++
++
++func test_it_ends_after_the_duration() -> void:
++	RunState.add_upgrade(SLOW_MOMENT)
++	RunState.start_slow_moment()
++	RunState.advance_slow_moment(0.9)
++	check_eq(RunState.world_speed, RunState.slow_moment_scale, "still slow after 0.9 s")
++	RunState.advance_slow_moment(0.2)
++	check_eq(RunState.world_speed, 1.0, "normal again after 1 s")
++
++
++func test_a_new_hit_restarts_the_time() -> void:
++	RunState.add_upgrade(SLOW_MOMENT)
++	RunState.start_slow_moment()
++	RunState.advance_slow_moment(0.8)
++	RunState.start_slow_moment()
++	RunState.advance_slow_moment(0.8)
++	check_eq(RunState.world_speed, RunState.slow_moment_scale, "restarted, so still slow")
++
++
++func test_a_killing_hit_does_not_slow_the_world() -> void:
++	RunState.add_upgrade(SLOW_MOMENT)
++	var player: Player = _player()
++	player.health.kill()
++	check_eq(RunState.world_speed, 1.0, "a dead cat needs no slow moment")
++
++
++func test_an_enemy_walks_slower_during_it() -> void:
++	add_container(Groups.PICKUPS)
++	var enemy: PatrolEnemy = ENEMY_SCENE.instantiate() as PatrolEnemy
++	enemy.speed = 100.0
++	enemy.patrol_distance = 1000.0
++	add_child(enemy)
++	var start: float = enemy.position.x
++	for i: int in 10:
++		await get_tree().physics_frame
++	var normal: float = enemy.position.x - start
++	RunState.add_upgrade(SLOW_MOMENT)
++	RunState.start_slow_moment()
++	start = enemy.position.x
++	for i: int in 10:
++		await get_tree().physics_frame
++	var slowed: float = enemy.position.x - start
++	check(normal > 0.0, "the enemy walks")
++	check(slowed < normal * 0.6, "and walks clearly slower during the slow moment (%f vs %f)" % [slowed, normal])
++
++
++func test_the_cat_falls_at_the_same_speed() -> void:
++	RunState.add_upgrade(SLOW_MOMENT)
++	var player: Player = _player()
++	for i: int in 20:
++		await get_tree().physics_frame
++	var before: float = player.global_position.y
++	var speed_before: float = player.velocity.y
++	RunState.start_slow_moment()
++	for i: int in 10:
++		await get_tree().physics_frame
++	var normal_drop: float = player.global_position.y - before
++	check(normal_drop >= speed_before * 0.1, "she keeps falling at her own pace (%f)" % normal_drop)
++	check(player.velocity.y >= speed_before - 0.01, "her speed never drops because of the slow moment")
++
++
++func test_the_next_run_starts_without_it() -> void:
++	RunState.add_upgrade(SLOW_MOMENT)
++	RunState.start_slow_moment()
++	RunState.reset()
++	check_eq(RunState.world_speed, 1.0, "normal speed")
++	check_eq(RunState.slow_moment_duration, 0.0, "the upgrade is gone")
