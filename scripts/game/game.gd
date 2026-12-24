@@ -37,6 +37,8 @@ var _heal_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 ## Plays the defeat sound on the `SFX` bus. Owned by the game, not by the enemy: the enemy is
 ## freed at once and would cut it.
 var _defeat_player: AudioStreamPlayer
+## The background music: the mouth of the well, the descent, game over (TDD 2.5).
+var _music: MusicPlayer
 
 @onready var _world: Node2D = $World
 @onready var _player: Player = $World/Player
@@ -51,6 +53,9 @@ var _defeat_player: AudioStreamPlayer
 func _ready() -> void:
 	# A restart during a freeze must not start the new run frozen.
 	_heal_rng.randomize()
+	_music = MusicPlayer.new()
+	add_child(_music)
+	_music.play_state(MusicPlayer.State.START)
 	_defeat_player = AudioStreamPlayer.new()
 	_defeat_player.bus = &"SFX"
 	_defeat_player.max_polyphony = 4
@@ -82,6 +87,7 @@ func _ready() -> void:
 func _physics_process(_delta: float) -> void:
 	if not _in_run and _player.global_position.y > surface_depth:
 		_in_run = true
+		_music.play_state(MusicPlayer.State.ZONE)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -115,6 +121,11 @@ func _end_run(cause: StringName) -> void:
 		return
 	_run_over = true
 	Events.run_ended.emit(cause)
+	# Game over starts almost at once; a cleared biome lets the music fade out.
+	if cause == &"biome_cleared":
+		_music.play_state(MusicPlayer.State.NONE)
+	else:
+		_music.play_state(MusicPlayer.State.GAME_OVER, 0.2)
 
 
 func _exit_tree() -> void:

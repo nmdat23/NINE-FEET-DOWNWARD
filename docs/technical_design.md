@@ -117,6 +117,8 @@ Code must only use these action names — never raw key codes or `ui_*` actions 
 
 **Hurt sound.** `Player.hurt_sound` (default `assets/audio/sfx/hurt.mp3`) plays when `HealthComponent.damaged` fires, so for every hit that takes health: enemies, spikes, and the hit that kills. A hit ignored during the invulnerable time makes no sound. It uses `OneShotSfx` (pitch changes by up to 3%) and not `Player.play_sfx()`, so it does not cut another sound. The game freeze after a hit (`HitStop`) does not change the sound, because it slows `Engine.time_scale`, not the audio. Test: `tests/unit/test_player_health.gd`.
 
+**Music.** `MusicPlayer` (`scripts/audio/music_player.gd`, a `Node`) plays one track per state on the `Music` bus and crossfades (`crossfade_time` 1 s, `volume_db` -8, both proposals). `Game` makes it in `_ready()` and sets the state: `START` (`assets/audio/music/start-ost.mp3`) at the mouth of the well, `ZONE` (`zone-ost.mp3`) once the cat is below `surface_depth` (the same moment as `_in_run`), `GAME_OVER` (`gameover-ost.mp3`, plays once, fades in over 0.2 s) when the run ends in any way but `biome_cleared`, and `NONE` (fade out) after a cleared biome. Tracks loop or not in code (`loop` of the stream), so the import setting does not matter. The node has `process_mode` Always, so the music goes on in the pause menu and choice panels, and its fades ignore the HitStop time scale. It is not an autoload, as TDD 6 planned, because that needs `project.godot` (Lead); the music restarts with each run. Boss, shop and power-up music, biome change and the layers that follow the gem streak are not made yet. Test: `tests/unit/test_music_player.gd`.
+
 ---
 
 ## 3. Architecture Principles (Proposed)
@@ -509,7 +511,7 @@ Win:   player lands on LevelFloor ─► Events.run_ended("biome_cleared") ─�
 
 | System | When | Notes |
 |---|---|---|
-| `MusicPlayer` autoload | Vertical slice | Crossfades between music states (GDD 9.2). |
+| `MusicPlayer` | Vertical slice | Crossfades between music states (GDD 9.2). Built as a node that `Game` makes (not an autoload): see 2.5. |
 | `DescentCamera` | First playable | **Established (FP-05):** follows the player up and down like Downwell (Lead, 08-12-2026): the centre sits `look_down_offset` (40 px) below the player whatever the fall speed, with position smoothing (speed 8). There is no look-ahead from fall speed, so a shot that cancels the fall does not jerk the view. At max fall speed the smoothing lag puts the player about 208 px below the top edge, and the view below the feet shrinks to about 144 px (H-05 risk, check in playtest). `shake(strength)` shakes through `offset`; `DescentCamera.shake_enabled` (static, set by `GameSettings`, 4.6) turns it off (GDD 8.6). `game.gd` shakes on damage and kills, and freezes the game on damage with `HitStop`. |
 | Projectile pooling | Only if profiling shows lag | Do not build early. |
 | Windows export preset | First playable | **Established (FP-09):** preset "Windows Desktop" in `export_presets.cfg`, one embedded-pck `.exe` with the S3TC/BPTC texture format ticked (Godot requires one), how-to in README "Building for Windows". Needs export templates for 4.7.2. Icon and version info need `rcedit`, later. |
@@ -649,3 +651,4 @@ Four classes, each one a `CharacterClass` resource (`scripts/classes/character_c
 | v0.58 | 24-12-2026 | Block sounds: `Breakable.hit_sound`, `break_sound`, `gem_break_sound`, `OneShotSfx` (2.5). |
 | v0.59 | 24-12-2026 | Gem pickup sound: `GemTuning.collect_sound` and its pitch and interval, `OneShotSfx` base pitch (2.5). |
 | v0.60 | 24-12-2026 | Hurt sound: `Player.hurt_sound` (2.5). |
+| v0.61 | 24-12-2026 | `MusicPlayer`: music for the mouth of the well, the descent and game over (2.5, 6). |
