@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://cvt2w304tpsmv" path="res://scripts/levels/level_chunk.gd" id="1_iwib0"]
 [ext_resource type="TileSet" uid="uid://kuuq35btviis" path="res://resources/tilesets/grey_box.tres" id="2_kkjjk"]
 [ext_resource type="PackedScene" path="res://scenes/breakables/breakable_block.tscn" id="3_lrdyf"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/power_up_station.tscn" id="4_kv1y6"]
 
 [node name="Power 2" type="Node2D" unique_id=1350652943]
 script = ExtResource("1_iwib0")
@@ -71,5 +72,5 @@ position = Vector2(88, 120)
 
 [node name="Markers" type="Node2D" parent="." unique_id=1903325466]
 
-[node name="PowerUp" type="Marker2D" parent="Markers" unique_id=972967455]
-position = Vector2(88, 232)
+[node name="PowerUpStation" parent="Markers" unique_id=2075451440 instance=ExtResource("4_kv1y6")]
+position = Vector2(80, 232)
