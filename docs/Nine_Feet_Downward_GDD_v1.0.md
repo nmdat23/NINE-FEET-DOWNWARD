@@ -3,9 +3,9 @@
 **GAME DESIGN DOCUMENT**
 
 Prepared by: Wawa Cat  
-Document version: v1.12  
-Last updated: 19-12-2026  
-Status: Final design, with decisions D-01 to D-12 from the post-v1.0 review, D-13 to D-17 from the mechanics prototype D-18 from First Playable D-19 to D-21 from the economy design (FP-07) D-22 from the upgrade list (FP-07c) D-23 to D-25 from the vertical slice plan and D-26 to D-28 from the shop and gem vein decisions D-29 from the enemy roster review, D-30 from the Frenzy look, D-31 from the menus, D-32 from the HUD look and D-33 from the hit reaction merged in (see 15.4). Open questions are tracked in 15.1.
+Document version: v1.14  
+Last updated: 24-12-2026  
+Status: Final design, with decisions D-01 to D-12 from the post-v1.0 review, D-13 to D-17 from the mechanics prototype D-18 from First Playable D-19 to D-21 from the economy design (FP-07) D-22 from the upgrade list (FP-07c) D-23 to D-25 from the vertical slice plan and D-26 to D-28 from the shop and gem vein decisions D-29 from the enemy roster review, D-30 from the Frenzy look, D-31 from the menus, D-32 from the HUD look, D-33 from the hit reaction and D-34 from the death effects merged in (see 15.4). Open questions are tracked in 15.1.
 
 Document Control & Purpose
 
@@ -124,8 +124,8 @@ The opening area teaches movement, jumping, downward shooting and braking, and g
 | Action | Player feedback |
 | :---- | :---- |
 | Fire weapon | Clear projectile animation and firing sound. |
-| Hit enemy | Visible hit reaction and impact sound. |
-| Defeat enemy | Defeat animation and reward drop, where applicable. |
+| Hit enemy | Visible hit reaction and impact sound. A bullet on the turtle breaks with a spark (D-29); a bullet on the terrain leaves a small impact. |
+| Defeat enemy | Defeat animation and reward drop, where applicable: a flash and a puff of smoke where the enemy was, and the gems at once. A dead turtle leaves its shell, which fades out (D-34). |
 | Collect gem | Collection effect, sound and gem counter update. |
 | Gem High meter increases | Meter visibly fills and communicates progress. |
 | Buy/acquire upgrade | Purchase confirmation and clear indication of the upgrade effect. |
@@ -742,6 +742,7 @@ Shooting downward to brake, the one-button jump and fire, and refilling ammo by 
 | **v1.11** | 19 December 2026 | Title screen, pause menu and settings (D-31): the mouth of the well is the title screen, no separate main menu (2.5, 8.2). |
 | **v1.12** | 19 December 2026 | HUD look (D-32): the streak meter sits at the top of the well, choices are one row of icons, the results show step by step (8.1, 8.2, D-15). |
 | **v1.13** | 23 December 2026 | Hit reaction (D-33): flash, shards, a tumble and a knockback away from an enemy's body; a stomp also tumbles the cat (2.7). |
+| **v1.14** | 24 December 2026 | Death effects (D-34): a flash and smoke where an enemy dies or a block breaks, rubble from blocks, a dead turtle leaves a shell that fades out; the gems still drop at once (2.7). |
 
 ## **15.4 Decision log (v1.11)**
 
@@ -782,3 +783,4 @@ Code and other documents refer to these IDs.
 | **D-31** | Title screen and pause | The mouth of the well is the title screen: the cat can be controlled at once and falling in starts the run, so there is no separate main menu and no "return to menu". Esc opens the pause menu. Restart and Quit during a run ask first, with the cursor on Yes, and the gems of that run are lost; only death or a win banks gems. Settings: screen shake, sound volume, full screen, all saved (Lead, 19 December 2026, VS-04). | Established | 2.5, 8.2, 8.6 |
 | **D-32** | HUD look | Health bar in the left strip; gem counter and an ammo column in the right strip, next to the well. The gem streak meter is the one HUD part inside the well, at its top centre, above the cat, so it hides no danger below: it grows towards the threshold, turns into "GEM FRENZY", shrinks with the time left and blinks when the streak is about to end. Choices show as one row of icons where only the selected one has a name, price and description (Lead, 19 December 2026, VS-32). | Established | 3.8, 8.1, 8.2 |
 | **D-33** | Hit reaction | A hit that does not kill shows a one-frame white flash and a burst of white and red shards where the cat was hit, drawn under the cat and the enemies. The cat tumbles once in the air (about 0.43 s, rolling the way it is knocked) and blinks 20 times a second while invulnerable. Touching an enemy's body pushes the cat away from it (120 px/s) and knocks it up (200 px/s), so the tumble plays in the air; spikes keep their own bounce (D-17, D-23). A stomp also tumbles the cat, rolling the way it moves, without the flash. Landing or firing ends the tumble at once, so it never takes away control (Lead, 23 December 2026, VS-35). | Established | 2.7, 3.6 |
+| **D-34** | Death effects | Where an enemy dies or a block breaks, a short flash and a puff of smoke show it; a block also throws a few pieces of rubble, and a bullet that breaks on the terrain leaves a small impact. A dead turtle leaves its shell in its place: only a picture, drawn under the cat, that stays for a moment and fades out. The shell gives nothing and hurts no one: the turtle's gems drop the moment it is stomped, as before. This replaces the idea of a shell that held the gems until touched or shot (Lead, 24 December 2026, VS-35). | Established | 2.7 |
