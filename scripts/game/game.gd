@@ -2,16 +2,32 @@ class_name Game
 extends Node2D
 ## Root of one run (scenes/game/game.tscn, TDD 4).
 ##
-## Builds a new random level from `biome` on every run (VS-01, TDD 7).
-## Wires the hit feedback (FP-05): losing health freezes the game (HitStop) and
-## shakes the camera hard, an enemy kill shakes it lightly.
-## Hands the run's copies of the player tuning and weapon stats to the player (VS-11, TDD 8).
-## The only emitter of Events.run_started and Events.run_ended (TDD 2.4). A run ends once:
-## when the player dies, or wins by landing on `World/LevelFloor` (D-24), whichever is first.
-## Opens the pause menu and carries out its Restart and Quit (VS-04, TDD 4.6). The run begins at
-## the mouth of the well, which is also the start screen (GDD D-31).
-## Closes the bottom of the level with `World/LevelFloor`, because the last chunk
-## may be open at the bottom like any other (level_metrics.md 6.3).
+## Orchestrates the launch flow inside a single main scene:
+## MainMenu (mounted outside World with its own Camera2D) -> Tutorial (mounted inside
+## World/LevelChunks as zone 0 using DescentCamera) -> Zones 1..3 of `biome`.
+## Static flags let Retry/Restart reload straight into Zone 1 without returning to the menu.
+## The only emitter of Events.run_started and Events.run_ended (TDD 2.4). A run starts when
+## entering Zone 1 and ends once: on death, or landing on `World/LevelFloor` in Zone 3 (D-24).
+
+## Emitted once when the player lands on LevelFloor before the final zone (world already paused).
+signal zone_completed(zone_index: int)
+## Emitted after a zone finishes loading into World/LevelChunks.
+signal zone_loaded(zone_index: int)
+
+enum FlowState {
+	MAIN_MENU,
+	TUTORIAL,
+	PLAYING,
+}
+
+## Optional surface main menu mounted before the tutorial (outside World).
+@export var main_menu_scene: PackedScene
+## Optional tutorial LevelChunk mounted inside World/LevelChunks as Zone 0.
+@export var tutorial_scene: PackedScene
+## Fallback spawn if `tutorial_scene` has no `Markers/PlayerSpawn` node, px.
+@export var tutorial_spawn_position: Vector2 = Vector2(56.0, 104.0)
+## Fade duration for menu/tutorial transitions, s (0 disables fading).
+@export var transition_duration: float = 0.25
 
 ## Biome whose chunks make up the level, in a new random order each run.
 @export var biome: BiomeData
@@ -21,30 +37,54 @@ extends Node2D
 @export var hurt_shake: float = 1.0
 ## Camera shake 0..1 when an enemy dies (FP-05).
 @export var kill_shake: float = 0.35
-## The cat is in a run once it has been below this y, px (TDD 4.6). Above it is the mouth of the
-## well: nothing to restart, no gem to lose.
+## Legacy threshold kept for runs launched with neither menu nor tutorial assigned, px (TDD 4.6).
 @export var surface_depth: float = 192.0
+## Advances straight to the next zone when no cutscene listener is wired yet.
+@export var auto_advance_zone: bool = true
+## Player spawn inside the safe top rows (0..3) when entering Zones 1..3 after intro, px.
+@export var zone_spawn_position: Vector2 = Vector2(112.0, 32.0)
 
+## Survives reload_current_scene() so Retry/Restart skips straight to Zone 1.
+static var _skip_menu_once: bool = false
+static var _skip_tutorial_once: bool = false
+
+## Active zone index (0 during tutorial, 1..ChunkLoader.ZONE_COUNT during gameplay). Read only.
+var current_zone: int = 1
+
+var _state: FlowState = FlowState.PLAYING
+var _active_menu: Node2D = null
 var _run_over: bool = false
 var _in_run: bool = false
+var _transitioning_zone: bool = false
 
 @onready var _world: Node2D = $World
 @onready var _player: Player = $World/Player
 @onready var _level_chunks: ChunkStack = $World/LevelChunks
 @onready var _level_floor: StaticBody2D = $World/LevelFloor
+@onready var _projectiles: Node2D = $World/Projectiles
+@onready var _pickups: Node2D = $World/Pickups
+@onready var _surface_title: CanvasItem = get_node_or_null("World/SurfaceTitle") as CanvasItem
+@onready var _well_frame: CanvasLayer = get_node_or_null("WellFrame") as CanvasLayer
+@onready var _fade_rect: ColorRect = get_node_or_null("TransitionLayer/FadeRect") as ColorRect
 @onready var _hud: Hud = $HUD
 @onready var _run_results: RunResults = $RunResults
 @onready var _camera: DescentCamera = $DescentCamera
 @onready var _pause_menu: PauseMenu = $PauseMenu
 
 
+## Resets static launch flags (used by tests that instantiate Game more than once).
+static func reset_intro_flags() -> void:
+	_skip_menu_once = false
+	_skip_tutorial_once = false
+
+
 func _ready() -> void:
 	# A restart during a freeze must not start the new run frozen.
 	HitStop.reset()
 	GameSettings.apply()
-	# Before the floor: it sits under the last chunk.
-	ChunkLoader.populate_stack(_level_chunks, biome)
-	_place_level_floor()
+	if _fade_rect != null:
+		_fade_rect.modulate.a = 0.0
+
 	_player.died.connect(_on_player_died)
 	_player.landed.connect(_on_player_landed)
 	# Ammo has no global signal (TDD 4.2). WeaponMount sends its first update
@@ -55,27 +95,190 @@ func _ready() -> void:
 	_pause_menu.quit_requested.connect(_quit)
 	_player.health.damaged.connect(_on_player_damaged)
 	Events.enemy_killed.connect(_on_enemy_killed)
-	# RunState copies the player's resources on run_started; the player and the weapon then use
-	# the copies, so upgrades never change the .tres files (TDD 8).
-	RunState.set_bases(_player.tuning, _player.weapon_data())
-	Events.run_started.emit()
-	_player.use_run_data(RunState.player_tuning, RunState.weapon)
+
+	if not _skip_menu_once and main_menu_scene != null:
+		_show_main_menu()
+	elif not _skip_tutorial_once and tutorial_scene != null:
+		_start_tutorial()
+	else:
+		var has_special_intro: bool = (main_menu_scene != null or tutorial_scene != null)
+		_start_run(has_special_intro)
 
 
 func _physics_process(_delta: float) -> void:
-	if not _in_run and _player.global_position.y > surface_depth:
+	if _state == FlowState.PLAYING and not _in_run and _player.global_position.y > surface_depth:
 		_in_run = true
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not event.is_action_pressed(&"pause") or _run_over:
+	if not event.is_action_pressed(&"pause") or _run_over or _transitioning_zone:
 		return
 	_pause_menu.open(_in_run)
 	get_viewport().set_input_as_handled()
 
 
-## Starts a new run. Emits no run_ended, so an abandoned run banks no gems (TDD 2.4).
+func _exit_tree() -> void:
+	HitStop.reset()
+
+
+## Loads a single biome zone (1..ChunkLoader.ZONE_COUNT) without resetting RunState.
+func load_zone(zone_index: int, reposition_player: bool = true) -> void:
+	if zone_index < 1 or zone_index > ChunkLoader.ZONE_COUNT:
+		push_error("Game: invalid zone_index %d" % zone_index)
+		return
+	current_zone = zone_index
+	_transitioning_zone = false
+	_clear_children(_projectiles)
+	_clear_children(_pickups)
+	ChunkLoader.populate_zone(_level_chunks, biome, current_zone)
+	_place_level_floor()
+	if _surface_title != null:
+		var use_legacy_surface: bool = (main_menu_scene == null and tutorial_scene == null)
+		_surface_title.visible = (use_legacy_surface and current_zone == 1)
+	if reposition_player:
+		_player.position = zone_spawn_position
+		_player.velocity = Vector2.ZERO
+		_camera.snap_to_target()
+	_world.process_mode = Node.PROCESS_MODE_INHERIT
+	zone_loaded.emit(current_zone)
+
+
+## Advances to the next zone after a transition cutscene or choice panel finishes.
+func advance_to_next_zone() -> void:
+	if _run_over or _state != FlowState.PLAYING or current_zone >= ChunkLoader.ZONE_COUNT:
+		return
+	load_zone(current_zone + 1, true)
+
+
+func _show_main_menu() -> void:
+	_state = FlowState.MAIN_MENU
+	current_zone = 0
+	_in_run = false
+	_transitioning_zone = false
+	_set_well_presentation(false)
+	_world.process_mode = Node.PROCESS_MODE_DISABLED
+
+	_active_menu = main_menu_scene.instantiate() as Node2D
+	add_child(_active_menu)
+	if _active_menu.has_signal(&"well_entered"):
+		_active_menu.connect(&"well_entered", _on_main_menu_well_entered)
+	else:
+		push_error("Game: main_menu_scene is missing signal 'well_entered'")
+
+
+func _on_main_menu_well_entered() -> void:
+	if _transitioning_zone or _state != FlowState.MAIN_MENU:
+		return
+	_transitioning_zone = true
+	_enter_from_menu.call_deferred()
+
+
+func _enter_from_menu() -> void:
+	await _fade_to(1.0)
+	if not is_inside_tree():
+		return
+	_skip_menu_once = true
+	_free_active_menu()
+	if tutorial_scene != null:
+		_start_tutorial()
+	else:
+		_start_run(true)
+	_transitioning_zone = true
+	await _fade_to(0.0)
+	_transitioning_zone = false
+
+
+func _free_active_menu() -> void:
+	if _active_menu == null:
+		return
+	var menu: Node2D = _active_menu
+	_active_menu = null
+	# Remove immediately so SurfaceCamera exits the tree before DescentCamera becomes current.
+	remove_child(menu)
+	menu.queue_free()
+
+
+func _start_tutorial() -> void:
+	_state = FlowState.TUTORIAL
+	current_zone = 0
+	_in_run = false
+	_clear_children(_projectiles)
+	_clear_children(_pickups)
+	_set_well_presentation(true)
+	if _surface_title != null:
+		_surface_title.visible = false
+
+	var prev_gem_chance: float = _level_chunks.gem_block_chance
+	_level_chunks.chunks = [tutorial_scene]
+	_level_chunks.tileset_atlas = biome.tileset_atlas if biome != null else null
+	_level_chunks.build()
+	_level_chunks.gem_block_chance = prev_gem_chance
+	_place_level_floor()
+
+	_player.position = _find_tutorial_spawn()
+	_player.velocity = Vector2.ZERO
+	_world.process_mode = Node.PROCESS_MODE_INHERIT
+	_camera.snap_to_target()
+
+
+func _finish_tutorial() -> void:
+	await _fade_to(1.0)
+	if not is_inside_tree():
+		return
+	_skip_tutorial_once = true
+	_start_run(true)
+	_transitioning_zone = true
+	await _fade_to(0.0)
+	_transitioning_zone = false
+
+
+func _start_run(reposition_player: bool) -> void:
+	_state = FlowState.PLAYING
+	_run_over = false
+	_in_run = (main_menu_scene != null or tutorial_scene != null)
+	_set_well_presentation(true)
+	load_zone(1, reposition_player)
+	# RunState copies the player's resources on run_started; the player and the weapon then use
+	# the copies, so upgrades never change the .tres files (TDD 8).
+	RunState.set_bases(_player.tuning, _player.weapon_data())
+	Events.run_started.emit()
+	_player.use_run_data(RunState.player_tuning, RunState.weapon)
+	# Restore HP in case the player took damage inside the tutorial chunk.
+	_player.health.heal(_player.health.max_health)
+
+
+func _set_well_presentation(active: bool) -> void:
+	_world.visible = active
+	_hud.visible = active
+	if _well_frame != null:
+		_well_frame.visible = active
+	_camera.enabled = active
+	if active:
+		_camera.make_current()
+
+
+func _find_tutorial_spawn() -> Vector2:
+	for child: Node in _level_chunks.get_children():
+		var marker: Marker2D = child.get_node_or_null("Markers/PlayerSpawn") as Marker2D
+		if marker != null:
+			return child.position + marker.position
+	return tutorial_spawn_position
+
+
+func _fade_to(target_alpha: float) -> void:
+	if _fade_rect == null or transition_duration <= 0.0:
+		if _fade_rect != null:
+			_fade_rect.modulate.a = target_alpha
+		return
+	var tween: Tween = create_tween()
+	tween.tween_property(_fade_rect, "modulate:a", target_alpha, transition_duration)
+	await tween.finished
+
+
+## Starts a new run straight at Zone 1. Emits no run_ended, so no gems are banked (TDD 2.4).
 func _restart() -> void:
+	_skip_menu_once = true
+	_skip_tutorial_once = true
 	get_tree().reload_current_scene()
 
 
@@ -92,6 +295,23 @@ func _place_level_floor() -> void:
 	_level_floor.position = Vector2(width / 2.0, float(_level_chunks.bottom_y()) + thickness / 2.0)
 
 
+func _clear_children(container: Node) -> void:
+	if container == null:
+		return
+	for child: Node in container.get_children():
+		container.remove_child(child)
+		child.queue_free()
+
+
+func _complete_zone(finished_zone: int) -> void:
+	if _run_over:
+		return
+	zone_completed.emit(finished_zone)
+	# Check _transitioning_zone so a listener calling advance_to_next_zone() does not skip a zone.
+	if auto_advance_zone and _transitioning_zone:
+		advance_to_next_zone()
+
+
 ## SaveData banks the gems on every run_ended, so a second one would count them twice.
 func _end_run(cause: StringName) -> void:
 	if _run_over:
@@ -100,28 +320,46 @@ func _end_run(cause: StringName) -> void:
 	Events.run_ended.emit(cause)
 
 
-func _exit_tree() -> void:
-	HitStop.reset()
-
-
 func _on_player_damaged(_amount: int) -> void:
+	if _state == FlowState.MAIN_MENU:
+		return
 	HitStop.freeze(get_tree(), hurt_hitstop)
 	_camera.shake(hurt_shake)
 
 
 func _on_enemy_killed(_position: Vector2) -> void:
+	if _state == FlowState.MAIN_MENU:
+		return
 	_camera.shake(kill_shake)
 
 
 func _on_player_died(cause: StringName) -> void:
+	if _state == FlowState.MAIN_MENU:
+		return
+	if _state == FlowState.TUTORIAL:
+		_skip_menu_once = true
+		_skip_tutorial_once = false
+		get_tree().call_deferred("reload_current_scene")
+		return
 	_end_run(cause)
 
 
 func _on_player_landed(_impact_speed: float) -> void:
+	if _state == FlowState.MAIN_MENU or _run_over or _transitioning_zone:
+		return
 	# Only LevelFloor is this low: anything else the player can stand on is a tile higher.
 	if _player.global_position.y < float(_level_chunks.bottom_y() - LevelChunk.TILE):
 		return
+	if _state == FlowState.TUTORIAL:
+		_transitioning_zone = true
+		_world.set_deferred("process_mode", Node.PROCESS_MODE_DISABLED)
+		_finish_tutorial.call_deferred()
+		return
+	if current_zone < ChunkLoader.ZONE_COUNT:
+		_transitioning_zone = true
+		_world.set_deferred("process_mode", Node.PROCESS_MODE_DISABLED)
+		_complete_zone.call_deferred(current_zone)
+		return
 	_end_run(&"biome_cleared")
-	# The player is still alive, so stop it and everything else behind Run Results.
 	# Deferred: this runs inside the player's physics step.
 	_world.set_deferred("process_mode", Node.PROCESS_MODE_DISABLED)

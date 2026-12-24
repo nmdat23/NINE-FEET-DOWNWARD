@@ -29,6 +29,8 @@ const LANDING_MERGE_FRAMES: int = 1
 @export var tuning: PlayerTuning
 ## Blinks per second while invulnerable after a hit (readable damage reaction, GDD 3.6, D-33).
 @export var hurt_blink_hz: float = 20.0
+## When false, disables in-air firing, dry brake, and jet brake (e.g. on the main menu).
+@export var can_fire: bool = true
 
 var is_dead: bool = false
 ## Time of the latest hit, msec. The blink counts from it, so the cat shows on the first frames.
@@ -248,6 +250,9 @@ func _apply_action_button(on_floor: bool, delta: float) -> void:
 		elif not held:
 			velocity.y *= tuning.jump_cut
 			_jump_cuttable = false
+	if not can_fire:
+		_fire_armed = false
+		return
 	if _fire_armed and (held or pressed):
 		if _weapon.is_empty():
 			if RunState.has_upgrade(&"jet_brake"):

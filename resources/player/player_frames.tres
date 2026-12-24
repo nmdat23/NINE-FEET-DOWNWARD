@@ -2,14 +2,14 @@
 
 [ext_resource type="Texture2D" uid="uid://8rpi83lbqx4t" path="res://assets/sprites/player/cat_fall.png" id="1_fall"]
 [ext_resource type="Texture2D" uid="uid://bivrgchn8ht8k" path="res://assets/sprites/player/player_idle.png" id="2_idle"]
-[ext_resource type="Texture2D" uid="uid://8ucfjg40pluq" path="res://assets/sprites/player/cat_idle_blink.png" id="4_blink"]
 [ext_resource type="Texture2D" uid="uid://bspsjp1h6vyg0" path="res://assets/sprites/player/cat_shoot.png" id="3_shoot"]
+[ext_resource type="Texture2D" uid="uid://8ucfjg40pluq" path="res://assets/sprites/player/cat_idle_blink.png" id="4_blink"]
 [ext_resource type="Texture2D" uid="uid://bgwthgo2taoub" path="res://assets/sprites/player/cat_run.png" id="5_run"]
 [ext_resource type="Texture2D" uid="uid://bbel5x7vo3g72" path="res://assets/sprites/player/cat_walk.png" id="6_walk"]
 [ext_resource type="Texture2D" uid="uid://coweo76a5sntj" path="res://assets/sprites/player/cat_jump.png" id="7_jump"]
 [ext_resource type="Texture2D" uid="uid://7x2s68cot518" path="res://assets/sprites/player/cat_leap.png" id="8_leap"]
 [ext_resource type="Texture2D" uid="uid://cdln714p73eem" path="res://assets/sprites/player/cat_land.png" id="9_land"]
-[ext_resource type="Texture2D" path="res://assets/sprites/player/cat_tumble.png" id="10_tumble"]
+[ext_resource type="Texture2D" uid="uid://kemjvel7o21m" path="res://assets/sprites/player/cat_tumble.png" id="10_tumble"]
 
 [sub_resource type="AtlasTexture" id="fall_0"]
 atlas = ExtResource("1_fall")
@@ -22,6 +22,10 @@ region = Rect2(32, 0, 32, 32)
 [sub_resource type="AtlasTexture" id="fall_2"]
 atlas = ExtResource("1_fall")
 region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="fall_3"]
+atlas = ExtResource("1_fall")
+region = Rect2(96, 0, 32, 32)
 
 [sub_resource type="AtlasTexture" id="idle_0"]
 atlas = ExtResource("2_idle")
@@ -54,6 +58,38 @@ region = Rect2(64, 0, 32, 32)
 [sub_resource type="AtlasTexture" id="blink_3"]
 atlas = ExtResource("4_blink")
 region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="jump_0"]
+atlas = ExtResource("7_jump")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="jump_1"]
+atlas = ExtResource("7_jump")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="land_0"]
+atlas = ExtResource("9_land")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="land_1"]
+atlas = ExtResource("9_land")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="leap_2"]
+atlas = ExtResource("8_leap")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="leap_3"]
+atlas = ExtResource("8_leap")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="leap_0"]
+atlas = ExtResource("8_leap")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="leap_1"]
+atlas = ExtResource("8_leap")
+region = Rect2(32, 0, 32, 32)
 
 [sub_resource type="AtlasTexture" id="run_0"]
 atlas = ExtResource("5_run")
@@ -91,58 +127,6 @@ region = Rect2(64, 0, 32, 32)
 atlas = ExtResource("3_shoot")
 region = Rect2(96, 0, 32, 32)
 
-[sub_resource type="AtlasTexture" id="walk_0"]
-atlas = ExtResource("6_walk")
-region = Rect2(0, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="walk_1"]
-atlas = ExtResource("6_walk")
-region = Rect2(32, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="walk_2"]
-atlas = ExtResource("6_walk")
-region = Rect2(64, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="walk_3"]
-atlas = ExtResource("6_walk")
-region = Rect2(96, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="fall_3"]
-atlas = ExtResource("1_fall")
-region = Rect2(96, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="jump_0"]
-atlas = ExtResource("7_jump")
-region = Rect2(0, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="jump_1"]
-atlas = ExtResource("7_jump")
-region = Rect2(32, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="leap_0"]
-atlas = ExtResource("8_leap")
-region = Rect2(0, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="leap_1"]
-atlas = ExtResource("8_leap")
-region = Rect2(32, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="leap_2"]
-atlas = ExtResource("8_leap")
-region = Rect2(64, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="leap_3"]
-atlas = ExtResource("8_leap")
-region = Rect2(96, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="land_0"]
-atlas = ExtResource("9_land")
-region = Rect2(0, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="land_1"]
-atlas = ExtResource("9_land")
-region = Rect2(32, 0, 32, 32)
-
 [sub_resource type="AtlasTexture" id="tumble_0"]
 atlas = ExtResource("10_tumble")
 region = Rect2(0, 0, 32, 32)
@@ -174,6 +158,22 @@ region = Rect2(192, 0, 32, 32)
 [sub_resource type="AtlasTexture" id="tumble_7"]
 atlas = ExtResource("10_tumble")
 region = Rect2(224, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="walk_0"]
+atlas = ExtResource("6_walk")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="walk_1"]
+atlas = ExtResource("6_walk")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="walk_2"]
+atlas = ExtResource("6_walk")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="walk_3"]
+atlas = ExtResource("6_walk")
+region = Rect2(96, 0, 32, 32)
 
 [resource]
 animations = [{
@@ -224,6 +224,50 @@ animations = [{
 "speed": 100.0
 }, {
 "frames": [{
+"duration": 8.0,
+"texture": SubResource("jump_0")
+}, {
+"duration": 8.0,
+"texture": SubResource("jump_1")
+}],
+"loop": 1,
+"name": &"jump",
+"speed": 100.0
+}, {
+"frames": [{
+"duration": 6.0,
+"texture": SubResource("land_0")
+}, {
+"duration": 6.0,
+"texture": SubResource("land_1")
+}],
+"loop": 0,
+"name": &"land",
+"speed": 100.0
+}, {
+"frames": [{
+"duration": 8.0,
+"texture": SubResource("leap_2")
+}, {
+"duration": 8.0,
+"texture": SubResource("leap_3")
+}],
+"loop": 1,
+"name": &"leap_down",
+"speed": 100.0
+}, {
+"frames": [{
+"duration": 8.0,
+"texture": SubResource("leap_0")
+}, {
+"duration": 8.0,
+"texture": SubResource("leap_1")
+}],
+"loop": 1,
+"name": &"leap_up",
+"speed": 100.0
+}, {
+"frames": [{
 "duration": 6.0,
 "texture": SubResource("run_0")
 }, {
@@ -262,67 +306,6 @@ animations = [{
 }, {
 "frames": [{
 "duration": 5.0,
-"texture": SubResource("walk_0")
-}, {
-"duration": 5.0,
-"texture": SubResource("walk_1")
-}, {
-"duration": 5.0,
-"texture": SubResource("walk_2")
-}, {
-"duration": 5.0,
-"texture": SubResource("walk_3")
-}],
-"loop": 1,
-"name": &"walk",
-"speed": 100.0
-}, {
-"frames": [{
-"duration": 8.0,
-"texture": SubResource("jump_0")
-}, {
-"duration": 8.0,
-"texture": SubResource("jump_1")
-}],
-"loop": 1,
-"name": &"jump",
-"speed": 100.0
-}, {
-"frames": [{
-"duration": 8.0,
-"texture": SubResource("leap_0")
-}, {
-"duration": 8.0,
-"texture": SubResource("leap_1")
-}],
-"loop": 1,
-"name": &"leap_up",
-"speed": 100.0
-}, {
-"frames": [{
-"duration": 8.0,
-"texture": SubResource("leap_2")
-}, {
-"duration": 8.0,
-"texture": SubResource("leap_3")
-}],
-"loop": 1,
-"name": &"leap_down",
-"speed": 100.0
-}, {
-"frames": [{
-"duration": 6.0,
-"texture": SubResource("land_0")
-}, {
-"duration": 6.0,
-"texture": SubResource("land_1")
-}],
-"loop": 0,
-"name": &"land",
-"speed": 100.0
-}, {
-"frames": [{
-"duration": 5.0,
 "texture": SubResource("tumble_0")
 }, {
 "duration": 5.0,
@@ -348,5 +331,22 @@ animations = [{
 }],
 "loop": 0,
 "name": &"tumble",
+"speed": 100.0
+}, {
+"frames": [{
+"duration": 5.0,
+"texture": SubResource("walk_0")
+}, {
+"duration": 5.0,
+"texture": SubResource("walk_1")
+}, {
+"duration": 5.0,
+"texture": SubResource("walk_2")
+}, {
+"duration": 5.0,
+"texture": SubResource("walk_3")
+}],
+"loop": 1,
+"name": &"walk",
 "speed": 100.0
 }]

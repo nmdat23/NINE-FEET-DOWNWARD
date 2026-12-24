@@ -69,3 +69,10 @@ func _update_shake(delta: float) -> void:
 	# Squared, so a light shake barely nudges and a full one kicks.
 	var amount: float = max_shake_offset * _trauma * _trauma
 	offset = Vector2(roundf(_rng.randf_range(-amount, amount)), roundf(_rng.randf_range(-amount, amount)))
+
+## Places the camera straight on the target without smoothing lag.
+func snap_to_target() -> void:
+	if target == null:
+		return
+	_place()
+	reset_smoothing()

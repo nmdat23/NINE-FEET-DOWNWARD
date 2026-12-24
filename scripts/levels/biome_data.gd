@@ -23,10 +23,35 @@ extends Resource
 ## Fixed exit/transition chunk placed at the bottom of the biome.
 @export var transition_chunk: PackedScene
 
+@export_group("Zone Boundaries")
+## Fixed starting chunk for each zone (if empty, Zone 1 falls back to begin_chunk).
+@export var zone_1_begin_chunk: PackedScene
+@export var zone_1_end_chunk: PackedScene
+@export var zone_2_begin_chunk: PackedScene
+@export var zone_2_end_chunk: PackedScene
+@export var zone_3_begin_chunk: PackedScene
+## Fixed ending chunk for each zone (if empty, Zone 3 falls back to transition_chunk).
+@export var zone_3_end_chunk: PackedScene
+
 @export_group("Generation Rules")
 ## Target height in units for each zone, excluding special boundary rooms (level_metrics.md 6.7).
 @export var zone_height_units: int = 5
-## Probability (0.0 to 1.0) of spawning a big gem room at each eligible boundary.
+
+
+@export_group("Mid-Zone Special Room Rules")
+## Số phòng đặc biệt tối thiểu và tối đa trong mỗi zone (ghi đè tỉ lệ nếu nằm ngoài khoảng).
+@export var min_special_rooms_per_zone: int = 2
+@export var max_special_rooms_per_zone: int = 3
+## Giới hạn riêng từng loại trong 1 zone.
+@export var max_big_gems_per_zone: int = 2
+## Xác suất xuất hiện của Shop và mỗi slot BigGem (vẫn có thể bị ghi đè để đủ min).
+@export_range(0.0, 1.0, 0.05) var shop_chance: float = 0.5
 @export_range(0.0, 1.0, 0.05) var big_gem_chance: float = 0.5
-## Probability (0.0 to 1.0) of spawning a second power-up room after Zone 2.
-@export_range(0.0, 1.0, 0.05) var second_power_up_chance: float = 0.5
+
+@export_group("Mid-Zone Power-Up Rules")
+@export_range(0.0, 1.0, 0.05) var z1_power_up_chance: float = 0.35
+@export_range(0.0, 1.0, 0.05) var z2_power_up_chance_missed: float = 0.60
+@export_range(0.0, 1.0, 0.05) var z3_power_up_chance_missed: float = 0.85
+@export_range(0.0, 1.0, 0.05) var power_up_chance_cooldown: float = 0.05
+
+

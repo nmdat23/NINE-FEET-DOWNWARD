@@ -80,9 +80,9 @@ To make Godot open files directly in VS Code when you double-click a script:
 4. Set the following settings:
    * **Use External Editor:** `ON` (Checked)
    * **Exec Path:** Path to your local VS Code executable:
-     * **Windows:** `C:\Users\<YourName>\AppData\Local\Programs\Microsoft VS Code\Code.exe`
-     * **macOS:** `/Applications/Visual Studio Code.app/Contents/MacOS/Electron`
-     * **Linux:** `/usr/bin/code`
+	 * **Windows:** `C:\Users\<YourName>\AppData\Local\Programs\Microsoft VS Code\Code.exe`
+	 * **macOS:** `/Applications/Visual Studio Code.app/Contents/MacOS/Electron`
+	 * **Linux:** `/usr/bin/code`
    * **Exec Flags:** `{project} --goto {file}:{line}:{col}`
 5. Click **Close**.
 

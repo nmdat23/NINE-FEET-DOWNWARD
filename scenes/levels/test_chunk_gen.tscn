@@ -8,6 +8,9 @@
 [ext_resource type="Resource" path="res://resources/enemies/stomp_rules.tres" id="6_jer4j"]
 [ext_resource type="Script" uid="uid://vubjsenvo3dx" path="res://scripts/levels/chunk_stack.gd" id="7_chunk_stack"]
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
+size = Vector2(224, 16)
+
 [node name="TestChunksGen" type="Node2D" unique_id=1972281888]
 script = ExtResource("1_i5atk")
 biome = ExtResource("2_3adit")
@@ -33,3 +36,9 @@ stomp_rules = ExtResource("6_jer4j")
 [node name="LevelChunks" type="Node2D" parent="." unique_id=1440027254 node_paths=PackedStringArray("camera")]
 script = ExtResource("7_chunk_stack")
 camera = NodePath("../DescentCamera")
+
+[node name="LevelFloor" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LevelFloor"]
+shape = SubResource("RectangleShape2D_floor")
