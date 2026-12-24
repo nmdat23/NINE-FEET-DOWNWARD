@@ -4,7 +4,10 @@ extends RefCounted
 
 
 ## Picks a complete chunk sequence (begin, 3 height-measured zones with boundary rooms, transition).
-static func build_sequence(biome: BiomeData, rng: RandomNumberGenerator = null) -> Array[PackedScene]:
+## `room_chance_scale` multiplies the chance of power-up rooms and shops (a class that finds them
+## rarely passes less than 1.0). Big gem rooms are not scaled.
+static func build_sequence(biome: BiomeData, rng: RandomNumberGenerator = null,
+		room_chance_scale: float = 1.0) -> Array[PackedScene]:
 	if biome == null:
 		return []
 	var generator: RandomNumberGenerator = rng
@@ -28,15 +31,15 @@ static func build_sequence(biome: BiomeData, rng: RandomNumberGenerator = null) 
 
 	# Boundary after Zone 1: Big Gem (50%) -> Power-up (100%)
 	last_picked = _maybe_append_special(out, biome.big_gem_chunks, biome.big_gem_chance, generator, last_picked)
-	last_picked = _maybe_append_special(out, biome.power_up_chunks, 1.0, generator, last_picked)
+	last_picked = _maybe_append_special(out, biome.power_up_chunks, 1.0 * room_chance_scale, generator, last_picked)
 
 	# 2. Zone 2
 	last_picked = _append_zone(out, biome.zone_2_chunks, biome.zone_height_units, generator, last_picked)
 
 	# Boundary after Zone 2: Big Gem (50%) -> Shop (100%) -> Second Power-up (50%)
 	last_picked = _maybe_append_special(out, biome.big_gem_chunks, biome.big_gem_chance, generator, last_picked)
-	last_picked = _maybe_append_special(out, biome.shop_chunks, 1.0, generator, last_picked)
-	last_picked = _maybe_append_special(out, biome.power_up_chunks, biome.second_power_up_chance, generator, last_picked)
+	last_picked = _maybe_append_special(out, biome.shop_chunks, 1.0 * room_chance_scale, generator, last_picked)
+	last_picked = _maybe_append_special(out, biome.power_up_chunks, biome.second_power_up_chance * room_chance_scale, generator, last_picked)
 
 	# 3. Zone 3
 	last_picked = _append_zone(out, biome.zone_3_chunks, biome.zone_height_units, generator, last_picked)
@@ -49,10 +52,11 @@ static func build_sequence(biome: BiomeData, rng: RandomNumberGenerator = null) 
 
 
 ## Generates a biome sequence and rebuilds `stack` in place.
-static func populate_stack(stack: ChunkStack, biome: BiomeData, rng: RandomNumberGenerator = null) -> void:
+static func populate_stack(stack: ChunkStack, biome: BiomeData, rng: RandomNumberGenerator = null,
+		room_chance_scale: float = 1.0) -> void:
 	if stack == null or biome == null:
 		return
-	stack.chunks = build_sequence(biome, rng)
+	stack.chunks = build_sequence(biome, rng, room_chance_scale)
 	stack.tileset_atlas = biome.tileset_atlas
 	stack.build()
 

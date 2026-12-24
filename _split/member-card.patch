@@ -1,0 +1,256 @@
+From f8499de16dd0c970ffc236bb115aae9bb4e32c8b Mon Sep 17 00:00:00 2001
+From: x <x@x>
+Date: Thu, 17 Dec 2026 11:37:39 +0000
+Subject: [PATCH] feat(upgrades): add the Member card upgrade
+
+---
+ docs/prototype_parameters.md            |  1 +
+ docs/technical_design.md                |  7 ++-
+ resources/upgrades/member_card.tres     | 11 ++++
+ resources/upgrades/upgrade_pool.tres    |  3 +-
+ scripts/autoloads/run_state.gd          |  4 ++
+ scripts/rooms/shop_station.gd           |  9 ++-
+ scripts/upgrades/member_card_upgrade.gd | 14 +++++
+ tests/unit/test_upgrade_files.gd        |  1 +
+ tests/unit/test_upgrade_member_card.gd  | 76 +++++++++++++++++++++++++
+ 9 files changed, 120 insertions(+), 6 deletions(-)
+ create mode 100644 resources/upgrades/member_card.tres
+ create mode 100644 scripts/upgrades/member_card_upgrade.gd
+ create mode 100644 tests/unit/test_upgrade_member_card.gd
+
+diff --git a/docs/prototype_parameters.md b/docs/prototype_parameters.md
+index 3daf985..ff03193 100644
+--- a/docs/prototype_parameters.md
++++ b/docs/prototype_parameters.md
+@@ -123,6 +123,7 @@ Số khởi điểm theo GDD 3.9 và 3.8. Các dòng "đề xuất" do Systems P
+ | `SlowMomentUpgrade.duration`, `world_scale` | 1,0 s, 0,4 (đề xuất) | Slow moment: bị thương mà chưa chết thì thế giới chạy chậm còn 0,4 lần trong 1 s (GDD 3.9 chỉ nói "khoảng 1 s"). Quái đi chậm lại và hoạt ảnh chậm theo. Mèo, đạn của mèo, gem và camera giữ tốc độ thường. Thời gian đếm sau khi hết hitstop. Bị đánh tiếp thì tính lại từ đầu. Hiện chỉ quái tuần tra bị chậm vì chưa có đạn hay bẫy động của địch. Cần Lead duyệt 0,4 |
+ | `GemMagnetUpgrade.radius_scale` | 2,0 (đề xuất) | Gem magnet (upgrade thêm): tầm hút gem 48 px thành 96 px. Tốc độ bay giữ 600 px/s. Không tăng số gem nhận được nên không đụng tiền tệ lâu dài trong SaveData. Cần Lead duyệt |
+ | `DrillStompUpgrade.damage` | 100 (đề xuất) | Drill stomp (upgrade thêm): đáp xuống khối phá được thì khối vỡ, bất kể khối dày bao nhiêu (khối hiện có 10 máu). Mèo vẫn đáp bình thường rồi rơi qua lỗ, nạp lại đạn như mọi lần đáp. Cần Lead duyệt, nhất là việc đáp phá được khối ngay cả khi không muốn |
++| `MemberCardUpgrade.price_scale` | 0,9 (GDD 3.9 dòng 12) | Member card: mọi giá shop nhân 0,9 rồi làm tròn tới bội số 10 (đề xuất cách làm tròn): 60 thành 50, 100 thành 90, 180 thành 160. Nhân thêm với `ShopStation.price_scale` của biome |
+ | `ShopStock.gems_per_unit` | 60 gem (đề xuất, GDD 3.8) | 1× giá shop. Repair Kit 1× = 60, Large Repair Kit 1,7× = 100, Extra Magazine 1× = 60, Armour Plate 3× = 180 |
+ | `ShopStock.round_to` | 10 (đề xuất) | Giá làm tròn tới bội số này |
+ | `ShopStation.choice_count` | 3 | Số món mỗi shop (không tính ô Leave) |
+diff --git a/docs/technical_design.md b/docs/technical_design.md
+index 44639a5..2ed37ca 100644
+--- a/docs/technical_design.md
++++ b/docs/technical_design.md
+@@ -393,9 +393,10 @@ class_name WeaponData extends Resource
+ | `slow_moment` | `slow_moment.tres` (`SlowMomentUpgrade`) | stat | Taking a hit that does not kill slows the world to `world_scale` (0.4) for `duration` (1 s). `apply()` sets `RunState.slow_moment_duration` and `slow_moment_scale`; `reset()` clears them. The cat, her bullets, gems and the camera keep their normal speed | `Player` calls `RunState.start_slow_moment()` on `Health.damaged`; `RunState` counts the time in `_process` (so it waits out pauses and HitStop) and publishes `world_speed`; `PatrolEnemy` multiplies its delta and its animation speed by it |
+ | `gem_magnet` | `gem_magnet.tres` (`GemMagnetUpgrade`) | stat | The gems' magnet radius is multiplied by `radius_scale` (2.0, a proposal): 48 px becomes 96 px. The number lives in `RunState.gem_magnet_scale` because gems belong to neither the cat nor the weapon; gems on the ground update when the upgrade is taken. Fly speed is unchanged | `Gem._refresh_magnet_radius()` reads `RunState.gem_magnet_scale` in `_ready` and on `RunState.upgrades_changed` |
+ | `drill_stomp` | `drill_stomp.tres` (`DrillStompUpgrade`) | behaviour | Landing on a breakable block breaks it (`RunState.drill_stomp_damage`, 100, enough for any block). The cat lands normally, then falls through the hole; the block drops its gems like after a shot. Only a landing counts, not walking onto a block from the side | `Player` calls `_drill_stomp()` right after `landed`; it asks `has_upgrade` and calls `Breakable.take_hit()` on the blocks the cat is standing on |
++| `member_card` | `member_card.tres` (`MemberCardUpgrade`) | stat | Shop prices are multiplied by `price_scale` (0.9, GDD 3.9 row 12). The number lives in `RunState.shop_price_scale`; `ShopStation.price_at()` reads it | `ShopStation`, `RunState` (5.8) |
+ | `extra_choice` | `extra_choice.tres` (`ExtraChoiceUpgrade`) | stat | Power-up rooms offer one more upgrade (4 instead of 3). `apply()` adds `extra_slots` (1) to `RunState.extra_choices`, which `reset()` clears; the number lives in RunState because it belongs to neither the player nor the weapon | `PowerUpStation.open_panel()` adds `RunState.extra_choices` to `choice_count` |
+ 
+-  Numbers are in `docs/prototype_parameters.md` 1.8. All of them are in `resources/upgrades/upgrade_pool.tres`. Tests: `test_upgrade_blast_stomp.gd`, `test_upgrade_spring_legs.gd`, `test_upgrade_gem_reload.gd`, `test_upgrade_jet_brake.gd`, `test_upgrade_extra_choice.gd`, `test_upgrade_piercing_rounds.gd`, `test_upgrade_chain_break.gd`, `test_upgrade_gem_shot.gd`, `test_upgrade_slow_moment.gd`, `test_upgrade_gem_magnet.gd`, `test_upgrade_drill_stomp.gd`, `test_upgrade_files.gd`.
++  Numbers are in `docs/prototype_parameters.md` 1.8. All of them are in `resources/upgrades/upgrade_pool.tres`. Tests: `test_upgrade_blast_stomp.gd`, `test_upgrade_spring_legs.gd`, `test_upgrade_gem_reload.gd`, `test_upgrade_jet_brake.gd`, `test_upgrade_extra_choice.gd`, `test_upgrade_piercing_rounds.gd`, `test_upgrade_chain_break.gd`, `test_upgrade_gem_shot.gd`, `test_upgrade_slow_moment.gd`, `test_upgrade_gem_magnet.gd`, `test_upgrade_drill_stomp.gd`, `test_upgrade_member_card.gd`, `test_upgrade_files.gd`.
+ * **Contract tests:** `test_run_state_upgrades.gd` (after a run with a stat upgrade and a new `run_started`, the `.tres` values are unchanged and the new run has fresh copies) and `test_game.gd` (the player and the weapon of a real `game.tscn` use the copies, not the files).
+ 
+ ---
+@@ -528,6 +529,8 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
+ * **Offer:** `ShopStation.pick_offer()` picks `choice_count` (3) different items. Slot 1 is a random cheap item (1x or less); if the cat has 1 health or less it is the Repair Kit. The offer is rolled the first time the shop opens and kept, so leaving and returning does not reroll it.
+ * **Buying:** the panel opens with `allow_exit = true`. A slot is disabled if the cat holds fewer gems than the price, or if a plain heal would do nothing at full health. `buy(index)` spends through `RunState.spend_gems()`, then calls `HealthComponent.heal()` / `raise_max()` or `RunState.add_max_ammo()`. The panel closes after each purchase and the button opens it again; a bought slot shows "Sold out" and the shop is spent when all are sold.
+ * **Biome prices:** `price_scale` (default 1.0) multiplies every price. The shop of a later biome sets it above 1 (value not decided).
+-* **Not in this task:** Member card (GDD 3.9 row 12, needs this shop) and icons for the items (VS-32).
++* **Member card (GDD 3.9 row 12):** `MemberCardUpgrade` sets `RunState.shop_price_scale` to 0.9; `price_at()` multiplies it with the biome `price_scale` and rounds as before (60 becomes 50, 100 becomes 90, 180 becomes 160). Test: `test_upgrade_member_card.gd`.
++* **Not in this task:** icons for the items (VS-32).
+ * **Tests:** `tests/unit/test_shop.gd`.
+ | v0.46 | 17-12-2026 | Removed the extra upgrades Heavy rounds and Big magazine: GDD 3.9 forbids upgrades that add damage or max ammo (D-19, D-20), shops sell max ammo. |
++| v0.47 | 17-12-2026 | Upgrade Member card (GDD 3.9 row 12): `RunState.shop_price_scale`, `ShopStation.price_at()` (5.8). |
+diff --git a/resources/upgrades/member_card.tres b/resources/upgrades/member_card.tres
+new file mode 100644
+index 0000000..7647987
+--- /dev/null
++++ b/resources/upgrades/member_card.tres
+@@ -0,0 +1,11 @@
++[gd_resource type="Resource" script_class="MemberCardUpgrade" format=3]
++
++[ext_resource type="Script" path="res://scripts/upgrades/member_card_upgrade.gd" id="1_upgrade"]
++
++[resource]
++script = ExtResource("1_upgrade")
++id = &"member_card"
++category = 4
++display_name = "Member Card"
++description = "Shop prices are 10% lower."
++price_scale = 0.9
+diff --git a/resources/upgrades/upgrade_pool.tres b/resources/upgrades/upgrade_pool.tres
+index 8ba6e4d..7a43758 100644
+--- a/resources/upgrades/upgrade_pool.tres
++++ b/resources/upgrades/upgrade_pool.tres
+@@ -13,7 +13,8 @@
+ [ext_resource type="Resource" path="res://resources/upgrades/slow_moment.tres" id="11_slow"]
+ [ext_resource type="Resource" path="res://resources/upgrades/gem_magnet.tres" id="14_magnet"]
+ [ext_resource type="Resource" path="res://resources/upgrades/drill_stomp.tres" id="15_drill"]
++[ext_resource type="Resource" path="res://resources/upgrades/member_card.tres" id="16_card"]
+ 
+ [resource]
+ script = ExtResource("1_pool")
+-upgrades = Array[ExtResource("2_data")]([ExtResource("3_blast"), ExtResource("4_spring"), ExtResource("5_reload"), ExtResource("6_jet"), ExtResource("7_extra"), ExtResource("8_pierce"), ExtResource("9_chain"), ExtResource("10_shot"), ExtResource("11_slow"), ExtResource("14_magnet"), ExtResource("15_drill")])
++upgrades = Array[ExtResource("2_data")]([ExtResource("3_blast"), ExtResource("4_spring"), ExtResource("5_reload"), ExtResource("6_jet"), ExtResource("7_extra"), ExtResource("8_pierce"), ExtResource("9_chain"), ExtResource("10_shot"), ExtResource("11_slow"), ExtResource("14_magnet"), ExtResource("15_drill"), ExtResource("16_card")])
+diff --git a/scripts/autoloads/run_state.gd b/scripts/autoloads/run_state.gd
+index eb3cba0..ad5a02e 100644
+--- a/scripts/autoloads/run_state.gd
++++ b/scripts/autoloads/run_state.gd
+@@ -59,6 +59,9 @@ var slow_moment_scale: float = 1.0
+ ## Multiplier of the gems' magnet radius (the Gem magnet upgrade). 1.0 = the radius in GemTuning.
+ ## Gems read it, and refresh when `upgrades_changed` fires. `reset()` clears it.
+ var gem_magnet_scale: float = 1.0
++## Multiplier of every shop price (the Member card upgrade). 1.0 = full price. ShopStation reads it
++## each time it prices an item. `reset()` clears it.
++var shop_price_scale: float = 1.0
+ ## Damage a Drill stomp deals to the block the cat lands on. Set by the upgrade, cleared by `reset()`.
+ var drill_stomp_damage: int = 0
+ ## Streak and Frenzy numbers. Tests may swap it for a smaller one.
+@@ -92,6 +95,7 @@ func reset() -> void:
+ 	upgrades.clear()
+ 	extra_choices = 0
+ 	gem_magnet_scale = 1.0
++	shop_price_scale = 1.0
+ 	drill_stomp_damage = 0
+ 	world_speed = 1.0
+ 	slow_moment_duration = 0.0
+diff --git a/scripts/rooms/shop_station.gd b/scripts/rooms/shop_station.gd
+index 5641c2b..82ef743 100644
+--- a/scripts/rooms/shop_station.gd
++++ b/scripts/rooms/shop_station.gd
+@@ -19,7 +19,8 @@ const CHEAP_UNITS: float = 1.0
+ @export var stock: ShopStock
+ ## Slots on the panel, not counting the exit slot. 3 in the GDD.
+ @export var choice_count: int = 3
+-## Prices rise in each later biome (GDD 3.8): the biome's shop sets this above 1.
++## Prices rise in each later biome (GDD 3.8): the biome's shop sets this above 1. The Member card
++## upgrade lowers every price on top of it (`RunState.shop_price_scale`).
+ @export var price_scale: float = 1.0
+ @export var panel_title: String = "Shop"
+ ## Look of a shop with nothing left to sell.
+@@ -90,9 +91,11 @@ func offered() -> Array[ShopItemData]:
+ 	return _offer
+ 
+ 
+-## Price of the item in slot `index`, in gems.
++## Price of the item in slot `index`, in gems: the biome's `price_scale` times the run's
++## `shop_price_scale` (the Member card upgrade).
+ func price_at(index: int) -> int:
+-	return price_of(_offer[index], stock.gems_per_unit, price_scale, stock.round_to)
++	return price_of(_offer[index], stock.gems_per_unit, price_scale * RunState.shop_price_scale,
++			stock.round_to)
+ 
+ 
+ ## Opens the panel with this shop's offer. Called by the player's `interact_requested`.
+diff --git a/scripts/upgrades/member_card_upgrade.gd b/scripts/upgrades/member_card_upgrade.gd
+new file mode 100644
+index 0000000..7321ae8
+--- /dev/null
++++ b/scripts/upgrades/member_card_upgrade.gd
+@@ -0,0 +1,14 @@
++class_name MemberCardUpgrade
++extends UpgradeData
++## Member card (GDD 3.9 row 12): shop prices are 10% lower.
++##
++## A stat upgrade whose number goes to RunState, not to a copy of a tuning resource: prices belong
++## to neither the cat nor the weapon. `ShopStation` reads `RunState.shop_price_scale`. It does not
++## touch the gems the cat holds or collects.
++
++## Multiplier of every shop price. 0.9 is the 10% of the GDD.
++@export var price_scale: float = 0.9
++
++
++func apply(run_state: Node) -> void:
++	run_state.set("shop_price_scale", price_scale)
+diff --git a/tests/unit/test_upgrade_files.gd b/tests/unit/test_upgrade_files.gd
+index 06d7e69..06430c7 100644
+--- a/tests/unit/test_upgrade_files.gd
++++ b/tests/unit/test_upgrade_files.gd
+@@ -11,6 +11,7 @@ const UPGRADES: Dictionary[StringName, int] = {
+ 	&"extra_choice": UpgradeData.Category.UTILITY,
+ 	&"drill_stomp": UpgradeData.Category.OFFENSIVE,
+ 	&"gem_magnet": UpgradeData.Category.UTILITY,
++	&"member_card": UpgradeData.Category.UTILITY,
+ 	&"piercing_rounds": UpgradeData.Category.PROJECTILE,
+ 	&"chain_break": UpgradeData.Category.OFFENSIVE,
+ 	&"gem_shot": UpgradeData.Category.PROJECTILE,
+diff --git a/tests/unit/test_upgrade_member_card.gd b/tests/unit/test_upgrade_member_card.gd
+new file mode 100644
+index 0000000..199a84e
+--- /dev/null
++++ b/tests/unit/test_upgrade_member_card.gd
+@@ -0,0 +1,76 @@
++extends TestCase
++## Member card (GDD 3.9 row 12): every shop price is 10% lower.
++
++const MEMBER_CARD: UpgradeData = preload("res://resources/upgrades/member_card.tres")
++const STATION_SCENE: PackedScene = preload("res://scenes/rooms/shop_station.tscn")
++const STOCK: ShopStock = preload("res://resources/shop/shop_stock.tres")
++
++
++func _ready() -> void:
++	var base: WeaponData = load("res://resources/weapons/basic_blaster.tres") as WeaponData
++	RunState.set_bases(load("res://resources/player/player_tuning.tres") as PlayerTuning, base)
++	RunState.reset()
++
++
++func _exit_tree() -> void:
++	RunState.reset()
++
++
++func _item(id: String) -> ShopItemData:
++	for item: ShopItemData in STOCK.items:
++		if String(item.id) == id:
++			return item
++	return null
++
++
++## A shop that offers exactly `ids`, not yet opened.
++func _shop(ids: Array[String]) -> ShopStation:
++	var station: ShopStation = STATION_SCENE.instantiate() as ShopStation
++	add_child(station)
++	for id: String in ids:
++		station._offer.append(_item(id))
++	return station
++
++
++func test_the_default_is_full_price() -> void:
++	check_eq(RunState.shop_price_scale, 1.0, "no card, no discount")
++
++
++func test_taking_it_sets_the_discount() -> void:
++	RunState.add_upgrade(MEMBER_CARD)
++	check_eq(RunState.shop_price_scale, 0.9, "10% lower")
++
++
++func test_every_item_gets_cheaper() -> void:
++	var station: ShopStation = _shop(["repair_kit", "large_repair_kit", "extra_magazine", "armour_plate"])
++	check_eq(station.price_at(0), 60, "full price: 60")
++	check_eq(station.price_at(3), 180, "full price: 180")
++	RunState.add_upgrade(MEMBER_CARD)
++	check_eq(station.price_at(0), 50, "60 becomes 50 (54 rounded to 10)")
++	check_eq(station.price_at(1), 90, "100 becomes 90")
++	check_eq(station.price_at(2), 50, "60 becomes 50")
++	check_eq(station.price_at(3), 160, "180 becomes 160 (162 rounded to 10)")
++
++
++func test_it_stacks_with_the_biome_price_scale() -> void:
++	var station: ShopStation = _shop(["armour_plate"])
++	station.price_scale = 1.5
++	check_eq(station.price_at(0), 270, "biome only: 180 x 1.5")
++	RunState.add_upgrade(MEMBER_CARD)
++	check_eq(station.price_at(0), 240, "biome and card: 180 x 1.5 x 0.9 = 243, rounded to 240")
++
++
++func test_buying_with_the_card_spends_the_lower_price() -> void:
++	RunState.add_upgrade(MEMBER_CARD)
++	Events.gem_collected.emit(100)
++	check(RunState.spend_gems(50), "50 gems are enough for a magazine")
++	check_eq(RunState.gems, 50, "50 left")
++	check_eq(RunState.gems_collected, 100, "collected is unchanged")
++
++
++func test_taking_it_twice_does_not_stack_and_the_next_run_pays_full_price() -> void:
++	RunState.add_upgrade(MEMBER_CARD)
++	RunState.add_upgrade(MEMBER_CARD)
++	check_eq(RunState.shop_price_scale, 0.9, "still 0.9")
++	RunState.reset()
++	check_eq(RunState.shop_price_scale, 1.0, "the next run starts at full price")
+-- 
+2.34.1
+

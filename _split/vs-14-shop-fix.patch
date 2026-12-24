@@ -1,0 +1,26 @@
+From 031b10e34bf279e25292e0ac755ca2350f82624e Mon Sep 17 00:00:00 2001
+From: x <x@x>
+Date: Thu, 17 Dec 2026 11:23:38 +0000
+Subject: [PATCH] fix
+
+---
+ tests/unit/test_shop.gd | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/tests/unit/test_shop.gd b/tests/unit/test_shop.gd
+index 9ef5a85..fcd863d 100644
+--- a/tests/unit/test_shop.gd
++++ b/tests/unit/test_shop.gd
+@@ -105,7 +105,8 @@ func test_heal_stops_at_the_maximum_and_never_revives() -> void:
+ 	check(health.heal(5), "heals what fits")
+ 	check_eq(health.current, 4, "never above the maximum")
+ 	check(not health.heal(1), "full health: nothing to heal")
+-	health.take_damage(4)
++	# kill() ignores the invulnerability that the first hit started.
++	health.kill()
+ 	check(not health.heal(1), "a dead holder stays dead")
+ 	check_eq(health.current, 0, "still 0")
+ 
+-- 
+2.34.1
+

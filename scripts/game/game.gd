@@ -27,6 +27,8 @@ extends Node2D
 
 var _run_over: bool = false
 var _in_run: bool = false
+## Rolls the class's chance of healing on a kill (RunState.roll_kill_heal).
+var _heal_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 @onready var _world: Node2D = $World
 @onready var _player: Player = $World/Player
@@ -40,10 +42,12 @@ var _in_run: bool = false
 
 func _ready() -> void:
 	# A restart during a freeze must not start the new run frozen.
+	_heal_rng.randomize()
 	HitStop.reset()
 	GameSettings.apply()
 	# Before the floor: it sits under the last chunk.
-	ChunkLoader.populate_stack(_level_chunks, biome)
+	# The class is not run data, so it is safe to read before run_started (TDD 5.9).
+	ChunkLoader.populate_stack(_level_chunks, biome, null, RunState.selected_class.room_chance_scale)
 	_place_level_floor()
 	_player.died.connect(_on_player_died)
 	_player.landed.connect(_on_player_landed)
@@ -60,6 +64,7 @@ func _ready() -> void:
 	RunState.set_bases(_player.tuning, _player.weapon_data())
 	Events.run_started.emit()
 	_player.use_run_data(RunState.player_tuning, RunState.weapon)
+	_player.health.start_run(RunState.max_health)
 
 
 func _physics_process(_delta: float) -> void:
@@ -111,6 +116,9 @@ func _on_player_damaged(_amount: int) -> void:
 
 func _on_enemy_killed(_position: Vector2) -> void:
 	_camera.shake(kill_shake)
+	var healed: int = RunState.roll_kill_heal(_heal_rng)
+	if healed > 0:
+		_player.health.heal(healed)
 
 
 func _on_player_died(cause: StringName) -> void:

@@ -1,0 +1,265 @@
+diff --git a/docs/production_plan.md b/docs/production_plan.md
+index cc847a3..3851382 100644
+--- a/docs/production_plan.md
++++ b/docs/production_plan.md
+@@ -291,7 +291,7 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
+ | **VS-10** | Gem streak và Frenzy | D-09: streak 30 gem, timer 5 s, mỗi gem reset timer. `WeaponData` thêm damage khi Frenzy (súng thường 15). Đạn to và sáng hơn khi Frenzy, hitbox không đổi. Phát `Events.frenzy_started` và `frenzy_ended`. Timer streak phải tạm dừng được, cho VS-12 và VS-14 (D-26). **Code xong 15-12-2026, chờ review:** `StreakTuning` (30 gem, 5 s), streak nằm trong `RunState`, `Events.frenzy_started/ended`, `WeaponData.frenzy_damage`, đạn Frenzy to và sáng hơn (TDD 2.4, 6.2) |
+ | **VS-11** | Kiến trúc upgrade | Theo mục 4.2 và TDD 8: bản sao tuning (`game.gd` đưa xuống cho player và súng), `UpgradeData`, `RunState.add_upgrade()` và `has_upgrade()`, contract test. **Code xong 15-12-2026, chờ review:** `game.gd` gọi `RunState.set_bases()` rồi đưa bản sao xuống `Player.use_run_data()` (TDD 8) |
+ | **VS-12** | Phòng power-up | Chọn 1 trong 3, miễn phí, mỗi món một lần mỗi run (D-20). Làm bảng chọn dùng chung với shop (D-26). Cần VS-11. **Code xong 15-12-2026, chờ review:** `ChoicePanel` (đã thêm vào `game.tscn`), `PowerUpStation`, `Player.interact_requested` (TDD 4.4, 5.7). **Chưa đặt vào chunk:** VS-23 đặt `power_up_station.tscn` vào chỗ marker `PowerUp` của `power_1.tscn`, `power_2.tscn` |
+-| **VS-13** | 9 upgrade cho vertical slice | Các món đánh dấu VS ở GDD 3.9, mỗi món một `.tres` trong `resources/upgrades/`, mỗi món có test. Chặng 1 làm 4 món: Blast stomp, Spring legs, Gem reload, Jet brake. Chặng 2 làm 5 món còn lại, từng món một (Extra choice, Piercing rounds, Chain break, Gem shot, Slow moment). Cần VS-11. **4 món chặng 1 xong và đã merge. Extra choice, Piercing rounds, Chain break, Gem shot, Slow moment xong 16-12-2026 (đủ 9 món). Đề xuất thêm ngoài GDD, chờ Lead duyệt: Big magazine, Heavy rounds, Gem magnet, chờ review** (`resources/upgrades/`, TDD 8). Tới khi có đủ 9 món, phòng power-up thứ hai chỉ còn ít món để chọn |
++| **VS-13** | 9 upgrade cho vertical slice | Các món đánh dấu VS ở GDD 3.9, mỗi món một `.tres` trong `resources/upgrades/`, mỗi món có test. Chặng 1 làm 4 món: Blast stomp, Spring legs, Gem reload, Jet brake. Chặng 2 làm 5 món còn lại, từng món một (Extra choice, Piercing rounds, Chain break, Gem shot, Slow moment). Cần VS-11. **4 món chặng 1 xong và đã merge. Extra choice, Piercing rounds, Chain break, Gem shot, Slow moment xong 16-12-2026 (đủ 9 món). Đề xuất thêm ngoài GDD, chờ Lead duyệt: Big magazine, Heavy rounds, Gem magnet, Drill stomp, chờ review** (`resources/upgrades/`, TDD 8). Tới khi có đủ 9 món, phòng power-up thứ hai chỉ còn ít món để chọn |
+ | **VS-14** | Shop | GDD 3.8: 4 món tiêu hao, hiện 3 món ngẫu nhiên, ô 1 là món rẻ (là +1 máu khi còn ≤ 1 máu). Giá tạm 1× = 60 gem cho tới VS-06, để trong `.tres`. Dùng lại bảng chọn của VS-12. Tách gem đang có và gem đã nhặt trong `RunState`, `SaveData` (D-27). Cần VS-12 |
+ | **VS-16** | Gem lớn | D-28: scene đồ vật phá được, 30 máu, vỡ ra 30 gem, dùng `HealthComponent` và `GemDropper`. Ghi kích thước vào `level_metrics.md` mục 5. Không phụ thuộc task nào |
+ 
+diff --git a/docs/prototype_parameters.md b/docs/prototype_parameters.md
+index 9f59fde..edf0cc0 100644
+--- a/docs/prototype_parameters.md
++++ b/docs/prototype_parameters.md
+@@ -124,6 +124,7 @@ Số khởi điểm theo GDD 3.9 và 3.8. Các dòng "đề xuất" do Systems P
+ | `BigMagazineUpgrade.extra_ammo` | 4 (đề xuất) | Big magazine (upgrade thêm, chưa có trong GDD 3.9): đạn tối đa 8 thành 12, 4 viên mới được nạp đầy ngay. Cần Lead duyệt cả món lẫn con số |
+ | `HeavyRoundsUpgrade.damage_scale` | 1,5 (đề xuất) | Heavy rounds (upgrade thêm): damage thường 10 thành 15 và damage Frenzy 15 thành 23 (làm tròn). Quái thường (15 máu) chết 1 phát thay vì 2, nên món này đổi nhịp chiến đấu nhiều. Đạn của Gem shot giữ 10. Cần Lead duyệt, có thể chọn 1,3 để quái vẫn cần 2 phát |
+ | `GemMagnetUpgrade.radius_scale` | 2,0 (đề xuất) | Gem magnet (upgrade thêm): tầm hút gem 48 px thành 96 px. Tốc độ bay giữ 600 px/s. Không tăng số gem nhận được nên không đụng tiền tệ lâu dài trong SaveData. Cần Lead duyệt |
++| `DrillStompUpgrade.damage` | 100 (đề xuất) | Drill stomp (upgrade thêm): đáp xuống khối phá được thì khối vỡ, bất kể khối dày bao nhiêu (khối hiện có 10 máu). Mèo vẫn đáp bình thường rồi rơi qua lỗ, nạp lại đạn như mọi lần đáp. Cần Lead duyệt, nhất là việc đáp phá được khối ngay cả khi không muốn |
+ | `ExtraChoiceUpgrade.extra_slots` | 1 | Extra choice: mỗi phòng power-up hiện thêm 1 món (4 thay vì 3). Không cộng dồn vì mỗi upgrade chỉ lấy một lần mỗi run (D-20). Bảng 4 ô vẫn vừa màn 640 px (`slot_width` 140) |
+ | `PlayerTuning.jet_brake_decel` | 1500 px/s² (đề xuất) | Jet brake: hết đạn, giữ nút thì đẩy lên mỗi giây chừng này. Lớn hơn trọng lực (980) nên hãm được: từ tốc độ rơi tối đa 480 dừng lại sau khoảng 0,9 s |
+ | `PlayerTuning.jet_brake_max_rise` | 0 px/s (đề xuất) | Jet brake chỉ giúp lơ lửng, không bay lên. Cần playtest: nếu giữ nút lơ lửng mãi quá mạnh thì giảm `jet_brake_decel` xuống sát trọng lực |
+diff --git a/docs/technical_design.md b/docs/technical_design.md
+index ac3f03f..ad369f9 100644
+--- a/docs/technical_design.md
++++ b/docs/technical_design.md
+@@ -390,9 +390,10 @@ class_name WeaponData extends Resource
+ | `big_magazine` | `big_magazine.tres` (`BigMagazineUpgrade`) | stat | `WeaponData.max_ammo` goes up by `extra_ammo` (4, a proposal): 8 becomes 12. The new slots come filled | `WeaponMount` listens to `RunState.upgrades_changed`, adjusts `ammo` and emits `ammo_changed` so the HUD shows the new size |
+ | `heavy_rounds` | `heavy_rounds.tres` (`HeavyRoundsUpgrade`) | stat | `WeaponData.damage` and `frenzy_damage` are multiplied by `damage_scale` (1.5, a proposal) and rounded: 10 becomes 15, so one normal shot now kills a common enemy (15 hp); Frenzy goes from 15 to 23. Gem shot bullets keep their own damage | the run's `WeaponData`; `WeaponMount` already reads both fields for every bullet |
+ | `gem_magnet` | `gem_magnet.tres` (`GemMagnetUpgrade`) | stat | The gems' magnet radius is multiplied by `radius_scale` (2.0, a proposal): 48 px becomes 96 px. The number lives in `RunState.gem_magnet_scale` because gems belong to neither the cat nor the weapon; gems on the ground update when the upgrade is taken. Fly speed is unchanged | `Gem._refresh_magnet_radius()` reads `RunState.gem_magnet_scale` in `_ready` and on `RunState.upgrades_changed` |
++| `drill_stomp` | `drill_stomp.tres` (`DrillStompUpgrade`) | behaviour | Landing on a breakable block breaks it (`RunState.drill_stomp_damage`, 100, enough for any block). The cat lands normally, then falls through the hole; the block drops its gems like after a shot. Only a landing counts, not walking onto a block from the side | `Player` calls `_drill_stomp()` right after `landed`; it asks `has_upgrade` and calls `Breakable.take_hit()` on the blocks the cat is standing on |
+ | `extra_choice` | `extra_choice.tres` (`ExtraChoiceUpgrade`) | stat | Power-up rooms offer one more upgrade (4 instead of 3). `apply()` adds `extra_slots` (1) to `RunState.extra_choices`, which `reset()` clears; the number lives in RunState because it belongs to neither the player nor the weapon | `PowerUpStation.open_panel()` adds `RunState.extra_choices` to `choice_count` |
+ 
+-  Numbers are in `docs/prototype_parameters.md` 1.8. All of them are in `resources/upgrades/upgrade_pool.tres`. Tests: `test_upgrade_blast_stomp.gd`, `test_upgrade_spring_legs.gd`, `test_upgrade_gem_reload.gd`, `test_upgrade_jet_brake.gd`, `test_upgrade_extra_choice.gd`, `test_upgrade_piercing_rounds.gd`, `test_upgrade_chain_break.gd`, `test_upgrade_gem_shot.gd`, `test_upgrade_slow_moment.gd`, `test_upgrade_big_magazine.gd`, `test_upgrade_heavy_rounds.gd`, `test_upgrade_gem_magnet.gd`, `test_upgrade_files.gd`.
++  Numbers are in `docs/prototype_parameters.md` 1.8. All of them are in `resources/upgrades/upgrade_pool.tres`. Tests: `test_upgrade_blast_stomp.gd`, `test_upgrade_spring_legs.gd`, `test_upgrade_gem_reload.gd`, `test_upgrade_jet_brake.gd`, `test_upgrade_extra_choice.gd`, `test_upgrade_piercing_rounds.gd`, `test_upgrade_chain_break.gd`, `test_upgrade_gem_shot.gd`, `test_upgrade_slow_moment.gd`, `test_upgrade_big_magazine.gd`, `test_upgrade_heavy_rounds.gd`, `test_upgrade_gem_magnet.gd`, `test_upgrade_drill_stomp.gd`, `test_upgrade_files.gd`.
+ * **Contract tests:** `test_run_state_upgrades.gd` (after a run with a stat upgrade and a new `run_started`, the `.tres` values are unchanged and the new run has fresh copies) and `test_game.gd` (the player and the weapon of a real `game.tscn` use the copies, not the files).
+ 
+ ---
+@@ -512,3 +513,4 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
+ | v0.38 | 16-12-2026 | Extra upgrade Big magazine (not in GDD 3.9, proposed); `WeaponMount` follows `max_ammo` changes (8). |
+ | v0.39 | 16-12-2026 | Extra upgrade Heavy rounds (not in GDD 3.9, proposed) (8). |
+ | v0.40 | 16-12-2026 | Extra upgrade Gem magnet (not in GDD 3.9, proposed); `RunState.gem_magnet_scale`, `Gem` refreshes its radius (8). |
++| v0.41 | 16-12-2026 | Extra upgrade Drill stomp (not in GDD 3.9, proposed); `Player._drill_stomp()`, `RunState.drill_stomp_damage` (6.1, 8). |
+diff --git a/resources/upgrades/drill_stomp.tres b/resources/upgrades/drill_stomp.tres
+new file mode 100644
+index 0000000..a4afe9f
+--- /dev/null
++++ b/resources/upgrades/drill_stomp.tres
+@@ -0,0 +1,11 @@
++[gd_resource type="Resource" script_class="DrillStompUpgrade" format=3]
++
++[ext_resource type="Script" path="res://scripts/upgrades/drill_stomp_upgrade.gd" id="1_upgrade"]
++
++[resource]
++script = ExtResource("1_upgrade")
++id = &"drill_stomp"
++category = 0
++display_name = "Drill Stomp"
++description = "Landing on a breakable block smashes it."
++damage = 100
+diff --git a/resources/upgrades/upgrade_pool.tres b/resources/upgrades/upgrade_pool.tres
+index bf8e8b3..450e636 100644
+--- a/resources/upgrades/upgrade_pool.tres
++++ b/resources/upgrades/upgrade_pool.tres
+@@ -14,7 +14,8 @@
+ [ext_resource type="Resource" path="res://resources/upgrades/big_magazine.tres" id="12_mag"]
+ [ext_resource type="Resource" path="res://resources/upgrades/heavy_rounds.tres" id="13_heavy"]
+ [ext_resource type="Resource" path="res://resources/upgrades/gem_magnet.tres" id="14_magnet"]
++[ext_resource type="Resource" path="res://resources/upgrades/drill_stomp.tres" id="15_drill"]
+ 
+ [resource]
+ script = ExtResource("1_pool")
+-upgrades = Array[ExtResource("2_data")]([ExtResource("3_blast"), ExtResource("4_spring"), ExtResource("5_reload"), ExtResource("6_jet"), ExtResource("7_extra"), ExtResource("8_pierce"), ExtResource("9_chain"), ExtResource("10_shot"), ExtResource("11_slow"), ExtResource("12_mag"), ExtResource("13_heavy"), ExtResource("14_magnet")])
++upgrades = Array[ExtResource("2_data")]([ExtResource("3_blast"), ExtResource("4_spring"), ExtResource("5_reload"), ExtResource("6_jet"), ExtResource("7_extra"), ExtResource("8_pierce"), ExtResource("9_chain"), ExtResource("10_shot"), ExtResource("11_slow"), ExtResource("12_mag"), ExtResource("13_heavy"), ExtResource("14_magnet"), ExtResource("15_drill")])
+diff --git a/scripts/autoloads/run_state.gd b/scripts/autoloads/run_state.gd
+index 314a625..3bf5d88 100644
+--- a/scripts/autoloads/run_state.gd
++++ b/scripts/autoloads/run_state.gd
+@@ -54,6 +54,8 @@ var slow_moment_scale: float = 1.0
+ ## Multiplier of the gems' magnet radius (the Gem magnet upgrade). 1.0 = the radius in GemTuning.
+ ## Gems read it, and refresh when `upgrades_changed` fires. `reset()` clears it.
+ var gem_magnet_scale: float = 1.0
++## Damage a Drill stomp deals to the block the cat lands on. Set by the upgrade, cleared by `reset()`.
++var drill_stomp_damage: int = 0
+ ## Streak and Frenzy numbers. Tests may swap it for a smaller one.
+ var streak_tuning: StreakTuning = preload("res://resources/game/streak_tuning.tres")
+ 
+@@ -84,6 +86,7 @@ func reset() -> void:
+ 	upgrades.clear()
+ 	extra_choices = 0
+ 	gem_magnet_scale = 1.0
++	drill_stomp_damage = 0
+ 	world_speed = 1.0
+ 	slow_moment_duration = 0.0
+ 	slow_moment_scale = 1.0
+diff --git a/scripts/player/player.gd b/scripts/player/player.gd
+index 0f5fa4d..264aa5e 100644
+--- a/scripts/player/player.gd
++++ b/scripts/player/player.gd
+@@ -89,9 +89,21 @@ func _physics_process(delta: float) -> void:
+ 		_dry_brake_cooldown_left = 0.0
+ 		landed.emit(last_fall_speed)
+ 		_weapon.refill()
++		_drill_stomp()
+ 	_visual.update_pose(is_on_floor())
+ 
+ 
++## Drill stomp (extra upgrade): landing on a breakable block breaks it. The block still held the
++## cat up this frame, so she lands normally and then falls through the hole.
++func _drill_stomp() -> void:
++	if not RunState.has_upgrade(&"drill_stomp"):
++		return
++	for i: int in get_slide_collision_count():
++		var block: Breakable = get_slide_collision(i).get_collider() as Breakable
++		if block != null:
++			block.take_hit(RunState.drill_stomp_damage)
++
++
+ ## The weapon's stats resource. game.gd reads it to give RunState the base to copy.
+ func weapon_data() -> WeaponData:
+ 	return _weapon.data
+diff --git a/scripts/upgrades/drill_stomp_upgrade.gd b/scripts/upgrades/drill_stomp_upgrade.gd
+new file mode 100644
+index 0000000..a890e59
+--- /dev/null
++++ b/scripts/upgrades/drill_stomp_upgrade.gd
+@@ -0,0 +1,13 @@
++class_name DrillStompUpgrade
++extends UpgradeData
++## Drill stomp (extra upgrade, not in GDD 3.9): landing on a breakable block breaks it.
++##
++## A behaviour upgrade: `Player` asks `RunState.has_upgrade(&"drill_stomp")` right after a landing.
++## The damage goes to RunState so the player does not need to know this class.
++
++## Damage dealt to the block under the cat. High enough to break any block (a proposal).
++@export var damage: int = 100
++
++
++func apply(run_state: Node) -> void:
++	run_state.set("drill_stomp_damage", damage)
+diff --git a/tests/unit/test_upgrade_drill_stomp.gd b/tests/unit/test_upgrade_drill_stomp.gd
+new file mode 100644
+index 0000000..4937263
+--- /dev/null
++++ b/tests/unit/test_upgrade_drill_stomp.gd
+@@ -0,0 +1,104 @@
++extends TestCase
++## Drill stomp (extra upgrade): landing on a breakable block breaks it.
++
++const DRILL: UpgradeData = preload("res://resources/upgrades/drill_stomp.tres")
++const BLOCK_SCENE: PackedScene = preload("res://scenes/breakables/breakable_block.tscn")
++const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
++
++var pickups: Node2D
++
++
++func _ready() -> void:
++	var base: WeaponData = load("res://resources/weapons/basic_blaster.tres") as WeaponData
++	RunState.set_bases(load("res://resources/player/player_tuning.tres") as PlayerTuning, base)
++	RunState.reset()
++	pickups = add_container(Groups.PICKUPS)
++
++
++func _exit_tree() -> void:
++	RunState.reset()
++
++
++func _frames(count: int) -> void:
++	for i: int in count:
++		await get_tree().physics_frame
++
++
++func _alive(node: Variant) -> bool:
++	return is_instance_valid(node) and not (node as Node).is_queued_for_deletion()
++
++
++## A block at the origin and a cat dropping onto it from above.
++func _drop_cat() -> Array:
++	var block: Breakable = BLOCK_SCENE.instantiate() as Breakable
++	add_child(block)
++	var player: Player = PLAYER_SCENE.instantiate() as Player
++	player.position = Vector2(0, -60)
++	add_child(player)
++	player.use_run_data(RunState.player_tuning, RunState.weapon)
++	return [block, player]
++
++
++func test_without_the_upgrade_the_block_holds() -> void:
++	var pair: Array = _drop_cat()
++	await _frames(80)
++	check(_alive(pair[0]), "the block is still there")
++	check((pair[1] as Player).is_on_floor(), "and the cat stands on it")
++
++
++func test_landing_breaks_the_block_and_the_cat_falls_on() -> void:
++	RunState.add_upgrade(DRILL)
++	var pair: Array = _drop_cat()
++	await _frames(80)
++	check(not _alive(pair[0]), "the block broke")
++	check((pair[1] as Player).global_position.y > 0.0, "the cat fell through the hole")
++
++
++func test_the_broken_block_drops_its_gems() -> void:
++	RunState.add_upgrade(DRILL)
++	var pair: Array = _drop_cat()
++	await _frames(80)
++	var gems: int = 0
++	for child: Node in pickups.get_children():
++		if child is Gem:
++			gems += 1
++	check(gems > 0, "gems came out, like after a shot")
++
++
++func test_the_landing_still_refills_the_ammo() -> void:
++	RunState.add_upgrade(DRILL)
++	var pair: Array = _drop_cat()
++	var weapon: WeaponMount = (pair[1] as Player).get_node("WeaponMount") as WeaponMount
++	weapon.ammo = 1
++	await _frames(80)
++	check_eq(weapon.ammo, weapon.data.max_ammo, "ammo refilled by the landing")
++
++
++func test_walking_into_a_block_from_the_side_does_not_break_it() -> void:
++	RunState.add_upgrade(DRILL)
++	var block: Breakable = BLOCK_SCENE.instantiate() as Breakable
++	block.position = Vector2(20, 0)
++	add_child(block)
++	var floor_body: StaticBody2D = StaticBody2D.new()
++	var shape: CollisionShape2D = CollisionShape2D.new()
++	var rect: RectangleShape2D = RectangleShape2D.new()
++	rect.size = Vector2(200, 16)
++	shape.shape = rect
++	floor_body.add_child(shape)
++	floor_body.position = Vector2(0, 8)
++	add_child(floor_body)
++	var player: Player = PLAYER_SCENE.instantiate() as Player
++	player.position = Vector2(-30, -10)
++	add_child(player)
++	player.use_run_data(RunState.player_tuning, RunState.weapon)
++	await _frames(20)
++	Input.action_press(&"move_right")
++	await _frames(40)
++	Input.action_release(&"move_right")
++	check(_alive(block), "a block hit from the side stays")
++
++
++func test_the_next_run_starts_without_it() -> void:
++	RunState.add_upgrade(DRILL)
++	RunState.reset()
++	check_eq(RunState.drill_stomp_damage, 0, "no drill in the next run")
+diff --git a/tests/unit/test_upgrade_files.gd b/tests/unit/test_upgrade_files.gd
+index 903cb2d..20172b0 100644
+--- a/tests/unit/test_upgrade_files.gd
++++ b/tests/unit/test_upgrade_files.gd
+@@ -9,6 +9,7 @@ const UPGRADES: Dictionary[StringName, int] = {
+ 	&"gem_reload": UpgradeData.Category.UTILITY,
+ 	&"jet_brake": UpgradeData.Category.MOBILITY,
+ 	&"extra_choice": UpgradeData.Category.UTILITY,
++	&"drill_stomp": UpgradeData.Category.OFFENSIVE,
+ 	&"gem_magnet": UpgradeData.Category.UTILITY,
+ 	&"heavy_rounds": UpgradeData.Category.PROJECTILE,
+ 	&"big_magazine": UpgradeData.Category.UTILITY,

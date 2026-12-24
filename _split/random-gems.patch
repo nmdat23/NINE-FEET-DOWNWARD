@@ -1,0 +1,259 @@
+diff --git a/docs/level_metrics.md b/docs/level_metrics.md
+index 9f503ba..c0b8c4b 100644
+--- a/docs/level_metrics.md
++++ b/docs/level_metrics.md
+@@ -72,7 +72,7 @@ Luật: camera nhìn xuống được khoảng 9 tile dưới chân khi rơi h
+ | Gem | thân va chạm 8×8 px. Hình vẽ 6×6 px, kể cả viền là 8×8, vừa khít thân va chạm (`docs/art/style_guide.md` mục 4). Vùng nhặt là hình tròn bán kính 8 px, vùng hút bán kính 48 px (`GemTuning.magnet_radius`) | |
+ | Trạm power-up | thân 16×16 px, tâm nằm giữa thân. Vùng nhận biết 64×32 px quanh tâm | `scenes/rooms/power_up_station.tscn` (VS-12): đặt vào chỗ của marker `PowerUp` (mục 6.6). Player đứng yên trong vùng thì nút nhảy thành nút mở bảng chọn, nên cạnh trạm phải có sàn rộng ít nhất 2 ô mỗi bên. Thân không chặn đường (không va chạm với player) |
+ | Gem lớn | 32×32 px (hai ô, đề xuất), tâm nằm ở giữa vật | `scenes/breakables/big_gem.tscn` (VS-16): 30 máu, rơi 30 gem (GDD D-28). Đặt thẳng dưới `Breakables` tại chỗ marker `BigGem` rồi bỏ marker (mục 6.6). Tâm nằm ở góc ô nên đặt theo toạ độ marker, chừa sàn bên dưới và 1 ô trống mỗi bên cho gem văng ra |
+-| Đồ vật phá được | 16×16 px (một ô), tâm nằm giữa ô | Hai loại, cùng kích thước và cùng va chạm, đặt thẳng dưới `Breakables`, thay cho ô `breakable_marker`: **có gem** `scenes/breakables/breakable_block.tscn` (cam, có vết nứt, có hình thoi cyan ở giữa, rơi 2 gem) và **không gem** `scenes/breakables/breakable_block_plain.tscn` (nâu xỉn, có vết nứt, không có hình thoi, vỡ không rơi gì). Dùng loại không gem để che lối đi hoặc chặn đường mà không thưởng gem. Player đứng lên được, một phát súng thường là vỡ (10 máu, D-19) |
++| Đồ vật phá được | 16×16 px (một ô), tâm nằm giữa ô | Hai loại, cùng kích thước và cùng va chạm, đặt thẳng dưới `Breakables`, thay cho ô `breakable_marker`: **có gem** `scenes/breakables/breakable_block.tscn` (cam, có vết nứt, có hình thoi cyan ở giữa, rơi 2 gem) và **không gem** `scenes/breakables/breakable_block_plain.tscn` (nâu xỉn, có vết nứt, không có hình thoi, vỡ không rơi gì). Dùng loại không gem để che lối đi hoặc chặn đường mà không thưởng gem. Player đứng lên được, một phát súng thường là vỡ (10 máu, D-19) Khi dựng màn, mỗi khối có gem bị tung xúc xắc: khoảng 60% giữ gem, phần còn lại thành khối không gem (`ChunkStack.gem_block_chance`, đề xuất). Muốn chỗ nào luôn không gem thì đặt khối không gem. Chunk có marker `BigGem` được giữ nguyên toàn bộ khối. |
+ 
+ ## 6. Quy chuẩn chunk
+ 
+diff --git a/docs/prototype_parameters.md b/docs/prototype_parameters.md
+index 92c63d9..3249f85 100644
+--- a/docs/prototype_parameters.md
++++ b/docs/prototype_parameters.md
+@@ -125,6 +125,7 @@ Số khởi điểm theo GDD 3.9 và 3.8. Các dòng "đề xuất" do Systems P
+ | `HeavyRoundsUpgrade.damage_scale` | 1,5 (đề xuất) | Heavy rounds (upgrade thêm): damage thường 10 thành 15 và damage Frenzy 15 thành 23 (làm tròn). Quái thường (15 máu) chết 1 phát thay vì 2, nên món này đổi nhịp chiến đấu nhiều. Đạn của Gem shot giữ 10. Cần Lead duyệt, có thể chọn 1,3 để quái vẫn cần 2 phát |
+ | `GemMagnetUpgrade.radius_scale` | 2,0 (đề xuất) | Gem magnet (upgrade thêm): tầm hút gem 48 px thành 96 px. Tốc độ bay giữ 600 px/s. Không tăng số gem nhận được nên không đụng tiền tệ lâu dài trong SaveData. Cần Lead duyệt |
+ | `DrillStompUpgrade.damage` | 100 (đề xuất) | Drill stomp (upgrade thêm): đáp xuống khối phá được thì khối vỡ, bất kể khối dày bao nhiêu (khối hiện có 10 máu). Mèo vẫn đáp bình thường rồi rơi qua lỗ, nạp lại đạn như mọi lần đáp. Cần Lead duyệt, nhất là việc đáp phá được khối ngay cả khi không muốn |
++| `ChunkStack.gem_block_chance` | 0,6 (đề xuất) | Khi dựng màn, mỗi khối có gem (`breakable_block.tscn`) giữ gem với xác suất này, còn lại thành khối không gem (GDD 3.5). Chunk có marker `BigGem` được giữ nguyên. Khối không gem do Level Designer đặt tay luôn không gem. Cần Lead duyệt con số |
+ | `ExtraChoiceUpgrade.extra_slots` | 1 | Extra choice: mỗi phòng power-up hiện thêm 1 món (4 thay vì 3). Không cộng dồn vì mỗi upgrade chỉ lấy một lần mỗi run (D-20). Bảng 4 ô vẫn vừa màn 640 px (`slot_width` 140) |
+ | `PlayerTuning.jet_brake_decel` | 1500 px/s² (đề xuất) | Jet brake: hết đạn, giữ nút thì đẩy lên mỗi giây chừng này. Lớn hơn trọng lực (980) nên hãm được: từ tốc độ rơi tối đa 480 dừng lại sau khoảng 0,9 s |
+ | `PlayerTuning.jet_brake_max_rise` | 0 px/s (đề xuất) | Jet brake chỉ giúp lơ lửng, không bay lên. Cần playtest: nếu giữ nút lơ lửng mãi quá mạnh thì giảm `jet_brake_decel` xuống sát trọng lực |
+diff --git a/docs/technical_design.md b/docs/technical_design.md
+index 5fbc120..65f6938 100644
+--- a/docs/technical_design.md
++++ b/docs/technical_design.md
+@@ -260,6 +260,7 @@ Movement behaviour (tracking, horizontal patrol, wall crawling) is a separate sc
+ * **Components:** `Health` (`HealthComponent`, 1 hit) and `GemDropper` (`count` 2, a proposal for the Lead to tune). The block frees itself on `Health.died`. Nothing calls `queue_free()` to break it directly.
+ * **Chain break (VS-13):** every `Breakable` joins the group `breakable_blocks` (used only between blocks, not a container). With the Chain break upgrade, `Breakable._on_died()` asks the touching blocks to `chain_break()`: after `chain_delay` (0.08 s) each one is killed through `Health.kill()`, so its gems drop and its own neighbours follow. A block already waiting is not asked twice, so the chain cannot loop. A block killed by a chain frees itself deferred, so the `GemDropper` call queued before it still runs.
+ * **Huge gem vein (VS-16, D-28):** `scenes/breakables/big_gem.tscn` uses the same `Breakable` script and the same layer as a block, so shots, Chain break and Drill stomp work on it unchanged. 32×32 px (two tiles, a proposal), `Health` 30 (three basic shots), `GemDropper` `count` 30, which equals the Frenzy threshold of `StreakTuning` (test `test_big_gem.gd` fails if the threshold goes above 30). The node sits at the centre of the vein, so the Level Designer places it at the marker `BigGem` (`level_metrics.md` 6.6) and removes the marker. Two things to know: Chain break only spreads between blocks one tile apart, so it does not reach the vein, and Drill stomp breaks it in one landing.
++* **Random gems (17-12-2026):** the gem block is not always a gem block in play. `breakable_block.tscn` has `random_gems = true`; when `ChunkStack` builds the level it keeps each such block with chance `gem_block_chance` (0.6, a proposal) and calls `Breakable.remove_gems()` on the rest, which frees the `GemDropper`, hides the `GemMark` and uses the plain colours, so it looks and behaves like `breakable_block_plain.tscn`. Blocks placed by hand as plain, the huge gem vein and any chunk with a `Markers/BigGem` marker are never changed. `ChunkStack.rng` is the dice (null = a fresh random one; tests set a seed). Tests: `test_random_gem_blocks.gd`.
+ * **Placing:** level designers put instances straight under a chunk's `Breakables` node, at the centre of a tile, in place of the `breakable_marker` tile (`level_metrics.md` 6.4).
+ * **Two kinds (GDD 3.5):** `breakable_block.tscn` is the block with gems (orange, a cyan `GemMark` diamond, `GemDropper` with `count` 2). `breakable_block_plain.tscn` is the block without gems (dull brown, no mark, no `GemDropper`; same script, layer and 10 health). Same size and collision, so the level builder chooses by scene alone. The mark means the kinds differ by shape and not by colour alone. When a plain block breaks nothing is dropped, so it needs no `pickups` container. Tests: `test_breakable.gd`.
+ 
+@@ -520,3 +521,4 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
+ | v0.32 | 16-12-2026 | 5.5: second kind of breakable block without gems (`breakable_block_plain.tscn`), `GemMark` on the gem block. |
+ | v0.42 | 17-12-2026 | VS-05: gem streak, streak timer and Frenzy on the HUD (4.2). |
+ | v0.43 | 17-12-2026 | VS-16: `big_gem.tscn`, the huge gem vein (5.5). |
++| v0.44 | 17-12-2026 | Gem blocks are random: `Breakable.random_gems`, `remove_gems()`, `ChunkStack.gem_block_chance` and `rng` (5.5, 7). |
+diff --git a/scenes/breakables/breakable_block.tscn b/scenes/breakables/breakable_block.tscn
+index 7b6c36b..47c840a 100644
+--- a/scenes/breakables/breakable_block.tscn
++++ b/scenes/breakables/breakable_block.tscn
+@@ -11,6 +11,7 @@ size = Vector2(16, 16)
+ collision_layer = 128
+ collision_mask = 0
+ script = ExtResource("1_breakable")
++random_gems = true
+ 
+ [node name="Placeholder" type="Polygon2D" parent="."]
+ color = Color(0.95, 0.55, 0.15, 1)
+diff --git a/scripts/breakables/breakable.gd b/scripts/breakables/breakable.gd
+index 403e8fb..767cf7d 100644
+--- a/scripts/breakables/breakable.gd
++++ b/scripts/breakables/breakable.gd
+@@ -14,10 +14,17 @@ extends StaticBody2D
+ const GROUP: StringName = &"breakable_blocks"
+ ## Centre-to-centre distance of two blocks that touch: one tile (level_metrics.md).
+ const TILE_SIZE: float = 16.0
++## Look of a block that lost its gems. The same colours as `breakable_block_plain.tscn`.
++const PLAIN_COLOR: Color = Color(0.55, 0.42, 0.32, 1.0)
++const PLAIN_CRACKS_COLOR: Color = Color(0.2, 0.12, 0.08, 1.0)
+ 
+ ## Chain break: seconds between a block breaking and the blocks touching it breaking (GDD 3.9).
+ @export var chain_delay: float = 0.08
+ 
++## True on the gem block (`breakable_block.tscn`): ChunkStack may turn it into a block without
++## gems when the level is built. Blocks placed by hand as plain, and the huge gem vein, keep false.
++@export var random_gems: bool = false
++
+ var _chain_pending: bool = false
+ 
+ @onready var _health: HealthComponent = $Health
+@@ -28,6 +35,25 @@ func _ready() -> void:
+ 	_health.died.connect(_on_died)
+ 
+ 
++## Turns this block into one without gems: no GemDropper, no gem mark, the plain colours. Use it
++## while the level is built, not while the block is in play. Does nothing if it has no gems.
++func remove_gems() -> void:
++	var dropper: Node = get_node_or_null("GemDropper")
++	if dropper == null:
++		return
++	remove_child(dropper)
++	dropper.free()
++	var mark: CanvasItem = get_node_or_null("GemMark") as CanvasItem
++	if mark != null:
++		mark.visible = false
++	var body: Polygon2D = get_node_or_null("Placeholder") as Polygon2D
++	if body != null:
++		body.color = PLAIN_COLOR
++	var cracks: Line2D = get_node_or_null("Cracks") as Line2D
++	if cracks != null:
++		cracks.default_color = PLAIN_CRACKS_COLOR
++
++
+ ## Called by a player bullet. Damage goes through HealthComponent, never straight to queue_free().
+ func take_hit(damage: int) -> void:
+ 	_health.take_damage(damage)
+diff --git a/scripts/levels/chunk_stack.gd b/scripts/levels/chunk_stack.gd
+index ef463be..b15f8c0 100644
+--- a/scripts/levels/chunk_stack.gd
++++ b/scripts/levels/chunk_stack.gd
+@@ -16,6 +16,12 @@ extends Node2D
+ ## Biome tileset drawn over the grey boxes (style_guide.md section 5). None keeps the grey boxes.
+ @export var tileset_atlas: Texture2D
+ 
++## Chance that a gem block (`Breakable.random_gems`) keeps its gems when the level is built. The
++## others become blocks without gems. 1 keeps them all. A proposal for the Lead (GDD 3.5).
++@export_range(0.0, 1.0) var gem_block_chance: float = 0.6
++## Dice for the gem blocks. Null = a fresh, randomized one on each build. Tests set a seed.
++var rng: RandomNumberGenerator
++
+ var _bottom: int = 0
+ 
+ 
+@@ -47,6 +53,7 @@ func build() -> void:
+ 	for i: int in loaded.size():
+ 		loaded[i].position = Vector2(0.0, float(offsets[i]))
+ 		add_child(loaded[i])
++	_roll_gem_blocks(loaded)
+ 	if tileset_atlas != null:
+ 		_add_terrain_art(loaded)
+ 	_bottom = 0
+@@ -56,6 +63,25 @@ func build() -> void:
+ 		camera.limit_bottom = _bottom
+ 
+ 
++## Each gem block with `random_gems` keeps its gems with chance `gem_block_chance`, otherwise it
++## becomes a block without gems. A chunk with a `BigGem` marker is a reward room and keeps all of its blocks.
++func _roll_gem_blocks(loaded: Array[LevelChunk]) -> void:
++	if gem_block_chance >= 1.0:
++		return
++	var dice: RandomNumberGenerator = rng
++	if dice == null:
++		dice = RandomNumberGenerator.new()
++		dice.randomize()
++	for chunk: LevelChunk in loaded:
++		var holder: Node = chunk.get_node_or_null("Breakables")
++		if holder == null or chunk.get_node_or_null("Markers/BigGem") != null:
++			continue
++		for child: Node in holder.get_children():
++			var block: Breakable = child as Breakable
++			if block != null and block.random_gems and dice.randf() >= gem_block_chance:
++				block.remove_gems()
++
++
+ ## Bottom edge of the last chunk in px, 0 when there are no chunks.
+ func bottom_y() -> int:
+ 	return _bottom
+diff --git a/tests/unit/test_random_gem_blocks.gd b/tests/unit/test_random_gem_blocks.gd
+new file mode 100644
+index 0000000..2c7cdb7
+--- /dev/null
++++ b/tests/unit/test_random_gem_blocks.gd
+@@ -0,0 +1,100 @@
++extends TestCase
++## Gem blocks are random (GDD 3.5): when the level is built, each gem block keeps its gems with a
++## chance, and the rest become blocks without gems. Hand-placed plain blocks, the huge gem vein
++## and reward rooms with a BigGem marker are never changed.
++
++const GEM_BLOCK: PackedScene = preload("res://scenes/breakables/breakable_block.tscn")
++const PLAIN_BLOCK: PackedScene = preload("res://scenes/breakables/breakable_block_plain.tscn")
++const BIG_GEM: PackedScene = preload("res://scenes/breakables/big_gem.tscn")
++const NORMAL_CHUNK: PackedScene = preload("res://scenes/levels/upper_caverns/chunk_z1_1_normal_1.tscn")
++const BIG_GEM_CHUNK: PackedScene = preload("res://scenes/levels/upper_caverns/big_gem_1.tscn")
++
++var pickups: Node2D
++
++
++func _ready() -> void:
++	pickups = add_container(Groups.PICKUPS)
++
++
++func _frames(count: int) -> void:
++	for i: int in count:
++		await get_tree().physics_frame
++
++
++func _stack(chunk: PackedScene, chance: float, seed_value: int = 7) -> ChunkStack:
++	var stack: ChunkStack = ChunkStack.new()
++	stack.chunks = [chunk] as Array[PackedScene]
++	stack.gem_block_chance = chance
++	stack.rng = RandomNumberGenerator.new()
++	stack.rng.seed = seed_value
++	add_child(stack)
++	return stack
++
++
++## For each block of the first chunk: true if it still has gems.
++func _gem_pattern(stack: ChunkStack) -> Array[bool]:
++	var pattern: Array[bool] = []
++	var holder: Node = stack.get_child(0).get_node("Breakables")
++	for child: Node in holder.get_children():
++		pattern.append(child.get_node_or_null("GemDropper") != null)
++	return pattern
++
++
++func _gems() -> int:
++	var gems: int = 0
++	for child: Node in pickups.get_children():
++		if child is Gem:
++			gems += 1
++	return gems
++
++
++func test_the_default_chance_is_sixty_percent() -> void:
++	check_eq(ChunkStack.new().gem_block_chance, 0.6, "a proposal for the Lead")
++
++
++func test_only_the_gem_block_scene_is_random() -> void:
++	check((GEM_BLOCK.instantiate() as Breakable).random_gems, "the gem block may lose its gems")
++	check(not (PLAIN_BLOCK.instantiate() as Breakable).random_gems, "the plain block stays plain")
++	check(not (BIG_GEM.instantiate() as Breakable).random_gems, "the huge gem vein always keeps its gems")
++
++
++func test_a_block_without_gems_looks_plain_and_drops_nothing() -> void:
++	var block: Breakable = GEM_BLOCK.instantiate() as Breakable
++	add_child(block)
++	block.remove_gems()
++	check(block.get_node_or_null("GemDropper") == null, "no GemDropper")
++	check(not (block.get_node("GemMark") as Polygon2D).visible, "no gem mark")
++	check_eq((block.get_node("Placeholder") as Polygon2D).color, Breakable.PLAIN_COLOR, "the plain colour")
++	block.remove_gems()
++	block.take_hit(100)
++	await _frames(3)
++	check(block.is_queued_for_deletion(), "it still breaks")
++	check_eq(_gems(), 0, "and drops no gems")
++
++
++func test_chance_zero_turns_every_gem_block_plain() -> void:
++	var pattern: Array[bool] = _gem_pattern(_stack(NORMAL_CHUNK, 0.0))
++	check(pattern.size() > 0, "the chunk has blocks")
++	check(not pattern.has(true), "no block keeps its gems")
++
++
++func test_chance_one_keeps_every_gem() -> void:
++	var pattern: Array[bool] = _gem_pattern(_stack(NORMAL_CHUNK, 1.0))
++	check(not pattern.has(false), "every block keeps its gems")
++
++
++func test_a_middle_chance_gives_a_mix() -> void:
++	var pattern: Array[bool] = _gem_pattern(_stack(NORMAL_CHUNK, 0.5))
++	check(pattern.has(true) and pattern.has(false), "some blocks with gems and some without")
++
++
++func test_the_same_seed_gives_the_same_level() -> void:
++	var first: Array[bool] = _gem_pattern(_stack(NORMAL_CHUNK, 0.5, 11))
++	var second: Array[bool] = _gem_pattern(_stack(NORMAL_CHUNK, 0.5, 11))
++	check_eq(first, second, "same seed, same blocks")
++
++
++func test_a_reward_room_keeps_all_its_blocks() -> void:
++	var pattern: Array[bool] = _gem_pattern(_stack(BIG_GEM_CHUNK, 0.0))
++	check(pattern.size() > 0, "the chunk has blocks")
++	check(not pattern.has(false), "the BigGem chunk is never thinned out")

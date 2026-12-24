@@ -1,0 +1,299 @@
+diff --git a/docs/production_plan.md b/docs/production_plan.md
+index d315829..9fa3e5b 100644
+--- a/docs/production_plan.md
++++ b/docs/production_plan.md
+@@ -291,7 +291,7 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
+ | **VS-10** | Gem streak và Frenzy | D-09: streak 30 gem, timer 5 s, mỗi gem reset timer. `WeaponData` thêm damage khi Frenzy (súng thường 15). Đạn to và sáng hơn khi Frenzy, hitbox không đổi. Phát `Events.frenzy_started` và `frenzy_ended`. Timer streak phải tạm dừng được, cho VS-12 và VS-14 (D-26). **Code xong 15-12-2026, chờ review:** `StreakTuning` (30 gem, 5 s), streak nằm trong `RunState`, `Events.frenzy_started/ended`, `WeaponData.frenzy_damage`, đạn Frenzy to và sáng hơn (TDD 2.4, 6.2) |
+ | **VS-11** | Kiến trúc upgrade | Theo mục 4.2 và TDD 8: bản sao tuning (`game.gd` đưa xuống cho player và súng), `UpgradeData`, `RunState.add_upgrade()` và `has_upgrade()`, contract test. **Code xong 15-12-2026, chờ review:** `game.gd` gọi `RunState.set_bases()` rồi đưa bản sao xuống `Player.use_run_data()` (TDD 8) |
+ | **VS-12** | Phòng power-up | Chọn 1 trong 3, miễn phí, mỗi món một lần mỗi run (D-20). Làm bảng chọn dùng chung với shop (D-26). Cần VS-11. **Code xong 15-12-2026, chờ review:** `ChoicePanel` (đã thêm vào `game.tscn`), `PowerUpStation`, `Player.interact_requested` (TDD 4.4, 5.7). **Chưa đặt vào chunk:** VS-23 đặt `power_up_station.tscn` vào chỗ marker `PowerUp` của `power_1.tscn`, `power_2.tscn` |
+-| **VS-13** | 9 upgrade cho vertical slice | Các món đánh dấu VS ở GDD 3.9, mỗi món một `.tres` trong `resources/upgrades/`, mỗi món có test. Chặng 1 làm 4 món: Blast stomp, Spring legs, Gem reload, Jet brake. Chặng 2 làm 5 món còn lại, từng món một (Extra choice, Piercing rounds, Chain break, Gem shot, Slow moment). Cần VS-11. **4 món chặng 1 xong và đã merge. Extra choice xong 16-12-2026, chờ review** (`resources/upgrades/`, TDD 8). Tới khi có đủ 9 món, phòng power-up thứ hai chỉ còn ít món để chọn |
++| **VS-13** | 9 upgrade cho vertical slice | Các món đánh dấu VS ở GDD 3.9, mỗi món một `.tres` trong `resources/upgrades/`, mỗi món có test. Chặng 1 làm 4 món: Blast stomp, Spring legs, Gem reload, Jet brake. Chặng 2 làm 5 món còn lại, từng món một (Extra choice, Piercing rounds, Chain break, Gem shot, Slow moment). Cần VS-11. **4 món chặng 1 xong và đã merge. Extra choice, Piercing rounds xong 16-12-2026, chờ review** (`resources/upgrades/`, TDD 8). Tới khi có đủ 9 món, phòng power-up thứ hai chỉ còn ít món để chọn |
+ | **VS-14** | Shop | GDD 3.8: 4 món tiêu hao, hiện 3 món ngẫu nhiên, ô 1 là món rẻ (là +1 máu khi còn ≤ 1 máu). Giá tạm 1× = 60 gem cho tới VS-06, để trong `.tres`. Dùng lại bảng chọn của VS-12. Tách gem đang có và gem đã nhặt trong `RunState`, `SaveData` (D-27). Cần VS-12 |
+ | **VS-16** | Gem lớn | D-28: scene đồ vật phá được, 30 máu, vỡ ra 30 gem, dùng `HealthComponent` và `GemDropper`. Ghi kích thước vào `level_metrics.md` mục 5. Không phụ thuộc task nào |
+ 
+diff --git a/docs/prototype_parameters.md b/docs/prototype_parameters.md
+index 2143967..b9d3918 100644
+--- a/docs/prototype_parameters.md
++++ b/docs/prototype_parameters.md
+@@ -117,6 +117,7 @@ Số khởi điểm theo GDD 3.9 và 3.8. Các dòng "đề xuất" do Systems P
+ | `StompRules.blast_radius`, `blast_damage` | 24 px, 15 | Blast stomp: nổ quanh quái bị dẫm, 15 damage giết một quái thường (GDD 3.9, D-19) |
+ | `SpringLegsUpgrade.height_scale` | 1,15 | Spring legs: nhảy và nảy cao hơn 15%. Tốc độ bật nhân √1,15 ≈ 1,072, vì độ cao tỉ lệ với bình phương tốc độ. Nhảy giữ nút từ khoảng 58 px lên khoảng 67 px |
+ | `GemReloadUpgrade.ammo_per_gem` | 0,5 | Gem reload: 2 gem hoàn 1 phát. Phần lẻ được cộng dồn, nên 3 gem của một quái thường cho 1 hoặc 2 phát. Đạn đầy thì không tích |
++| `PiercingRoundsUpgrade.pierce_count` | 1 (đề xuất) | Piercing rounds: đạn xuyên qua 1 quái rồi mới hết. Khối phá được và tường vẫn chặn đạn. Mỗi upgrade chỉ lấy một lần mỗi run nên không cộng dồn. Đạn xuyên vẫn gây đủ damage cho mỗi quái |
+ | `ExtraChoiceUpgrade.extra_slots` | 1 | Extra choice: mỗi phòng power-up hiện thêm 1 món (4 thay vì 3). Không cộng dồn vì mỗi upgrade chỉ lấy một lần mỗi run (D-20). Bảng 4 ô vẫn vừa màn 640 px (`slot_width` 140) |
+ | `PlayerTuning.jet_brake_decel` | 1500 px/s² (đề xuất) | Jet brake: hết đạn, giữ nút thì đẩy lên mỗi giây chừng này. Lớn hơn trọng lực (980) nên hãm được: từ tốc độ rơi tối đa 480 dừng lại sau khoảng 0,9 s |
+ | `PlayerTuning.jet_brake_max_rise` | 0 px/s (đề xuất) | Jet brake chỉ giúp lơ lửng, không bay lên. Cần playtest: nếu giữ nút lơ lửng mãi quá mạnh thì giảm `jet_brake_decel` xuống sát trọng lực |
+diff --git a/docs/technical_design.md b/docs/technical_design.md
+index 0e66509..bf18bd5 100644
+--- a/docs/technical_design.md
++++ b/docs/technical_design.md
+@@ -382,9 +382,10 @@ class_name WeaponData extends Resource
+ | `spring_legs` | `spring_legs.tres` (`SpringLegsUpgrade`) | stat | Jumps and stomp bounces 15% higher: `jump_velocity` and `bounce_scale` times sqrt(1.15), because height grows with the square of the speed | the run's `PlayerTuning`; `Player.bounce()` multiplies by `bounce_scale` |
+ | `gem_reload` | `gem_reload.tres` (`GemReloadUpgrade`) | stat | `WeaponData.gem_reload_ratio` becomes 0.5: every 2 gems refill 1 shot, remainders carry over, a full magazine banks nothing | `WeaponMount` listens to `Events.gem_collected` |
+ | `jet_brake` | `jet_brake.tres` (`UpgradeData`) | behaviour | See 6.1 | `Player` asks `has_upgrade` |
++| `piercing_rounds` | `piercing_rounds.tres` (`PiercingRoundsUpgrade`) | stat | `WeaponData.pierce` goes up by `pierce_count` (1): a bullet passes through one enemy before it is spent. Only enemies (`Hurtbox`, an `Area2D`) can be passed through; breakable blocks and walls are bodies and always stop the bullet | `WeaponMount._spawn_bullet()` copies `pierce` to the bullet; `PlayerBullet._on_hit()` counts it down |
+ | `extra_choice` | `extra_choice.tres` (`ExtraChoiceUpgrade`) | stat | Power-up rooms offer one more upgrade (4 instead of 3). `apply()` adds `extra_slots` (1) to `RunState.extra_choices`, which `reset()` clears; the number lives in RunState because it belongs to neither the player nor the weapon | `PowerUpStation.open_panel()` adds `RunState.extra_choices` to `choice_count` |
+ 
+-  Numbers are in `docs/prototype_parameters.md` 1.8. All of them are in `resources/upgrades/upgrade_pool.tres`. Tests: `test_upgrade_blast_stomp.gd`, `test_upgrade_spring_legs.gd`, `test_upgrade_gem_reload.gd`, `test_upgrade_jet_brake.gd`, `test_upgrade_extra_choice.gd`, `test_upgrade_files.gd`.
++  Numbers are in `docs/prototype_parameters.md` 1.8. All of them are in `resources/upgrades/upgrade_pool.tres`. Tests: `test_upgrade_blast_stomp.gd`, `test_upgrade_spring_legs.gd`, `test_upgrade_gem_reload.gd`, `test_upgrade_jet_brake.gd`, `test_upgrade_extra_choice.gd`, `test_upgrade_piercing_rounds.gd`, `test_upgrade_files.gd`.
+ * **Contract tests:** `test_run_state_upgrades.gd` (after a run with a stat upgrade and a new `run_started`, the `.tres` values are unchanged and the new run has fresh copies) and `test_game.gd` (the player and the weapon of a real `game.tscn` use the copies, not the files).
+ 
+ ---
+@@ -497,3 +498,4 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
+ | v0.30 | 15-12-2026 | VS-12: `ChoicePanel` (4.4), `PowerUpStation` (5.7), `Player.interact_requested` and `can_interact()` (6.1), `Groups.CHOICE_PANEL`, `ChoicePanel` added to `game.tscn` (4). |
+ | v0.31 | 15-12-2026 | VS-13: Blast stomp, Spring legs, Gem reload and Jet brake with `UpgradePool` (8), `PlayerTuning.bounce_scale` and jet brake numbers, `WeaponData.gem_reload_ratio`, `StompRules.blast_*`. |
+ | v0.33 | 16-12-2026 | VS-13: Extra choice upgrade; `RunState.extra_choices` (8), `PowerUpStation` offers `choice_count + extra_choices` (5.7). |
++| v0.34 | 16-12-2026 | VS-13: Piercing rounds upgrade; `WeaponData.pierce` and `PlayerBullet.pierce` (8). |
+diff --git a/resources/upgrades/piercing_rounds.tres b/resources/upgrades/piercing_rounds.tres
+new file mode 100644
+index 0000000..0b8f358
+--- /dev/null
++++ b/resources/upgrades/piercing_rounds.tres
+@@ -0,0 +1,11 @@
++[gd_resource type="Resource" script_class="PiercingRoundsUpgrade" format=3]
++
++[ext_resource type="Script" path="res://scripts/upgrades/piercing_rounds_upgrade.gd" id="1_upgrade"]
++
++[resource]
++script = ExtResource("1_upgrade")
++id = &"piercing_rounds"
++category = 1
++display_name = "Piercing Rounds"
++description = "Your bullets pass through one enemy before they stop."
++pierce_count = 1
+diff --git a/resources/upgrades/upgrade_pool.tres b/resources/upgrades/upgrade_pool.tres
+index 3905012..af73119 100644
+--- a/resources/upgrades/upgrade_pool.tres
++++ b/resources/upgrades/upgrade_pool.tres
+@@ -7,7 +7,8 @@
+ [ext_resource type="Resource" path="res://resources/upgrades/gem_reload.tres" id="5_reload"]
+ [ext_resource type="Resource" path="res://resources/upgrades/jet_brake.tres" id="6_jet"]
+ [ext_resource type="Resource" path="res://resources/upgrades/extra_choice.tres" id="7_extra"]
++[ext_resource type="Resource" path="res://resources/upgrades/piercing_rounds.tres" id="8_pierce"]
+ 
+ [resource]
+ script = ExtResource("1_pool")
+-upgrades = Array[ExtResource("2_data")]([ExtResource("3_blast"), ExtResource("4_spring"), ExtResource("5_reload"), ExtResource("6_jet"), ExtResource("7_extra")])
++upgrades = Array[ExtResource("2_data")]([ExtResource("3_blast"), ExtResource("4_spring"), ExtResource("5_reload"), ExtResource("6_jet"), ExtResource("7_extra"), ExtResource("8_pierce")])
+diff --git a/scripts/projectiles/player_bullet.gd b/scripts/projectiles/player_bullet.gd
+index c7024ba..85a8144 100644
+--- a/scripts/projectiles/player_bullet.gd
++++ b/scripts/projectiles/player_bullet.gd
+@@ -14,6 +14,9 @@ var speed: float = 600.0
+ var damage: int = 1
+ ## Set by the weapon before the bullet enters the tree. True for a Frenzy bullet.
+ var frenzy: bool = false
++## Set by the weapon before the bullet enters the tree. How many enemies the bullet can pass
++## through before it is spent (Piercing rounds, GDD 3.9). 0 = the bullet stops at the first thing.
++var pierce: int = 0
+ 
+ @onready var _notifier: VisibleOnScreenNotifier2D = $VisibleOnScreenNotifier2D
+ 
+@@ -35,6 +38,11 @@ func _on_hit(target: Node2D) -> void:
+ 		return
+ 	if target.has_method("take_hit"):
+ 		target.call("take_hit", damage)
++	# Only enemies (Hurtbox, an Area2D) can be passed through. Blocks and walls are bodies: they
++	# always stop the bullet.
++	if pierce > 0 and target is Area2D:
++		pierce -= 1
++		return
+ 	queue_free()
+ 
+ 
+diff --git a/scripts/upgrades/piercing_rounds_upgrade.gd b/scripts/upgrades/piercing_rounds_upgrade.gd
+new file mode 100644
+index 0000000..0848609
+--- /dev/null
++++ b/scripts/upgrades/piercing_rounds_upgrade.gd
+@@ -0,0 +1,16 @@
++class_name PiercingRoundsUpgrade
++extends UpgradeData
++## Piercing rounds (GDD 3.9, #5): a bullet passes through one enemy before it is spent.
++##
++## A stat upgrade: it raises `pierce` on the run's copy of WeaponData. WeaponMount copies the
++## number to each bullet, and PlayerBullet counts it down. Blocks and walls still stop the bullet.
++
++## Enemies a bullet passes through. 1 = it hits one enemy and keeps flying to hit a second.
++@export var pierce_count: int = 1
++
++
++func apply(run_state: Node) -> void:
++	var weapon: WeaponData = run_state.get("weapon") as WeaponData
++	if weapon == null:
++		return
++	weapon.pierce += pierce_count
+diff --git a/scripts/weapons/weapon_data.gd b/scripts/weapons/weapon_data.gd
+index a4c79f9..c794e83 100644
+--- a/scripts/weapons/weapon_data.gd
++++ b/scripts/weapons/weapon_data.gd
+@@ -20,6 +20,11 @@ extends Resource
+ @export_group("Ammo")
+ @export var max_ammo: int = 8
+ 
++@export_group("Piercing rounds")
++## Enemies a bullet passes through before it is spent. 0 = none. The Piercing rounds upgrade
++## (GDD 3.9) adds 1. Blocks and walls still stop the bullet.
++@export var pierce: int = 0
++
+ @export_group("Gem reload")
+ ## Ammo refilled per gem collected. 0 = gems do not refill ammo. The Gem reload upgrade (GDD 3.9)
+ ## sets it to 0.5, so 2 gems give back 1 shot.
+diff --git a/scripts/weapons/weapon_mount.gd b/scripts/weapons/weapon_mount.gd
+index 71171ff..efeb4e2 100644
+--- a/scripts/weapons/weapon_mount.gd
++++ b/scripts/weapons/weapon_mount.gd
+@@ -75,6 +75,7 @@ func _spawn_bullet(container: Node, shooter_vy: float) -> void:
+ 	# Frenzy changes damage and looks only: fire rate and recoil stay the same (D-09, D-03).
+ 	bullet.damage = data.frenzy_damage if _frenzy else data.damage
+ 	bullet.frenzy = _frenzy
++	bullet.pierce = data.pierce
+ 	# Bullets live in the world container, not under the player (TDD 4.1).
+ 	container.add_child(bullet)
+ 	bullet.global_position = global_position
+diff --git a/tests/unit/test_upgrade_files.gd b/tests/unit/test_upgrade_files.gd
+index e35fee2..b3a070c 100644
+--- a/tests/unit/test_upgrade_files.gd
++++ b/tests/unit/test_upgrade_files.gd
+@@ -9,6 +9,7 @@ const UPGRADES: Dictionary[StringName, int] = {
+ 	&"gem_reload": UpgradeData.Category.UTILITY,
+ 	&"jet_brake": UpgradeData.Category.MOBILITY,
+ 	&"extra_choice": UpgradeData.Category.UTILITY,
++	&"piercing_rounds": UpgradeData.Category.PROJECTILE,
+ }
+ const POOL_PATH: String = "res://resources/upgrades/upgrade_pool.tres"
+ 
+@@ -62,6 +63,7 @@ func test_taking_each_upgrade_leaves_the_resource_files_alone() -> void:
+ 	var jump: float = tuning.jump_velocity
+ 	var bounce: float = tuning.bounce_scale
+ 	var ratio: float = weapon.gem_reload_ratio
++	var pierce: int = weapon.pierce
+ 	RunState.set_bases(tuning, weapon)
+ 	RunState.reset()
+ 	for id: StringName in UPGRADES:
+@@ -69,4 +71,5 @@ func test_taking_each_upgrade_leaves_the_resource_files_alone() -> void:
+ 	check_eq(tuning.jump_velocity, jump, "player_tuning.tres untouched")
+ 	check_eq(tuning.bounce_scale, bounce, "bounce scale untouched")
+ 	check_eq(weapon.gem_reload_ratio, ratio, "basic_blaster.tres untouched")
++	check_eq(weapon.pierce, pierce, "pierce in basic_blaster.tres untouched")
+ 	RunState.reset()
+diff --git a/tests/unit/test_upgrade_piercing_rounds.gd b/tests/unit/test_upgrade_piercing_rounds.gd
+new file mode 100644
+index 0000000..ff4d5b1
+--- /dev/null
++++ b/tests/unit/test_upgrade_piercing_rounds.gd
+@@ -0,0 +1,114 @@
++extends TestCase
++## VS-13, Piercing rounds (GDD 3.9 #5): a bullet passes through one enemy before it is spent.
++## Blocks and walls still stop it.
++
++const PIERCING: UpgradeData = preload("res://resources/upgrades/piercing_rounds.tres")
++const BULLET_SCENE: PackedScene = preload("res://scenes/projectiles/player_bullet.tscn")
++const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
++
++
++## Stands in for an enemy Hurtbox: an Area2D that counts the hits it takes.
++class FakeEnemy:
++	extends Area2D
++	var hits: int = 0
++
++	func take_hit(_damage: int) -> void:
++		hits += 1
++
++
++## Stands in for a breakable block or a wall: a body.
++class FakeBlock:
++	extends StaticBody2D
++	var hits: int = 0
++
++	func take_hit(_damage: int) -> void:
++		hits += 1
++
++
++func _ready() -> void:
++	var base: WeaponData = load("res://resources/weapons/basic_blaster.tres") as WeaponData
++	RunState.set_bases(load("res://resources/player/player_tuning.tres") as PlayerTuning, base)
++	RunState.reset()
++
++
++func _exit_tree() -> void:
++	RunState.reset()
++
++
++func _bullet(pierce: int) -> PlayerBullet:
++	var bullet: PlayerBullet = BULLET_SCENE.instantiate() as PlayerBullet
++	bullet.pierce = pierce
++	add_child(bullet)
++	return bullet
++
++
++func test_a_plain_bullet_stops_at_the_first_enemy() -> void:
++	var bullet: PlayerBullet = _bullet(0)
++	var enemy: FakeEnemy = FakeEnemy.new()
++	bullet._on_hit(enemy)
++	check_eq(enemy.hits, 1, "the enemy was hit")
++	check(bullet.is_queued_for_deletion(), "the bullet is spent")
++	enemy.free()
++
++
++func test_a_piercing_bullet_passes_through_one_enemy() -> void:
++	var bullet: PlayerBullet = _bullet(1)
++	var first: FakeEnemy = FakeEnemy.new()
++	var second: FakeEnemy = FakeEnemy.new()
++	bullet._on_hit(first)
++	check_eq(first.hits, 1, "the first enemy took the hit")
++	check(not bullet.is_queued_for_deletion(), "the bullet flies on")
++	bullet._on_hit(second)
++	check_eq(second.hits, 1, "the second enemy took the full hit too")
++	check(bullet.is_queued_for_deletion(), "now the bullet is spent")
++	first.free()
++	second.free()
++
++
++func test_a_block_always_stops_the_bullet() -> void:
++	var bullet: PlayerBullet = _bullet(1)
++	var block: FakeBlock = FakeBlock.new()
++	bullet._on_hit(block)
++	check_eq(block.hits, 1, "the block took the hit")
++	check(bullet.is_queued_for_deletion(), "the bullet is spent at a block")
++	block.free()
++
++
++func test_an_enemy_then_a_block() -> void:
++	var bullet: PlayerBullet = _bullet(1)
++	var enemy: FakeEnemy = FakeEnemy.new()
++	var block: FakeBlock = FakeBlock.new()
++	bullet._on_hit(enemy)
++	bullet._on_hit(block)
++	check(bullet.is_queued_for_deletion(), "the block still stops a bullet that pierced an enemy")
++	enemy.free()
++	block.free()
++
++
++func test_the_weapon_has_no_piercing_by_default() -> void:
++	check_eq(RunState.weapon.pierce, 0, "no piercing without the upgrade")
++
++
++func test_taking_the_upgrade_gives_the_weapon_one_pierce() -> void:
++	RunState.add_upgrade(PIERCING)
++	check_eq(RunState.weapon.pierce, 1, "one enemy can be passed through")
++
++
++func test_a_fired_bullet_carries_the_pierce() -> void:
++	RunState.add_upgrade(PIERCING)
++	var container: Node2D = add_container(Groups.PROJECTILES)
++	var player: Player = PLAYER_SCENE.instantiate() as Player
++	add_child(player)
++	player.use_run_data(RunState.player_tuning, RunState.weapon)
++	var weapon: WeaponMount = player.get_node("WeaponMount") as WeaponMount
++	check(weapon.try_fire(0.0), "the weapon fired")
++	var bullet: PlayerBullet = container.get_child(container.get_child_count() - 1) as PlayerBullet
++	check_eq(bullet.pierce, 1, "the bullet can pass through one enemy")
++
++
++func test_the_next_run_starts_without_it() -> void:
++	RunState.add_upgrade(PIERCING)
++	RunState.reset()
++	check_eq(RunState.weapon.pierce, 0, "reset gives a fresh weapon copy")
++	var file: WeaponData = load("res://resources/weapons/basic_blaster.tres") as WeaponData
++	check_eq(file.pierce, 0, "basic_blaster.tres untouched")

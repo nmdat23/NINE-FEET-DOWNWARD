@@ -1,0 +1,417 @@
+diff --git a/docs/production_plan.md b/docs/production_plan.md
+index 9236a70..499ff01 100644
+--- a/docs/production_plan.md
++++ b/docs/production_plan.md
+@@ -289,7 +289,7 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
+ | ID | Việc | Chi tiết |
+ | :-- | :-- | :-- |
+ | **VS-10** | Gem streak và Frenzy | D-09: streak 30 gem, timer 5 s, mỗi gem reset timer. `WeaponData` thêm damage khi Frenzy (súng thường 15). Đạn to và sáng hơn khi Frenzy, hitbox không đổi. Phát `Events.frenzy_started` và `frenzy_ended`. Timer streak phải tạm dừng được, cho VS-12 và VS-14 (D-26). **Code xong 15-12-2026, chờ review:** `StreakTuning` (30 gem, 5 s), streak nằm trong `RunState`, `Events.frenzy_started/ended`, `WeaponData.frenzy_damage`, đạn Frenzy to và sáng hơn (TDD 2.4, 6.2) |
+-| **VS-11** | Kiến trúc upgrade | Theo mục 4.2 và TDD 8: bản sao tuning (`game.gd` đưa xuống cho player và súng), `UpgradeData`, `RunState.add_upgrade()` và `has_upgrade()`, contract test |
++| **VS-11** | Kiến trúc upgrade | Theo mục 4.2 và TDD 8: bản sao tuning (`game.gd` đưa xuống cho player và súng), `UpgradeData`, `RunState.add_upgrade()` và `has_upgrade()`, contract test. **Code xong 15-12-2026, chờ review:** `game.gd` gọi `RunState.set_bases()` rồi đưa bản sao xuống `Player.use_run_data()` (TDD 8) |
+ | **VS-12** | Phòng power-up | Chọn 1 trong 3, miễn phí, mỗi món một lần mỗi run (D-20). Làm bảng chọn dùng chung với shop (D-26). Cần VS-11 |
+ | **VS-13** | 9 upgrade cho vertical slice | Các món đánh dấu VS ở GDD 3.9, mỗi món một `.tres` trong `resources/upgrades/`, mỗi món có test. Chặng 1 làm 4 món: Blast stomp, Spring legs, Gem reload, Jet brake. Chặng 2 làm 5 món còn lại. Cần VS-11 |
+ | **VS-14** | Shop | GDD 3.8: 4 món tiêu hao, hiện 3 món ngẫu nhiên, ô 1 là món rẻ (là +1 máu khi còn ≤ 1 máu). Giá tạm 1× = 60 gem cho tới VS-06, để trong `.tres`. Dùng lại bảng chọn của VS-12. Tách gem đang có và gem đã nhặt trong `RunState`, `SaveData` (D-27). Cần VS-12 |
+diff --git a/docs/technical_design.md b/docs/technical_design.md
+index 89c3370..b67b335 100644
+--- a/docs/technical_design.md
++++ b/docs/technical_design.md
+@@ -337,15 +337,17 @@ class_name WeaponData extends Resource
+ | `UpgradeData` | Category (offensive / projectile / defensive / mobility / utility, GDD 3.9, D-22), and an `apply(run_state)` method. The upgrade list is in GDD 3.9 |
+ | `BiomeData` | Palette, music, enemy pool, chunk list, and one tileset atlas (`tileset_atlas`) that the code applies when it builds the level (VS-30, section 7). Chunks are still drawn with the `grey_box` tiles, so biomes can share them. Adding a biome means adding a file. |
+ 
+-**Run upgrades (approved 10-12-2026, VS-11).**
++**Run upgrades (approved 10-12-2026, built in VS-11).**
+ 
+ * **Copies per run.** On `run_started`, `RunState` makes `duplicate()` copies of the player's `WeaponData` and `PlayerTuning`. The player and the weapon use these copies. Upgrades change only the copies, never the `.tres` files, so an upgrade never carries over to the next run or into the editor.
+-* **Handing them down (approved 14-12-2026).** Right after it emits `run_started`, `game.gd` passes the copies to the player and the weapon. They never fetch the copies from `RunState` themselves (call down, signal up).
+-* **`UpgradeData`** (one `.tres` per upgrade in `resources/upgrades/`): `id: StringName`, `category`, `display_name`, `description` (English, GDD D-25), `icon`, and `apply(run_state)`, which does nothing by default.
++* **Where the bases come from.** `RunState` has no path to the `.tres` files. Before it emits `run_started`, `game.gd` calls `RunState.set_bases(player.tuning, player.weapon_data())` with the resources the player scene already uses, and `RunState.reset()` copies them. The copies are `RunState.player_tuning` and `RunState.weapon`.
++* **Handing them down (approved 14-12-2026).** Right after it emits `run_started`, `game.gd` passes the copies to the player and the weapon. They never fetch the copies from `RunState` themselves (call down, signal up). Implemented as `Player.use_run_data(tuning, weapon)`, which gives the weapon its copy through `WeaponMount.set_data()` (this also refills the magazine and announces the ammo).
++* **`UpgradeData`** (`scripts/upgrades/upgrade_data.gd`, one `.tres` per upgrade in `resources/upgrades/`): `id: StringName`, `category`, `display_name`, `description` (English, GDD D-25), `icon`, and `apply(run_state)`, which does nothing by default.
+ * **Stat upgrades** override `apply()` to change the copies (Spring legs, Gem reload, Long streak, Extra choice).
+ * **Behaviour upgrades** are checked where they act: for example the stomp code asks `RunState.has_upgrade(&"blast_stomp")`. Each upgrade hooks into exactly one place, and all of them are listed in one place, `RunState`, instead of global flags.
++* **Once per run.** `RunState.add_upgrade(data)` returns false and does nothing if the run already has an upgrade with that `id` (D-20), so a panel can never hand out one twice.
+ * **Order.** Taking an upgrade calls `RunState.add_upgrade()`, which calls `apply()` and then emits `upgrades_changed`. Nodes that need the new numbers read them from the copies. Nodes in `game.tscn` still never read `RunState` in `_ready()` (2.4).
+-* **Contract test:** after a run with a stat upgrade and a new `run_started`, the `.tres` values are unchanged.
++* **Contract tests:** `test_run_state_upgrades.gd` (after a run with a stat upgrade and a new `run_started`, the `.tres` values are unchanged and the new run has fresh copies) and `test_game.gd` (the player and the weapon of a real `game.tscn` use the copies, not the files).
+ 
+ ---
+ 
+@@ -453,3 +455,4 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
+ | v0.26 | 15-12-2026 | VS-20, VS-15: zone-based chunk naming (`chunk_z<zone>_<height>_<desc>`), `BiomeData` 3-zone pools and height-measured `ChunkLoader` with boundary special rooms (7). |
+ | v0.27 | 15-12-2026 | VS-31: optional `Sprite` child of `PatrolEnemy` plays `walk` and faces the walking direction (5.2). |
+ | v0.28 | 15-12-2026 | VS-10: gem streak and Frenzy in `RunState` (2.4), `StreakTuning`, `WeaponData.frenzy_damage` and Frenzy bullets (6.2). |
++| v0.29 | 15-12-2026 | VS-11: run copies of `PlayerTuning` and `WeaponData` in `RunState`, `UpgradeData`, `add_upgrade()` / `has_upgrade()` / `upgrades_changed`; `game.gd` gives the copies to the player (8). |
+diff --git a/scripts/autoloads/run_state.gd b/scripts/autoloads/run_state.gd
+index fdb0d22..88bb6a5 100644
+--- a/scripts/autoloads/run_state.gd
++++ b/scripts/autoloads/run_state.gd
+@@ -11,6 +11,10 @@ extends Node
+ ## Nodes inside game.tscn must not read RunState in `_ready()`: it still holds the
+ ## previous run until `run_started` (TDD 2.4, start-of-run order).
+ ##
++## It also holds the run's COPIES of the player's WeaponData and PlayerTuning and the upgrades
++## taken (TDD 8): upgrades change only the copies, so the next run starts from the `.tres`
++## values again. game.gd gives the copies to the player and the weapon after `run_started`.
++##
+ ## The streak timer counts in `_process(delta)`, so it stops while the tree is paused
+ ## (choice panels, D-26) and while HitStop freezes the game (time scale 0).
+ 
+@@ -18,6 +22,8 @@ extends Node
+ signal gems_changed(total: int)
+ ## Emitted after every change of `streak`, including the drop to 0.
+ signal streak_changed(streak: int)
++## Emitted after an upgrade is taken and after the reset that clears them.
++signal upgrades_changed
+ 
+ ## Gems collected in this run. Read only from outside.
+ var gems: int = 0
+@@ -27,9 +33,19 @@ var streak: int = 0
+ var streak_time_left: float = 0.0
+ ## True from the gem that reaches the threshold until the streak timer runs out.
+ var is_frenzy: bool = false
++## This run's copy of the player's weapon stats. Upgrades change this, never the `.tres`.
++## Null until game.gd has called set_bases() and a run has started.
++var weapon: WeaponData
++## This run's copy of the player's movement tuning. Same rules as `weapon`.
++var player_tuning: PlayerTuning
++## Upgrades taken this run, in the order they were taken. Read only from outside.
++var upgrades: Array[UpgradeData] = []
+ ## Streak and Frenzy numbers. Tests may swap it for a smaller one.
+ var streak_tuning: StreakTuning = preload("res://resources/game/streak_tuning.tres")
+ 
++var _base_weapon: WeaponData
++var _base_tuning: PlayerTuning
++
+ 
+ func _ready() -> void:
+ 	Events.run_started.connect(reset)
+@@ -41,10 +57,41 @@ func _process(delta: float) -> void:
+ 
+ 
+ ## Clears all run-only state. Called on `Events.run_started` (new run, including after R or death).
++## Makes fresh copies of the base weapon and tuning, so every upgrade of the last run is gone.
+ func reset() -> void:
+ 	gems = 0
+ 	gems_changed.emit(gems)
+ 	_end_streak()
++	weapon = _base_weapon.duplicate() as WeaponData if _base_weapon != null else null
++	player_tuning = _base_tuning.duplicate() as PlayerTuning if _base_tuning != null else null
++	upgrades.clear()
++	upgrades_changed.emit()
++
++
++## Tells RunState which resources to copy at the start of each run. game.gd passes the player's
++## and the weapon's own `.tres` resources before it emits `run_started`. Takes effect at the next reset().
++func set_bases(base_tuning: PlayerTuning, base_weapon: WeaponData) -> void:
++	_base_tuning = base_tuning
++	_base_weapon = base_weapon
++
++
++## Adds an upgrade to the run and applies it. Returns false if the run already has it (D-20: once
++## per run), so a panel can never hand out the same upgrade twice.
++func add_upgrade(data: UpgradeData) -> bool:
++	if data == null or has_upgrade(data.id):
++		return false
++	upgrades.append(data)
++	data.apply(self)
++	upgrades_changed.emit()
++	return true
++
++
++## True if the run has taken the upgrade with this id. Behaviour upgrades ask this where they act.
++func has_upgrade(id: StringName) -> bool:
++	for upgrade: UpgradeData in upgrades:
++		if upgrade.id == id:
++			return true
++	return false
+ 
+ 
+ ## Runs the streak timer by `delta` seconds. Called every frame by `_process`, which does not
+diff --git a/scripts/game/game.gd b/scripts/game/game.gd
+index 398ef07..eb29cf9 100644
+--- a/scripts/game/game.gd
++++ b/scripts/game/game.gd
+@@ -5,6 +5,7 @@ extends Node2D
+ ## Builds a new random level from `biome` on every run (VS-01, TDD 7).
+ ## Wires the hit feedback (FP-05): losing health freezes the game (HitStop) and
+ ## shakes the camera hard, an enemy kill shakes it lightly.
++## Hands the run's copies of the player tuning and weapon stats to the player (VS-11, TDD 8).
+ ## The only emitter of Events.run_started and Events.run_ended (TDD 2.4). A run ends once:
+ ## when the player dies, or wins by landing on `World/LevelFloor` (D-24), whichever is first.
+ ## Handles the `restart` action until main.tscn exists (Phase 2).
+@@ -45,7 +46,11 @@ func _ready() -> void:
+ 	_run_results.retry_requested.connect(_restart)
+ 	_player.health.damaged.connect(_on_player_damaged)
+ 	Events.enemy_killed.connect(_on_enemy_killed)
++	# RunState copies the player's resources on run_started; the player and the weapon then use
++	# the copies, so upgrades never change the .tres files (TDD 8).
++	RunState.set_bases(_player.tuning, _player.weapon_data())
+ 	Events.run_started.emit()
++	_player.use_run_data(RunState.player_tuning, RunState.weapon)
+ 
+ 
+ func _unhandled_input(event: InputEvent) -> void:
+diff --git a/scripts/player/player.gd b/scripts/player/player.gd
+index 802d40e..1ccbf1b 100644
+--- a/scripts/player/player.gd
++++ b/scripts/player/player.gd
+@@ -85,6 +85,18 @@ func _physics_process(delta: float) -> void:
+ 	_visual.update_pose(is_on_floor())
+ 
+ 
++## The weapon's stats resource. game.gd reads it to give RunState the base to copy.
++func weapon_data() -> WeaponData:
++	return _weapon.data
++
++
++## Switches to this run's copies of the movement tuning and the weapon stats (TDD 8).
++## game.gd calls it once per run, right after `run_started`.
++func use_run_data(run_tuning: PlayerTuning, run_weapon: WeaponData) -> void:
++	tuning = run_tuning
++	_weapon.set_data(run_weapon)
++
++
+ ## Pushes the player up by `force` px/s without ever rising faster than `max_rise`.
+ func apply_recoil(force: float, max_rise: float) -> void:
+ 	velocity.y = recoil_velocity(velocity.y, force, max_rise)
+diff --git a/scripts/upgrades/upgrade_data.gd b/scripts/upgrades/upgrade_data.gd
+new file mode 100644
+index 0000000..9023897
+--- /dev/null
++++ b/scripts/upgrades/upgrade_data.gd
+@@ -0,0 +1,29 @@
++class_name UpgradeData
++extends Resource
++## One run upgrade (GDD 3.9, D-22, TDD 8). One `.tres` per upgrade in `resources/upgrades/`.
++##
++## An upgrade improves the cat for the current run only. Two kinds:
++## - Stat upgrades override apply() and change the run's COPIES of WeaponData and PlayerTuning
++##   (RunState.weapon, RunState.player_tuning). Never the `.tres` files themselves.
++## - Behaviour upgrades keep the default apply() and are asked for where they act:
++##   `RunState.has_upgrade(&"blast_stomp")`. Each one hooks into exactly one place.
++## The power-up room and the shop panel only call RunState.add_upgrade().
++
++enum Category { OFFENSIVE, PROJECTILE, DEFENSIVE, MOBILITY, UTILITY }
++
++## Unique name, used by RunState.has_upgrade(). Lower snake_case.
++@export var id: StringName = &""
++@export var category: Category = Category.UTILITY
++## Shown on the choice panel. English (D-25).
++@export var display_name: String = ""
++## Shown under the name on the choice panel. English (D-25).
++@export_multiline var description: String = ""
++## Drawn on the choice panel and the HUD. Empty until the Artist's icons exist (VS-32).
++@export var icon: Texture2D
++
++
++## Called once by RunState.add_upgrade() when the player takes the upgrade.
++## `run_state` is the RunState autoload. Stat upgrades change its run copies here.
++## Does nothing by default, which is right for behaviour upgrades.
++func apply(_run_state: Node) -> void:
++	pass
+diff --git a/scripts/upgrades/upgrade_data.gd.uid b/scripts/upgrades/upgrade_data.gd.uid
+new file mode 100644
+index 0000000..ae483c3
+--- /dev/null
++++ b/scripts/upgrades/upgrade_data.gd.uid
+@@ -0,0 +1 @@
++uid://djcfjam8wh14c
+diff --git a/scripts/weapons/weapon_mount.gd b/scripts/weapons/weapon_mount.gd
+index 7905043..14c1405 100644
+--- a/scripts/weapons/weapon_mount.gd
++++ b/scripts/weapons/weapon_mount.gd
+@@ -45,6 +45,13 @@ func try_fire(shooter_vy: float) -> bool:
+ 	return true
+ 
+ 
++## Switches to another set of weapon stats (this run's copy, TDD 8) and fills the magazine.
++func set_data(new_data: WeaponData) -> void:
++	data = new_data
++	ammo = data.max_ammo
++	ammo_changed.emit(ammo, data.max_ammo)
++
++
+ func refill() -> void:
+ 	if ammo == data.max_ammo:
+ 		return
+diff --git a/tests/unit/test_game.gd b/tests/unit/test_game.gd
+index a0971a5..747be96 100644
+--- a/tests/unit/test_game.gd
++++ b/tests/unit/test_game.gd
+@@ -313,3 +313,25 @@ func test_a_new_run_is_never_frozen() -> void:
+ 	_spawn()
+ 	check(not HitStop.is_frozen(), "restarting during a freeze does not keep it")
+ 	check_eq(Engine.time_scale, 1.0, "time scale is back to 1")
++
++
++func test_the_player_and_the_weapon_use_the_runs_copies() -> void:
++	var game: Game = _spawn()
++	var player: Player = game.get_node("World/Player") as Player
++	var base_tuning: PlayerTuning = load("res://resources/player/player_tuning.tres") as PlayerTuning
++	var base_weapon: WeaponData = load("res://resources/weapons/basic_blaster.tres") as WeaponData
++	check(player.tuning == RunState.player_tuning, "the player uses RunState's tuning copy (VS-11)")
++	check(player.tuning != base_tuning, "the player does not use the .tres directly")
++	check(player.weapon_data() == RunState.weapon, "the weapon uses RunState's weapon copy")
++	check(player.weapon_data() != base_weapon, "the weapon does not use the .tres directly")
++
++
++func test_an_upgrade_taken_in_a_run_never_changes_the_resource_files() -> void:
++	var game: Game = _spawn()
++	var player: Player = game.get_node("World/Player") as Player
++	var base_tuning: PlayerTuning = load("res://resources/player/player_tuning.tres") as PlayerTuning
++	var jump: float = base_tuning.jump_velocity
++	# What a stat upgrade does: it edits the run's copy.
++	RunState.player_tuning.jump_velocity *= 3.0
++	check_eq(player.tuning.jump_velocity, jump * 3.0, "the player sees the change in its run copy")
++	check_eq(base_tuning.jump_velocity, jump, "the .tres keeps its value (TDD 8)")
+diff --git a/tests/unit/test_run_state_upgrades.gd b/tests/unit/test_run_state_upgrades.gd
+new file mode 100644
+index 0000000..da5bb3b
+--- /dev/null
++++ b/tests/unit/test_run_state_upgrades.gd
+@@ -0,0 +1,137 @@
++extends TestCase
++## VS-11: RunState keeps this run's COPIES of the player's tuning and weapon stats and the upgrades
++## taken (TDD 8). Contract: upgrades change only the copies, never the `.tres` files, and the
++## next run starts from the `.tres` values again.
++
++const TUNING_PATH: String = "res://resources/player/player_tuning.tres"
++const WEAPON_PATH: String = "res://resources/weapons/basic_blaster.tres"
++
++var base_tuning: PlayerTuning
++var base_weapon: WeaponData
++var changes: int = 0
++
++
++## A stat upgrade for the tests: doubles the jump speed and the ammo of the run's copies.
++class DoubleStats:
++	extends UpgradeData
++
++	func apply(run_state: Node) -> void:
++		var tuning: PlayerTuning = run_state.get("player_tuning") as PlayerTuning
++		var weapon: WeaponData = run_state.get("weapon") as WeaponData
++		tuning.jump_velocity *= 2.0
++		weapon.max_ammo *= 2
++
++
++## A behaviour upgrade for the tests: no apply(), found by id only.
++class Marker:
++	extends UpgradeData
++
++
++func _on_upgrades_changed() -> void:
++	changes += 1
++
++
++func _ready() -> void:
++	base_tuning = load(TUNING_PATH) as PlayerTuning
++	base_weapon = load(WEAPON_PATH) as WeaponData
++	RunState.set_bases(base_tuning, base_weapon)
++	RunState.reset()
++	RunState.upgrades_changed.connect(_on_upgrades_changed)
++
++
++func _exit_tree() -> void:
++	RunState.reset()
++
++
++func _stat_upgrade(id: StringName) -> DoubleStats:
++	var upgrade: DoubleStats = DoubleStats.new()
++	upgrade.id = id
++	return upgrade
++
++
++func _marker(id: StringName) -> Marker:
++	var upgrade: Marker = Marker.new()
++	upgrade.id = id
++	return upgrade
++
++
++func test_a_run_gets_copies_not_the_resource_files() -> void:
++	check(RunState.player_tuning != null and RunState.player_tuning != base_tuning, "tuning is a copy")
++	check(RunState.weapon != null and RunState.weapon != base_weapon, "weapon stats are a copy")
++	check_eq(RunState.player_tuning.jump_velocity, base_tuning.jump_velocity, "the copy starts with the same numbers")
++	check_eq(RunState.weapon.damage, base_weapon.damage, "same weapon numbers")
++	check_eq(RunState.weapon.frenzy_damage, base_weapon.frenzy_damage, "same Frenzy damage")
++	check(RunState.weapon.projectile_scene == base_weapon.projectile_scene, "the copy still fires the same bullet")
++
++
++func test_an_upgrade_changes_only_the_copies() -> void:
++	var jump: float = base_tuning.jump_velocity
++	var ammo: int = base_weapon.max_ammo
++	check(RunState.add_upgrade(_stat_upgrade(&"double")), "the upgrade was taken")
++	check_eq(RunState.player_tuning.jump_velocity, jump * 2.0, "the run's tuning changed")
++	check_eq(RunState.weapon.max_ammo, ammo * 2, "the run's weapon changed")
++	check_eq(base_tuning.jump_velocity, jump, "the tuning .tres is untouched")
++	check_eq(base_weapon.max_ammo, ammo, "the weapon .tres is untouched")
++
++
++func test_the_next_run_starts_from_the_resource_values() -> void:
++	var jump: float = base_tuning.jump_velocity
++	RunState.add_upgrade(_stat_upgrade(&"double"))
++	Events.run_started.emit()
++	check_eq(RunState.player_tuning.jump_velocity, jump, "upgrades do not carry over to the next run")
++	check_eq(RunState.weapon.max_ammo, base_weapon.max_ammo, "ammo is back to normal")
++	check_eq(RunState.upgrades.size(), 0, "no upgrades in the new run")
++	check(not RunState.has_upgrade(&"double"), "has_upgrade forgets them too")
++
++
++func test_every_run_gets_its_own_copy() -> void:
++	var first: PlayerTuning = RunState.player_tuning
++	Events.run_started.emit()
++	check(RunState.player_tuning != first, "a new run makes a new copy")
++
++
++func test_an_upgrade_can_be_taken_once_per_run() -> void:
++	var jump: float = base_tuning.jump_velocity
++	check(RunState.add_upgrade(_stat_upgrade(&"double")), "first time works")
++	check(not RunState.add_upgrade(_stat_upgrade(&"double")), "the same id is refused (D-20)")
++	check_eq(RunState.upgrades.size(), 1, "only one in the list")
++	check_eq(RunState.player_tuning.jump_velocity, jump * 2.0, "applied once, not twice")
++
++
++func test_has_upgrade_finds_a_behaviour_upgrade_by_id() -> void:
++	check(not RunState.has_upgrade(&"marker"), "not taken yet")
++	check(RunState.add_upgrade(_marker(&"marker")), "taken")
++	check(RunState.has_upgrade(&"marker"), "found by id")
++	check(not RunState.has_upgrade(&"other"), "other ids are not found")
++
++
++func test_taking_an_upgrade_announces_it() -> void:
++	changes = 0
++	RunState.add_upgrade(_marker(&"marker"))
++	check_eq(changes, 1, "upgrades_changed after taking one")
++	RunState.add_upgrade(_marker(&"marker"))
++	check_eq(changes, 1, "a refused upgrade announces nothing")
++
++
++func test_reset_announces_cleared_upgrades() -> void:
++	RunState.add_upgrade(_marker(&"marker"))
++	changes = 0
++	RunState.reset()
++	check_eq(changes, 1, "upgrades_changed after the reset")
++
++
++func test_a_null_upgrade_is_refused() -> void:
++	check(not RunState.add_upgrade(null), "null is not an upgrade")
++
++
++func test_the_resource_files_survive_a_whole_run_with_upgrades() -> void:
++	# Contract: after a run with a stat upgrade, the .tres on disk still hold their original values.
++	var jump: float = base_tuning.jump_velocity
++	var ammo: int = base_weapon.max_ammo
++	RunState.add_upgrade(_stat_upgrade(&"double"))
++	Events.run_ended.emit(&"health")
++	Events.run_started.emit()
++	var fresh_tuning: PlayerTuning = ResourceLoader.load(TUNING_PATH, "", ResourceLoader.CACHE_MODE_IGNORE) as PlayerTuning
++	var fresh_weapon: WeaponData = ResourceLoader.load(WEAPON_PATH, "", ResourceLoader.CACHE_MODE_IGNORE) as WeaponData
++	check_eq(fresh_tuning.jump_velocity, jump, "player_tuning.tres on disk is unchanged")
++	check_eq(fresh_weapon.max_ammo, ammo, "basic_blaster.tres on disk is unchanged")
+diff --git a/tests/unit/test_run_state_upgrades.gd.uid b/tests/unit/test_run_state_upgrades.gd.uid
+new file mode 100644
+index 0000000..2cf0fed
+--- /dev/null
++++ b/tests/unit/test_run_state_upgrades.gd.uid
+@@ -0,0 +1 @@
++uid://dunopq0suyhpv

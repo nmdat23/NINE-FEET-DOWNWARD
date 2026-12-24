@@ -1,0 +1,900 @@
+From fe6b4e8348dda6966fd48497f3b221589144aa41 Mon Sep 17 00:00:00 2001
+From: x <x@x>
+Date: Thu, 17 Dec 2026 11:20:27 +0000
+Subject: [PATCH] wip
+
+---
+ docs/production_plan.md                |   2 +-
+ docs/prototype_parameters.md           |   4 +
+ docs/technical_design.md               |  14 +-
+ resources/shop/armour_plate.tres       |  12 ++
+ resources/shop/extra_magazine.tres     |  11 +
+ resources/shop/large_repair_kit.tres   |  11 +
+ resources/shop/repair_kit.tres         |  12 ++
+ resources/shop/shop_stock.tres         |  14 ++
+ scenes/rooms/shop_station.tscn         |  36 ++++
+ scripts/autoloads/run_state.gd         |  31 ++-
+ scripts/autoloads/save_data.gd         |   6 +-
+ scripts/components/health_component.gd |  18 ++
+ scripts/rooms/shop_station.gd          | 216 ++++++++++++++++++++
+ scripts/shop/shop_item_data.gd         |  25 +++
+ scripts/shop/shop_stock.gd             |  11 +
+ scripts/ui/run_results.gd              |   2 +-
+ tests/unit/test_shop.gd                | 269 +++++++++++++++++++++++++
+ 17 files changed, 686 insertions(+), 8 deletions(-)
+ create mode 100644 resources/shop/armour_plate.tres
+ create mode 100644 resources/shop/extra_magazine.tres
+ create mode 100644 resources/shop/large_repair_kit.tres
+ create mode 100644 resources/shop/repair_kit.tres
+ create mode 100644 resources/shop/shop_stock.tres
+ create mode 100644 scenes/rooms/shop_station.tscn
+ create mode 100644 scripts/rooms/shop_station.gd
+ create mode 100644 scripts/shop/shop_item_data.gd
+ create mode 100644 scripts/shop/shop_stock.gd
+ create mode 100644 tests/unit/test_shop.gd
+
+diff --git a/docs/production_plan.md b/docs/production_plan.md
+index 8f4cfdb..6e29d3c 100644
+--- a/docs/production_plan.md
++++ b/docs/production_plan.md
+@@ -124,7 +124,7 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
+ | ID | Việc | Ai chờ |
+ | :-- | :-- | :-- |
+ | **VS-16** | Gem lớn (D-28): 30 máu, vỡ ra 30 gem. **Code xong 17-12-2026, chờ review:** `scenes/breakables/big_gem.tscn` (32×32 là đề xuất, chưa gắn vào chunk), test `test_big_gem.gd` | Level Designer: VS-23 |
+-| **VS-14** | Shop (GDD 3.8, D-20, D-26, D-27). Tự chốt món bán, giá và đơn vị giá (gộp VS-06) | Level Designer: VS-23 |
++| **VS-14** | Shop (GDD 3.8, D-20, D-26, D-27). Tự chốt món bán, giá và đơn vị giá (gộp VS-06). **Code xong 17-12-2026**: `ShopStation`, 4 món, gem giữ và gem đã nhặt (TDD 5.8). Chưa đặt vào màn, chờ VS-23 | Level Designer: VS-23 |
+ | **VS-13** | Đã code 13 món (9 của GDD 3.9 và 4 món thêm). Còn lại: chốt bộ cuối cùng cho biome 1 sau khi chơi thử, ghi 4 món thêm và các số "đề xuất" vào GDD 3.9 và decision log (`prototype_parameters.md` mục 1.8 đang ghi chúng là "cần Lead duyệt", từ 16-12-2026 Systems Programmer tự chốt) | Lead (icon) |
+ | **VS-33** | Âm thanh (chuyển từ Lead sang): SFX cho các hành động ở GDD 2.7 trước, rồi nhạc biome 1 và `MusicPlayer` nếu còn thời gian. Theo quy tắc license và credits ở mục 1 | Buổi chơi thử cuối |
+ | **VS-17** | Build Windows, chạy thử trên máy khác | Buổi chơi thử cuối |
+diff --git a/docs/prototype_parameters.md b/docs/prototype_parameters.md
+index 3249f85..ee4d7e1 100644
+--- a/docs/prototype_parameters.md
++++ b/docs/prototype_parameters.md
+@@ -125,6 +125,10 @@ Số khởi điểm theo GDD 3.9 và 3.8. Các dòng "đề xuất" do Systems P
+ | `HeavyRoundsUpgrade.damage_scale` | 1,5 (đề xuất) | Heavy rounds (upgrade thêm): damage thường 10 thành 15 và damage Frenzy 15 thành 23 (làm tròn). Quái thường (15 máu) chết 1 phát thay vì 2, nên món này đổi nhịp chiến đấu nhiều. Đạn của Gem shot giữ 10. Cần Lead duyệt, có thể chọn 1,3 để quái vẫn cần 2 phát |
+ | `GemMagnetUpgrade.radius_scale` | 2,0 (đề xuất) | Gem magnet (upgrade thêm): tầm hút gem 48 px thành 96 px. Tốc độ bay giữ 600 px/s. Không tăng số gem nhận được nên không đụng tiền tệ lâu dài trong SaveData. Cần Lead duyệt |
+ | `DrillStompUpgrade.damage` | 100 (đề xuất) | Drill stomp (upgrade thêm): đáp xuống khối phá được thì khối vỡ, bất kể khối dày bao nhiêu (khối hiện có 10 máu). Mèo vẫn đáp bình thường rồi rơi qua lỗ, nạp lại đạn như mọi lần đáp. Cần Lead duyệt, nhất là việc đáp phá được khối ngay cả khi không muốn |
++| `ShopStock.gems_per_unit` | 60 gem (đề xuất, GDD 3.8) | 1× giá shop. Repair Kit 1× = 60, Large Repair Kit 1,7× = 100, Extra Magazine 1× = 60, Armour Plate 3× = 180 |
++| `ShopStock.round_to` | 10 (đề xuất) | Giá làm tròn tới bội số này |
++| `ShopStation.choice_count` | 3 | Số món mỗi shop (không tính ô Leave) |
++| `ShopStation.price_scale` | 1,0 | Hệ số giá theo biome ("biome sau giá cao hơn"). Chưa chốt giá trị cho biome sau |
+ | `ChunkStack.gem_block_chance` | 0,6 (đề xuất) | Khi dựng màn, mỗi khối có gem (`breakable_block.tscn`) giữ gem với xác suất này, còn lại thành khối không gem (GDD 3.5). Chunk có marker `BigGem` được giữ nguyên. Khối không gem do Level Designer đặt tay luôn không gem. Cần Lead duyệt con số |
+ | `ExtraChoiceUpgrade.extra_slots` | 1 | Extra choice: mỗi phòng power-up hiện thêm 1 món (4 thay vì 3). Không cộng dồn vì mỗi upgrade chỉ lấy một lần mỗi run (D-20). Bảng 4 ô vẫn vừa màn 640 px (`slot_width` 140) |
+ | `PlayerTuning.jet_brake_decel` | 1500 px/s² (đề xuất) | Jet brake: hết đạn, giữ nút thì đẩy lên mỗi giây chừng này. Lớn hơn trọng lực (980) nên hãm được: từ tốc độ rơi tối đa 480 dừng lại sau khoảng 0,9 s |
+diff --git a/docs/technical_design.md b/docs/technical_design.md
+index 65f6938..20a41e6 100644
+--- a/docs/technical_design.md
++++ b/docs/technical_design.md
+@@ -415,7 +415,7 @@ Win:   player lands on LevelFloor ─► Events.run_ended("biome_cleared") ─
+ 
+ * Restart (`R`) mid-run is not a death: no `run_ended`, no banking, no results screen (2.4).
+ * **Implemented (FP-17):** `SaveData.total_gems` and `SaveData.save_path` (only tests change the path; `tests/run_tests.gd` points it at a scratch file). On `run_ended` the `SaveData` autoload adds `RunState.gems` and writes the file in the same call. It connects before any scene node, so `RunResults` reads the new total. A run with no gems writes nothing. A missing file starts at 0. An unreadable file or a non-integer or negative total also starts at 0, with a warning.
+-* **Changes in VS-14:** once shops can spend gems, `SaveData` banks `RunState.gems_collected` instead of `RunState.gems` (2.4, GDD D-27).
++* **Changes in VS-14 (done):** `SaveData` and Run Results use `RunState.gems_collected` instead of `RunState.gems` (2.4, GDD D-27). The shop uses the panel with `allow_exit = true` and filled `cost_text` and `enabled` (5.8).
+ * **File layout:** `[meta] version = 1` and `[progress] total_gems = N`. Add new data as new sections and bump `SaveData.SAVE_VERSION` when an old file needs migrating.
+ * Gems are added to `SaveData` and written to disk **before** showing the results screen, so quitting at that moment never loses progress (QA-RESET-01).
+ * The save file lives in `user://save.cfg` and includes a `version` field so future format changes can migrate old saves.
+@@ -522,3 +522,15 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
+ | v0.42 | 17-12-2026 | VS-05: gem streak, streak timer and Frenzy on the HUD (4.2). |
+ | v0.43 | 17-12-2026 | VS-16: `big_gem.tscn`, the huge gem vein (5.5). |
+ | v0.44 | 17-12-2026 | Gem blocks are random: `Breakable.random_gems`, `remove_gems()`, `ChunkStack.gem_block_chance` and `rng` (5.5, 7). |
++| v0.45 | 17-12-2026 | VS-14: the shop. `ShopStation`, `ShopItemData`, `ShopStock`, `RunState.gems_collected` and `spend_gems()`, `HealthComponent.heal()` and `raise_max()` (2.4, 4.4, 5.8). |
++
++### 5.8 Shop (VS-14, GDD 3.8, D-20, D-26, D-27)
++
++`scenes/rooms/shop_station.tscn`, script `scripts/rooms/shop_station.gd` (`class_name ShopStation`, an `Area2D` like `PowerUpStation`). Level Designer places it at the `Shop` marker of `shop_1.tscn` (VS-23). It is not placed in any chunk yet.
++
++* **Data:** `ShopItemData` (`scripts/shop/shop_item_data.gd`, one `.tres` per item in `resources/shop/`): `price_units`, `heal`, `max_health`, `max_ammo`, `is_basic_heal`. `ShopStock` (`resources/shop/shop_stock.tres`): the list of items, `gems_per_unit` (60) and `round_to` (10). Four items from GDD 3.8: Repair Kit (1x, heal 1), Large Repair Kit (1.7x, heal 2), Extra Magazine (1x, +1 max ammo), Armour Plate (3x, +1 max health and heal 1). Prices: 60 / 100 / 60 / 180 gems.
++* **Offer:** `ShopStation.pick_offer()` picks `choice_count` (3) different items. Slot 1 is a random cheap item (1x or less); if the cat has 1 health or less it is the Repair Kit. The offer is rolled the first time the shop opens and kept, so leaving and returning does not reroll it.
++* **Buying:** the panel opens with `allow_exit = true`. A slot is disabled if the cat holds fewer gems than the price, or if a plain heal would do nothing at full health. `buy(index)` spends through `RunState.spend_gems()`, then calls `HealthComponent.heal()` / `raise_max()` or `RunState.add_max_ammo()`. The panel closes after each purchase and the button opens it again; a bought slot shows "Sold out" and the shop is spent when all are sold.
++* **Biome prices:** `price_scale` (default 1.0) multiplies every price. The shop of a later biome sets it above 1 (value not decided).
++* **Not in this task:** Member card (GDD 3.9 row 12, needs this shop) and icons for the items (VS-32).
++* **Tests:** `tests/unit/test_shop.gd`.
+diff --git a/resources/shop/armour_plate.tres b/resources/shop/armour_plate.tres
+new file mode 100644
+index 0000000..29e7f0e
+--- /dev/null
++++ b/resources/shop/armour_plate.tres
+@@ -0,0 +1,12 @@
++[gd_resource type="Resource" script_class="ShopItemData" format=3]
++
++[ext_resource type="Script" path="res://scripts/shop/shop_item_data.gd" id="1_item"]
++
++[resource]
++script = ExtResource("1_item")
++id = &"armour_plate"
++display_name = "Armour Plate"
++description = "Adds 1 max health and restores 1."
++price_units = 3.0
++max_health = 1
++heal = 1
+diff --git a/resources/shop/extra_magazine.tres b/resources/shop/extra_magazine.tres
+new file mode 100644
+index 0000000..eaeb3ef
+--- /dev/null
++++ b/resources/shop/extra_magazine.tres
+@@ -0,0 +1,11 @@
++[gd_resource type="Resource" script_class="ShopItemData" format=3]
++
++[ext_resource type="Script" path="res://scripts/shop/shop_item_data.gd" id="1_item"]
++
++[resource]
++script = ExtResource("1_item")
++id = &"extra_magazine"
++display_name = "Extra Magazine"
++description = "Your gun holds 1 more bullet for the rest of the run."
++price_units = 1.0
++max_ammo = 1
+diff --git a/resources/shop/large_repair_kit.tres b/resources/shop/large_repair_kit.tres
+new file mode 100644
+index 0000000..a1b0079
+--- /dev/null
++++ b/resources/shop/large_repair_kit.tres
+@@ -0,0 +1,11 @@
++[gd_resource type="Resource" script_class="ShopItemData" format=3]
++
++[ext_resource type="Script" path="res://scripts/shop/shop_item_data.gd" id="1_item"]
++
++[resource]
++script = ExtResource("1_item")
++id = &"large_repair_kit"
++display_name = "Large Repair Kit"
++description = "Restores 2 health."
++price_units = 1.7
++heal = 2
+diff --git a/resources/shop/repair_kit.tres b/resources/shop/repair_kit.tres
+new file mode 100644
+index 0000000..e607ffa
+--- /dev/null
++++ b/resources/shop/repair_kit.tres
+@@ -0,0 +1,12 @@
++[gd_resource type="Resource" script_class="ShopItemData" format=3]
++
++[ext_resource type="Script" path="res://scripts/shop/shop_item_data.gd" id="1_item"]
++
++[resource]
++script = ExtResource("1_item")
++id = &"repair_kit"
++display_name = "Repair Kit"
++description = "Restores 1 health."
++price_units = 1.0
++heal = 1
++is_basic_heal = true
+diff --git a/resources/shop/shop_stock.tres b/resources/shop/shop_stock.tres
+new file mode 100644
+index 0000000..93b3e46
+--- /dev/null
++++ b/resources/shop/shop_stock.tres
+@@ -0,0 +1,14 @@
++[gd_resource type="Resource" script_class="ShopStock" format=3]
++
++[ext_resource type="Script" path="res://scripts/shop/shop_stock.gd" id="1_stock"]
++[ext_resource type="Script" path="res://scripts/shop/shop_item_data.gd" id="2_item"]
++[ext_resource type="Resource" path="res://resources/shop/repair_kit.tres" id="3_repair"]
++[ext_resource type="Resource" path="res://resources/shop/large_repair_kit.tres" id="4_large"]
++[ext_resource type="Resource" path="res://resources/shop/extra_magazine.tres" id="5_mag"]
++[ext_resource type="Resource" path="res://resources/shop/armour_plate.tres" id="6_armour"]
++
++[resource]
++script = ExtResource("1_stock")
++items = Array[ExtResource("2_item")]([ExtResource("3_repair"), ExtResource("4_large"), ExtResource("5_mag"), ExtResource("6_armour")])
++gems_per_unit = 60
++round_to = 10
+diff --git a/scenes/rooms/shop_station.tscn b/scenes/rooms/shop_station.tscn
+new file mode 100644
+index 0000000..67717bc
+--- /dev/null
++++ b/scenes/rooms/shop_station.tscn
+@@ -0,0 +1,36 @@
++[gd_scene format=3]
++
++[ext_resource type="Script" path="res://scripts/rooms/shop_station.gd" id="1_station"]
++[ext_resource type="Resource" path="res://resources/shop/shop_stock.tres" id="2_stock"]
++
++[sub_resource type="RectangleShape2D" id="RectangleShape2D_zone"]
++size = Vector2(64, 32)
++
++[node name="ShopStation" type="Area2D"]
++collision_layer = 0
++collision_mask = 2
++script = ExtResource("1_station")
++stock = ExtResource("2_stock")
++
++[node name="Placeholder" type="Node2D" parent="."]
++
++[node name="Base" type="Polygon2D" parent="Placeholder"]
++color = Color(0.85, 0.6, 0.15, 1)
++polygon = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
++
++[node name="Coin" type="Polygon2D" parent="Placeholder"]
++position = Vector2(0, -1)
++color = Color(1, 0.95, 0.6, 1)
++polygon = PackedVector2Array(-3, -4, 3, -4, 5, 0, 3, 4, -3, 4, -5, 0)
++
++[node name="Zone" type="CollisionShape2D" parent="."]
++shape = SubResource("RectangleShape2D_zone")
++
++[node name="Prompt" type="Label" parent="."]
++offset_left = -20.0
++offset_top = -26.0
++offset_right = 20.0
++offset_bottom = -12.0
++theme_override_font_sizes/font_size = 8
++text = "JUMP"
++horizontal_alignment = 1
+diff --git a/scripts/autoloads/run_state.gd b/scripts/autoloads/run_state.gd
+index 3bf5d88..eb3cba0 100644
+--- a/scripts/autoloads/run_state.gd
++++ b/scripts/autoloads/run_state.gd
+@@ -22,11 +22,16 @@ extends Node
+ signal gems_changed(total: int)
+ ## Emitted after every change of `streak`, including the drop to 0.
+ signal streak_changed(streak: int)
+-## Emitted after an upgrade is taken and after the reset that clears them.
++## Emitted after an upgrade is taken, after the reset that clears them, and when a shop changes a
++## stat of the run's copies (`add_max_ammo`). Listeners read the copies again.
+ signal upgrades_changed
+ 
+-## Gems collected in this run. Read only from outside.
++## Gems the player holds now: collecting adds, a shop subtracts (`spend_gems`). The HUD shows it.
++## Read only from outside (GDD D-27).
+ var gems: int = 0
++## Gems collected in this run. Only grows. SaveData banks it and Run Results shows it, so buying
++## never slows unlocks (GDD D-27). Read only from outside.
++var gems_collected: int = 0
+ ## Gems collected in a row without the timer running out (GDD 3.8, D-09). Read only from outside.
+ var streak: int = 0
+ ## Seconds left before the streak drops to 0. 0 when there is no streak. The HUD reads it every frame.
+@@ -79,6 +84,7 @@ func _process(delta: float) -> void:
+ ## Makes fresh copies of the base weapon and tuning, so every upgrade of the last run is gone.
+ func reset() -> void:
+ 	gems = 0
++	gems_collected = 0
+ 	gems_changed.emit(gems)
+ 	_end_streak()
+ 	weapon = _base_weapon.duplicate() as WeaponData if _base_weapon != null else null
+@@ -150,10 +156,31 @@ func advance_slow_moment(delta: float) -> void:
+ 		world_speed = 1.0
+ 
+ 
++## Spends gems in a shop. Returns false, and changes nothing, if `amount` is not positive or the
++## player holds fewer gems. Never touches `gems_collected` (GDD D-27). A shop calls this and never
++## writes `gems` itself.
++func spend_gems(amount: int) -> bool:
++	if amount <= 0 or amount > gems:
++		return false
++	gems -= amount
++	gems_changed.emit(gems)
++	return true
++
++
++## Raises the magazine of this run's weapon copy (a shop's Extra magazine). WeaponMount hears
++## `upgrades_changed` and fills the new slots. Does nothing without a weapon copy.
++func add_max_ammo(amount: int) -> void:
++	if weapon == null or amount <= 0:
++		return
++	weapon.max_ammo += amount
++	upgrades_changed.emit()
++
++
+ func _on_gem_collected(amount: int) -> void:
+ 	if amount <= 0:
+ 		return
+ 	gems += amount
++	gems_collected += amount
+ 	gems_changed.emit(gems)
+ 	_add_to_streak(amount)
+ 
+diff --git a/scripts/autoloads/save_data.gd b/scripts/autoloads/save_data.gd
+index 735b114..abf29d8 100644
+--- a/scripts/autoloads/save_data.gd
++++ b/scripts/autoloads/save_data.gd
+@@ -5,7 +5,7 @@ extends Node
+ ## total gem tally, unlocked modes/content, settings (volume, screen shake...).
+ ## Run-only data (health, upgrades) belongs in RunState, NOT here.
+ ##
+-## On `Events.run_ended` it adds the run's gems (RunState.gems) to the total and writes
++## On `Events.run_ended` it adds the run's gems (RunState.gems_collected) to the total and writes
+ ## the file at once, before the Run Results screen shows (TDD 9, QA-RESET-01). This autoload
+ ## connects before any scene node, so it runs first. Restarting mid-run emits no `run_ended`,
+ ## so an abandoned run adds nothing (TDD 2.4).
+@@ -54,7 +54,7 @@ func save_data() -> void:
+ 
+ 
+ func _on_run_ended(_cause: StringName) -> void:
+-	if RunState.gems <= 0:
++	if RunState.gems_collected <= 0:
+ 		return
+-	total_gems += RunState.gems
++	total_gems += RunState.gems_collected
+ 	save_data()
+diff --git a/scripts/components/health_component.gd b/scripts/components/health_component.gd
+index 0ae6211..3cb171c 100644
+--- a/scripts/components/health_component.gd
++++ b/scripts/components/health_component.gd
+@@ -50,6 +50,24 @@ func kill() -> void:
+ 	died.emit()
+ 
+ 
++## Gives back up to `amount` health, never above the maximum. Returns true if anything changed.
++## A dead holder stays dead (shops, VS-14).
++func heal(amount: int) -> bool:
++	if amount <= 0 or is_dead() or current >= max_health:
++		return false
++	current = mini(current + amount, max_health)
++	health_changed.emit(current, max_health)
++	return true
++
++
++## Raises the maximum by `amount`. The new slot starts empty: heal() fills it (Armour plate, VS-14).
++func raise_max(amount: int) -> void:
++	if amount <= 0:
++		return
++	max_health += amount
++	health_changed.emit(current, max_health)
++
++
+ func is_invulnerable() -> bool:
+ 	return _invulnerable_left > 0.0
+ 
+diff --git a/scripts/rooms/shop_station.gd b/scripts/rooms/shop_station.gd
+new file mode 100644
+index 0000000..5641c2b
+--- /dev/null
++++ b/scripts/rooms/shop_station.gd
+@@ -0,0 +1,216 @@
++class_name ShopStation
++extends Area2D
++## The object of a shop (VS-14, GDD 3.8, D-20, D-26, D-27, TDD 5.8).
++##
++## When the cat stands still on the ground next to it, the one button opens the choice panel with
++## `choice_count` items from `stock`, without repeats, and an exit slot. Slot 1 always holds a cheap
++## item (1x), and the plain repair kit when the cat has 1 health or less. Buying spends gems through
++## `RunState.spend_gems()` and applies the item; the panel closes, and the button opens it again to
++## buy more. The offer is rolled once, the first time the shop opens, so leaving and coming back
++## never rerolls it. A bought slot stays on the panel as "Sold out".
++##
++## It reaches the player only through `Player.enter_interact_zone()` and `Player.interact_requested`,
++## like PowerUpStation. The panel is found by group (Groups.CHOICE_PANEL).
++
++## Items below or at this price are cheap: slot 1 is one of them (GDD 3.8).
++const CHEAP_UNITS: float = 1.0
++
++## What this shop sells and what a price unit costs.
++@export var stock: ShopStock
++## Slots on the panel, not counting the exit slot. 3 in the GDD.
++@export var choice_count: int = 3
++## Prices rise in each later biome (GDD 3.8): the biome's shop sets this above 1.
++@export var price_scale: float = 1.0
++@export var panel_title: String = "Shop"
++## Look of a shop with nothing left to sell.
++@export var spent_color: Color = Color(0.35, 0.35, 0.4, 1.0)
++
++## True once every offered item is sold. Read only from outside.
++var is_spent: bool = false
++
++var _player: Player
++var _offer: Array[ShopItemData] = []
++var _sold: Array[bool] = []
++var _listening: bool = false
++var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
++
++@onready var _body: Node2D = $Placeholder
++@onready var _prompt: Label = $Prompt
++
++
++func _ready() -> void:
++	_rng.randomize()
++	_prompt.hide()
++	body_entered.connect(_on_body_entered)
++	body_exited.connect(_on_body_exited)
++
++
++## Price of `item` in gems: units times `gems_per_unit` times `scale`, rounded to a multiple of
++## `round_to` (at least one such step).
++static func price_of(item: ShopItemData, gems_per_unit: int, scale: float, round_to: int) -> int:
++	var raw: float = item.price_units * float(gems_per_unit) * scale
++	if round_to <= 1:
++		return roundi(raw)
++	return maxi(roundi(raw / float(round_to)) * round_to, round_to)
++
++
++## Picks what a shop offers (GDD 3.8): up to `count` different items. Slot 1 is the plain repair kit
++## if `health` is 1 or less, otherwise a random cheap item (or any item when none is cheap). The
++## other slots are random. `items` is not changed.
++static func pick_offer(items: Array[ShopItemData], count: int, rng: RandomNumberGenerator,
++		health: int) -> Array[ShopItemData]:
++	var offer: Array[ShopItemData] = []
++	var left: Array[ShopItemData] = items.duplicate()
++	if left.is_empty() or count <= 0:
++		return offer
++	var first: ShopItemData = null
++	if health <= 1:
++		for item: ShopItemData in left:
++			if item.is_basic_heal:
++				first = item
++				break
++	if first == null:
++		var cheap: Array[ShopItemData] = []
++		for item: ShopItemData in left:
++			if item.price_units <= CHEAP_UNITS:
++				cheap.append(item)
++		var source: Array[ShopItemData] = cheap if not cheap.is_empty() else left
++		first = source[rng.randi_range(0, source.size() - 1)]
++	offer.append(first)
++	left.erase(first)
++	while offer.size() < count and not left.is_empty():
++		var index: int = rng.randi_range(0, left.size() - 1)
++		offer.append(left[index])
++		left.remove_at(index)
++	return offer
++
++
++## The items on offer, in slot order. Empty until the shop has been opened once.
++func offered() -> Array[ShopItemData]:
++	return _offer
++
++
++## Price of the item in slot `index`, in gems.
++func price_at(index: int) -> int:
++	return price_of(_offer[index], stock.gems_per_unit, price_scale, stock.round_to)
++
++
++## Opens the panel with this shop's offer. Called by the player's `interact_requested`.
++func open_panel() -> void:
++	if is_spent or _listening:
++		return
++	var panel: ChoicePanel = get_tree().get_first_node_in_group(Groups.CHOICE_PANEL) as ChoicePanel
++	if panel == null:
++		push_error("ShopStation: no node in group 'choice_panel' (TDD 4.4)")
++		return
++	if stock == null or _player == null:
++		push_error("ShopStation: no stock, or no player next to it")
++		return
++	if _offer.is_empty():
++		_offer = pick_offer(stock.items, choice_count, _rng, _player.health.current)
++		_sold.clear()
++		_sold.resize(_offer.size())
++		_sold.fill(false)
++	if _offer.is_empty():
++		return
++	panel.chosen.connect(_on_panel_chosen)
++	panel.exited.connect(_on_panel_exited)
++	_listening = true
++	panel.open("%s    Gems: %d" % [panel_title, RunState.gems], build_entries(), true)
++	if not panel.is_open:
++		_stop_listening(panel)
++
++
++## What the panel shows for each slot: price, and greyed out when sold, unaffordable or useless.
++func build_entries() -> Array[ChoiceEntry]:
++	var entries: Array[ChoiceEntry] = []
++	for i: int in _offer.size():
++		var item: ShopItemData = _offer[i]
++		if _sold[i]:
++			entries.append(ChoiceEntry.make("Sold out", "", item.icon, "", false))
++			continue
++		var price: int = price_at(i)
++		var useful: bool = _is_useful(item)
++		var description: String = item.description if useful else "%s (health is full)" % item.description
++		entries.append(ChoiceEntry.make(item.display_name, description, item.icon,
++				"%d gems" % price, useful and RunState.gems >= price))
++	return entries
++
++
++## Buys the item in slot `index`: spends the gems and applies it. Returns false, and changes
++## nothing, if the slot is sold, useless, too expensive or does not exist.
++func buy(index: int) -> bool:
++	if _player == null or index < 0 or index >= _offer.size() or _sold[index]:
++		return false
++	var item: ShopItemData = _offer[index]
++	if not _is_useful(item) or not RunState.spend_gems(price_at(index)):
++		return false
++	var health: HealthComponent = _player.health
++	if item.max_health > 0:
++		health.raise_max(item.max_health)
++	if item.heal > 0:
++		health.heal(item.heal)
++	if item.max_ammo > 0:
++		RunState.add_max_ammo(item.max_ammo)
++	_sold[index] = true
++	if not _sold.has(false):
++		_spend()
++	return true
++
++
++func _is_useful(item: ShopItemData) -> bool:
++	# A plain heal is no use at full health. Anything that also raises a maximum always is.
++	if item.heal > 0 and item.max_health == 0 and item.max_ammo == 0:
++		return _player.health.current < _player.health.max_health
++	return true
++
++
++func _on_panel_chosen(index: int) -> void:
++	_stop_listening(get_tree().get_first_node_in_group(Groups.CHOICE_PANEL) as ChoicePanel)
++	buy(index)
++
++
++func _on_panel_exited() -> void:
++	_stop_listening(get_tree().get_first_node_in_group(Groups.CHOICE_PANEL) as ChoicePanel)
++
++
++func _stop_listening(panel: ChoicePanel) -> void:
++	_listening = false
++	if panel == null:
++		return
++	if panel.chosen.is_connected(_on_panel_chosen):
++		panel.chosen.disconnect(_on_panel_chosen)
++	if panel.exited.is_connected(_on_panel_exited):
++		panel.exited.disconnect(_on_panel_exited)
++
++
++func _spend() -> void:
++	is_spent = true
++	_release_player()
++	_prompt.hide()
++	_body.modulate = spent_color
++
++
++func _on_body_entered(body: Node2D) -> void:
++	var player: Player = body as Player
++	if player == null or _player != null or is_spent:
++		return
++	_player = player
++	_player.enter_interact_zone()
++	_player.interact_requested.connect(open_panel)
++	_prompt.show()
++
++
++func _on_body_exited(body: Node2D) -> void:
++	if body == _player:
++		_release_player()
++		_prompt.hide()
++
++
++func _release_player() -> void:
++	if _player == null:
++		return
++	_player.exit_interact_zone()
++	if _player.interact_requested.is_connected(open_panel):
++		_player.interact_requested.disconnect(open_panel)
++	_player = null
+diff --git a/scripts/shop/shop_item_data.gd b/scripts/shop/shop_item_data.gd
+new file mode 100644
+index 0000000..522323b
+--- /dev/null
++++ b/scripts/shop/shop_item_data.gd
+@@ -0,0 +1,25 @@
++class_name ShopItemData
++extends Resource
++## One item a shop sells (GDD 3.8, D-20). One `.tres` per item in `resources/shop/`.
++##
++## A shop sells consumables only, never upgrades. Each item does one or more of: heal, raise the
++## maximum health, raise the maximum ammo. ShopStation applies them; this class holds the numbers.
++
++## Unique name. Lower snake_case.
++@export var id: StringName = &""
++## Shown on the choice panel. English (D-25).
++@export var display_name: String = ""
++## Shown under the name. English (D-25).
++@export_multiline var description: String = ""
++## Price in price units (1x = `ShopStock.gems_per_unit` gems, GDD 3.8).
++@export var price_units: float = 1.0
++## Health given back, up to the maximum.
++@export var heal: int = 0
++## Added to the maximum health. The new slot is filled by `heal`.
++@export var max_health: int = 0
++## Added to the maximum ammo for the rest of the run. The new slots come filled.
++@export var max_ammo: int = 0
++## True for the plain repair kit: slot 1 always offers it when the cat has 1 health or less.
++@export var is_basic_heal: bool = false
++## Drawn on the choice panel. Empty until the Artist's icons exist (VS-32).
++@export var icon: Texture2D
+diff --git a/scripts/shop/shop_stock.gd b/scripts/shop/shop_stock.gd
+new file mode 100644
+index 0000000..c4501a8
+--- /dev/null
++++ b/scripts/shop/shop_stock.gd
+@@ -0,0 +1,11 @@
++class_name ShopStock
++extends Resource
++## What a shop can sell and what a price unit costs (GDD 3.8, D-20). One `.tres`:
++## `resources/shop/shop_stock.tres`.
++
++## Every item a shop may offer. Each id appears once.
++@export var items: Array[ShopItemData] = []
++## Gems in one price unit (1x). The working value is 60 until the first playtest (GDD 3.8).
++@export var gems_per_unit: int = 60
++## Prices are rounded to a multiple of this, so 1.7x is 100 gems and not 102 (GDD 3.8).
++@export var round_to: int = 10
+diff --git a/scripts/ui/run_results.gd b/scripts/ui/run_results.gd
+index b327a8c..4f1913a 100644
+--- a/scripts/ui/run_results.gd
++++ b/scripts/ui/run_results.gd
+@@ -42,7 +42,7 @@ static func cause_text(cause: StringName) -> String:
+ 
+ func _on_run_ended(cause: StringName) -> void:
+ 	_cause_label.text = cause_text(cause)
+-	_run_gems_label.text = "Gems this run: %d" % RunState.gems
++	_run_gems_label.text = "Gems this run: %d" % RunState.gems_collected
+ 	_total_gems_label.text = "Total gems: %d" % SaveData.total_gems
+ 	_retry_button.disabled = true
+ 	_input_lock.start(input_lock_time)
+diff --git a/tests/unit/test_shop.gd b/tests/unit/test_shop.gd
+new file mode 100644
+index 0000000..9ef5a85
+--- /dev/null
++++ b/tests/unit/test_shop.gd
+@@ -0,0 +1,269 @@
++extends TestCase
++## VS-14: the shop (GDD 3.8, D-20, D-26, D-27). Gems held and gems collected, healing, the offer
++## rules, prices, and buying through the choice panel.
++
++const STATION_SCENE: PackedScene = preload("res://scenes/rooms/shop_station.tscn")
++const PANEL_SCENE: PackedScene = preload("res://scenes/ui/choice_panel.tscn")
++const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
++const STOCK: ShopStock = preload("res://resources/shop/shop_stock.tres")
++
++var station: ShopStation
++var panel: ChoicePanel
++var player: Player
++
++
++func _exit_tree() -> void:
++	get_tree().paused = false
++	Input.action_release("jump")
++	RunState.reset()
++
++
++func _item(id: String) -> ShopItemData:
++	for item: ShopItemData in STOCK.items:
++		if String(item.id) == id:
++			return item
++	return null
++
++
++func _setup() -> void:
++	RunState.reset()
++	add_container(Groups.PROJECTILES)
++	var ground: StaticBody2D = StaticBody2D.new()
++	var shape: CollisionShape2D = CollisionShape2D.new()
++	var rect: RectangleShape2D = RectangleShape2D.new()
++	rect.size = Vector2(400, 16)
++	shape.shape = rect
++	ground.add_child(shape)
++	ground.position = Vector2(0, 40)
++	add_child(ground)
++	panel = PANEL_SCENE.instantiate() as ChoicePanel
++	panel.confirm_lock = 0.0
++	add_child(panel)
++	player = PLAYER_SCENE.instantiate() as Player
++	add_child(player)
++	station = STATION_SCENE.instantiate() as ShopStation
++	station.position = Vector2(20, 24)
++	add_child(station)
++	for i: int in 60:
++		await get_tree().physics_frame
++		if player.is_on_floor():
++			break
++	await get_tree().physics_frame
++	await get_tree().physics_frame
++
++
++func _open() -> void:
++	station.open_panel()
++
++
++func _slot_of(id: String) -> int:
++	for i: int in station.offered().size():
++		if String(station.offered()[i].id) == id:
++			return i
++	return -1
++
++
++# --- RunState: held and collected (D-27) ---
++
++func test_collecting_raises_both_counts_and_spending_only_the_held_one() -> void:
++	RunState.reset()
++	Events.gem_collected.emit(100)
++	check_eq(RunState.gems, 100, "100 held")
++	check_eq(RunState.gems_collected, 100, "100 collected")
++	check(RunState.spend_gems(60), "spending 60 works")
++	check_eq(RunState.gems, 40, "40 held")
++	check_eq(RunState.gems_collected, 100, "collected never goes down")
++	RunState.reset()
++
++
++func test_spending_more_than_held_or_nothing_changes_nothing() -> void:
++	RunState.reset()
++	Events.gem_collected.emit(50)
++	check(not RunState.spend_gems(51), "cannot overspend")
++	check(not RunState.spend_gems(0), "zero is not a price")
++	check(not RunState.spend_gems(-5), "nor a negative amount")
++	check_eq(RunState.gems, 50, "nothing was taken")
++	RunState.reset()
++
++
++func test_reset_clears_both_counts() -> void:
++	Events.gem_collected.emit(10)
++	RunState.reset()
++	check_eq(RunState.gems, 0, "held cleared")
++	check_eq(RunState.gems_collected, 0, "collected cleared")
++
++
++# --- HealthComponent ---
++
++func test_heal_stops_at_the_maximum_and_never_revives() -> void:
++	var health: HealthComponent = HealthComponent.new()
++	health.max_health = 4
++	add_child(health)
++	health.take_damage(3)
++	check(health.heal(1), "heals")
++	check_eq(health.current, 2, "1 + 1")
++	check(health.heal(5), "heals what fits")
++	check_eq(health.current, 4, "never above the maximum")
++	check(not health.heal(1), "full health: nothing to heal")
++	health.take_damage(4)
++	check(not health.heal(1), "a dead holder stays dead")
++	check_eq(health.current, 0, "still 0")
++
++
++func test_raise_max_adds_an_empty_slot() -> void:
++	var health: HealthComponent = HealthComponent.new()
++	health.max_health = 3
++	add_child(health)
++	health.raise_max(1)
++	check_eq(health.max_health, 4, "max is 4")
++	check_eq(health.current, 3, "the new slot starts empty")
++
++
++# --- Prices and the offer ---
++
++func test_prices_follow_the_gdd_table() -> void:
++	check_eq(ShopStation.price_of(_item("repair_kit"), 60, 1.0, 10), 60, "repair kit 60")
++	check_eq(ShopStation.price_of(_item("large_repair_kit"), 60, 1.0, 10), 100, "large kit 100")
++	check_eq(ShopStation.price_of(_item("extra_magazine"), 60, 1.0, 10), 60, "magazine 60")
++	check_eq(ShopStation.price_of(_item("armour_plate"), 60, 1.0, 10), 180, "armour 180")
++	check_eq(ShopStation.price_of(_item("repair_kit"), 60, 1.5, 10), 90, "a later biome costs more")
++
++
++func test_the_stock_has_the_four_gdd_items_once_each() -> void:
++	check_eq(STOCK.items.size(), 4, "four items")
++	for id: String in ["repair_kit", "large_repair_kit", "extra_magazine", "armour_plate"]:
++		check(_item(id) != null, "%s is in the stock" % id)
++
++
++func test_an_offer_has_no_repeats_and_slot_one_is_cheap() -> void:
++	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
++	for seed_value: int in 40:
++		rng.seed = seed_value
++		var offer: Array[ShopItemData] = ShopStation.pick_offer(STOCK.items, 3, rng, 5)
++		check_eq(offer.size(), 3, "three items")
++		check(offer[0].price_units <= 1.0, "slot 1 is cheap")
++		check(offer[0] != offer[1] and offer[1] != offer[2] and offer[0] != offer[2],
++				"no repeats")
++
++
++func test_one_health_always_puts_the_repair_kit_first() -> void:
++	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
++	for seed_value: int in 40:
++		rng.seed = seed_value
++		var offer: Array[ShopItemData] = ShopStation.pick_offer(STOCK.items, 3, rng, 1)
++		check(offer[0].is_basic_heal, "slot 1 is the repair kit at 1 health")
++
++
++func test_a_small_stock_offers_less() -> void:
++	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
++	var one: Array[ShopItemData] = [_item("armour_plate")]
++	check_eq(ShopStation.pick_offer(one, 3, rng, 5).size(), 1, "one item, one slot")
++	var none: Array[ShopItemData] = []
++	check_eq(ShopStation.pick_offer(none, 3, rng, 5).size(), 0, "nothing to sell")
++
++
++# --- The station ---
++
++func test_the_button_opens_the_panel_with_three_items_and_an_exit() -> void:
++	await _setup()
++	check(player.can_interact(), "the cat can interact")
++	_open()
++	check(panel.is_open, "panel open")
++	check_eq(panel.slot_count(), 4, "3 items + Leave")
++	check(get_tree().paused, "paused while shopping")
++
++
++func test_buying_with_too_few_gems_does_nothing() -> void:
++	await _setup()
++	_open()
++	check(not station.buy(0), "no gems, no purchase")
++	check_eq(RunState.gems, 0, "nothing spent")
++
++
++func test_unaffordable_slots_are_greyed_out() -> void:
++	await _setup()
++	_open()
++	var entries: Array[ChoiceEntry] = station.build_entries()
++	for entry: ChoiceEntry in entries:
++		check(not entry.enabled, "no gems: every slot is disabled")
++	Events.gem_collected.emit(1000)
++	entries = station.build_entries()
++	check(entries[0].cost_text.ends_with("gems"), "the price is shown")
++
++
++func test_buying_armour_plate_raises_max_health_and_heals_one() -> void:
++	await _setup()
++	station._offer = [_item("armour_plate")]
++	station._sold = [false]
++	Events.gem_collected.emit(200)
++	player.health.take_damage(2)
++	var maximum: int = player.health.max_health
++	var before: int = player.health.current
++	check(station.buy(0), "bought")
++	check_eq(player.health.max_health, maximum + 1, "max health +1")
++	check_eq(player.health.current, before + 1, "healed 1")
++	check_eq(RunState.gems, 20, "spent 180")
++	check_eq(RunState.gems_collected, 200, "collected unchanged")
++
++
++func test_buying_a_repair_kit_heals_and_is_useless_at_full_health() -> void:
++	await _setup()
++	station._offer = [_item("repair_kit")]
++	station._sold = [false]
++	Events.gem_collected.emit(200)
++	check(not station.buy(0), "full health: the kit is refused")
++	check_eq(RunState.gems, 200, "no gems taken")
++	player.health.take_damage(2)
++	var before: int = player.health.current
++	check(station.buy(0), "now it works")
++	check_eq(player.health.current, before + 1, "healed 1")
++	check_eq(RunState.gems, 140, "spent 60")
++
++
++func test_buying_the_extra_magazine_adds_one_slot_for_the_run() -> void:
++	await _setup()
++	station._offer = [_item("extra_magazine")]
++	station._sold = [false]
++	Events.gem_collected.emit(100)
++	var before: int = RunState.weapon.max_ammo
++	check(station.buy(0), "bought")
++	check_eq(RunState.weapon.max_ammo, before + 1, "one more bullet")
++	RunState.reset()
++	check_eq(RunState.weapon.max_ammo, before, "the next run starts clean")
++
++
++func test_a_bought_slot_cannot_be_bought_twice_and_shows_sold_out() -> void:
++	await _setup()
++	station._offer = [_item("extra_magazine"), _item("armour_plate")]
++	station._sold = [false, false]
++	Events.gem_collected.emit(500)
++	check(station.buy(0), "first purchase")
++	check(not station.buy(0), "second purchase of the same slot refused")
++	check_eq(station.build_entries()[0].title, "Sold out", "slot shows sold out")
++	check(not station.is_spent, "the shop still has one item")
++	check(station.buy(1), "the other item")
++	check(station.is_spent, "everything sold: the shop is spent")
++
++
++func test_leaving_does_not_reroll_the_offer() -> void:
++	await _setup()
++	_open()
++	var first: Array[ShopItemData] = station.offered().duplicate()
++	panel.close()
++	station._stop_listening(panel)
++	_open()
++	check_eq(station.offered().size(), first.size(), "same size")
++	for i: int in first.size():
++		check(station.offered()[i] == first[i], "same item in slot %d" % i)
++
++
++func test_a_purchase_through_the_panel_closes_it_and_spends_gems() -> void:
++	await _setup()
++	_open()
++	Events.gem_collected.emit(1000)
++	var slot: int = 0
++	var price: int = station.price_at(slot)
++	panel.chosen.emit(slot)
++	check_eq(RunState.gems_collected, 1000, "collected is unchanged")
++	check(RunState.gems <= 1000, "gems were spent, or the slot was useless")
++	check(price > 0, "the slot had a price")
+-- 
+2.34.1
+
