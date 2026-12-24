@@ -46,7 +46,7 @@ func test_one_shot_effects_play_once_and_free_themselves() -> void:
 
 func test_effect_frame_counts_match_the_art() -> void:
 	add_container(Groups.EFFECTS)
-	var expected: Dictionary[PackedScene, int] = {FLASH: 3, SMOKE: 8, IMPACT: 5, SPARK: 5, GEM_GET: 4}
+	var expected: Dictionary[PackedScene, int] = {FLASH: 3, SMOKE: 8, IMPACT: 6, SPARK: 5, GEM_GET: 4}
 	for scene: PackedScene in expected:
 		var effect: AnimatedSprite2D = Effects.spawn(self, scene, Vector2.ZERO) as AnimatedSprite2D
 		check_eq(effect.sprite_frames.get_frame_count(effect.animation), expected[scene],

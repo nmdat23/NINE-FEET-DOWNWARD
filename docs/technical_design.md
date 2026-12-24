@@ -355,7 +355,7 @@ Short pictures that show what happened. No rule depends on them: the gems, damag
 |---|---|---|---|
 | `death_flash.tscn` | 3 × 32×32, 50 ms | An enemy dies or a block breaks | `PatrolEnemy.death_effects`, `Breakable.break_effects` |
 | `death_smoke.tscn` | 8 × 24×24, 60 ms | Same | Same |
-| `bullet_impact.tscn` | 5 × 16×16, 40 ms | A player bullet breaks on the terrain (a body without `take_hit()`) | `PlayerBullet.impact_effect` |
+| `bullet_impact.tscn` | 6 × 36×36, 30 ms; `offset` (0, −10) puts the foot of the splash on the surface | A player bullet breaks on the terrain (a body without `take_hit()`) | `PlayerBullet.impact_effect` |
 | `shell_spark.tscn` | 5 × 16×16, 50 ms | A player bullet breaks on a `bullet_proof` Hurtbox (D-29) | `PlayerBullet.spark_effect` |
 | `gem_get.tscn` | 4 × 32×16, 20 ms | A gem is picked up, where the gem was | `Gem.collect_effect` |
 
