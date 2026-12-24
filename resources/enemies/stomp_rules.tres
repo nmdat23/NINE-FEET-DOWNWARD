@@ -1,9 +1,11 @@
 [gd_resource type="Resource" script_class="StompRules" format=3]
 
 [ext_resource type="Script" path="res://scripts/enemies/stomp_rules.gd" id="1_rules"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/stomp.mp3" id="2_stomp"]
 
 [resource]
 script = ExtResource("1_rules")
 bounce_force = 330.0
+sound = ExtResource("2_stomp")
 blast_radius = 24.0
 blast_damage = 15
