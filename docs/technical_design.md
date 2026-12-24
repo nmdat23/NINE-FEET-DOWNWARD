@@ -308,7 +308,7 @@ Movement behaviour (tracking, horizontal patrol, wall crawling) is a separate sc
 
 ### 5.5 Breakable block (FP-12)
 
-`scenes/breakables/breakable_block.tscn`, script `scripts/breakables/breakable.gd` (`class_name Breakable`, a `StaticBody2D`). One tile (16×16). The art is grey rubble in the tileset's colours, denser than the rock and framed by a 1 px black border, so it never reads as plain rock (GDD 3.5, 7.2). A `Sprite2D` named `Sprite` holds two art variants side by side (`hframes = 2`), and `_ready()` shows one at random. Source: `assets/sprites/breakables/breakable_blocks.aseprite` (tags `plain` and `gem`).
+`scenes/breakables/breakable_block.tscn`, script `scripts/breakables/breakable.gd` (`class_name Breakable`, a `StaticBody2D`). One tile (16×16). The art is grey rubble in the tileset's colours, denser than the rock and framed by a 1 px black border, so it never reads as plain rock (GDD 3.5, 7.2). A `Sprite2D` named `Sprite` holds two art variants side by side (`hframes = 2`), and `_ready()` shows one at random. Art: `assets/sprites/breakables/breakable_block.png` (the gem block) and `breakable_block_plain.png` (the plain block), each 32×16 with two variants.
 
 * **Collision:** layer `breakable`, mask none (5.3). The player's mask already has `breakable`, so the cat stands on it. Player bullets also mask it and call `take_hit(damage)` on the body (the `PlayerBullet` contract).
 * **Components:** `Health` (`HealthComponent`, 1 hit) and `GemDropper` (`count` 2, a proposal for the Lead to tune). The block frees itself on `Health.died`. Nothing calls `queue_free()` to break it directly.
@@ -322,7 +322,7 @@ Movement behaviour (tracking, horizontal patrol, wall crawling) is a separate sc
 
 `scenes/hazards/terrain_spikes.tscn`, script `scripts/hazards/terrain_spikes.gd` (`class_name TerrainSpikes`, a `Node2D`). One tile (16×16), origin at the tile centre (D-23).
 
-* **Art:** a `Sprite2D` named `Sprite` with three variants side by side (`assets/sprites/hazards/terrain_spikes.png`, 24×24 frames, `hframes = 3`); `_ready()` shows one at random. Each variant is a cluster of white faceted shards with grey shadow faces and a black outline, filling the tile; the tallest tip rises 2–3 px above it. Source: `terrain_spikes.aseprite`.
+* **Art:** a `Sprite2D` named `Sprite` with three variants side by side (`assets/sprites/hazards/terrain_spikes.png`, 24×24 frames, `hframes = 3`); `_ready()` shows one at random. Each variant is a cluster of white faceted shards with grey shadow faces and a black outline, filling the tile; the tallest tip rises 2–3 px above it.
 
 * **Components:** one `SpikeTop` child on layer `hazard`, mask `player` (5.3), with its `damage`, `bounce_force` and `Sparks`. Player bullets do not mask `hazard`, so they pass through.
 * **Touch rule:** any contact counts (landing, walking in, jumping in sideways), unlike the spiked enemy, so `TerrainSpikes` calls `SpikeTop.apply_spike()` itself instead of `try_spike()`. It skips only a player who is both rising and invulnerable, which is the moment after a knock up. An invulnerable player on the floor is still knocked up without damage.

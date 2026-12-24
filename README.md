@@ -159,7 +159,7 @@ Never store persistent data in `RunState` or run data in `SaveData`.
 * Draw everything at **1× size** (native pixel size). Do **not** upscale sprites before exporting — Godot scales the whole game for us.
 * The whole screen is **640 × 360 pixels** (prototype value). Tiles are **16 × 16 px**. As a reference, the placeholder player is **10 × 16 px**.
 * ⚠️ The base resolution and tile size are **not final yet** ([TDD 11.1–11.2](docs/technical_design.md#11-open-technical-decisions)). Wait for the team decision before producing final sprites; concept sketches are fine.
-* Export as `.png`. Source files (`.aseprite`, `.psd`) can also be committed.
+* Export as `.png` and commit only the `.png`. Source files (`.aseprite`, `.psd`) stay out of the repo (`.gitignore` blocks `*.aseprite`): the Lead keeps them outside the project folder.
 * All image, audio and font files go through **Git LFS** automatically — just make sure you ran `git lfs install` once.
 
 ---
