@@ -125,6 +125,7 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
 | :-- | :-- | :-- |
 | **VS-16** | Gem lớn (D-28): 30 máu, vỡ ra 30 gem. **Code xong 17-12-2026, chờ review:** `scenes/breakables/big_gem.tscn` (thân hình gò rộng 32 px, cao 24 px từ VS-31b; chưa gắn vào chunk), test `test_big_gem.gd` | Level Designer: VS-23 |
 | **VS-14** | Shop (GDD 3.8, D-20, D-26, D-27). Tự chốt món bán, giá và đơn vị giá (gộp VS-06). **Code xong 17-12-2026**: `ShopStation`, 4 món, gem giữ và gem đã nhặt (TDD 5.8). Chưa đặt vào màn, chờ VS-23 | Level Designer: VS-23 |
+| **Class nhân vật** (24-12-2026, ngoài GDD, chờ Lead duyệt) | 4 class: dữ liệu và luật đã code (TDD 5.9). Chưa có màn chọn class và chưa lưu lựa chọn | Lead: chỗ đặt màn chọn |
 | **VS-13** | Đã code 11 món (9 của GDD 3.9 và 2 món thêm). Còn lại: chốt bộ cuối cùng cho biome 1 sau khi chơi thử, ghi 4 món thêm và các số "đề xuất" vào GDD 3.9 và decision log (`prototype_parameters.md` mục 1.8 đang ghi chúng là "cần Lead duyệt", từ 16-12-2026 Systems Programmer tự chốt) | Lead (icon) |
 | **VS-33** | Âm thanh (chuyển từ Lead sang): SFX cho các hành động ở GDD 2.7 trước, rồi nhạc biome 1 và `MusicPlayer` nếu còn thời gian. Theo quy tắc license và credits ở mục 1 | Buổi chơi thử cuối |
 | **VS-17** | Build Windows, chạy thử trên máy khác | Buổi chơi thử cuối |

@@ -1,0 +1,231 @@
+diff --git a/docs/production_plan.md b/docs/production_plan.md
+index 576c881..dd06776 100644
+--- a/docs/production_plan.md
++++ b/docs/production_plan.md
+@@ -291,7 +291,7 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
+ | **VS-10** | Gem streak và Frenzy | D-09: streak 30 gem, timer 5 s, mỗi gem reset timer. `WeaponData` thêm damage khi Frenzy (súng thường 15). Đạn to và sáng hơn khi Frenzy, hitbox không đổi. Phát `Events.frenzy_started` và `frenzy_ended`. Timer streak phải tạm dừng được, cho VS-12 và VS-14 (D-26). **Code xong 15-12-2026, chờ review:** `StreakTuning` (30 gem, 5 s), streak nằm trong `RunState`, `Events.frenzy_started/ended`, `WeaponData.frenzy_damage`, đạn Frenzy to và sáng hơn (TDD 2.4, 6.2) |
+ | **VS-11** | Kiến trúc upgrade | Theo mục 4.2 và TDD 8: bản sao tuning (`game.gd` đưa xuống cho player và súng), `UpgradeData`, `RunState.add_upgrade()` và `has_upgrade()`, contract test. **Code xong 15-12-2026, chờ review:** `game.gd` gọi `RunState.set_bases()` rồi đưa bản sao xuống `Player.use_run_data()` (TDD 8) |
+ | **VS-12** | Phòng power-up | Chọn 1 trong 3, miễn phí, mỗi món một lần mỗi run (D-20). Làm bảng chọn dùng chung với shop (D-26). Cần VS-11. **Code xong 15-12-2026, chờ review:** `ChoicePanel` (đã thêm vào `game.tscn`), `PowerUpStation`, `Player.interact_requested` (TDD 4.4, 5.7). **Chưa đặt vào chunk:** VS-23 đặt `power_up_station.tscn` vào chỗ marker `PowerUp` của `power_1.tscn`, `power_2.tscn` |
+-| **VS-13** | 9 upgrade cho vertical slice | Các món đánh dấu VS ở GDD 3.9, mỗi món một `.tres` trong `resources/upgrades/`, mỗi món có test. Chặng 1 làm 4 món: Blast stomp, Spring legs, Gem reload, Jet brake. Chặng 2 làm 5 món còn lại, từng món một (Extra choice, Piercing rounds, Chain break, Gem shot, Slow moment). Cần VS-11. **4 món chặng 1 xong và đã merge. Extra choice, Piercing rounds, Chain break, Gem shot, Slow moment xong 16-12-2026 (đủ 9 món), chờ review** (`resources/upgrades/`, TDD 8). Tới khi có đủ 9 món, phòng power-up thứ hai chỉ còn ít món để chọn |
++| **VS-13** | 9 upgrade cho vertical slice | Các món đánh dấu VS ở GDD 3.9, mỗi món một `.tres` trong `resources/upgrades/`, mỗi món có test. Chặng 1 làm 4 món: Blast stomp, Spring legs, Gem reload, Jet brake. Chặng 2 làm 5 món còn lại, từng món một (Extra choice, Piercing rounds, Chain break, Gem shot, Slow moment). Cần VS-11. **4 món chặng 1 xong và đã merge. Extra choice, Piercing rounds, Chain break, Gem shot, Slow moment xong 16-12-2026 (đủ 9 món). Đề xuất thêm ngoài GDD, chờ Lead duyệt: Big magazine, chờ review** (`resources/upgrades/`, TDD 8). Tới khi có đủ 9 món, phòng power-up thứ hai chỉ còn ít món để chọn |
+ | **VS-14** | Shop | GDD 3.8: 4 món tiêu hao, hiện 3 món ngẫu nhiên, ô 1 là món rẻ (là +1 máu khi còn ≤ 1 máu). Giá tạm 1× = 60 gem cho tới VS-06, để trong `.tres`. Dùng lại bảng chọn của VS-12. Tách gem đang có và gem đã nhặt trong `RunState`, `SaveData` (D-27). Cần VS-12 |
+ | **VS-16** | Gem lớn | D-28: scene đồ vật phá được, 30 máu, vỡ ra 30 gem, dùng `HealthComponent` và `GemDropper`. Ghi kích thước vào `level_metrics.md` mục 5. Không phụ thuộc task nào |
+ 
+diff --git a/docs/prototype_parameters.md b/docs/prototype_parameters.md
+index aa810ad..725049e 100644
+--- a/docs/prototype_parameters.md
++++ b/docs/prototype_parameters.md
+@@ -121,6 +121,7 @@ Số khởi điểm theo GDD 3.9 và 3.8. Các dòng "đề xuất" do Systems P
+ | `Breakable.chain_delay` | 0,08 s | Chain break: khối vỡ thì 4 khối kề (trên, dưới, trái, phải) vỡ sau 0,08 s, rồi lan tiếp (GDD 3.9). Không lan chéo. Mỗi khối vẫn rơi gem của nó |
+ | `GemShotUpgrade.shot_damage` | 10 | Gem shot: mỗi gem nhặt được bắn thêm 1 viên đạn thẳng xuống, 10 damage (GDD 3.9), không tốn đạn và không giật. Đạn bay với `projectile_speed` (600 px/s, nhanh hơn tốc độ rơi tối đa 480). Một quái thường rơi 3 gem nên cho 3 viên (đề xuất: chưa có giới hạn, cần playtest) |
+ | `SlowMomentUpgrade.duration`, `world_scale` | 1,0 s, 0,4 (đề xuất) | Slow moment: bị thương mà chưa chết thì thế giới chạy chậm còn 0,4 lần trong 1 s (GDD 3.9 chỉ nói "khoảng 1 s"). Quái đi chậm lại và hoạt ảnh chậm theo. Mèo, đạn của mèo, gem và camera giữ tốc độ thường. Thời gian đếm sau khi hết hitstop. Bị đánh tiếp thì tính lại từ đầu. Hiện chỉ quái tuần tra bị chậm vì chưa có đạn hay bẫy động của địch. Cần Lead duyệt 0,4 |
++| `BigMagazineUpgrade.extra_ammo` | 4 (đề xuất) | Big magazine (upgrade thêm, chưa có trong GDD 3.9): đạn tối đa 8 thành 12, 4 viên mới được nạp đầy ngay. Cần Lead duyệt cả món lẫn con số |
+ | `ExtraChoiceUpgrade.extra_slots` | 1 | Extra choice: mỗi phòng power-up hiện thêm 1 món (4 thay vì 3). Không cộng dồn vì mỗi upgrade chỉ lấy một lần mỗi run (D-20). Bảng 4 ô vẫn vừa màn 640 px (`slot_width` 140) |
+ | `PlayerTuning.jet_brake_decel` | 1500 px/s² (đề xuất) | Jet brake: hết đạn, giữ nút thì đẩy lên mỗi giây chừng này. Lớn hơn trọng lực (980) nên hãm được: từ tốc độ rơi tối đa 480 dừng lại sau khoảng 0,9 s |
+ | `PlayerTuning.jet_brake_max_rise` | 0 px/s (đề xuất) | Jet brake chỉ giúp lơ lửng, không bay lên. Cần playtest: nếu giữ nút lơ lửng mãi quá mạnh thì giảm `jet_brake_decel` xuống sát trọng lực |
+diff --git a/docs/technical_design.md b/docs/technical_design.md
+index 2e6f2f8..e66a2ab 100644
+--- a/docs/technical_design.md
++++ b/docs/technical_design.md
+@@ -387,9 +387,10 @@ class_name WeaponData extends Resource
+ | `chain_break` | `chain_break.tres` (`UpgradeData`) | behaviour | A block that breaks also breaks the blocks touching it (up, down, left, right), one after another every `Breakable.chain_delay` (0.08 s). Every kind of block chains, and each one drops its own gems | `Breakable._on_died()` asks `has_upgrade`; blocks find each other through the group `breakable_blocks` |
+ | `gem_shot` | `gem_shot.tres` (`GemShotUpgrade`) | stat | `WeaponData.gem_shot_damage` becomes 10: every gem collected fires one extra bullet straight down from the cat (`amount` bullets for a pickup worth more than 1), using no ammo and no recoil. They are normal `PlayerBullet`s, so Piercing rounds applies to them; they never get the Frenzy look | `WeaponMount` listens to `Events.gem_collected` and fires deferred (gems are collected inside a physics callback) |
+ | `slow_moment` | `slow_moment.tres` (`SlowMomentUpgrade`) | stat | Taking a hit that does not kill slows the world to `world_scale` (0.4) for `duration` (1 s). `apply()` sets `RunState.slow_moment_duration` and `slow_moment_scale`; `reset()` clears them. The cat, her bullets, gems and the camera keep their normal speed | `Player` calls `RunState.start_slow_moment()` on `Health.damaged`; `RunState` counts the time in `_process` (so it waits out pauses and HitStop) and publishes `world_speed`; `PatrolEnemy` multiplies its delta and its animation speed by it |
++| `big_magazine` | `big_magazine.tres` (`BigMagazineUpgrade`) | stat | `WeaponData.max_ammo` goes up by `extra_ammo` (4, a proposal): 8 becomes 12. The new slots come filled | `WeaponMount` listens to `RunState.upgrades_changed`, adjusts `ammo` and emits `ammo_changed` so the HUD shows the new size |
+ | `extra_choice` | `extra_choice.tres` (`ExtraChoiceUpgrade`) | stat | Power-up rooms offer one more upgrade (4 instead of 3). `apply()` adds `extra_slots` (1) to `RunState.extra_choices`, which `reset()` clears; the number lives in RunState because it belongs to neither the player nor the weapon | `PowerUpStation.open_panel()` adds `RunState.extra_choices` to `choice_count` |
+ 
+-  Numbers are in `docs/prototype_parameters.md` 1.8. All of them are in `resources/upgrades/upgrade_pool.tres`. Tests: `test_upgrade_blast_stomp.gd`, `test_upgrade_spring_legs.gd`, `test_upgrade_gem_reload.gd`, `test_upgrade_jet_brake.gd`, `test_upgrade_extra_choice.gd`, `test_upgrade_piercing_rounds.gd`, `test_upgrade_chain_break.gd`, `test_upgrade_gem_shot.gd`, `test_upgrade_slow_moment.gd`, `test_upgrade_files.gd`.
++  Numbers are in `docs/prototype_parameters.md` 1.8. All of them are in `resources/upgrades/upgrade_pool.tres`. Tests: `test_upgrade_blast_stomp.gd`, `test_upgrade_spring_legs.gd`, `test_upgrade_gem_reload.gd`, `test_upgrade_jet_brake.gd`, `test_upgrade_extra_choice.gd`, `test_upgrade_piercing_rounds.gd`, `test_upgrade_chain_break.gd`, `test_upgrade_gem_shot.gd`, `test_upgrade_slow_moment.gd`, `test_upgrade_big_magazine.gd`, `test_upgrade_files.gd`.
+ * **Contract tests:** `test_run_state_upgrades.gd` (after a run with a stat upgrade and a new `run_started`, the `.tres` values are unchanged and the new run has fresh copies) and `test_game.gd` (the player and the weapon of a real `game.tscn` use the copies, not the files).
+ 
+ ---
+@@ -506,3 +507,4 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
+ | v0.35 | 16-12-2026 | VS-13: Chain break upgrade; `Breakable` joins group `breakable_blocks` and gets `chain_delay`, `chain_break()` (5.5, 8). |
+ | v0.36 | 16-12-2026 | VS-13: Gem shot upgrade; `WeaponData.gem_shot_damage`, `WeaponMount._fire_gem_shots()` (8). |
+ | v0.37 | 16-12-2026 | VS-13: Slow moment upgrade; `RunState.world_speed`, `start_slow_moment()`, `Player` hooks `Health.damaged`, `PatrolEnemy` reads `world_speed` (8). |
++| v0.38 | 16-12-2026 | Extra upgrade Big magazine (not in GDD 3.9, proposed); `WeaponMount` follows `max_ammo` changes (8). |
+diff --git a/resources/upgrades/big_magazine.tres b/resources/upgrades/big_magazine.tres
+new file mode 100644
+index 0000000..21ebd61
+--- /dev/null
++++ b/resources/upgrades/big_magazine.tres
+@@ -0,0 +1,11 @@
++[gd_resource type="Resource" script_class="BigMagazineUpgrade" format=3]
++
++[ext_resource type="Script" path="res://scripts/upgrades/big_magazine_upgrade.gd" id="1_upgrade"]
++
++[resource]
++script = ExtResource("1_upgrade")
++id = &"big_magazine"
++category = 4
++display_name = "Big Magazine"
++description = "Your gun holds 4 more bullets."
++extra_ammo = 4
+diff --git a/resources/upgrades/upgrade_pool.tres b/resources/upgrades/upgrade_pool.tres
+index dc66547..8dee74d 100644
+--- a/resources/upgrades/upgrade_pool.tres
++++ b/resources/upgrades/upgrade_pool.tres
+@@ -11,7 +11,8 @@
+ [ext_resource type="Resource" path="res://resources/upgrades/chain_break.tres" id="9_chain"]
+ [ext_resource type="Resource" path="res://resources/upgrades/gem_shot.tres" id="10_shot"]
+ [ext_resource type="Resource" path="res://resources/upgrades/slow_moment.tres" id="11_slow"]
++[ext_resource type="Resource" path="res://resources/upgrades/big_magazine.tres" id="12_mag"]
+ 
+ [resource]
+ script = ExtResource("1_pool")
+-upgrades = Array[ExtResource("2_data")]([ExtResource("3_blast"), ExtResource("4_spring"), ExtResource("5_reload"), ExtResource("6_jet"), ExtResource("7_extra"), ExtResource("8_pierce"), ExtResource("9_chain"), ExtResource("10_shot"), ExtResource("11_slow")])
++upgrades = Array[ExtResource("2_data")]([ExtResource("3_blast"), ExtResource("4_spring"), ExtResource("5_reload"), ExtResource("6_jet"), ExtResource("7_extra"), ExtResource("8_pierce"), ExtResource("9_chain"), ExtResource("10_shot"), ExtResource("11_slow"), ExtResource("12_mag")])
+diff --git a/scripts/upgrades/big_magazine_upgrade.gd b/scripts/upgrades/big_magazine_upgrade.gd
+new file mode 100644
+index 0000000..7e62e5f
+--- /dev/null
++++ b/scripts/upgrades/big_magazine_upgrade.gd
+@@ -0,0 +1,16 @@
++class_name BigMagazineUpgrade
++extends UpgradeData
++## Big magazine (extra upgrade, not in GDD 3.9): the gun holds more bullets.
++##
++## A stat upgrade: it raises `max_ammo` on the run's copy of WeaponData. WeaponMount notices the
++## change through `RunState.upgrades_changed` and fills the new slots.
++
++## Bullets added to the magazine (a proposal: 8 becomes 12).
++@export var extra_ammo: int = 4
++
++
++func apply(run_state: Node) -> void:
++	var weapon: WeaponData = run_state.get("weapon") as WeaponData
++	if weapon == null:
++		return
++	weapon.max_ammo += extra_ammo
+diff --git a/scripts/weapons/weapon_mount.gd b/scripts/weapons/weapon_mount.gd
+index 7c753bd..032b330 100644
+--- a/scripts/weapons/weapon_mount.gd
++++ b/scripts/weapons/weapon_mount.gd
+@@ -16,10 +16,15 @@ var _cooldown: float = 0.0
+ var _frenzy: bool = false
+ ## Part of a refilled shot carried over between gems (Gem reload, GDD 3.9).
+ var _gem_ammo: float = 0.0
++## The magazine size the ammo count was last adjusted for. A stat upgrade that changes `max_ammo`
++## (Big magazine, GDD-extra) is noticed through `RunState.upgrades_changed`.
++var _known_max: int = 0
+ 
+ 
+ func _ready() -> void:
+ 	ammo = data.max_ammo
++	_known_max = data.max_ammo
++	RunState.upgrades_changed.connect(_on_upgrades_changed)
+ 	Events.frenzy_started.connect(_on_frenzy_started)
+ 	Events.frenzy_ended.connect(_on_frenzy_ended)
+ 	Events.gem_collected.connect(_on_gem_collected)
+@@ -52,6 +57,7 @@ func try_fire(shooter_vy: float) -> bool:
+ func set_data(new_data: WeaponData) -> void:
+ 	data = new_data
+ 	ammo = data.max_ammo
++	_known_max = data.max_ammo
+ 	_gem_ammo = 0.0
+ 	ammo_changed.emit(ammo, data.max_ammo)
+ 
+@@ -81,6 +87,15 @@ func _spawn_bullet(container: Node, shooter_vy: float) -> void:
+ 	bullet.global_position = global_position
+ 
+ 
++## A bigger magazine comes filled: the new slots hold bullets (Big magazine). A smaller one trims.
++func _on_upgrades_changed() -> void:
++	if data == null or data.max_ammo == _known_max:
++		return
++	ammo = clampi(ammo + data.max_ammo - _known_max, 0, data.max_ammo)
++	_known_max = data.max_ammo
++	ammo_changed.emit(ammo, data.max_ammo)
++
++
+ func _on_frenzy_started() -> void:
+ 	_frenzy = true
+ 
+diff --git a/tests/unit/test_upgrade_big_magazine.gd b/tests/unit/test_upgrade_big_magazine.gd
+new file mode 100644
+index 0000000..147c6de
+--- /dev/null
++++ b/tests/unit/test_upgrade_big_magazine.gd
+@@ -0,0 +1,70 @@
++extends TestCase
++## Big magazine (extra upgrade): the gun holds more bullets, and the new slots come filled.
++
++const BIG_MAGAZINE: UpgradeData = preload("res://resources/upgrades/big_magazine.tres")
++const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
++
++var weapon: WeaponMount
++var announced: Array[Vector2i] = []
++
++
++func _on_ammo_changed(current: int, maximum: int) -> void:
++	announced.append(Vector2i(current, maximum))
++
++
++func _ready() -> void:
++	var base: WeaponData = load("res://resources/weapons/basic_blaster.tres") as WeaponData
++	RunState.set_bases(load("res://resources/player/player_tuning.tres") as PlayerTuning, base)
++	RunState.reset()
++	var player: Player = PLAYER_SCENE.instantiate() as Player
++	add_child(player)
++	player.use_run_data(RunState.player_tuning, RunState.weapon)
++	weapon = player.get_node("WeaponMount") as WeaponMount
++	weapon.ammo_changed.connect(_on_ammo_changed)
++
++
++func _exit_tree() -> void:
++	RunState.reset()
++
++
++func test_the_default_magazine_is_unchanged() -> void:
++	check_eq(weapon.data.max_ammo, 8, "eight bullets without the upgrade")
++
++
++func test_taking_it_adds_four_slots() -> void:
++	RunState.add_upgrade(BIG_MAGAZINE)
++	check_eq(weapon.data.max_ammo, 12, "twelve bullets")
++
++
++func test_the_new_slots_come_filled() -> void:
++	weapon.ammo = 3
++	RunState.add_upgrade(BIG_MAGAZINE)
++	check_eq(weapon.ammo, 7, "three bullets plus the four new ones")
++	weapon.ammo = 0
++	check_eq(weapon.data.max_ammo, 12, "and the maximum is 12")
++
++
++func test_the_hud_is_told_the_new_size() -> void:
++	RunState.add_upgrade(BIG_MAGAZINE)
++	check_eq(announced.back(), Vector2i(12, 12), "ammo_changed carries the new maximum")
++
++
++func test_a_landing_refills_to_the_new_size() -> void:
++	RunState.add_upgrade(BIG_MAGAZINE)
++	weapon.ammo = 1
++	weapon.refill()
++	check_eq(weapon.ammo, 12, "a refill goes up to 12")
++
++
++func test_other_upgrades_leave_the_ammo_alone() -> void:
++	weapon.ammo = 5
++	RunState.add_upgrade(load("res://resources/upgrades/spring_legs.tres") as UpgradeData)
++	check_eq(weapon.ammo, 5, "no change in ammo")
++
++
++func test_the_next_run_starts_with_eight_again() -> void:
++	RunState.add_upgrade(BIG_MAGAZINE)
++	RunState.reset()
++	check_eq(RunState.weapon.max_ammo, 8, "a fresh copy")
++	var file: WeaponData = load("res://resources/weapons/basic_blaster.tres") as WeaponData
++	check_eq(file.max_ammo, 8, "basic_blaster.tres untouched")
+diff --git a/tests/unit/test_upgrade_files.gd b/tests/unit/test_upgrade_files.gd
+index 355f5d5..ed3b9c4 100644
+--- a/tests/unit/test_upgrade_files.gd
++++ b/tests/unit/test_upgrade_files.gd
+@@ -9,6 +9,7 @@ const UPGRADES: Dictionary[StringName, int] = {
+ 	&"gem_reload": UpgradeData.Category.UTILITY,
+ 	&"jet_brake": UpgradeData.Category.MOBILITY,
+ 	&"extra_choice": UpgradeData.Category.UTILITY,
++	&"big_magazine": UpgradeData.Category.UTILITY,
+ 	&"piercing_rounds": UpgradeData.Category.PROJECTILE,
+ 	&"chain_break": UpgradeData.Category.OFFENSIVE,
+ 	&"gem_shot": UpgradeData.Category.PROJECTILE,

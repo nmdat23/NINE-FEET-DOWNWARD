@@ -52,6 +52,15 @@ func kill() -> void:
 	died.emit()
 
 
+## Starts a run with this maximum, full health, and tells the listeners. A character class sets it
+## (RunState.max_health); the invulnerability of an earlier life does not carry over.
+func start_run(maximum: int) -> void:
+	max_health = maxi(maximum, 1)
+	current = max_health
+	_invulnerable_left = 0.0
+	health_changed.emit(current, max_health)
+
+
 ## Gives back up to `amount` health, never above the maximum. Returns true if anything changed.
 ## A dead holder stays dead (shops, VS-14).
 func heal(amount: int) -> bool:

@@ -1,0 +1,943 @@
+diff --git a/docs/production_plan.md b/docs/production_plan.md
+index 84882eb..f7fb0c0 100644
+--- a/docs/production_plan.md
++++ b/docs/production_plan.md
+@@ -291,7 +291,7 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
+ | **VS-10** | Gem streak và Frenzy | D-09: streak 30 gem, timer 5 s, mỗi gem reset timer. `WeaponData` thêm damage khi Frenzy (súng thường 15). Đạn to và sáng hơn khi Frenzy, hitbox không đổi. Phát `Events.frenzy_started` và `frenzy_ended`. Timer streak phải tạm dừng được, cho VS-12 và VS-14 (D-26). **Code xong 15-12-2026, chờ review:** `StreakTuning` (30 gem, 5 s), streak nằm trong `RunState`, `Events.frenzy_started/ended`, `WeaponData.frenzy_damage`, đạn Frenzy to và sáng hơn (TDD 2.4, 6.2) |
+ | **VS-11** | Kiến trúc upgrade | Theo mục 4.2 và TDD 8: bản sao tuning (`game.gd` đưa xuống cho player và súng), `UpgradeData`, `RunState.add_upgrade()` và `has_upgrade()`, contract test. **Code xong 15-12-2026, chờ review:** `game.gd` gọi `RunState.set_bases()` rồi đưa bản sao xuống `Player.use_run_data()` (TDD 8) |
+ | **VS-12** | Phòng power-up | Chọn 1 trong 3, miễn phí, mỗi món một lần mỗi run (D-20). Làm bảng chọn dùng chung với shop (D-26). Cần VS-11. **Code xong 15-12-2026, chờ review:** `ChoicePanel` (đã thêm vào `game.tscn`), `PowerUpStation`, `Player.interact_requested` (TDD 4.4, 5.7). **Chưa đặt vào chunk:** VS-23 đặt `power_up_station.tscn` vào chỗ marker `PowerUp` của `power_1.tscn`, `power_2.tscn` |
+-| **VS-13** | 9 upgrade cho vertical slice | Các món đánh dấu VS ở GDD 3.9, mỗi món một `.tres` trong `resources/upgrades/`, mỗi món có test. Chặng 1 làm 4 món: Blast stomp, Spring legs, Gem reload, Jet brake. Chặng 2 làm 5 món còn lại. Cần VS-11 |
++| **VS-13** | 9 upgrade cho vertical slice | Các món đánh dấu VS ở GDD 3.9, mỗi món một `.tres` trong `resources/upgrades/`, mỗi món có test. Chặng 1 làm 4 món: Blast stomp, Spring legs, Gem reload, Jet brake. Chặng 2 làm 5 món còn lại. Cần VS-11. **4 món chặng 1 xong 15-12-2026, chờ review** (`resources/upgrades/`, TDD 8). Tới khi có đủ 9 món, phòng power-up thứ hai chỉ còn ít món để chọn |
+ | **VS-14** | Shop | GDD 3.8: 4 món tiêu hao, hiện 3 món ngẫu nhiên, ô 1 là món rẻ (là +1 máu khi còn ≤ 1 máu). Giá tạm 1× = 60 gem cho tới VS-06, để trong `.tres`. Dùng lại bảng chọn của VS-12. Tách gem đang có và gem đã nhặt trong `RunState`, `SaveData` (D-27). Cần VS-12 |
+ | **VS-16** | Gem lớn | D-28: scene đồ vật phá được, 30 máu, vỡ ra 30 gem, dùng `HealthComponent` và `GemDropper`. Ghi kích thước vào `level_metrics.md` mục 5. Không phụ thuộc task nào |
+ 
+diff --git a/docs/prototype_parameters.md b/docs/prototype_parameters.md
+index 65763ce..5dc9838 100644
+--- a/docs/prototype_parameters.md
++++ b/docs/prototype_parameters.md
+@@ -114,6 +114,11 @@ Số khởi điểm theo GDD 3.9 và 3.8. Các dòng "đề xuất" do Systems P
+ | `PowerUpStation.choice_count` | 3 | Số upgrade trên bảng (GDD 3.9). Upgrade Extra choice sau này đổi thành 4 |
+ | `ChoicePanel.confirm_lock` | 0,25 s thời gian thật (đề xuất) | Nút chưa lấy được món trong khoảng này sau khi mở, để cú bấm mở bảng hoặc bấm đúp nhanh không lấy nhầm |
+ | Vùng nhận biết của `PowerUpStation` | 64×32 px (đề xuất) | Đứng trong vùng này thì nút nhảy thành nút mở bảng |
++| `StompRules.blast_radius`, `blast_damage` | 24 px, 15 | Blast stomp: nổ quanh quái bị dẫm, 15 damage giết một quái thường (GDD 3.9, D-19) |
++| `SpringLegsUpgrade.height_scale` | 1,15 | Spring legs: nhảy và nảy cao hơn 15%. Tốc độ bật nhân √1,15 ≈ 1,072, vì độ cao tỉ lệ với bình phương tốc độ. Nhảy giữ nút từ khoảng 58 px lên khoảng 67 px |
++| `GemReloadUpgrade.ammo_per_gem` | 0,5 | Gem reload: 2 gem hoàn 1 phát. Phần lẻ được cộng dồn, nên 3 gem của một quái thường cho 1 hoặc 2 phát. Đạn đầy thì không tích |
++| `PlayerTuning.jet_brake_decel` | 1500 px/s² (đề xuất) | Jet brake: hết đạn, giữ nút thì đẩy lên mỗi giây chừng này. Lớn hơn trọng lực (980) nên hãm được: từ tốc độ rơi tối đa 480 dừng lại sau khoảng 0,9 s |
++| `PlayerTuning.jet_brake_max_rise` | 0 px/s (đề xuất) | Jet brake chỉ giúp lơ lửng, không bay lên. Cần playtest: nếu giữ nút lơ lửng mãi quá mạnh thì giảm `jet_brake_decel` xuống sát trọng lực |
+ 
+ ---
+ 
+@@ -166,4 +171,4 @@ Số khởi điểm theo GDD 3.9 và 3.8. Các dòng "đề xuất" do Systems P
+ | 15-12-2026 | `hit_flash_color`, `death_flash_color` của quái tuần tra | trắng → vàng `Color(1, 0.88, 0.3)` | Quái tuần tra giờ là rùa trắng (VS-31), nháy trắng sẽ không thấy (style guide mục 6) |
+ | 14-12-2026 | Hitbox của player | 10×16 → 10×14 | Lead: mèo vẽ lại thấp hơn 1 tile như Downwell, hitbox không được cao hơn hình. Giữ nguyên đáy nên chân, súng và tiếp đất không đổi |
+ | 15-12-2026 | `frenzy_damage`, `frenzy_threshold`, `streak_time` | mới, 15, 30, 5 s | VS-10: số khởi điểm theo GDD 3.8 (D-09). `frenzy_scale` 1,6 và `frenzy_color` do Systems Programmer đề xuất |
+-| 15-12-2026 | `interact_max_speed`, `confirm_lock`, vùng 64×32 | mới, 10 px/s, 0,25 s, 64×32 px | VS-12: số khởi điểm do Systems Programmer đề xuất, chưa chơi thử |
++| 15-12-2026 | `interact_max_speed`, `confirm_lock`, vùng 64×32, `jet_brake_decel`, `jet_brake_max_rise` | mới, 10 px/s, 0,25 s, 64×32 px, 1500, 0 | VS-12, VS-13: số khởi điểm do Systems Programmer đề xuất, chưa chơi thử |
+diff --git a/docs/technical_design.md b/docs/technical_design.md
+index d80ec51..92ae25b 100644
+--- a/docs/technical_design.md
++++ b/docs/technical_design.md
+@@ -297,6 +297,7 @@ Jetpack                            ← escape sequence only (GDD 4.4)
+ * **Escape sequence (GDD 4.4)** inverts the rules (thrust up, camera scrolls up). It is a separate `Jetpack` state, not `if is_escaping` checks scattered through the code.
+ 
+ * **Interaction (VS-12, D-26):** the one button opens a room or shop panel instead of jumping when `can_interact()` is true (5.7). Elsewhere it works as before. In the air nothing changes.
++* **Jet brake (VS-13):** with no ammo, if `RunState.has_upgrade(&"jet_brake")`, a held button (after a press in the air, like firing) calls `apply_recoil(jet_brake_decel * delta, jet_brake_max_rise)` every tick instead of the small dry brake (D-16).
+ 
+ ### 6.2 Weapon
+ 
+@@ -373,6 +374,16 @@ class_name WeaponData extends Resource
+ * **Behaviour upgrades** are checked where they act: for example the stomp code asks `RunState.has_upgrade(&"blast_stomp")`. Each upgrade hooks into exactly one place, and all of them are listed in one place, `RunState`, instead of global flags.
+ * **Once per run.** `RunState.add_upgrade(data)` returns false and does nothing if the run already has an upgrade with that `id` (D-20), so a panel can never hand out one twice.
+ * **Order.** Taking an upgrade calls `RunState.add_upgrade()`, which calls `apply()` and then emits `upgrades_changed`. Nodes that need the new numbers read them from the copies. Nodes in `game.tscn` still never read `RunState` in `_ready()` (2.4).
++* **The first four upgrades (VS-13):**
++
++| id | File | Kind | What it does | Hooks into |
++|---|---|---|---|---|
++| `blast_stomp` | `blast_stomp.tres` (`UpgradeData`) | behaviour | A stomp hurts other enemies within `StompRules.blast_radius` (24 px) for `blast_damage` (15) through `take_hit()`; the stomped enemy is skipped | `StompBox.apply_stomp()` asks `has_upgrade` |
++| `spring_legs` | `spring_legs.tres` (`SpringLegsUpgrade`) | stat | Jumps and stomp bounces 15% higher: `jump_velocity` and `bounce_scale` times sqrt(1.15), because height grows with the square of the speed | the run's `PlayerTuning`; `Player.bounce()` multiplies by `bounce_scale` |
++| `gem_reload` | `gem_reload.tres` (`GemReloadUpgrade`) | stat | `WeaponData.gem_reload_ratio` becomes 0.5: every 2 gems refill 1 shot, remainders carry over, a full magazine banks nothing | `WeaponMount` listens to `Events.gem_collected` |
++| `jet_brake` | `jet_brake.tres` (`UpgradeData`) | behaviour | See 6.1 | `Player` asks `has_upgrade` |
++
++  Numbers are in `docs/prototype_parameters.md` 1.8. All four are in `resources/upgrades/upgrade_pool.tres`. Tests: `test_upgrade_blast_stomp.gd`, `test_upgrade_spring_legs.gd`, `test_upgrade_gem_reload.gd`, `test_upgrade_jet_brake.gd`, `test_upgrade_files.gd`.
+ * **Contract tests:** `test_run_state_upgrades.gd` (after a run with a stat upgrade and a new `run_started`, the `.tres` values are unchanged and the new run has fresh copies) and `test_game.gd` (the player and the weapon of a real `game.tscn` use the copies, not the files).
+ 
+ ---
+@@ -483,3 +494,4 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
+ | v0.28 | 15-12-2026 | VS-10: gem streak and Frenzy in `RunState` (2.4), `StreakTuning`, `WeaponData.frenzy_damage` and Frenzy bullets (6.2). |
+ | v0.29 | 15-12-2026 | VS-11: run copies of `PlayerTuning` and `WeaponData` in `RunState`, `UpgradeData`, `add_upgrade()` / `has_upgrade()` / `upgrades_changed`; `game.gd` gives the copies to the player (8). |
+ | v0.30 | 15-12-2026 | VS-12: `ChoicePanel` (4.4), `PowerUpStation` (5.7), `Player.interact_requested` and `can_interact()` (6.1), `Groups.CHOICE_PANEL`, `ChoicePanel` added to `game.tscn` (4). |
++| v0.31 | 15-12-2026 | VS-13: Blast stomp, Spring legs, Gem reload and Jet brake with `UpgradePool` (8), `PlayerTuning.bounce_scale` and jet brake numbers, `WeaponData.gem_reload_ratio`, `StompRules.blast_*`. |
+diff --git a/resources/enemies/stomp_rules.tres b/resources/enemies/stomp_rules.tres
+index 4945f11..d1891a6 100644
+--- a/resources/enemies/stomp_rules.tres
++++ b/resources/enemies/stomp_rules.tres
+@@ -5,3 +5,5 @@
+ [resource]
+ script = ExtResource("1_rules")
+ bounce_force = 330.0
++blast_radius = 24.0
++blast_damage = 15
+diff --git a/resources/upgrades/blast_stomp.tres b/resources/upgrades/blast_stomp.tres
+new file mode 100644
+index 0000000..54f2b80
+--- /dev/null
++++ b/resources/upgrades/blast_stomp.tres
+@@ -0,0 +1,10 @@
++[gd_resource type="Resource" script_class="UpgradeData" format=3]
++
++[ext_resource type="Script" path="res://scripts/upgrades/upgrade_data.gd" id="1_upgrade"]
++
++[resource]
++script = ExtResource("1_upgrade")
++id = &"blast_stomp"
++category = 0
++display_name = "Blast Stomp"
++description = "A stomp sets off a small blast that hurts the enemies next to the one you landed on."
+diff --git a/resources/upgrades/gem_reload.tres b/resources/upgrades/gem_reload.tres
+new file mode 100644
+index 0000000..fc40a76
+--- /dev/null
++++ b/resources/upgrades/gem_reload.tres
+@@ -0,0 +1,11 @@
++[gd_resource type="Resource" script_class="GemReloadUpgrade" format=3]
++
++[ext_resource type="Script" path="res://scripts/upgrades/gem_reload_upgrade.gd" id="1_upgrade"]
++
++[resource]
++script = ExtResource("1_upgrade")
++id = &"gem_reload"
++category = 4
++display_name = "Gem Reload"
++description = "Gems refill your ammo: every 2 gems give back 1 shot."
++ammo_per_gem = 0.5
+diff --git a/resources/upgrades/jet_brake.tres b/resources/upgrades/jet_brake.tres
+new file mode 100644
+index 0000000..966dab3
+--- /dev/null
++++ b/resources/upgrades/jet_brake.tres
+@@ -0,0 +1,10 @@
++[gd_resource type="Resource" script_class="UpgradeData" format=3]
++
++[ext_resource type="Script" path="res://scripts/upgrades/upgrade_data.gd" id="1_upgrade"]
++
++[resource]
++script = ExtResource("1_upgrade")
++id = &"jet_brake"
++category = 3
++display_name = "Jet Brake"
++description = "With an empty gun, hold the button to brake your fall like a jetpack."
+diff --git a/resources/upgrades/spring_legs.tres b/resources/upgrades/spring_legs.tres
+new file mode 100644
+index 0000000..9b72264
+--- /dev/null
++++ b/resources/upgrades/spring_legs.tres
+@@ -0,0 +1,11 @@
++[gd_resource type="Resource" script_class="SpringLegsUpgrade" format=3]
++
++[ext_resource type="Script" path="res://scripts/upgrades/spring_legs_upgrade.gd" id="1_upgrade"]
++
++[resource]
++script = ExtResource("1_upgrade")
++id = &"spring_legs"
++category = 3
++display_name = "Spring Legs"
++description = "Jumps and stomp bounces go about 15% higher."
++height_scale = 1.15
+diff --git a/resources/upgrades/upgrade_pool.tres b/resources/upgrades/upgrade_pool.tres
+index 004f943..133327f 100644
+--- a/resources/upgrades/upgrade_pool.tres
++++ b/resources/upgrades/upgrade_pool.tres
+@@ -1,6 +1,12 @@
+ [gd_resource type="Resource" script_class="UpgradePool" format=3]
+ 
+ [ext_resource type="Script" path="res://scripts/upgrades/upgrade_pool.gd" id="1_pool"]
++[ext_resource type="Script" path="res://scripts/upgrades/upgrade_data.gd" id="2_data"]
++[ext_resource type="Resource" path="res://resources/upgrades/blast_stomp.tres" id="3_blast"]
++[ext_resource type="Resource" path="res://resources/upgrades/spring_legs.tres" id="4_spring"]
++[ext_resource type="Resource" path="res://resources/upgrades/gem_reload.tres" id="5_reload"]
++[ext_resource type="Resource" path="res://resources/upgrades/jet_brake.tres" id="6_jet"]
+ 
+ [resource]
+ script = ExtResource("1_pool")
++upgrades = Array[ExtResource("2_data")]([ExtResource("3_blast"), ExtResource("4_spring"), ExtResource("5_reload"), ExtResource("6_jet")])
+diff --git a/scripts/components/stomp_box.gd b/scripts/components/stomp_box.gd
+index cdbf361..a819e92 100644
+--- a/scripts/components/stomp_box.gd
++++ b/scripts/components/stomp_box.gd
+@@ -5,6 +5,11 @@ extends Area2D
+ ## The owner calls try_stomp() every physics frame BEFORE dealing contact
+ ## damage, so a stomp always wins. On true, the owner dies.
+ 
++## Physics layer `enemy` as a mask value (TDD 2.3). The blast only hurts what bullets can hurt.
++const ENEMY_MASK: int = 4
++## Most enemies one blast can reach.
++const BLAST_MAX_HITS: int = 16
++
+ @export var rules: StompRules
+ 
+ 
+@@ -24,3 +29,25 @@ func apply_stomp(player: Player) -> void:
+ 		return
+ 	player.refill_ammo()
+ 	player.bounce(rules.bounce_force)
++	if RunState.has_upgrade(&"blast_stomp"):
++		_blast()
++
++
++## Blast stomp upgrade (GDD 3.9): hurts every other enemy within `rules.blast_radius` of this box
++## through `take_hit()`, like a bullet. The enemy that owns this box is skipped: the stomp kills it.
++func _blast() -> void:
++	var shape: CircleShape2D = CircleShape2D.new()
++	shape.radius = rules.blast_radius
++	var query: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.new()
++	query.shape = shape
++	query.transform = Transform2D(0.0, global_position)
++	query.collision_mask = ENEMY_MASK
++	query.collide_with_areas = true
++	query.collide_with_bodies = false
++	var owner_node: Node = get_parent()
++	for hit: Dictionary in get_world_2d().direct_space_state.intersect_shape(query, BLAST_MAX_HITS):
++		var target: Node = hit["collider"] as Node
++		if target == null or target == owner_node or owner_node.is_ancestor_of(target):
++			continue
++		if target.has_method("take_hit"):
++			target.call("take_hit", rules.blast_damage)
+diff --git a/scripts/enemies/stomp_rules.gd b/scripts/enemies/stomp_rules.gd
+index ed4935c..7f868ce 100644
+--- a/scripts/enemies/stomp_rules.gd
++++ b/scripts/enemies/stomp_rules.gd
+@@ -5,3 +5,9 @@ extends Resource
+ ## Upward speed after a stomp, px/s. Equal to jump_velocity: holding the button
+ ## keeps the full bounce, letting go cuts it like a jump (PlayerTuning.jump_cut).
+ @export var bounce_force: float = 330.0
++
++## Blast stomp upgrade (GDD 3.9): radius of the blast around the stomped enemy, px.
++@export var blast_radius: float = 24.0
++## Blast stomp upgrade: damage of the blast to every other enemy inside the radius. 15 kills a
++## common enemy (D-19).
++@export var blast_damage: int = 15
+diff --git a/scripts/player/player.gd b/scripts/player/player.gd
+index eb28125..9c1dcec 100644
+--- a/scripts/player/player.gd
++++ b/scripts/player/player.gd
+@@ -72,7 +72,7 @@ func _physics_process(delta: float) -> void:
+ 	if not was_on_floor:
+ 		velocity.y += tuning.gravity * delta
+ 
+-	_apply_action_button(was_on_floor)
++	_apply_action_button(was_on_floor, delta)
+ 
+ 	velocity.y = minf(velocity.y, tuning.max_fall_speed)
+ 
+@@ -114,7 +114,7 @@ func apply_recoil(force: float, max_rise: float) -> void:
+ func bounce(force: float) -> void:
+ 	if is_dead:
+ 		return
+-	velocity.y = -force
++	velocity.y = -force * tuning.bounce_scale
+ 	_jump_cuttable = true
+ 	_fire_armed = false
+ 
+@@ -189,7 +189,7 @@ static func recoil_velocity(vy: float, recoil: float, max_rise: float) -> float:
+ 
+ ## The one button (D-14). Jumps on the floor. In the air: cuts a rising
+ ## jump or bounce when let go, and fires while held after an in-air press.
+-func _apply_action_button(on_floor: bool) -> void:
++func _apply_action_button(on_floor: bool, delta: float) -> void:
+ 	var pressed: bool = Input.is_action_just_pressed("jump")
+ 	var held: bool = Input.is_action_pressed("jump")
+ 	if on_floor:
+@@ -213,7 +213,10 @@ func _apply_action_button(on_floor: bool) -> void:
+ 			_jump_cuttable = false
+ 	if _fire_armed and (held or pressed):
+ 		if _weapon.is_empty():
+-			_try_dry_brake()
++			if RunState.has_upgrade(&"jet_brake"):
++				_jet_brake(delta)
++			else:
++				_try_dry_brake()
+ 		else:
+ 			# On success the weapon emits `fired`, which applies recoil right away.
+ 			_weapon.try_fire(velocity.y)
+@@ -228,6 +231,12 @@ func _try_dry_brake() -> void:
+ 	dry_braked.emit()
+ 
+ 
++## Jet brake upgrade: with no ammo the held button brakes the fall every tick, like a jetpack,
++## instead of the small repeated dry brake. Same cap logic as recoil (GDD 3.9, D-16).
++func _jet_brake(delta: float) -> void:
++	apply_recoil(tuning.jet_brake_decel * delta, tuning.jet_brake_max_rise)
++
++
+ func _apply_horizontal(delta: float, on_floor: bool) -> void:
+ 	var direction: float = Input.get_axis("move_left", "move_right")
+ 	_visual.face(direction)
+diff --git a/scripts/player/player_tuning.gd b/scripts/player/player_tuning.gd
+index e83d311..84316da 100644
+--- a/scripts/player/player_tuning.gd
++++ b/scripts/player/player_tuning.gd
+@@ -16,6 +16,8 @@ extends Resource
+ @export var jump_velocity: float = 330.0
+ ## Terminal falling speed (D-01). Keep well below ~960 px/s to avoid tunnelling (TDD 6.1).
+ @export var max_fall_speed: float = 480.0
++## Multiplies the upward speed of a stomp bounce (D-06). 1 = normal. Spring legs raises it.
++@export var bounce_scale: float = 1.0
+ ## Letting go of the button while rising from a jump or a stomp bounce
+ ## multiplies the upward speed by this once (D-14). 1 = no cut.
+ @export var jump_cut: float = 0.5
+@@ -35,3 +37,11 @@ extends Resource
+ ## this still, px/s (D-26). Wide enough to ignore the last bit of sliding after the cat lets go
+ ## of the run keys, narrow enough that a running cat still jumps past the room.
+ @export var interact_max_speed: float = 10.0
++
++@export_group("Jet brake")
++## Jet brake upgrade (GDD 3.9): with no ammo, the held button pushes the cat up by this much
++## every second, px/s². Above `gravity` (980) it brakes the fall; the cat never rises faster than
++## `jet_brake_max_rise`. Proposed 1500: stops a full-speed fall in about 0.9 s.
++@export var jet_brake_decel: float = 1500.0
++## The jet brake never pushes the cat upward faster than this, px/s. 0 = it can hover but not climb.
++@export var jet_brake_max_rise: float = 0.0
+diff --git a/scripts/upgrades/gem_reload_upgrade.gd b/scripts/upgrades/gem_reload_upgrade.gd
+new file mode 100644
+index 0000000..ffff435
+--- /dev/null
++++ b/scripts/upgrades/gem_reload_upgrade.gd
+@@ -0,0 +1,16 @@
++class_name GemReloadUpgrade
++extends UpgradeData
++## Gem reload (GDD 3.9, #10): collecting gems refills ammo by half the gems collected.
++##
++## A stat upgrade: it sets `gem_reload_ratio` on the run's copy of WeaponData. The weapon does the
++## refilling itself when it hears `Events.gem_collected` (WeaponMount).
++
++## Shots refilled per gem. 0.5 = 2 gems give 1 shot, so a common enemy's 3 gems give back 1-2 shots.
++@export var ammo_per_gem: float = 0.5
++
++
++func apply(run_state: Node) -> void:
++	var weapon: WeaponData = run_state.get("weapon") as WeaponData
++	if weapon == null:
++		return
++	weapon.gem_reload_ratio += ammo_per_gem
+diff --git a/scripts/upgrades/gem_reload_upgrade.gd.uid b/scripts/upgrades/gem_reload_upgrade.gd.uid
+new file mode 100644
+index 0000000..ae13fc2
+--- /dev/null
++++ b/scripts/upgrades/gem_reload_upgrade.gd.uid
+@@ -0,0 +1 @@
++uid://brj1kcq5x14mb
+diff --git a/scripts/upgrades/spring_legs_upgrade.gd b/scripts/upgrades/spring_legs_upgrade.gd
+new file mode 100644
+index 0000000..6df7ebc
+--- /dev/null
++++ b/scripts/upgrades/spring_legs_upgrade.gd
+@@ -0,0 +1,18 @@
++class_name SpringLegsUpgrade
++extends UpgradeData
++## Spring legs (GDD 3.9, #8): jumps and stomp bounces are about 15% higher.
++##
++## A stat upgrade: it changes the run's copy of PlayerTuning. Jump height grows with the square of
++## the launch speed, so the speeds are multiplied by sqrt(height_scale).
++
++## How much higher jumps and bounces reach. 1.15 = 15% higher (GDD 3.9).
++@export var height_scale: float = 1.15
++
++
++func apply(run_state: Node) -> void:
++	var tuning: PlayerTuning = run_state.get("player_tuning") as PlayerTuning
++	if tuning == null:
++		return
++	var speed_scale: float = sqrt(height_scale)
++	tuning.jump_velocity *= speed_scale
++	tuning.bounce_scale *= speed_scale
+diff --git a/scripts/upgrades/spring_legs_upgrade.gd.uid b/scripts/upgrades/spring_legs_upgrade.gd.uid
+new file mode 100644
+index 0000000..112c4b8
+--- /dev/null
++++ b/scripts/upgrades/spring_legs_upgrade.gd.uid
+@@ -0,0 +1 @@
++uid://cfqic4g3uheff
+diff --git a/scripts/weapons/weapon_data.gd b/scripts/weapons/weapon_data.gd
+index 980aaeb..a4c79f9 100644
+--- a/scripts/weapons/weapon_data.gd
++++ b/scripts/weapons/weapon_data.gd
+@@ -19,3 +19,8 @@ extends Resource
+ 
+ @export_group("Ammo")
+ @export var max_ammo: int = 8
++
++@export_group("Gem reload")
++## Ammo refilled per gem collected. 0 = gems do not refill ammo. The Gem reload upgrade (GDD 3.9)
++## sets it to 0.5, so 2 gems give back 1 shot.
++@export var gem_reload_ratio: float = 0.0
+diff --git a/scripts/weapons/weapon_mount.gd b/scripts/weapons/weapon_mount.gd
+index 14c1405..71171ff 100644
+--- a/scripts/weapons/weapon_mount.gd
++++ b/scripts/weapons/weapon_mount.gd
+@@ -14,12 +14,15 @@ var ammo: int = 0
+ var _cooldown: float = 0.0
+ ## True from `Events.frenzy_started` to `Events.frenzy_ended` (D-09). Bullets fired now hit harder.
+ var _frenzy: bool = false
++## Part of a refilled shot carried over between gems (Gem reload, GDD 3.9).
++var _gem_ammo: float = 0.0
+ 
+ 
+ func _ready() -> void:
+ 	ammo = data.max_ammo
+ 	Events.frenzy_started.connect(_on_frenzy_started)
+ 	Events.frenzy_ended.connect(_on_frenzy_ended)
++	Events.gem_collected.connect(_on_gem_collected)
+ 	# Deferred so listeners that connect in their own _ready() get the first value.
+ 	ammo_changed.emit.call_deferred(ammo, data.max_ammo)
+ 
+@@ -49,6 +52,7 @@ func try_fire(shooter_vy: float) -> bool:
+ func set_data(new_data: WeaponData) -> void:
+ 	data = new_data
+ 	ammo = data.max_ammo
++	_gem_ammo = 0.0
+ 	ammo_changed.emit(ammo, data.max_ammo)
+ 
+ 
+@@ -82,3 +86,21 @@ func _on_frenzy_started() -> void:
+ 
+ func _on_frenzy_ended() -> void:
+ 	_frenzy = false
++
++
++## Gem reload upgrade (GDD 3.9): gems refill ammo by `gem_reload_ratio` shots each. Parts of a shot
++## are carried over, so 3 gems at 0.5 give 1 shot and then 2 on the next 3. A full magazine
++## banks nothing.
++func _on_gem_collected(amount: int) -> void:
++	if data.gem_reload_ratio <= 0.0 or amount <= 0:
++		return
++	if ammo >= data.max_ammo:
++		_gem_ammo = 0.0
++		return
++	_gem_ammo += float(amount) * data.gem_reload_ratio
++	var whole: int = int(_gem_ammo)
++	if whole <= 0:
++		return
++	_gem_ammo -= float(whole)
++	ammo = mini(ammo + whole, data.max_ammo)
++	ammo_changed.emit(ammo, data.max_ammo)
+diff --git a/tests/unit/test_upgrade_blast_stomp.gd b/tests/unit/test_upgrade_blast_stomp.gd
+new file mode 100644
+index 0000000..82a9bdc
+--- /dev/null
++++ b/tests/unit/test_upgrade_blast_stomp.gd
+@@ -0,0 +1,131 @@
++extends TestCase
++## VS-13, Blast stomp (GDD 3.9 #1): a stomp sets off a small blast (radius about 24 px, 15 damage),
++## enough to kill a common enemy next to the one stomped.
++
++const BLAST_STOMP: UpgradeData = preload("res://resources/upgrades/blast_stomp.tres")
++const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
++
++var player: Player
++var stomp_box: StompBox
++var enemy_root: Node2D
++
++
++## Stands in for an enemy hurtbox: layer `enemy`, records the damage it is hit with.
++class Target:
++	extends Area2D
++	var hits: Array[int] = []
++
++	func take_hit(damage: int) -> void:
++		hits.append(damage)
++
++
++func _exit_tree() -> void:
++	RunState.reset()
++
++
++## The stomped enemy at the origin (a Node2D with a StompBox) and the player.
++func _setup() -> void:
++	RunState.reset()
++	player = PLAYER_SCENE.instantiate() as Player
++	player.position = Vector2(0, -200)
++	add_child(player)
++	enemy_root = Node2D.new()
++	add_child(enemy_root)
++	stomp_box = StompBox.new()
++	stomp_box.rules = StompRules.new()
++	enemy_root.add_child(stomp_box)
++	player.last_fall_speed = 300.0
++	player.velocity.y = 300.0
++
++
++func _target(at: Vector2, parent: Node = null) -> Target:
++	var target: Target = Target.new()
++	target.collision_layer = 4
++	target.collision_mask = 0
++	var shape: CollisionShape2D = CollisionShape2D.new()
++	var rect: RectangleShape2D = RectangleShape2D.new()
++	rect.size = Vector2(16, 16)
++	shape.shape = rect
++	target.add_child(shape)
++	target.position = at
++	(parent if parent != null else self).add_child(target)
++	return target
++
++
++func _stomp() -> void:
++	# Let the physics server learn about the new areas first.
++	await get_tree().physics_frame
++	await get_tree().physics_frame
++	stomp_box.apply_stomp(player)
++
++
++func test_default_blast_numbers_follow_the_gdd() -> void:
++	var rules: StompRules = load("res://resources/enemies/stomp_rules.tres") as StompRules
++	check_eq(rules.blast_radius, 24.0, "radius about 24 px")
++	check_eq(rules.blast_damage, 15, "15 damage, enough for a common enemy (D-19)")
++
++
++func test_a_stomp_with_the_upgrade_hurts_the_enemy_next_to_it() -> void:
++	_setup()
++	RunState.add_upgrade(BLAST_STOMP)
++	var neighbour: Target = _target(Vector2(14, 0))
++	await _stomp()
++	check_eq(neighbour.hits, [15] as Array[int], "the neighbour took the blast once")
++
++
++func test_the_blast_kills_a_common_enemy_in_one_go() -> void:
++	var rules: StompRules = load("res://resources/enemies/stomp_rules.tres") as StompRules
++	var scene: PackedScene = load("res://scenes/enemies/patrol_enemy.tscn") as PackedScene
++	var enemy: Node = scene.instantiate()
++	var health: int = (enemy.get_node("Health") as HealthComponent).max_health
++	enemy.free()
++	check(rules.blast_damage >= health, "the blast damage (%d) kills a common enemy (%d health)" % [rules.blast_damage, health])
++
++
++func test_a_stomp_without_the_upgrade_has_no_blast() -> void:
++	_setup()
++	var neighbour: Target = _target(Vector2(14, 0))
++	await _stomp()
++	check_eq(neighbour.hits.size(), 0, "no blast without the upgrade")
++
++
++func test_enemies_outside_the_radius_are_not_hurt() -> void:
++	_setup()
++	RunState.add_upgrade(BLAST_STOMP)
++	var far: Target = _target(Vector2(60, 0))
++	await _stomp()
++	check_eq(far.hits.size(), 0, "60 px away is out of the blast")
++
++
++func test_the_stomped_enemy_is_not_hit_by_its_own_blast() -> void:
++	_setup()
++	RunState.add_upgrade(BLAST_STOMP)
++	var own: Target = _target(Vector2(0, 0), enemy_root)
++	await _stomp()
++	check_eq(own.hits.size(), 0, "the stomp kills it, the blast skips it")
++
++
++func test_the_blast_only_reaches_the_enemy_layer() -> void:
++	_setup()
++	RunState.add_upgrade(BLAST_STOMP)
++	var other: Target = _target(Vector2(14, 0))
++	other.collision_layer = 8
++	await _stomp()
++	check_eq(other.hits.size(), 0, "a bullet or another layer is not an enemy")
++
++
++func test_the_stomp_itself_still_works_with_the_blast() -> void:
++	_setup()
++	RunState.add_upgrade(BLAST_STOMP)
++	await _stomp()
++	check_eq(player.velocity.y, -330.0, "the stomp still bounces")
++	check_eq(player.health.current, 3, "and never hurts")
++
++
++func test_the_upgrade_is_gone_in_the_next_run() -> void:
++	_setup()
++	RunState.add_upgrade(BLAST_STOMP)
++	Events.run_started.emit()
++	var neighbour: Target = _target(Vector2(14, 0))
++	await _stomp()
++	check_eq(neighbour.hits.size(), 0, "a new run has no blast")
+diff --git a/tests/unit/test_upgrade_blast_stomp.gd.uid b/tests/unit/test_upgrade_blast_stomp.gd.uid
+new file mode 100644
+index 0000000..b7fd170
+--- /dev/null
++++ b/tests/unit/test_upgrade_blast_stomp.gd.uid
+@@ -0,0 +1 @@
++uid://cwrdu8t7dwhw5
+diff --git a/tests/unit/test_upgrade_files.gd b/tests/unit/test_upgrade_files.gd
+new file mode 100644
+index 0000000..26981ae
+--- /dev/null
++++ b/tests/unit/test_upgrade_files.gd
+@@ -0,0 +1,71 @@
++extends TestCase
++## VS-13: the first four upgrades (GDD 3.9, D-22). One `.tres` each in `resources/upgrades/`,
++## all in the pool a power-up room draws from. Contract with the choice panel and RunState:
++## ids are unique, names and descriptions are English text, categories follow the GDD table.
++
++const UPGRADES: Dictionary[StringName, int] = {
++	&"blast_stomp": UpgradeData.Category.OFFENSIVE,
++	&"spring_legs": UpgradeData.Category.MOBILITY,
++	&"gem_reload": UpgradeData.Category.UTILITY,
++	&"jet_brake": UpgradeData.Category.MOBILITY,
++}
++const POOL_PATH: String = "res://resources/upgrades/upgrade_pool.tres"
++
++
++func _load(id: StringName) -> UpgradeData:
++	return load("res://resources/upgrades/%s.tres" % id) as UpgradeData
++
++
++func _is_ascii(text: String) -> bool:
++	for i: int in text.length():
++		if text.unicode_at(i) > 127:
++			return false
++	return true
++
++
++func test_each_upgrade_has_its_own_file_with_the_right_id_and_category() -> void:
++	for id: StringName in UPGRADES:
++		var upgrade: UpgradeData = _load(id)
++		check(upgrade != null, "%s.tres loads as an UpgradeData" % id)
++		if upgrade == null:
++			continue
++		check_eq(upgrade.id, id, "%s has its own name as id" % id)
++		check_eq(upgrade.category, UPGRADES[id], "%s is in the category of GDD 3.9" % id)
++
++
++func test_every_upgrade_can_be_shown_on_the_panel() -> void:
++	for id: StringName in UPGRADES:
++		var upgrade: UpgradeData = _load(id)
++		check(upgrade.display_name != "", "%s has a name" % id)
++		check(upgrade.description != "", "%s has a description" % id)
++		check(_is_ascii(upgrade.display_name + upgrade.description), "%s: plain English text (D-25)" % id)
++
++
++func test_the_pool_holds_exactly_the_four_upgrades() -> void:
++	var pool: UpgradePool = load(POOL_PATH) as UpgradePool
++	check(pool != null, "the pool loads")
++	var ids: Array[StringName] = []
++	for upgrade: UpgradeData in pool.upgrades:
++		ids.append(upgrade.id)
++	ids.sort()
++	var expected: Array[StringName] = []
++	for id: StringName in UPGRADES:
++		expected.append(id)
++	expected.sort()
++	check_eq(ids, expected, "chặng 1: four upgrades in the pool (the other five come in stage 2)")
++
++
++func test_taking_each_upgrade_leaves_the_resource_files_alone() -> void:
++	var tuning: PlayerTuning = load("res://resources/player/player_tuning.tres") as PlayerTuning
++	var weapon: WeaponData = load("res://resources/weapons/basic_blaster.tres") as WeaponData
++	var jump: float = tuning.jump_velocity
++	var bounce: float = tuning.bounce_scale
++	var ratio: float = weapon.gem_reload_ratio
++	RunState.set_bases(tuning, weapon)
++	RunState.reset()
++	for id: StringName in UPGRADES:
++		RunState.add_upgrade(_load(id))
++	check_eq(tuning.jump_velocity, jump, "player_tuning.tres untouched")
++	check_eq(tuning.bounce_scale, bounce, "bounce scale untouched")
++	check_eq(weapon.gem_reload_ratio, ratio, "basic_blaster.tres untouched")
++	RunState.reset()
+diff --git a/tests/unit/test_upgrade_files.gd.uid b/tests/unit/test_upgrade_files.gd.uid
+new file mode 100644
+index 0000000..41df165
+--- /dev/null
++++ b/tests/unit/test_upgrade_files.gd.uid
+@@ -0,0 +1 @@
++uid://vouhs6ohktqj
+diff --git a/tests/unit/test_upgrade_gem_reload.gd b/tests/unit/test_upgrade_gem_reload.gd
+new file mode 100644
+index 0000000..9165eb4
+--- /dev/null
++++ b/tests/unit/test_upgrade_gem_reload.gd
+@@ -0,0 +1,86 @@
++extends TestCase
++## VS-13, Gem reload (GDD 3.9 #10): collecting gems refills ammo by half the gems collected.
++
++const GEM_RELOAD: UpgradeData = preload("res://resources/upgrades/gem_reload.tres")
++const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
++
++var weapon: WeaponMount
++var announced: Array[int] = []
++
++
++func _on_ammo_changed(current: int, _maximum: int) -> void:
++	announced.append(current)
++
++
++func _ready() -> void:
++	var base: WeaponData = load("res://resources/weapons/basic_blaster.tres") as WeaponData
++	RunState.set_bases(load("res://resources/player/player_tuning.tres") as PlayerTuning, base)
++	RunState.reset()
++	var player: Player = PLAYER_SCENE.instantiate() as Player
++	add_child(player)
++	player.use_run_data(RunState.player_tuning, RunState.weapon)
++	weapon = player.get_node("WeaponMount") as WeaponMount
++	weapon.ammo_changed.connect(_on_ammo_changed)
++
++
++func _exit_tree() -> void:
++	RunState.reset()
++
++
++func test_without_the_upgrade_gems_do_not_refill_ammo() -> void:
++	weapon.ammo = 2
++	Events.gem_collected.emit(4)
++	check_eq(weapon.ammo, 2, "no reload without the upgrade")
++	check_eq(weapon.data.gem_reload_ratio, 0.0, "ratio is 0 by default")
++
++
++func test_two_gems_give_one_shot() -> void:
++	RunState.add_upgrade(GEM_RELOAD)
++	weapon.ammo = 2
++	Events.gem_collected.emit(1)
++	check_eq(weapon.ammo, 2, "half a shot is carried, not given")
++	Events.gem_collected.emit(1)
++	check_eq(weapon.ammo, 3, "two gems give one shot")
++	check_eq(announced.back(), 3, "ammo_changed announces it (HUD)")
++
++
++func test_a_common_enemy_gives_back_one_or_two_shots() -> void:
++	RunState.add_upgrade(GEM_RELOAD)
++	weapon.ammo = 0
++	Events.gem_collected.emit(1)
++	Events.gem_collected.emit(1)
++	Events.gem_collected.emit(1)
++	check_eq(weapon.ammo, 1, "three gems: 1 shot, half a shot carried")
++	for i: int in 3:
++		Events.gem_collected.emit(1)
++	check_eq(weapon.ammo, 3, "the next three gems: 2 more (1.5 + 0.5)")
++
++
++func test_ammo_never_goes_above_the_maximum() -> void:
++	RunState.add_upgrade(GEM_RELOAD)
++	weapon.ammo = 7
++	Events.gem_collected.emit(10)
++	check_eq(weapon.ammo, weapon.data.max_ammo, "capped at the magazine size")
++
++
++func test_a_full_magazine_banks_no_free_shots() -> void:
++	RunState.add_upgrade(GEM_RELOAD)
++	Events.gem_collected.emit(1)
++	weapon.ammo = 0
++	Events.gem_collected.emit(1)
++	check_eq(weapon.ammo, 0, "gems collected at full ammo are not saved up")
++
++
++func test_it_works_for_a_big_pickup() -> void:
++	RunState.add_upgrade(GEM_RELOAD)
++	weapon.ammo = 0
++	Events.gem_collected.emit(6)
++	check_eq(weapon.ammo, 3, "an amount of 6 gives 3 shots")
++
++
++func test_the_upgrade_is_gone_in_the_next_run() -> void:
++	RunState.add_upgrade(GEM_RELOAD)
++	Events.run_started.emit()
++	check_eq(RunState.weapon.gem_reload_ratio, 0.0, "a new run starts without the reload")
++	var base: WeaponData = load("res://resources/weapons/basic_blaster.tres") as WeaponData
++	check_eq(base.gem_reload_ratio, 0.0, "the .tres was never changed")
+diff --git a/tests/unit/test_upgrade_gem_reload.gd.uid b/tests/unit/test_upgrade_gem_reload.gd.uid
+new file mode 100644
+index 0000000..033f33f
+--- /dev/null
++++ b/tests/unit/test_upgrade_gem_reload.gd.uid
+@@ -0,0 +1 @@
++uid://cucbxvb1xmqaq
+diff --git a/tests/unit/test_upgrade_jet_brake.gd b/tests/unit/test_upgrade_jet_brake.gd
+new file mode 100644
+index 0000000..215a673
+--- /dev/null
++++ b/tests/unit/test_upgrade_jet_brake.gd
+@@ -0,0 +1,103 @@
++extends TestCase
++## VS-13, Jet brake (GDD 3.9 #9): with no ammo, holding the button brakes the fall continuously,
++## like a jetpack, instead of the small repeated dry brake (D-16).
++
++const JET_BRAKE: UpgradeData = preload("res://resources/upgrades/jet_brake.tres")
++const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
++
++var player: Player
++var weapon: WeaponMount
++var dry_brakes: int = 0
++
++
++func _exit_tree() -> void:
++	Input.action_release("jump")
++	RunState.reset()
++
++
++func _on_dry_braked() -> void:
++	dry_brakes += 1
++
++
++func _spawn(empty: bool) -> void:
++	RunState.reset()
++	add_container(Groups.PROJECTILES)
++	player = PLAYER_SCENE.instantiate() as Player
++	add_child(player)
++	weapon = player.get_node("WeaponMount") as WeaponMount
++	if empty:
++		weapon.ammo = 0
++	player.dry_braked.connect(_on_dry_braked)
++
++
++func _frames(count: int) -> void:
++	for i: int in count:
++		await get_tree().physics_frame
++
++
++## Starts a held press in the air, then lets `count` ticks pass.
++func _hold(count: int) -> void:
++	Input.action_press("jump")
++	await _frames(count)
++
++
++func test_defaults() -> void:
++	_spawn(true)
++	check_eq(player.tuning.jet_brake_decel, 1500.0, "proposed decel")
++	check(player.tuning.jet_brake_decel > player.tuning.gravity, "stronger than gravity, so it can brake")
++	check_eq(player.tuning.jet_brake_max_rise, 0.0, "it hovers but does not climb")
++
++
++func test_holding_the_button_slows_a_fall_every_tick() -> void:
++	_spawn(true)
++	RunState.add_upgrade(JET_BRAKE)
++	player.velocity.y = 400.0
++	# The first awaited frame returns before the player's own tick has run, so wait for two.
++	await _hold(2)
++	var after_one: float = player.velocity.y
++	await _frames(10)
++	check(after_one < 400.0, "braking started at the first tick, vy = %f" % after_one)
++	check(player.velocity.y < after_one, "and kept braking while held, vy = %f" % player.velocity.y)
++
++
++func test_holding_long_enough_hovers_the_cat() -> void:
++	_spawn(true)
++	RunState.add_upgrade(JET_BRAKE)
++	player.velocity.y = 400.0
++	await _hold(90)
++	check(absf(player.velocity.y) < 20.0, "the fall stopped, vy = %f" % player.velocity.y)
++	check(player.velocity.y > -player.tuning.jet_brake_max_rise - 1.0, "and it did not climb")
++
++
++func test_it_does_not_use_the_dry_brake() -> void:
++	_spawn(true)
++	RunState.add_upgrade(JET_BRAKE)
++	player.velocity.y = 400.0
++	await _hold(30)
++	check_eq(dry_brakes, 0, "the small repeated brake is replaced")
++
++
++func test_releasing_the_button_lets_the_cat_fall_again() -> void:
++	_spawn(true)
++	RunState.add_upgrade(JET_BRAKE)
++	player.velocity.y = 400.0
++	await _hold(60)
++	Input.action_release("jump")
++	await _frames(20)
++	check(player.velocity.y > 100.0, "falling again after letting go, vy = %f" % player.velocity.y)
++
++
++func test_without_the_upgrade_the_dry_brake_is_unchanged() -> void:
++	_spawn(true)
++	player.velocity.y = 400.0
++	await _hold(40)
++	check(dry_brakes >= 1, "dry brakes still happen")
++	check(player.velocity.y > 100.0, "a few dry brakes do not stop a fall, vy = %f" % player.velocity.y)
++
++
++func test_with_ammo_the_upgrade_changes_nothing() -> void:
++	_spawn(false)
++	RunState.add_upgrade(JET_BRAKE)
++	player.velocity.y = 400.0
++	await _hold(2)
++	check(weapon.ammo < weapon.data.max_ammo, "the button fires while there is ammo")
+diff --git a/tests/unit/test_upgrade_jet_brake.gd.uid b/tests/unit/test_upgrade_jet_brake.gd.uid
+new file mode 100644
+index 0000000..ff562d5
+--- /dev/null
++++ b/tests/unit/test_upgrade_jet_brake.gd.uid
+@@ -0,0 +1 @@
++uid://ck4300ulu7jnm
+diff --git a/tests/unit/test_upgrade_spring_legs.gd b/tests/unit/test_upgrade_spring_legs.gd
+new file mode 100644
+index 0000000..8377d1c
+--- /dev/null
++++ b/tests/unit/test_upgrade_spring_legs.gd
+@@ -0,0 +1,65 @@
++extends TestCase
++## VS-13, Spring legs (GDD 3.9 #8): jumps and stomp bounces are about 15% higher.
++
++const SPRING_LEGS: UpgradeData = preload("res://resources/upgrades/spring_legs.tres")
++const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
++
++var tuning: PlayerTuning
++
++
++func _ready() -> void:
++	var base: PlayerTuning = load("res://resources/player/player_tuning.tres") as PlayerTuning
++	RunState.set_bases(base, load("res://resources/weapons/basic_blaster.tres") as WeaponData)
++	RunState.reset()
++	tuning = RunState.player_tuning
++
++
++func _exit_tree() -> void:
++	RunState.reset()
++
++
++## Rise height of a launch at `speed` under `gravity`: v² / 2g.
++func _height(speed: float) -> float:
++	return speed * speed / (2.0 * tuning.gravity)
++
++
++func test_jump_height_grows_by_fifteen_percent() -> void:
++	var before: float = _height(tuning.jump_velocity)
++	RunState.add_upgrade(SPRING_LEGS)
++	check(is_equal_approx(_height(tuning.jump_velocity) / before, 1.15), "the jump reaches 15% higher")
++
++
++func test_stomp_bounce_grows_by_fifteen_percent() -> void:
++	var rules: StompRules = load("res://resources/enemies/stomp_rules.tres") as StompRules
++	var player: Player = PLAYER_SCENE.instantiate() as Player
++	add_child(player)
++	player.tuning = tuning
++	player.bounce(rules.bounce_force)
++	var before: float = _height(-player.velocity.y)
++	RunState.add_upgrade(SPRING_LEGS)
++	player.bounce(rules.bounce_force)
++	check(is_equal_approx(_height(-player.velocity.y) / before, 1.15), "the bounce reaches 15% higher")
++
++
++func test_without_the_upgrade_nothing_changes() -> void:
++	check_eq(tuning.bounce_scale, 1.0, "bounce is normal")
++	var player: Player = PLAYER_SCENE.instantiate() as Player
++	add_child(player)
++	player.tuning = tuning
++	player.bounce(330.0)
++	check_eq(player.velocity.y, -330.0, "a bounce is exactly the stomp force")
++
++
++func test_the_upgrade_is_gone_in_the_next_run() -> void:
++	var jump: float = tuning.jump_velocity
++	RunState.add_upgrade(SPRING_LEGS)
++	Events.run_started.emit()
++	check_eq(RunState.player_tuning.jump_velocity, jump, "a new run jumps at the normal height")
++	check_eq(RunState.player_tuning.bounce_scale, 1.0, "and bounces normally")
++
++
++func test_taking_it_twice_does_not_stack() -> void:
++	var jump: float = tuning.jump_velocity
++	RunState.add_upgrade(SPRING_LEGS)
++	RunState.add_upgrade(SPRING_LEGS)
++	check(is_equal_approx(tuning.jump_velocity, jump * sqrt(1.15)), "once per run (D-20)")
+diff --git a/tests/unit/test_upgrade_spring_legs.gd.uid b/tests/unit/test_upgrade_spring_legs.gd.uid
+new file mode 100644
+index 0000000..2f372bc
+--- /dev/null
++++ b/tests/unit/test_upgrade_spring_legs.gd.uid
+@@ -0,0 +1 @@
++uid://cvjgv0sm5ayth

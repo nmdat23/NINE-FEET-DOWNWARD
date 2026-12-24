@@ -1,0 +1,290 @@
+diff --git a/docs/production_plan.md b/docs/production_plan.md
+index 9fa3e5b..5d3f420 100644
+--- a/docs/production_plan.md
++++ b/docs/production_plan.md
+@@ -291,7 +291,7 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
+ | **VS-10** | Gem streak và Frenzy | D-09: streak 30 gem, timer 5 s, mỗi gem reset timer. `WeaponData` thêm damage khi Frenzy (súng thường 15). Đạn to và sáng hơn khi Frenzy, hitbox không đổi. Phát `Events.frenzy_started` và `frenzy_ended`. Timer streak phải tạm dừng được, cho VS-12 và VS-14 (D-26). **Code xong 15-12-2026, chờ review:** `StreakTuning` (30 gem, 5 s), streak nằm trong `RunState`, `Events.frenzy_started/ended`, `WeaponData.frenzy_damage`, đạn Frenzy to và sáng hơn (TDD 2.4, 6.2) |
+ | **VS-11** | Kiến trúc upgrade | Theo mục 4.2 và TDD 8: bản sao tuning (`game.gd` đưa xuống cho player và súng), `UpgradeData`, `RunState.add_upgrade()` và `has_upgrade()`, contract test. **Code xong 15-12-2026, chờ review:** `game.gd` gọi `RunState.set_bases()` rồi đưa bản sao xuống `Player.use_run_data()` (TDD 8) |
+ | **VS-12** | Phòng power-up | Chọn 1 trong 3, miễn phí, mỗi món một lần mỗi run (D-20). Làm bảng chọn dùng chung với shop (D-26). Cần VS-11. **Code xong 15-12-2026, chờ review:** `ChoicePanel` (đã thêm vào `game.tscn`), `PowerUpStation`, `Player.interact_requested` (TDD 4.4, 5.7). **Chưa đặt vào chunk:** VS-23 đặt `power_up_station.tscn` vào chỗ marker `PowerUp` của `power_1.tscn`, `power_2.tscn` |
+-| **VS-13** | 9 upgrade cho vertical slice | Các món đánh dấu VS ở GDD 3.9, mỗi món một `.tres` trong `resources/upgrades/`, mỗi món có test. Chặng 1 làm 4 món: Blast stomp, Spring legs, Gem reload, Jet brake. Chặng 2 làm 5 món còn lại, từng món một (Extra choice, Piercing rounds, Chain break, Gem shot, Slow moment). Cần VS-11. **4 món chặng 1 xong và đã merge. Extra choice, Piercing rounds xong 16-12-2026, chờ review** (`resources/upgrades/`, TDD 8). Tới khi có đủ 9 món, phòng power-up thứ hai chỉ còn ít món để chọn |
++| **VS-13** | 9 upgrade cho vertical slice | Các món đánh dấu VS ở GDD 3.9, mỗi món một `.tres` trong `resources/upgrades/`, mỗi món có test. Chặng 1 làm 4 món: Blast stomp, Spring legs, Gem reload, Jet brake. Chặng 2 làm 5 món còn lại, từng món một (Extra choice, Piercing rounds, Chain break, Gem shot, Slow moment). Cần VS-11. **4 món chặng 1 xong và đã merge. Extra choice, Piercing rounds, Chain break xong 16-12-2026, chờ review** (`resources/upgrades/`, TDD 8). Tới khi có đủ 9 món, phòng power-up thứ hai chỉ còn ít món để chọn |
+ | **VS-14** | Shop | GDD 3.8: 4 món tiêu hao, hiện 3 món ngẫu nhiên, ô 1 là món rẻ (là +1 máu khi còn ≤ 1 máu). Giá tạm 1× = 60 gem cho tới VS-06, để trong `.tres`. Dùng lại bảng chọn của VS-12. Tách gem đang có và gem đã nhặt trong `RunState`, `SaveData` (D-27). Cần VS-12 |
+ | **VS-16** | Gem lớn | D-28: scene đồ vật phá được, 30 máu, vỡ ra 30 gem, dùng `HealthComponent` và `GemDropper`. Ghi kích thước vào `level_metrics.md` mục 5. Không phụ thuộc task nào |
+ 
+diff --git a/docs/prototype_parameters.md b/docs/prototype_parameters.md
+index b9d3918..b0c4447 100644
+--- a/docs/prototype_parameters.md
++++ b/docs/prototype_parameters.md
+@@ -118,6 +118,7 @@ Số khởi điểm theo GDD 3.9 và 3.8. Các dòng "đề xuất" do Systems P
+ | `SpringLegsUpgrade.height_scale` | 1,15 | Spring legs: nhảy và nảy cao hơn 15%. Tốc độ bật nhân √1,15 ≈ 1,072, vì độ cao tỉ lệ với bình phương tốc độ. Nhảy giữ nút từ khoảng 58 px lên khoảng 67 px |
+ | `GemReloadUpgrade.ammo_per_gem` | 0,5 | Gem reload: 2 gem hoàn 1 phát. Phần lẻ được cộng dồn, nên 3 gem của một quái thường cho 1 hoặc 2 phát. Đạn đầy thì không tích |
+ | `PiercingRoundsUpgrade.pierce_count` | 1 (đề xuất) | Piercing rounds: đạn xuyên qua 1 quái rồi mới hết. Khối phá được và tường vẫn chặn đạn. Mỗi upgrade chỉ lấy một lần mỗi run nên không cộng dồn. Đạn xuyên vẫn gây đủ damage cho mỗi quái |
++| `Breakable.chain_delay` | 0,08 s | Chain break: khối vỡ thì 4 khối kề (trên, dưới, trái, phải) vỡ sau 0,08 s, rồi lan tiếp (GDD 3.9). Không lan chéo. Mỗi khối vẫn rơi gem của nó |
+ | `ExtraChoiceUpgrade.extra_slots` | 1 | Extra choice: mỗi phòng power-up hiện thêm 1 món (4 thay vì 3). Không cộng dồn vì mỗi upgrade chỉ lấy một lần mỗi run (D-20). Bảng 4 ô vẫn vừa màn 640 px (`slot_width` 140) |
+ | `PlayerTuning.jet_brake_decel` | 1500 px/s² (đề xuất) | Jet brake: hết đạn, giữ nút thì đẩy lên mỗi giây chừng này. Lớn hơn trọng lực (980) nên hãm được: từ tốc độ rơi tối đa 480 dừng lại sau khoảng 0,9 s |
+ | `PlayerTuning.jet_brake_max_rise` | 0 px/s (đề xuất) | Jet brake chỉ giúp lơ lửng, không bay lên. Cần playtest: nếu giữ nút lơ lửng mãi quá mạnh thì giảm `jet_brake_decel` xuống sát trọng lực |
+diff --git a/docs/technical_design.md b/docs/technical_design.md
+index bf18bd5..41c6e9b 100644
+--- a/docs/technical_design.md
++++ b/docs/technical_design.md
+@@ -257,6 +257,7 @@ Movement behaviour (tracking, horizontal patrol, wall crawling) is a separate sc
+ 
+ * **Collision:** layer `breakable`, mask none (5.3). The player's mask already has `breakable`, so the cat stands on it. Player bullets also mask it and call `take_hit(damage)` on the body (the `PlayerBullet` contract).
+ * **Components:** `Health` (`HealthComponent`, 1 hit) and `GemDropper` (`count` 2, a proposal for the Lead to tune). The block frees itself on `Health.died`. Nothing calls `queue_free()` to break it directly.
++* **Chain break (VS-13):** every `Breakable` joins the group `breakable_blocks` (used only between blocks, not a container). With the Chain break upgrade, `Breakable._on_died()` asks the touching blocks to `chain_break()`: after `chain_delay` (0.08 s) each one is killed through `Health.kill()`, so its gems drop and its own neighbours follow. A block already waiting is not asked twice, so the chain cannot loop.
+ * **Placing:** level designers put instances straight under a chunk's `Breakables` node, at the centre of a tile, in place of the `breakable_marker` tile (`level_metrics.md` 6.4).
+ 
+ ### 5.6 Terrain spikes (VS-03)
+@@ -383,9 +384,10 @@ class_name WeaponData extends Resource
+ | `gem_reload` | `gem_reload.tres` (`GemReloadUpgrade`) | stat | `WeaponData.gem_reload_ratio` becomes 0.5: every 2 gems refill 1 shot, remainders carry over, a full magazine banks nothing | `WeaponMount` listens to `Events.gem_collected` |
+ | `jet_brake` | `jet_brake.tres` (`UpgradeData`) | behaviour | See 6.1 | `Player` asks `has_upgrade` |
+ | `piercing_rounds` | `piercing_rounds.tres` (`PiercingRoundsUpgrade`) | stat | `WeaponData.pierce` goes up by `pierce_count` (1): a bullet passes through one enemy before it is spent. Only enemies (`Hurtbox`, an `Area2D`) can be passed through; breakable blocks and walls are bodies and always stop the bullet | `WeaponMount._spawn_bullet()` copies `pierce` to the bullet; `PlayerBullet._on_hit()` counts it down |
++| `chain_break` | `chain_break.tres` (`UpgradeData`) | behaviour | A block that breaks also breaks the blocks touching it (up, down, left, right), one after another every `Breakable.chain_delay` (0.08 s). Every kind of block chains, and each one drops its own gems | `Breakable._on_died()` asks `has_upgrade`; blocks find each other through the group `breakable_blocks` |
+ | `extra_choice` | `extra_choice.tres` (`ExtraChoiceUpgrade`) | stat | Power-up rooms offer one more upgrade (4 instead of 3). `apply()` adds `extra_slots` (1) to `RunState.extra_choices`, which `reset()` clears; the number lives in RunState because it belongs to neither the player nor the weapon | `PowerUpStation.open_panel()` adds `RunState.extra_choices` to `choice_count` |
+ 
+-  Numbers are in `docs/prototype_parameters.md` 1.8. All of them are in `resources/upgrades/upgrade_pool.tres`. Tests: `test_upgrade_blast_stomp.gd`, `test_upgrade_spring_legs.gd`, `test_upgrade_gem_reload.gd`, `test_upgrade_jet_brake.gd`, `test_upgrade_extra_choice.gd`, `test_upgrade_piercing_rounds.gd`, `test_upgrade_files.gd`.
++  Numbers are in `docs/prototype_parameters.md` 1.8. All of them are in `resources/upgrades/upgrade_pool.tres`. Tests: `test_upgrade_blast_stomp.gd`, `test_upgrade_spring_legs.gd`, `test_upgrade_gem_reload.gd`, `test_upgrade_jet_brake.gd`, `test_upgrade_extra_choice.gd`, `test_upgrade_piercing_rounds.gd`, `test_upgrade_chain_break.gd`, `test_upgrade_files.gd`.
+ * **Contract tests:** `test_run_state_upgrades.gd` (after a run with a stat upgrade and a new `run_started`, the `.tres` values are unchanged and the new run has fresh copies) and `test_game.gd` (the player and the weapon of a real `game.tscn` use the copies, not the files).
+ 
+ ---
+@@ -499,3 +501,4 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
+ | v0.31 | 15-12-2026 | VS-13: Blast stomp, Spring legs, Gem reload and Jet brake with `UpgradePool` (8), `PlayerTuning.bounce_scale` and jet brake numbers, `WeaponData.gem_reload_ratio`, `StompRules.blast_*`. |
+ | v0.33 | 16-12-2026 | VS-13: Extra choice upgrade; `RunState.extra_choices` (8), `PowerUpStation` offers `choice_count + extra_choices` (5.7). |
+ | v0.34 | 16-12-2026 | VS-13: Piercing rounds upgrade; `WeaponData.pierce` and `PlayerBullet.pierce` (8). |
++| v0.35 | 16-12-2026 | VS-13: Chain break upgrade; `Breakable` joins group `breakable_blocks` and gets `chain_delay`, `chain_break()` (5.5, 8). |
+diff --git a/resources/upgrades/chain_break.tres b/resources/upgrades/chain_break.tres
+new file mode 100644
+index 0000000..13cd313
+--- /dev/null
++++ b/resources/upgrades/chain_break.tres
+@@ -0,0 +1,10 @@
++[gd_resource type="Resource" script_class="UpgradeData" format=3]
++
++[ext_resource type="Script" path="res://scripts/upgrades/upgrade_data.gd" id="1_upgrade"]
++
++[resource]
++script = ExtResource("1_upgrade")
++id = &"chain_break"
++category = 0
++display_name = "Chain Break"
++description = "A block you break also breaks the blocks touching it."
+diff --git a/resources/upgrades/upgrade_pool.tres b/resources/upgrades/upgrade_pool.tres
+index af73119..9aceb00 100644
+--- a/resources/upgrades/upgrade_pool.tres
++++ b/resources/upgrades/upgrade_pool.tres
+@@ -8,7 +8,8 @@
+ [ext_resource type="Resource" path="res://resources/upgrades/jet_brake.tres" id="6_jet"]
+ [ext_resource type="Resource" path="res://resources/upgrades/extra_choice.tres" id="7_extra"]
+ [ext_resource type="Resource" path="res://resources/upgrades/piercing_rounds.tres" id="8_pierce"]
++[ext_resource type="Resource" path="res://resources/upgrades/chain_break.tres" id="9_chain"]
+ 
+ [resource]
+ script = ExtResource("1_pool")
+-upgrades = Array[ExtResource("2_data")]([ExtResource("3_blast"), ExtResource("4_spring"), ExtResource("5_reload"), ExtResource("6_jet"), ExtResource("7_extra"), ExtResource("8_pierce")])
++upgrades = Array[ExtResource("2_data")]([ExtResource("3_blast"), ExtResource("4_spring"), ExtResource("5_reload"), ExtResource("6_jet"), ExtResource("7_extra"), ExtResource("8_pierce"), ExtResource("9_chain")])
+diff --git a/scripts/breakables/breakable.gd b/scripts/breakables/breakable.gd
+index 7c378ec..dcbf393 100644
+--- a/scripts/breakables/breakable.gd
++++ b/scripts/breakables/breakable.gd
+@@ -6,11 +6,25 @@ extends StaticBody2D
+ ## Player bullets call take_hit() on this body (PlayerBullet contract). When Health says it
+ ## died, the block removes itself, and GemDropper has already queued the gems.
+ ## It does not move and never hurts the player.
++##
++## With the Chain break upgrade (GDD 3.9) a block that breaks also breaks the blocks touching it,
++## one after another. Blocks find each other through the `breakable_blocks` group.
++
++## Every Breakable is in this group, so a breaking block can find its neighbours.
++const GROUP: StringName = &"breakable_blocks"
++## Centre-to-centre distance of two blocks that touch: one tile (level_metrics.md).
++const TILE_SIZE: float = 16.0
++
++## Chain break: seconds between a block breaking and the blocks touching it breaking (GDD 3.9).
++@export var chain_delay: float = 0.08
++
++var _chain_pending: bool = false
+ 
+ @onready var _health: HealthComponent = $Health
+ 
+ 
+ func _ready() -> void:
++	add_to_group(GROUP)
+ 	_health.died.connect(_on_died)
+ 
+ 
+@@ -19,5 +33,31 @@ func take_hit(damage: int) -> void:
+ 	_health.take_damage(damage)
+ 
+ 
++## Chain break: breaks this block after `chain_delay` seconds. The break goes through Health.kill(),
++## so the gems drop like after a shot. Does nothing if the block is already breaking.
++func chain_break() -> void:
++	if _chain_pending or _health.is_dead():
++		return
++	_chain_pending = true
++	get_tree().create_timer(chain_delay).timeout.connect(_on_chain_timeout)
++
++
+ func _on_died() -> void:
++	if RunState.has_upgrade(&"chain_break"):
++		_start_chain()
+ 	queue_free()
++
++
++## Asks the blocks that touch this one (up, down, left, right; not diagonals) to break next.
++func _start_chain() -> void:
++	for node: Node in get_tree().get_nodes_in_group(GROUP):
++		var other: Breakable = node as Breakable
++		if other == null or other == self:
++			continue
++		var distance: float = global_position.distance_to(other.global_position)
++		if absf(distance - TILE_SIZE) < 1.0:
++			other.chain_break()
++
++
++func _on_chain_timeout() -> void:
++	_health.kill()
+diff --git a/tests/unit/test_upgrade_chain_break.gd b/tests/unit/test_upgrade_chain_break.gd
+new file mode 100644
+index 0000000..165747a
+--- /dev/null
++++ b/tests/unit/test_upgrade_chain_break.gd
+@@ -0,0 +1,126 @@
++extends TestCase
++## VS-13, Chain break (GDD 3.9 #2): breaking a block also breaks the blocks touching it,
++## one after another (0.08 s apart).
++
++const CHAIN_BREAK: UpgradeData = preload("res://resources/upgrades/chain_break.tres")
++const GEM_BLOCK: PackedScene = preload("res://scenes/breakables/breakable_block.tscn")
++
++var container: Node2D
++
++
++func _ready() -> void:
++	var base: WeaponData = load("res://resources/weapons/basic_blaster.tres") as WeaponData
++	RunState.set_bases(load("res://resources/player/player_tuning.tres") as PlayerTuning, base)
++	RunState.reset()
++	container = add_container(Groups.PICKUPS)
++
++
++func _exit_tree() -> void:
++	RunState.reset()
++
++
++func _frames(count: int) -> void:
++	for i: int in count:
++		await get_tree().physics_frame
++
++
++func _block(scene: PackedScene, tile: Vector2i) -> Breakable:
++	var block: Breakable = scene.instantiate() as Breakable
++	block.position = Vector2(tile) * Breakable.TILE_SIZE
++	add_child(block)
++	return block
++
++
++func _alive(block: Breakable) -> bool:
++	return is_instance_valid(block) and not block.is_queued_for_deletion()
++
++
++func test_without_the_upgrade_only_the_hit_block_breaks() -> void:
++	var first: Breakable = _block(GEM_BLOCK, Vector2i(0, 0))
++	var second: Breakable = _block(GEM_BLOCK, Vector2i(1, 0))
++	first.take_hit(100)
++	await _frames(30)
++	check(not _alive(first), "the hit block broke")
++	check(_alive(second), "its neighbour did not")
++
++
++func test_the_neighbour_breaks_after_the_delay_not_at_once() -> void:
++	RunState.add_upgrade(CHAIN_BREAK)
++	var first: Breakable = _block(GEM_BLOCK, Vector2i(0, 0))
++	var second: Breakable = _block(GEM_BLOCK, Vector2i(1, 0))
++	first.take_hit(100)
++	await _frames(2)
++	check(_alive(second), "still there a moment after the first one broke")
++	await _frames(20)
++	check(not _alive(second), "gone after about 0.08 s")
++
++
++func test_a_row_breaks_one_after_another() -> void:
++	RunState.add_upgrade(CHAIN_BREAK)
++	var row: Array[Breakable] = []
++	for x: int in 4:
++		row.append(_block(GEM_BLOCK, Vector2i(x, 0)))
++	row[0].take_hit(100)
++	await _frames(2)
++	check(_alive(row[2]), "the third block waits its turn")
++	await _frames(40)
++	for block: Breakable in row:
++		check(not _alive(block), "every block in the row broke")
++
++
++func test_it_spreads_up_and_down_too() -> void:
++	RunState.add_upgrade(CHAIN_BREAK)
++	var middle: Breakable = _block(GEM_BLOCK, Vector2i(0, 0))
++	var above: Breakable = _block(GEM_BLOCK, Vector2i(0, -1))
++	var below: Breakable = _block(GEM_BLOCK, Vector2i(0, 1))
++	middle.take_hit(100)
++	await _frames(30)
++	check(not _alive(above), "the block above broke")
++	check(not _alive(below), "the block below broke")
++
++
++func test_diagonal_and_far_blocks_stay() -> void:
++	RunState.add_upgrade(CHAIN_BREAK)
++	var hit: Breakable = _block(GEM_BLOCK, Vector2i(0, 0))
++	var diagonal: Breakable = _block(GEM_BLOCK, Vector2i(1, 1))
++	var far: Breakable = _block(GEM_BLOCK, Vector2i(3, 0))
++	hit.take_hit(100)
++	await _frames(60)
++	check(_alive(diagonal), "a block touching only at a corner stays")
++	check(_alive(far), "a block with a gap stays")
++
++
++func test_every_block_drops_its_own_gems() -> void:
++	RunState.add_upgrade(CHAIN_BREAK)
++	var first: Breakable = _block(GEM_BLOCK, Vector2i(0, 0))
++	var second: Breakable = _block(GEM_BLOCK, Vector2i(1, 0))
++	var expected: int = (first.get_node("GemDropper") as GemDropper).count \
++			+ (second.get_node("GemDropper") as GemDropper).count
++	first.take_hit(100)
++	await _frames(30)
++	var gems: int = 0
++	for child: Node in container.get_children():
++		if child is Gem:
++			gems += 1
++	check_eq(gems, expected, "both blocks dropped their gems")
++
++
++func test_a_block_in_a_square_breaks_once() -> void:
++	RunState.add_upgrade(CHAIN_BREAK)
++	var blocks: Array[Breakable] = []
++	for tile: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
++		blocks.append(_block(GEM_BLOCK, tile))
++	blocks[0].take_hit(100)
++	await _frames(40)
++	for block: Breakable in blocks:
++		check(not _alive(block), "all four broke, no error from a double kill")
++
++
++func test_the_next_run_has_no_chain() -> void:
++	RunState.add_upgrade(CHAIN_BREAK)
++	RunState.reset()
++	var first: Breakable = _block(GEM_BLOCK, Vector2i(0, 0))
++	var second: Breakable = _block(GEM_BLOCK, Vector2i(1, 0))
++	first.take_hit(100)
++	await _frames(30)
++	check(_alive(second), "the upgrade is gone after reset")
+diff --git a/tests/unit/test_upgrade_files.gd b/tests/unit/test_upgrade_files.gd
+index b3a070c..b3e41bd 100644
+--- a/tests/unit/test_upgrade_files.gd
++++ b/tests/unit/test_upgrade_files.gd
+@@ -10,6 +10,7 @@ const UPGRADES: Dictionary[StringName, int] = {
+ 	&"jet_brake": UpgradeData.Category.MOBILITY,
+ 	&"extra_choice": UpgradeData.Category.UTILITY,
+ 	&"piercing_rounds": UpgradeData.Category.PROJECTILE,
++	&"chain_break": UpgradeData.Category.OFFENSIVE,
+ }
+ const POOL_PATH: String = "res://resources/upgrades/upgrade_pool.tres"
+ 
