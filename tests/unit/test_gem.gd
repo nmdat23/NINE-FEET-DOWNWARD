@@ -52,6 +52,12 @@ func test_default_tuning_matches_documented_values() -> void:
 	var tuning: GemTuning = load("res://resources/pickups/gem_tuning.tres") as GemTuning
 	check_eq(tuning.amount, 1, "one gem per pickup (prototype_parameters 1.6)")
 	check_eq(tuning.magnet_radius, 48.0, "magnet radius is 3 tiles (prototype_parameters 1.6)")
+	check_eq(tuning.magnet_delay, 0.25, "a gem waits 0.25 s before it can be pulled (prototype_parameters 1.6)")
+	check_eq(tuning.magnet_start_speed, 250.0, "the pull starts at 250 px/s (prototype_parameters 1.6)")
+	check_eq(tuning.magnet_acceleration, 800.0, "the pull speeds up by 800 px/s² (prototype_parameters 1.6)")
+	check_eq(tuning.magnet_speed, 600.0, "the pull tops out at 600 px/s (prototype_parameters 1.6)")
+	check_eq(tuning.gravity, 250.0, "gems fall lightly (prototype_parameters 1.6)")
+	check_eq(tuning.toss_spread, 100.0, "gems spread wide (prototype_parameters 1.6)")
 
 
 func test_gem_layer_and_mask_follow_collision_table() -> void:
@@ -66,6 +72,11 @@ func test_magnet_velocity_points_at_target() -> void:
 	# normalized() carries float rounding, so compare approximately.
 	check(velocity.is_equal_approx(Vector2(60, 80)), "heads straight to the target at the given speed, got %s" % velocity)
 	check_eq(Gem.magnet_velocity(Vector2(5, 5), Vector2(5, 5), 100.0), Vector2.ZERO, "no direction when already there")
+
+
+func test_magnet_speed_ramps_up_to_the_cap() -> void:
+	check_eq(Gem.ramp_speed(250.0, 800.0, 600.0, 0.25), 450.0, "the pull speeds up")
+	check_eq(Gem.ramp_speed(550.0, 800.0, 600.0, 0.25), 600.0, "the pull never passes the cap")
 
 
 func test_toss_velocity_goes_up_and_sideways() -> void:
@@ -113,6 +124,40 @@ func test_gem_flies_to_player_in_range_and_is_collected() -> void:
 	check_eq(collected.size(), 1, "the gem flew to the player and was picked up once")
 	check(not is_instance_valid(gem) or gem.is_queued_for_deletion(), "the gem is gone after pickup")
 	Events.gem_collected.disconnect(_on_gem_collected)
+
+
+func test_gem_waits_before_flying_to_a_player_already_in_range() -> void:
+	# The player is in range from the first frame. The gem must still stay put for magnet_delay,
+	# so the player sees it pop out, then fly in.
+	_add_ground()
+	Events.gem_collected.connect(_on_gem_collected)
+	_add_player(0.0)
+	var gem: Gem = _add_gem(Vector2(40, 94))
+	var delay_frames: int = int(gem.tuning.magnet_delay * Engine.physics_ticks_per_second)
+	await _frames(delay_frames - 2)
+	check_eq(gem.global_position.x, 40.0, "the gem has not moved during the delay")
+	check_eq(collected.size(), 0, "nothing is picked up during the delay")
+	await _frames(90)
+	check_eq(collected.size(), 1, "after the delay the gem flies in and is picked up")
+	Events.gem_collected.disconnect(_on_gem_collected)
+
+
+func test_the_pull_starts_slow_and_speeds_up() -> void:
+	_add_ground()
+	_add_player(0.0)
+	var gem: Gem = _add_gem(Vector2(44, 94))
+	var speeds: Array[float] = []
+	for i: int in 60:
+		await get_tree().physics_frame
+		if not is_instance_valid(gem) or gem.is_queued_for_deletion():
+			break
+		if absf(gem.velocity.x) > 0.0:
+			speeds.append(gem.velocity.length())
+	check(speeds.size() >= 2, "the gem flew for at least two frames, got %d" % speeds.size())
+	if speeds.size() >= 2:
+		var first_step: float = gem.tuning.magnet_start_speed + gem.tuning.magnet_acceleration / Engine.physics_ticks_per_second
+		check(speeds[0] <= first_step + 0.5, "the pull starts slow, got %f" % speeds[0])
+		check(speeds[1] > speeds[0], "then speeds up, %f -> %f" % [speeds[0], speeds[1]])
 
 
 func test_gem_collected_emits_amount_once() -> void:
