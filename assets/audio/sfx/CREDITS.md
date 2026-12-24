@@ -1,3 +1,8 @@
 https://pixabay.com/sound-effects/
 soundreality-sci-fi-gun-shot-312659.mp3: https://pixabay.com/sound-effects/film-special-effects-sci-fi-gun-shot-312659/ - SoundReality
 stomp.mp3: https://pixabay.com/sound-effects/household-feet-landing-on-ground-45744/ - elynch0901 (Freesound)
+enemy-defeat.mp3: https://pixabay.com/sound-effects/film-special-effects-8-bit-explosion-10-340462/ - u_b32baquv5u
+block-break.mp3: https://pixabay.com/sound-effects/film-special-effects-crate-break-1-93926/ - kevinkace (Freesound)
+block-hit.mp3: https://pixabay.com/sound-effects/film-special-effects-hit-rock-01-266301/ - u_xjrmmgxfru
+block-gem-break.mp3: https://pixabay.com/sound-effects/film-special-effects-glass-shatter-1-46837/ - lurpsis (Freesound)
+
