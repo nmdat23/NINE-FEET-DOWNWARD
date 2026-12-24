@@ -60,6 +60,9 @@ Cập nhật: 13-12-2026. Đây là nơi duy nhất ghi giá trị thông số c
 | `PatrolEnemy` | `death_flash_time`, `death_flash_color` | 0,08 s. Màu: quái tuần tra vàng `Color(1, 0.88, 0.3)`, quái gai trắng `Color(4, 4, 4)` |
 | `PatrolEnemy` | `hit_flash_time`, `hit_flash_color` | 0,06 s. Màu như `death_flash_color`. Trúng đạn mà chưa chết thì nháy và đứng yên trong khoảng này |
 | `Game` (`game.gd`) | `hurt_hitstop`, `hurt_shake`, `kill_shake` | 0,1 s, 1,0, 0,35 |
+| `turtle_shell.tscn` (`FadingCorpse`) | `hold_time`, `fade_time` | 1,0 s, 1,0 s: mai rùa nằm yên rồi mờ dần (D-34) |
+| `Breakable` | `debris_count` | 4 mảnh đá mỗi lần khối vỡ |
+| `debris.tscn` (`DebrisPiece`) | `speed_min`–`speed_max`, `gravity`, `lifetime`, `spin_fps` | 60–140 px/s, 500 px/s², 0,6 s, 12 khung/s |
 | Điều khiển | Nhảy và bắn | Space hoặc Shift (action `jump`), joypad A |
 | Project Settings | Resolution, tile | 640×360, 16×16 |
 
@@ -79,9 +82,11 @@ Lead chốt ngày 29-11-2026. Chỉnh lại sau khi chơi thử.
 | :-- | :-- | :-- |
 | `amount` | 1 | Số gem mỗi viên cộng vào khi nhặt (`Events.gem_collected(amount)`) |
 | `magnet_radius` | 48 px (3 tile) | Player tới gần trong bán kính này thì gem tự bay về phía player |
-| `magnet_speed` | 600 px/s (đề xuất) | Tốc độ bay về player. Cao hơn `max_fall_speed` của player (480) để gem đuổi kịp player đang rơi. Gem đã bị hút thì bay tới khi được nhặt, không nhả ra nếu player rời khỏi bán kính |
-| `toss_speed` / `toss_spread` | 140 / 50 px/s (đề xuất) | Văng lên 140 px/s (cao khoảng 16 px) và lệch ngẫu nhiên tối đa 50 px/s sang hai bên |
-| `gravity` / `max_fall_speed` | 600 / 360 px/s² và px/s (đề xuất) | Gem rơi nhẹ hơn player |
+| `magnet_delay` | 0,25 s | Lead chốt 24-12-2026. Gem mới sinh ra chưa bị hút trong khoảng này, để người chơi thấy gem văng ra. Player đi vào bán kính trong lúc chờ thì gem nhớ player đó, hết giờ chờ là bay theo dù player đã ra khỏi bán kính (mèo rơi nhanh lướt qua gem vẫn được đuổi theo). Chạm vào gem vẫn nhặt được ngay |
+| `magnet_start_speed` / `magnet_acceleration` | 250 px/s / 800 px/s² | Lead chốt 24-12-2026. Gem bắt đầu bay về chậm rồi tăng tốc, sau khoảng 0,44 s thì đạt `magnet_speed` |
+| `magnet_speed` | 600 px/s (đề xuất) | Tốc độ bay về tối đa. Cao hơn `max_fall_speed` của player (480) để gem đuổi kịp player đang rơi. Gem đã bị hút thì bay tới khi được nhặt, không nhả ra nếu player rời khỏi bán kính |
+| `toss_speed` / `toss_spread` | 140 px/s (đề xuất) / 100 px/s | Văng lên 140 px/s (cao khoảng 39 px, lên trong khoảng 0,56 s) và lệch ngẫu nhiên tối đa 100 px/s sang hai bên. `toss_spread` Lead chốt 24-12-2026 |
+| `gravity` / `max_fall_speed` | 250 / 360 (đề xuất) px/s² và px/s | Gem rơi nhẹ, lơ lửng lâu hơn player. `gravity` Lead chốt 24-12-2026 |
 | `ground_friction` | 400 px/s² (đề xuất) | Gem trượt chậm dần rồi dừng khi chạm đất |
 
 Các dòng ghi "đề xuất" do Systems Programmer đặt trong PR FP-10, chờ Lead duyệt.
@@ -195,3 +200,5 @@ Số khởi điểm theo GDD 3.9 và 3.8. Các dòng "đề xuất" do Systems P
 | 15-12-2026 | `interact_max_speed`, `confirm_lock`, vùng 64×32, `jet_brake_decel`, `jet_brake_fall_speed`, `jet_brake_lift_speed` | mới, 10 px/s, 0,25 s, 64×32 px, 1500, 120, 200 | VS-12, VS-13: số khởi điểm do Systems Programmer đề xuất, chưa chơi thử |
 | 17-12-2026 | `frenzy_scale`, `frenzy_color` → `frenzy_flash_color` | 1,6 và vàng nhạt → bỏ; mới `Color(1, 0.35, 0.25)` | D-30 (Lead): đạn Frenzy giữ hình và cỡ, lửa đầu nòng chuyển cam đỏ |
 | 23-12-2026 | Nhấp nháy khi bất tử, `hurt_knockback`, `hurt_hop` | 10 → 20 lần/s; mới 120, 200 px/s | D-33 (Lead, VS-35): mèo lộn nhào khi trúng đòn, chạm thân quái thì bị đẩy ra và hất lên để lộn trên không |
+| 24-12-2026 | `hold_time`, `fade_time` của mai rùa, `debris_count`, thông số của `DebrisPiece` | mới: 1,0 s, 1,0 s, 4, 60–140 px/s, 500 px/s², 0,6 s, 12 khung/s | D-34 (Lead, VS-35): số khởi điểm, chưa chơi thử. Hình hiệu ứng chưa vẽ |
+| 24-12-2026 | Gem: `magnet_delay`, `magnet_start_speed`, `magnet_acceleration`, `gravity`, `toss_spread` | mới 0,25 s, 250 px/s, 800 px/s²; 600 → 250 px/s²; 50 → 100 px/s | Lead: gem bị hút quá nhanh. Trước đây gem rơi gần mèo bị hút ngay frame đầu với 600 px/s nên người chơi không thấy gem văng ra. Giờ gem văng nhẹ, bung rộng, chờ 0,25 s rồi mới bay về, chậm lúc đầu rồi tăng tốc |
