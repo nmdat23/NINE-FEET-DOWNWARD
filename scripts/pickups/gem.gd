@@ -11,6 +11,9 @@ extends CharacterBody2D
 
 @export var tuning: GemTuning
 
+## Time of the last pickup sound, msec. Shared by all gems, so the interval holds across gems.
+static var _last_sound_msec: int = -1000000
+
 var _collected: bool = false
 ## The player this gem is flying to. Set when the player enters the magnet area.
 var _target: Player = null
@@ -59,7 +62,28 @@ func collect() -> void:
 		return
 	_collected = true
 	Events.gem_collected.emit(tuning.amount)
+	_play_collect_sound()
 	queue_free()
+
+
+## Forgets the last pickup sound, so the next gem always makes one. For tests.
+static func reset_sound_throttle() -> void:
+	_last_sound_msec = -1000000
+
+
+## Plays the pickup sound, higher for a longer gem streak. Skipped if the last one was less than
+## `collect_sound_interval` ago. Played by OneShotSfx because the gem is freed at once.
+## RunState has already counted this gem (the signal above is synchronous), so `streak` includes it.
+func _play_collect_sound() -> void:
+	if tuning.collect_sound == null:
+		return
+	var now: int = Time.get_ticks_msec()
+	if float(now - _last_sound_msec) / 1000.0 < tuning.collect_sound_interval:
+		return
+	_last_sound_msec = now
+	var steps: int = mini(RunState.streak, tuning.collect_pitch_max_streak)
+	var pitch: float = 1.0 + tuning.collect_pitch_step * float(steps)
+	OneShotSfx.play(get_tree(), tuning.collect_sound, 0.0, 0.0, pitch)
 
 
 ## Velocity that heads straight from `from` to `to` at `speed`. Zero when already there.

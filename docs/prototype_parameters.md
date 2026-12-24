@@ -80,6 +80,9 @@ Lead chốt ngày 29-11-2026. Chỉnh lại sau khi chơi thử.
 | `amount` | 1 | Số gem mỗi viên cộng vào khi nhặt (`Events.gem_collected(amount)`) |
 | `magnet_radius` | 48 px (3 tile) | Player tới gần trong bán kính này thì gem tự bay về phía player |
 | `magnet_speed` | 600 px/s (đề xuất) | Tốc độ bay về player. Cao hơn `max_fall_speed` của player (480) để gem đuổi kịp player đang rơi. Gem đã bị hút thì bay tới khi được nhặt, không nhả ra nếu player rời khỏi bán kính |
+| `collect_sound_interval` | 0,04 s (đề xuất) | Hai gem nhặt cách nhau ít hơn mức này thì gem sau không phát tiếng riêng, tránh 30 tiếng cùng lúc khi phá gem lớn |
+| `collect_pitch_step` | 0,015 (đề xuất) | Mỗi gem trong streak làm tiếng nhặt cao thêm 1,5% so với bản gốc, tối đa tới `collect_pitch_max_streak` |
+| `collect_pitch_max_streak` | 30 (đề xuất) | Bằng ngưỡng Frenzy. Sau mức này cao độ không tăng nữa, tối đa khoảng 1,45 lần |
 | `toss_speed` / `toss_spread` | 140 / 50 px/s (đề xuất) | Văng lên 140 px/s (cao khoảng 16 px) và lệch ngẫu nhiên tối đa 50 px/s sang hai bên |
 | `gravity` / `max_fall_speed` | 600 / 360 px/s² và px/s (đề xuất) | Gem rơi nhẹ hơn player |
 | `ground_friction` | 400 px/s² (đề xuất) | Gem trượt chậm dần rồi dừng khi chạm đất |

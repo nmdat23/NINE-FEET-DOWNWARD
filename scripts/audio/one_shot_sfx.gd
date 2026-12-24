@@ -12,10 +12,11 @@ extends RefCounted
 const GROUP: StringName = &"one_shot_sfx"
 
 
-## Plays `stream` once. The pitch is changed by up to `pitch_range` either way (0.05 = 5%) so
-## repeated sounds are not identical. A null stream does nothing. Returns the player, or null.
+## Plays `stream` once, at pitch `base_pitch` (1.0 = as recorded). The pitch is changed by up to
+## `pitch_range` either way (0.05 = 5%) so repeated sounds are not identical. A null stream does
+## nothing. Returns the player, or null.
 static func play(tree: SceneTree, stream: AudioStream, pitch_range: float = 0.05,
-		volume_db: float = 0.0) -> AudioStreamPlayer:
+		volume_db: float = 0.0, base_pitch: float = 1.0) -> AudioStreamPlayer:
 	if stream == null or tree == null:
 		return null
 	var player: AudioStreamPlayer = AudioStreamPlayer.new()
@@ -23,7 +24,7 @@ static func play(tree: SceneTree, stream: AudioStream, pitch_range: float = 0.05
 	player.stream = stream
 	player.bus = &"SFX"
 	player.volume_db = volume_db
-	player.pitch_scale = 1.0 + randf_range(-pitch_range, pitch_range)
+	player.pitch_scale = base_pitch + randf_range(-pitch_range, pitch_range)
 	player.autoplay = true
 	player.finished.connect(player.queue_free)
 	# Deferred: blocks break inside physics callbacks and timers.

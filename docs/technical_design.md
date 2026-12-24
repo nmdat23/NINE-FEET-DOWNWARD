@@ -113,6 +113,8 @@ Code must only use these action names — never raw key codes or `ui_*` actions 
 
 **Block sounds.** `Breakable` has `hit_sound` (a hit that does not break it, `block-hit.mp3`), `break_sound` (a block with no gems, `block-break.mp3`) and `gem_break_sound` (a block that drops gems, and the huge gem vein, `block-gem-break.mp3`), set as defaults in the script so no scene changes. A hit that breaks the block plays only the break sound. Every break plays it, also a chain break and a Drill stomp. The block is freed at once, so `OneShotSfx.play()` (`scripts/audio/one_shot_sfx.gd`) makes the sound with its own `AudioStreamPlayer` on the `SFX` bus, adds it under the tree's root, and it frees itself when it ends. Pitch changes by up to 5%. It needs no container, so it never logs an error and does not touch the `pickups` container. Test: `tests/unit/test_breakable_sfx.gd`.
 
+**Gem pickup sound.** `GemTuning.collect_sound` (`gem_tuning.tres` uses `assets/audio/sfx/collect-gem.mp3`) plays in `Gem.collect()`, through `OneShotSfx` because the gem is freed at once. Two things keep it from being noise: (1) the pitch rises with the gem streak, `1 + collect_pitch_step * min(streak, collect_pitch_max_streak)` (0.015 and 30, proposals), so a streak sounds higher until Frenzy at 30 gems; (2) a gem that is picked up less than `collect_sound_interval` (0.04 s) after the last pickup sound makes no sound of its own, so a gem vein of 30 gems is not 30 sounds at once. The pitch does not have a random part. Test: `tests/unit/test_gem.gd`.
+
 ---
 
 ## 3. Architecture Principles (Proposed)
@@ -643,3 +645,4 @@ Four classes, each one a `CharacterClass` resource (`scripts/classes/character_c
 | v0.56 | 24-12-2026 | Stomp sound: `StompRules.sound`, `Player.play_sfx()` (2.5). |
 | v0.57 | 24-12-2026 | Defeat sound: `Game.enemy_defeat_sound`, `defeat_pitch_range` (2.5). |
 | v0.58 | 24-12-2026 | Block sounds: `Breakable.hit_sound`, `break_sound`, `gem_break_sound`, `OneShotSfx` (2.5). |
+| v0.59 | 24-12-2026 | Gem pickup sound: `GemTuning.collect_sound` and its pitch and interval, `OneShotSfx` base pitch (2.5). |
