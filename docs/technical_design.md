@@ -306,7 +306,7 @@ Movement behaviour (tracking, horizontal patrol, wall crawling) is a separate sc
 
 * **Body:** layer `pickup`, mask `player` + `world` (5.3), so it rests on the ground. Children `MagnetArea` and `PickupArea` (`Area2D`, no layer, mask `player`) find the player without any group or node path.
 * **Spawner contract (FP-11):** instantiate `gem.tscn`, add it to the node in group `pickups` (4.1), then call `gem.toss()`. The gem pops up and sideways, falls, and rests on the ground. It never disappears by itself (D-07).
-* **Magnet:** once a living player enters `magnet_radius` the gem flies to the player until picked up. It does not let go if the player moves away, and falls again only if the player dies.
+* **Magnet:** once a living player has come within `magnet_radius` and the gem is at least `magnet_delay` old, the gem flies to the player until picked up. A player who came within range during the delay is remembered even after leaving it, so a cat falling past is still chased. A gem already flying never restarts its flight. The flight starts at `magnet_start_speed` and speeds up by `magnet_acceleration` to `magnet_speed`. It does not let go if the player moves away, and falls again only if the player dies. Touching the gem (`PickupArea`) picks it up at once, even during the delay.
 * **Pickup:** touching a living player emits `Events.gem_collected(amount)` once, then the gem frees itself. `gem.gd` is the only emitter. Counting is `RunState`'s job (FP-13).
 
 
@@ -657,4 +657,5 @@ Four classes, each one a `CharacterClass` resource (`scripts/classes/character_c
 | v0.53 | 19-12-2026 | VS-32: HUD widgets with sprites, the streak meter inside the well (4.2), Run Results sequence (4.3), choice band and `ChoiceEntry.too_expensive` (4.4, 5.8), `CursorButton` replaces `SelectedPanel` (4.5). |
 | v0.54 | 24-12-2026 | Character classes (proposal): `CharacterClass`, `RunState.selected_class`, `HealthComponent.start_run()`, `GemDropper.drop_count()`, `room_chance_scale` of `ChunkLoader` (5.9). |
 | v0.55 | 24-12-2026 | First sound effect: `WeaponData.shot_sound`, `WeaponMount` plays it on the `SFX` bus (2.5). |
-| v0.54 | 24-12-2026 | VS-35, VS-08: the `effects` container and its no-error exception (4.1); `Hurtbox.bullet_proof`, the turtle is bullet-proof (5.1, 5.2); 5.9 Effects (flash, smoke, debris, bullet impact, shell spark, gem pickup, the turtle's shell). |
+| v0.56 | 24-12-2026 | VS-35, VS-08: the `effects` container and its no-error exception (4.1); `Hurtbox.bullet_proof`, the turtle is bullet-proof (5.1, 5.2); 5.9 Effects (flash, smoke, debris, bullet impact, shell spark, gem pickup, the turtle's shell). |
+| v0.57 | 24-12-2026 | Gem magnet waits `magnet_delay` and speeds up from `magnet_start_speed` (5.4). |
