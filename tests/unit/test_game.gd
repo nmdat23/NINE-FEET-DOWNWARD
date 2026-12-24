@@ -77,7 +77,7 @@ func _on_run_ended(cause: StringName) -> void:
 func test_has_the_tdd_scene_tree() -> void:
 	var game: Game = _spawn()
 	for path: String in ["World/LevelChunks", "World/Player", "World/Enemies", "World/Projectiles",
-			"World/Pickups", "DescentCamera", "WellFrame", "DebugOverlay", "HUD"]:
+			"World/Pickups", "World/Effects", "DescentCamera", "WellFrame", "DebugOverlay", "HUD"]:
 		check(game.has_node(path), "game.tscn has %s" % path)
 
 
@@ -172,6 +172,7 @@ func test_containers_are_the_only_nodes_in_their_groups() -> void:
 	var expected: Dictionary[StringName, String] = {
 		Groups.PROJECTILES: "World/Projectiles",
 		Groups.PICKUPS: "World/Pickups",
+		Groups.EFFECTS: "World/Effects",
 	}
 	for group: StringName in expected:
 		var nodes: Array[Node] = get_tree().get_nodes_in_group(group)
