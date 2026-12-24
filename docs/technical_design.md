@@ -657,5 +657,5 @@ Four classes, each one a `CharacterClass` resource (`scripts/classes/character_c
 | v0.53 | 19-12-2026 | VS-32: HUD widgets with sprites, the streak meter inside the well (4.2), Run Results sequence (4.3), choice band and `ChoiceEntry.too_expensive` (4.4, 5.8), `CursorButton` replaces `SelectedPanel` (4.5). |
 | v0.54 | 24-12-2026 | Character classes (proposal): `CharacterClass`, `RunState.selected_class`, `HealthComponent.start_run()`, `GemDropper.drop_count()`, `room_chance_scale` of `ChunkLoader` (5.9). |
 | v0.55 | 24-12-2026 | First sound effect: `WeaponData.shot_sound`, `WeaponMount` plays it on the `SFX` bus (2.5). |
-| v0.54 | 24-12-2026 | VS-35, VS-08: the `effects` container and its no-error exception (4.1); `Hurtbox.bullet_proof`, the turtle is bullet-proof (5.1, 5.2); 5.9 Effects (flash, smoke, debris, bullet impact, shell spark, gem pickup, the turtle's shell). |
-| v0.55 | 24-12-2026 | Gem magnet waits `magnet_delay` and speeds up from `magnet_start_speed` (5.4). |
+| v0.56 | 24-12-2026 | VS-35, VS-08: the `effects` container and its no-error exception (4.1); `Hurtbox.bullet_proof`, the turtle is bullet-proof (5.1, 5.2); 5.9 Effects (flash, smoke, debris, bullet impact, shell spark, gem pickup, the turtle's shell). |
+| v0.57 | 24-12-2026 | Gem magnet waits `magnet_delay` and speeds up from `magnet_start_speed` (5.4). |
