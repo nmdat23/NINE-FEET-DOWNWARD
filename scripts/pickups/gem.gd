@@ -5,11 +5,14 @@ extends CharacterBody2D
 ## After spawning, call toss() to pop it out. It falls, rests on the ground, and once the
 ## player comes within `magnet_radius` it flies to the player until picked up. It never
 ## disappears by itself (D-07). Picking it up emits `Events.gem_collected` exactly once.
-## It does not count gems: RunState does (FP-13).
+## It does not count gems: RunState does (FP-13). Where it is picked up it leaves `collect_effect`
+## (TDD 5.9).
 ##
 ## Only this script writes `velocity` of the gem.
 
 @export var tuning: GemTuning
+## Effect left where the gem is picked up: a short flash (TDD 5.9).
+@export var collect_effect: PackedScene = preload("res://scenes/fx/gem_get.tscn")
 
 var _collected: bool = false
 ## The player this gem is flying to. Set when the player enters the magnet area.
@@ -59,6 +62,7 @@ func collect() -> void:
 		return
 	_collected = true
 	Events.gem_collected.emit(tuning.amount)
+	Effects.spawn(self, collect_effect, global_position)
 	queue_free()
 
 

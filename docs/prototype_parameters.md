@@ -60,6 +60,9 @@ Cập nhật: 13-12-2026. Đây là nơi duy nhất ghi giá trị thông số c
 | `PatrolEnemy` | `death_flash_time`, `death_flash_color` | 0,08 s. Màu: quái tuần tra vàng `Color(1, 0.88, 0.3)`, quái gai trắng `Color(4, 4, 4)` |
 | `PatrolEnemy` | `hit_flash_time`, `hit_flash_color` | 0,06 s. Màu như `death_flash_color`. Trúng đạn mà chưa chết thì nháy và đứng yên trong khoảng này |
 | `Game` (`game.gd`) | `hurt_hitstop`, `hurt_shake`, `kill_shake` | 0,1 s, 1,0, 0,35 |
+| `turtle_shell.tscn` (`FadingCorpse`) | `hold_time`, `fade_time` | 1,0 s, 1,0 s: mai rùa nằm yên rồi mờ dần (D-34) |
+| `Breakable` | `debris_count` | 4 mảnh đá mỗi lần khối vỡ |
+| `debris.tscn` (`DebrisPiece`) | `speed_min`–`speed_max`, `gravity`, `lifetime`, `spin_fps` | 60–140 px/s, 500 px/s², 0,6 s, 12 khung/s |
 | Điều khiển | Nhảy và bắn | Space hoặc Shift (action `jump`), joypad A |
 | Project Settings | Resolution, tile | 640×360, 16×16 |
 
@@ -195,3 +198,4 @@ Số khởi điểm theo GDD 3.9 và 3.8. Các dòng "đề xuất" do Systems P
 | 15-12-2026 | `interact_max_speed`, `confirm_lock`, vùng 64×32, `jet_brake_decel`, `jet_brake_fall_speed`, `jet_brake_lift_speed` | mới, 10 px/s, 0,25 s, 64×32 px, 1500, 120, 200 | VS-12, VS-13: số khởi điểm do Systems Programmer đề xuất, chưa chơi thử |
 | 17-12-2026 | `frenzy_scale`, `frenzy_color` → `frenzy_flash_color` | 1,6 và vàng nhạt → bỏ; mới `Color(1, 0.35, 0.25)` | D-30 (Lead): đạn Frenzy giữ hình và cỡ, lửa đầu nòng chuyển cam đỏ |
 | 23-12-2026 | Nhấp nháy khi bất tử, `hurt_knockback`, `hurt_hop` | 10 → 20 lần/s; mới 120, 200 px/s | D-33 (Lead, VS-35): mèo lộn nhào khi trúng đòn, chạm thân quái thì bị đẩy ra và hất lên để lộn trên không |
+| 24-12-2026 | `hold_time`, `fade_time` của mai rùa, `debris_count`, thông số của `DebrisPiece` | mới: 1,0 s, 1,0 s, 4, 60–140 px/s, 500 px/s², 0,6 s, 12 khung/s | D-34 (Lead, VS-35): số khởi điểm, chưa chơi thử. Hình hiệu ứng chưa vẽ |

@@ -12,11 +12,16 @@ extends StaticBody2D
 ##
 ## `Sprite` holds the art variants side by side (`hframes`). Each block shows one at random, so
 ## a row of blocks does not repeat the same tile.
+##
+## When it breaks it leaves `break_effects` and `debris_count` pieces of rubble (TDD 5.9).
 
 ## Every Breakable is in this group, so a breaking block can find its neighbours.
 const GROUP: StringName = &"breakable_blocks"
 ## Centre-to-centre distance of two blocks that touch: one tile (level_metrics.md).
 const TILE_SIZE: float = 16.0
+const BREAK_FLASH: PackedScene = preload("res://scenes/fx/death_flash.tscn")
+const BREAK_SMOKE: PackedScene = preload("res://scenes/fx/death_smoke.tscn")
+const DEBRIS: PackedScene = preload("res://scenes/fx/debris.tscn")
 
 ## Chain break: seconds between a block breaking and the blocks touching it breaking (GDD 3.9).
 @export var chain_delay: float = 0.08
@@ -27,6 +32,12 @@ const TILE_SIZE: float = 16.0
 ## Art shown after remove_gems(): the sheet of `breakable_block_plain.tscn`, with the same number of
 ## variants, so the block keeps its variant and only loses the gem.
 @export var plain_art: Texture2D
+## Effects spawned where the block breaks (TDD 5.9).
+@export var break_effects: Array[PackedScene] = [BREAK_FLASH, BREAK_SMOKE]
+## One piece of rubble, thrown out when the block breaks.
+@export var debris_scene: PackedScene = DEBRIS
+## Pieces of rubble one break throws out.
+@export var debris_count: int = 4
 
 var _chain_pending: bool = false
 
@@ -72,6 +83,10 @@ func chain_break() -> void:
 
 
 func _on_died() -> void:
+	for effect: PackedScene in break_effects:
+		Effects.spawn(self, effect, global_position)
+	for i: int in debris_count:
+		Effects.spawn(self, debris_scene, global_position)
 	if RunState.has_upgrade(&"chain_break"):
 		_start_chain()
 	if _chain_pending:
