@@ -3,6 +3,11 @@ extends TestCase
 const ENEMY_SCENE: PackedScene = preload("res://scenes/enemies/patrol_enemy.tscn")
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
 const BASIC_WEAPON: WeaponData = preload("res://resources/weapons/basic_blaster.tres")
+const BULLET_SCENE: PackedScene = preload("res://scenes/projectiles/player_bullet.tscn")
+const FLASH_PATH: String = "res://scenes/fx/death_flash.tscn"
+const SMOKE_PATH: String = "res://scenes/fx/death_smoke.tscn"
+const SHELL_PATH: String = "res://scenes/fx/turtle_shell.tscn"
+const SPARK_PATH: String = "res://scenes/fx/shell_spark.tscn"
 
 ## The enemy drops gems when it dies (FP-06), so every test needs a pickups container.
 var _pickups: Node2D
@@ -27,34 +32,79 @@ func _spawn_enemy() -> PatrolEnemy:
 	return enemy
 
 
-## Two basic shots kill a common enemy (D-19).
-func _shoot_dead(enemy: PatrolEnemy) -> void:
-	var hurtbox: Hurtbox = enemy.get_node("Hurtbox") as Hurtbox
-	hurtbox.take_hit(BASIC_WEAPON.damage)
-	hurtbox.take_hit(BASIC_WEAPON.damage)
+func _effects_named(container: Node, scene_path: String) -> Array[Node]:
+	var found: Array[Node] = []
+	for child: Node in container.get_children():
+		if child.scene_file_path == scene_path:
+			found.append(child)
+	return found
 
 
-func test_two_basic_shots_kill_after_a_short_flash() -> void:
+func test_a_kill_stays_for_a_short_flash_then_goes() -> void:
 	var enemy: PatrolEnemy = _spawn_enemy()
-	_shoot_dead(enemy)
+	(enemy.get_node("Health") as HealthComponent).kill()
 	check(is_instance_valid(enemy) and not enemy.is_queued_for_deletion(),
 			"the dying enemy stays for the flash (FP-05)")
 	await get_tree().create_timer(enemy.death_flash_time + 0.05).timeout
 	check(not is_instance_valid(enemy), "removed after death_flash_time")
 
 
-func test_one_basic_shot_does_not_kill() -> void:
+func test_bullets_do_not_hurt_the_turtle() -> void:
 	var enemy: PatrolEnemy = _spawn_enemy()
-	(enemy.get_node("Hurtbox") as Hurtbox).take_hit(BASIC_WEAPON.damage)
+	var hurtbox: Hurtbox = enemy.get_node("Hurtbox") as Hurtbox
 	var health: HealthComponent = enemy.get_node("Health") as HealthComponent
-	check(not health.is_dead(), "a common enemy survives one basic shot (D-19)")
+	check(hurtbox.bullet_proof, "the turtle's hurtbox is bullet-proof (D-29)")
+	for i: int in 5:
+		hurtbox.take_hit(BASIC_WEAPON.damage)
+	check_eq(health.current, health.max_health, "five shots take no health (D-29)")
+
+
+func test_a_bullet_breaks_on_the_shell_with_a_spark() -> void:
+	var effects: Node2D = add_container(Groups.EFFECTS)
+	var enemy: PatrolEnemy = _spawn_enemy()
+	var bullet: PlayerBullet = BULLET_SCENE.instantiate() as PlayerBullet
+	bullet.pierce = 1
+	bullet.position = Vector2(100, 60)
+	add_child(bullet)
+	bullet._on_hit(enemy.get_node("Hurtbox") as Hurtbox)
+	check(bullet.is_queued_for_deletion(), "the bullet breaks, even a piercing one (D-29)")
+	check_eq(_effects_named(effects, SPARK_PATH).size(), 1, "one spark where the bullet broke")
+	var health: HealthComponent = enemy.get_node("Health") as HealthComponent
+	check_eq(health.current, health.max_health, "the turtle takes no damage")
+
+
+func test_a_dead_turtle_leaves_its_shell_a_flash_and_smoke() -> void:
+	var effects: Node2D = add_container(Groups.EFFECTS)
+	var enemy: PatrolEnemy = _spawn_enemy()
+	var sprite: AnimatedSprite2D = enemy.get_node("Sprite") as AnimatedSprite2D
+	sprite.flip_h = true
+	(enemy.get_node("Health") as HealthComponent).kill()
+	for path: String in [FLASH_PATH, SMOKE_PATH, SHELL_PATH]:
+		var found: Array[Node] = _effects_named(effects, path)
+		check_eq(found.size(), 1, "one %s" % path)
+		if found.size() == 1:
+			check_eq((found[0] as Node2D).global_position, enemy.global_position,
+					"%s is where the turtle died" % path)
+	var shells: Array[Node] = _effects_named(effects, SHELL_PATH)
+	if shells.size() == 1:
+		check((shells[0] as Sprite2D).flip_h, "the shell faces the way the turtle faced")
+	check(not enemy.visible, "the shell takes the turtle's place")
+
+
+func test_a_stomp_still_gives_the_gems_at_once() -> void:
+	add_container(Groups.EFFECTS)
+	var enemy: PatrolEnemy = _spawn_enemy()
+	(enemy.get_node("Health") as HealthComponent).kill()
+	await get_tree().process_frame
+	check_eq(_pickups.get_child_count(), 3, "the gems drop at once; the shell gives nothing (D-34)")
 
 
 func test_non_lethal_hit_flashes_and_pauses_then_recovers() -> void:
 	var enemy: PatrolEnemy = _spawn_enemy()
 	enemy.speed = 400.0
 	var normal: Color = enemy.modulate
-	(enemy.get_node("Hurtbox") as Hurtbox).take_hit(BASIC_WEAPON.damage)
+	# Bullets cannot hurt the turtle (D-29), so the damage goes straight to Health.
+	(enemy.get_node("Health") as HealthComponent).take_damage(BASIC_WEAPON.damage)
 	check_eq(enemy.modulate, enemy.hit_flash_color, "flashes on a hit that does not kill (GDD 3.4)")
 	var x: float = enemy.position.x
 	await get_tree().physics_frame
@@ -161,14 +211,6 @@ func test_stomp_kill_goes_through_health() -> void:
 			break
 	check(not is_instance_valid(enemy), "stomped enemy is removed")
 	check_eq(deaths[0], 1, "Health.died emitted once on stomp")
-
-
-func test_shot_kill_drops_three_gems_into_pickups() -> void:
-	var enemy: PatrolEnemy = _spawn_enemy()
-	_shoot_dead(enemy)
-	# GemDropper spawns deferred (TDD 5.1).
-	await get_tree().process_frame
-	check_eq(_pickups.get_child_count(), 3, "a shot enemy drops 3 gems under the pickups container (FP-06)")
 
 
 func test_stomp_kill_drops_gems_too() -> void:

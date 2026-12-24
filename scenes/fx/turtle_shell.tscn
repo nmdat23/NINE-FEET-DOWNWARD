@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/fx/fading_corpse.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/patrol_shell.png" id="2_art"]
+
+[node name="TurtleShell" type="Sprite2D"]
+z_index = -1
+texture = ExtResource("2_art")
+script = ExtResource("1_script")
+
+[node name="VisibleOnScreenNotifier2D" type="VisibleOnScreenNotifier2D" parent="."]
+rect = Rect2(-12, -12, 24, 24)
