@@ -62,3 +62,12 @@ func test_kill_ignores_invulnerability() -> void:
 	health.kill()
 	check_eq(health.current, 0)
 	check_eq(deaths[0], 1, "died emitted once")
+
+
+func test_invincible_ignores_damage_but_not_kill() -> void:
+	var health: HealthComponent = _make(3, 0.0)
+	health.invincible = true
+	check(not health.take_damage(1), "damage is ignored")
+	check_eq(health.current, 3)
+	health.kill()
+	check(health.is_dead(), "kill() still works")

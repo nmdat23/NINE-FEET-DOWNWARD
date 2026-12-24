@@ -182,7 +182,7 @@ Rules:
 * **Wiring (done 06-12-2026):** `game.tscn` instances `hud.tscn` as `HUD`, and `game.gd` connects `_player.ammo_changed` to `$HUD.set_ammo` in `_ready()`. `WeaponMount` sends its first `ammo_changed` deferred, so this connection still catches the starting ammo. `test_game.gd` checks both.
 * **Gem streak and Frenzy (GDD 3.8, D-09, D-32):** the meter is hidden at streak 0 and after `Events.run_ended`. Below the threshold (`RunState.streak_tuning.frenzy_threshold`) its bars grow with the streak. Between `Events.frenzy_started` and `frenzy_ended` it shows "GEM FRENZY" and the bars shrink towards the text with `RunState.streak_time_left / streak_time`, read in `_process` because there is no per-frame signal (2.4), and only while the last announced streak is above 0. It blinks below `blink_below` (1.5 s, proposed). On screen the state is called "GEM FRENZY", in the rules and the code it stays Frenzy.
 * **Tests:** `test_hud.gd` (signals reach the widgets, layout), one file per widget, and `test_ui_sprites.gd` (sheet sizes the code relies on).
-* **Debug overlay:** hidden at the start in `game.tscn` (VS-04). `DebugOverlay.toggle()` shows or hides it. The key is the input action `toggle_debug`, F3 (2.2, decided 06-12-2026).
+* **Debug overlay:** hidden at the start in `game.tscn` (VS-04). `DebugOverlay.toggle()` shows or hides it. The key is the input action `toggle_debug`, F3 (2.2, decided 06-12-2026). **Test keys (debug build only):** F5 turns god mode on or off (`HealthComponent.invincible`: `take_damage()` is ignored, `kill()` still works; the overlay shows "GOD"), F6 gives one more heart and fills health. They are plain keys, not input actions, so `project.godot` and an exported game never have them.
 
 
 ### 4.3 Run Results (FP-15)
