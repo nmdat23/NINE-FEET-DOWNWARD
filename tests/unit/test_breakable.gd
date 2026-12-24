@@ -184,3 +184,28 @@ func _gem_pixels(block: Breakable) -> int:
 			if pixel.a > 0.5 and pixel.g > 0.7 and pixel.r < 0.4:
 				count += 1
 	return count
+
+
+func test_breaking_leaves_a_flash_smoke_and_debris() -> void:
+	add_container(Groups.PICKUPS)
+	var effects: Node2D = add_container(Groups.EFFECTS)
+	var block: Breakable = _spawn()
+	block.position = Vector2(50, 70)
+	block.take_hit(BASIC_WEAPON.damage)
+	var flashes: int = 0
+	var smokes: int = 0
+	var debris: int = 0
+	for child: Node in effects.get_children():
+		match child.scene_file_path:
+			"res://scenes/fx/death_flash.tscn":
+				flashes += 1
+			"res://scenes/fx/death_smoke.tscn":
+				smokes += 1
+			"res://scenes/fx/debris.tscn":
+				debris += 1
+		if child.scene_file_path != "res://scenes/fx/debris.tscn":
+			check_eq((child as Node2D).global_position, Vector2(50, 70), "%s is at the block" % child.name)
+	check_eq(flashes, 1, "one flash")
+	check_eq(smokes, 1, "one smoke")
+	check_eq(debris, block.debris_count, "debris_count pieces of rubble")
+	check(block.debris_count > 0, "a block throws some rubble")

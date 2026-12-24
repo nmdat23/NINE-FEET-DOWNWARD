@@ -126,3 +126,21 @@ func _drawn_rect(sprite: AnimatedSprite2D, frame: int) -> Rect2i:
 	var used: Rect2i = image.get_used_rect()
 	var half: Vector2i = Vector2i(image.get_size() / 2)
 	return Rect2i(used.position - half + Vector2i(sprite.offset), used.size)
+
+
+func test_a_dead_spiked_enemy_leaves_a_flash_and_smoke_but_no_shell() -> void:
+	var effects: Node2D = add_container(Groups.EFFECTS)
+	var enemy: PatrolEnemy = _spawn_enemy()
+	_shoot_dead(enemy)
+	var paths: Array[String] = []
+	for child: Node in effects.get_children():
+		paths.append(child.scene_file_path)
+	check(paths.has("res://scenes/fx/death_flash.tscn"), "a flash where it died")
+	check(paths.has("res://scenes/fx/death_smoke.tscn"), "smoke where it died")
+	check(not paths.has("res://scenes/fx/turtle_shell.tscn"), "only the turtle leaves a shell")
+	check(enemy.visible, "it stays shown for its death flash")
+
+
+func test_bullets_hurt_the_spiked_enemy() -> void:
+	var enemy: PatrolEnemy = _spawn_enemy()
+	check(not (enemy.get_node("Hurtbox") as Hurtbox).bullet_proof, "only the turtle is bullet-proof")
