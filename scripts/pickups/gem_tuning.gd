@@ -16,6 +16,18 @@ extends Resource
 ## Top speed of the flight to the player, px/s. Above the player's max fall speed so it can catch up.
 @export var magnet_speed: float = 600.0
 
+@export_group("Sound")
+## Sound of picking up a gem. Null = silent.
+@export var collect_sound: AudioStream
+## Shortest time between two pickup sounds, seconds. Gems picked up closer than this make no
+## sound of their own, so a vein of 30 gems is not 30 sounds at once.
+@export var collect_sound_interval: float = 0.04
+## The pitch rises by this much (a fraction of the original) for each gem of the gem streak, so a
+## long streak sounds higher (D-09).
+@export var collect_pitch_step: float = 0.015
+## The streak stops raising the pitch after this many gems.
+@export var collect_pitch_max_streak: int = 30
+
 @export_group("Toss")
 ## Upward speed when a gem pops out of an enemy or a breakable, px/s.
 @export var toss_speed: float = 140.0
