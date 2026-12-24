@@ -94,3 +94,66 @@ func test_a_lethal_hit_does_not_push() -> void:
 	var player: Player = _spawn()
 	player.take_damage(player.health.current, Vector2(-50, 0))
 	check_eq(player.velocity, Vector2.ZERO)
+
+
+# --- Hurt sound ---
+
+func _hurt_sounds() -> Array[Node]:
+	return get_tree().get_nodes_in_group(OneShotSfx.GROUP)
+
+
+func _clear_sounds() -> void:
+	for node: Node in _hurt_sounds():
+		node.free()
+
+
+func test_the_player_has_a_hurt_sound() -> void:
+	var player: Player = _spawn()
+	check(player.hurt_sound != null, "the cat has a hurt sound")
+
+
+func test_losing_health_plays_the_hurt_sound_on_the_sfx_bus() -> void:
+	_clear_sounds()
+	var player: Player = _spawn()
+	check(player.take_damage(1), "hurt")
+	await get_tree().process_frame
+	var sounds: Array[Node] = _hurt_sounds()
+	check_eq(sounds.size(), 1, "one hurt sound")
+	if sounds.size() == 1:
+		var voice: AudioStreamPlayer = sounds[0] as AudioStreamPlayer
+		check(voice.stream == player.hurt_sound, "it is the hurt sound")
+		check_eq(voice.bus, &"SFX", "on the SFX bus, so the volume setting works")
+	_clear_sounds()
+
+
+func test_the_hit_that_kills_also_makes_the_sound() -> void:
+	_clear_sounds()
+	var player: Player = _spawn()
+	player.health.invulnerable_time = 0.0
+	player.take_damage(1)
+	player.take_damage(1)
+	player.take_damage(1)
+	await get_tree().process_frame
+	check(player.is_dead, "the cat is dead")
+	check_eq(_hurt_sounds().size(), 3, "three hits, three sounds, the last one too")
+	_clear_sounds()
+
+
+func test_a_hit_during_invulnerability_makes_no_sound() -> void:
+	_clear_sounds()
+	var player: Player = _spawn()
+	player.take_damage(1)
+	check(not player.take_damage(1), "the second hit is ignored")
+	await get_tree().process_frame
+	check_eq(_hurt_sounds().size(), 1, "only the first hit was heard")
+	_clear_sounds()
+
+
+func test_a_cat_without_a_hurt_sound_is_silent_and_still_hurt() -> void:
+	_clear_sounds()
+	var player: Player = _spawn()
+	player.hurt_sound = null
+	check(player.take_damage(1), "hurt")
+	await get_tree().process_frame
+	check_eq(_hurt_sounds().size(), 0, "no sound set: silent")
+	check_eq(player.health.current, 2, "health still went down")

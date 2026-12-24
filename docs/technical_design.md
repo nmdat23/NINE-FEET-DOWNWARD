@@ -115,6 +115,8 @@ Code must only use these action names — never raw key codes or `ui_*` actions 
 
 **Gem pickup sound.** `GemTuning.collect_sound` (`gem_tuning.tres` uses `assets/audio/sfx/collect-gem.mp3`) plays in `Gem.collect()`, through `OneShotSfx` because the gem is freed at once. Two things keep it from being noise: (1) the pitch rises with the gem streak, `1 + collect_pitch_step * min(streak, collect_pitch_max_streak)` (0.015 and 30, proposals), so a streak sounds higher until Frenzy at 30 gems; (2) a gem that is picked up less than `collect_sound_interval` (0.04 s) after the last pickup sound makes no sound of its own, so a gem vein of 30 gems is not 30 sounds at once. The pitch does not have a random part. Test: `tests/unit/test_gem.gd`.
 
+**Hurt sound.** `Player.hurt_sound` (default `assets/audio/sfx/hurt.mp3`) plays when `HealthComponent.damaged` fires, so for every hit that takes health: enemies, spikes, and the hit that kills. A hit ignored during the invulnerable time makes no sound. It uses `OneShotSfx` (pitch changes by up to 3%) and not `Player.play_sfx()`, so it does not cut another sound. The game freeze after a hit (`HitStop`) does not change the sound, because it slows `Engine.time_scale`, not the audio. Test: `tests/unit/test_player_health.gd`.
+
 ---
 
 ## 3. Architecture Principles (Proposed)
@@ -669,5 +671,6 @@ Four classes, each one a `CharacterClass` resource (`scripts/classes/character_c
 | v0.57 | 24-12-2026 | Defeat sound: `Game.enemy_defeat_sound`, `defeat_pitch_range` (2.5). |
 | v0.58 | 24-12-2026 | Block sounds: `Breakable.hit_sound`, `break_sound`, `gem_break_sound`, `OneShotSfx` (2.5). |
 | v0.59 | 24-12-2026 | Gem pickup sound: `GemTuning.collect_sound` and its pitch and interval, `OneShotSfx` base pitch (2.5). |
+| v0.60 | 24-12-2026 | Hurt sound: `Player.hurt_sound` (2.5). |
 | v0.56 | 24-12-2026 | VS-35, VS-08: the `effects` container and its no-error exception (4.1); `Hurtbox.bullet_proof`, the turtle is bullet-proof (5.1, 5.2); 5.9 Effects (flash, smoke, debris, bullet impact, shell spark, gem pickup, the turtle's shell). |
 | v0.57 | 24-12-2026 | Gem magnet waits `magnet_delay` and speeds up from `magnet_start_speed` (5.4). |
