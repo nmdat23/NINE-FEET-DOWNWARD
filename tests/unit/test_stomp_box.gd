@@ -70,3 +70,29 @@ func test_stomp_speed_remembers_touchdown() -> void:
 	for i: int in 3:
 		await get_tree().physics_frame
 	check_eq(faller.stomp_speed(), 0.0, "standing still is not a stomp")
+
+
+func test_a_stomp_plays_its_sound_through_the_player() -> void:
+	_setup(300.0)
+	stomp_box.rules.sound = load("res://assets/audio/sfx/stomp.mp3") as AudioStream
+	check(not player.is_sfx_playing(), "silent before the stomp")
+	stomp_box.apply_stomp(player)
+	check(player.is_sfx_playing(), "the stomp sound plays")
+	var players: Array[Node] = player.find_children("*", "AudioStreamPlayer", false, false)
+	var on_sfx: int = 0
+	for node: Node in players:
+		if (node as AudioStreamPlayer).bus == &"SFX":
+			on_sfx += 1
+	check_eq(on_sfx, 1, "the cat's own sound player is on the SFX bus, so the volume setting works")
+
+
+func test_a_stomp_without_a_sound_is_silent_and_still_bounces() -> void:
+	_setup(300.0)
+	stomp_box.apply_stomp(player)
+	check(not player.is_sfx_playing(), "no sound set: silent")
+	check_eq(player.velocity.y, -330.0, "still bounced")
+
+
+func test_the_real_stomp_rules_have_a_sound() -> void:
+	var rules: StompRules = load("res://resources/enemies/stomp_rules.tres") as StompRules
+	check(rules.sound != null, "stomp_rules.tres has a stomp sound")

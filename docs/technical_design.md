@@ -107,6 +107,8 @@ Code must only use these action names — never raw key codes or `ui_*` actions 
 
 **Shot sound (a first sound effect).** `WeaponData.shot_sound` holds the sound of the weapon; `basic_blaster.tres` uses `assets/audio/sfx/soundreality-sci-fi-gun-shot-312659.mp3`. `WeaponMount` makes one `AudioStreamPlayer` on the `SFX` bus (up to 4 overlapping plays) and plays it in `try_fire()` after the bullet is spawned. A weapon with no `shot_sound` is silent. Gem shot bullets and Frenzy bullets use the same sound for now (Frenzy bullets are not different yet). The source and licence of the file must be written down before release. Test: `tests/unit/test_weapon_mount.gd`.
 
+**Stomp sound.** `StompRules.sound` (`resources/enemies/stomp_rules.tres` uses `assets/audio/sfx/stomp.mp3`) plays when the cat stomps an enemy. `StompBox.apply_stomp()` plays it through `Player.play_sfx()`, which has its own `AudioStreamPlayer` on the `SFX` bus (up to 4 overlapping plays), because the enemy dies in the same frame and would cut a sound of its own. `play_sfx()` is meant for the cat's other sounds too (hurt, landing). Spikes under the cat and the Drill stomp make no sound. Test: `tests/unit/test_stomp_box.gd`.
+
 ---
 
 ## 3. Architecture Principles (Proposed)
@@ -657,5 +659,6 @@ Four classes, each one a `CharacterClass` resource (`scripts/classes/character_c
 | v0.53 | 19-12-2026 | VS-32: HUD widgets with sprites, the streak meter inside the well (4.2), Run Results sequence (4.3), choice band and `ChoiceEntry.too_expensive` (4.4, 5.8), `CursorButton` replaces `SelectedPanel` (4.5). |
 | v0.54 | 24-12-2026 | Character classes (proposal): `CharacterClass`, `RunState.selected_class`, `HealthComponent.start_run()`, `GemDropper.drop_count()`, `room_chance_scale` of `ChunkLoader` (5.9). |
 | v0.55 | 24-12-2026 | First sound effect: `WeaponData.shot_sound`, `WeaponMount` plays it on the `SFX` bus (2.5). |
+| v0.56 | 24-12-2026 | Stomp sound: `StompRules.sound`, `Player.play_sfx()` (2.5). |
 | v0.56 | 24-12-2026 | VS-35, VS-08: the `effects` container and its no-error exception (4.1); `Hurtbox.bullet_proof`, the turtle is bullet-proof (5.1, 5.2); 5.9 Effects (flash, smoke, debris, bullet impact, shell spark, gem pickup, the turtle's shell). |
 | v0.57 | 24-12-2026 | Gem magnet waits `magnet_delay` and speeds up from `magnet_start_speed` (5.4). |
