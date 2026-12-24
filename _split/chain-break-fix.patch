@@ -1,0 +1,61 @@
+diff --git a/docs/technical_design.md b/docs/technical_design.md
+index d49657f..41c6e9b 100644
+--- a/docs/technical_design.md
++++ b/docs/technical_design.md
+@@ -384,7 +384,7 @@ class_name WeaponData extends Resource
+ | `gem_reload` | `gem_reload.tres` (`GemReloadUpgrade`) | stat | `WeaponData.gem_reload_ratio` becomes 0.5: every 2 gems refill 1 shot, remainders carry over, a full magazine banks nothing | `WeaponMount` listens to `Events.gem_collected` |
+ | `jet_brake` | `jet_brake.tres` (`UpgradeData`) | behaviour | See 6.1 | `Player` asks `has_upgrade` |
+ | `piercing_rounds` | `piercing_rounds.tres` (`PiercingRoundsUpgrade`) | stat | `WeaponData.pierce` goes up by `pierce_count` (1): a bullet passes through one enemy before it is spent. Only enemies (`Hurtbox`, an `Area2D`) can be passed through; breakable blocks and walls are bodies and always stop the bullet | `WeaponMount._spawn_bullet()` copies `pierce` to the bullet; `PlayerBullet._on_hit()` counts it down |
+-| `chain_break` | `chain_break.tres` (`UpgradeData`) | behaviour | A block that breaks also breaks the blocks touching it (up, down, left, right), one after another every `Breakable.chain_delay` (0.08 s). Both kinds of block chain, and each one drops its own gems | `Breakable._on_died()` asks `has_upgrade`; blocks find each other through the group `breakable_blocks` |
++| `chain_break` | `chain_break.tres` (`UpgradeData`) | behaviour | A block that breaks also breaks the blocks touching it (up, down, left, right), one after another every `Breakable.chain_delay` (0.08 s). Every kind of block chains, and each one drops its own gems | `Breakable._on_died()` asks `has_upgrade`; blocks find each other through the group `breakable_blocks` |
+ | `extra_choice` | `extra_choice.tres` (`ExtraChoiceUpgrade`) | stat | Power-up rooms offer one more upgrade (4 instead of 3). `apply()` adds `extra_slots` (1) to `RunState.extra_choices`, which `reset()` clears; the number lives in RunState because it belongs to neither the player nor the weapon | `PowerUpStation.open_panel()` adds `RunState.extra_choices` to `choice_count` |
+ 
+   Numbers are in `docs/prototype_parameters.md` 1.8. All of them are in `resources/upgrades/upgrade_pool.tres`. Tests: `test_upgrade_blast_stomp.gd`, `test_upgrade_spring_legs.gd`, `test_upgrade_gem_reload.gd`, `test_upgrade_jet_brake.gd`, `test_upgrade_extra_choice.gd`, `test_upgrade_piercing_rounds.gd`, `test_upgrade_chain_break.gd`, `test_upgrade_files.gd`.
+diff --git a/tests/unit/test_upgrade_chain_break.gd b/tests/unit/test_upgrade_chain_break.gd
+index 1bee8e2..165747a 100644
+--- a/tests/unit/test_upgrade_chain_break.gd
++++ b/tests/unit/test_upgrade_chain_break.gd
+@@ -4,7 +4,6 @@ extends TestCase
+ 
+ const CHAIN_BREAK: UpgradeData = preload("res://resources/upgrades/chain_break.tres")
+ const GEM_BLOCK: PackedScene = preload("res://scenes/breakables/breakable_block.tscn")
+-const PLAIN_BLOCK: PackedScene = preload("res://scenes/breakables/breakable_block_plain.tscn")
+ 
+ var container: Node2D
+ 
+@@ -91,27 +90,26 @@ func test_diagonal_and_far_blocks_stay() -> void:
+ 	check(_alive(far), "a block with a gap stays")
+ 
+ 
+-func test_both_kinds_chain_and_only_gem_blocks_drop_gems() -> void:
++func test_every_block_drops_its_own_gems() -> void:
+ 	RunState.add_upgrade(CHAIN_BREAK)
+-	var gem_block: Breakable = _block(GEM_BLOCK, Vector2i(0, 0))
+-	var plain: Breakable = _block(PLAIN_BLOCK, Vector2i(1, 0))
+-	var dropper: GemDropper = gem_block.get_node("GemDropper") as GemDropper
+-	var expected: int = dropper.count
+-	plain.take_hit(100)
++	var first: Breakable = _block(GEM_BLOCK, Vector2i(0, 0))
++	var second: Breakable = _block(GEM_BLOCK, Vector2i(1, 0))
++	var expected: int = (first.get_node("GemDropper") as GemDropper).count \
++			+ (second.get_node("GemDropper") as GemDropper).count
++	first.take_hit(100)
+ 	await _frames(30)
+-	check(not _alive(gem_block), "the plain block's chain reached the gem block")
+ 	var gems: int = 0
+ 	for child: Node in container.get_children():
+ 		if child is Gem:
+ 			gems += 1
+-	check_eq(gems, expected, "only the gem block dropped gems")
++	check_eq(gems, expected, "both blocks dropped their gems")
+ 
+ 
+ func test_a_block_in_a_square_breaks_once() -> void:
+ 	RunState.add_upgrade(CHAIN_BREAK)
+ 	var blocks: Array[Breakable] = []
+ 	for tile: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
+-		blocks.append(_block(PLAIN_BLOCK, tile))
++		blocks.append(_block(GEM_BLOCK, tile))
+ 	blocks[0].take_hit(100)
+ 	await _frames(40)
+ 	for block: Breakable in blocks:

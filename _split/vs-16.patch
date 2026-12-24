@@ -1,0 +1,204 @@
+diff --git a/docs/art/style_guide.md b/docs/art/style_guide.md
+index f13938c..8da22b5 100644
+--- a/docs/art/style_guide.md
++++ b/docs/art/style_guide.md
+@@ -61,6 +61,7 @@ Vẽ ở cỡ 1×. Tâm khung = tâm vùng va chạm, trừ mèo. Cột "Hình v
+ | Đạn | 4×8 | 8×16 | Khoảng 4×8 | 1 | `sprBullet1` |
+ | Đạn Frenzy | 4×8 | 16×16 | Khoảng 8×12, vàng lõi trắng | 1 | `sprBullet1` |
+ | Khối phá được (2 loại) | 16×16 | 16×16 | Kín ô, có vết nứt. **Loại có gem** có hình thoi gem nhỏ ở giữa, **loại không gem** thì không có. Hai loại khác nhau bằng hình dạng chứ không chỉ bằng màu (người mù màu vẫn phân biệt được). Placeholder: `breakable_block.tscn` (cam) và `breakable_block_plain.tscn` (nâu xỉn) | 1 mỗi loại | |
++| Gem lớn (placeholder) | 32×32 | 32×32 | Khối đá 32×32 có gem xanh lam lớn bên trong, kín ô, có vết nứt. Hiện là hình đa giác tạm | 1 | không có |
+ | Gai địa hình | 12×16 | 24×24 | 16×16, y từ 4 đến 20. Chân gai rộng kín ô, đầu nhọn chạm y = 4. Không viền cạnh đáy | 1 | `sprSpikeTrap` |
+ | Tile | 16×16 | 16×16 | Kín ô, viền nằm trong ô, chỉ vát góc và khuyết nhẹ ở đáy | 16 ô và 4 mảnh góc lõm | `sprTile2` |
+ 
+diff --git a/docs/level_metrics.md b/docs/level_metrics.md
+index dd2dd9f..9f503ba 100644
+--- a/docs/level_metrics.md
++++ b/docs/level_metrics.md
+@@ -71,6 +71,7 @@ Luật: camera nhìn xuống được khoảng 9 tile dưới chân khi rơi h
+ | Đạn của player | 4×8 px | |
+ | Gem | thân va chạm 8×8 px. Hình vẽ 6×6 px, kể cả viền là 8×8, vừa khít thân va chạm (`docs/art/style_guide.md` mục 4). Vùng nhặt là hình tròn bán kính 8 px, vùng hút bán kính 48 px (`GemTuning.magnet_radius`) | |
+ | Trạm power-up | thân 16×16 px, tâm nằm giữa thân. Vùng nhận biết 64×32 px quanh tâm | `scenes/rooms/power_up_station.tscn` (VS-12): đặt vào chỗ của marker `PowerUp` (mục 6.6). Player đứng yên trong vùng thì nút nhảy thành nút mở bảng chọn, nên cạnh trạm phải có sàn rộng ít nhất 2 ô mỗi bên. Thân không chặn đường (không va chạm với player) |
++| Gem lớn | 32×32 px (hai ô, đề xuất), tâm nằm ở giữa vật | `scenes/breakables/big_gem.tscn` (VS-16): 30 máu, rơi 30 gem (GDD D-28). Đặt thẳng dưới `Breakables` tại chỗ marker `BigGem` rồi bỏ marker (mục 6.6). Tâm nằm ở góc ô nên đặt theo toạ độ marker, chừa sàn bên dưới và 1 ô trống mỗi bên cho gem văng ra |
+ | Đồ vật phá được | 16×16 px (một ô), tâm nằm giữa ô | Hai loại, cùng kích thước và cùng va chạm, đặt thẳng dưới `Breakables`, thay cho ô `breakable_marker`: **có gem** `scenes/breakables/breakable_block.tscn` (cam, có vết nứt, có hình thoi cyan ở giữa, rơi 2 gem) và **không gem** `scenes/breakables/breakable_block_plain.tscn` (nâu xỉn, có vết nứt, không có hình thoi, vỡ không rơi gì). Dùng loại không gem để che lối đi hoặc chặn đường mà không thưởng gem. Player đứng lên được, một phát súng thường là vỡ (10 máu, D-19) |
+ 
+ ## 6. Quy chuẩn chunk
+diff --git a/docs/production_plan.md b/docs/production_plan.md
+index 9c191cd..8f4cfdb 100644
+--- a/docs/production_plan.md
++++ b/docs/production_plan.md
+@@ -123,7 +123,7 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
+ 
+ | ID | Việc | Ai chờ |
+ | :-- | :-- | :-- |
+-| **VS-16** | Gem lớn (D-28): 30 máu, vỡ ra 30 gem | Level Designer: VS-23 |
++| **VS-16** | Gem lớn (D-28): 30 máu, vỡ ra 30 gem. **Code xong 17-12-2026, chờ review:** `scenes/breakables/big_gem.tscn` (32×32 là đề xuất, chưa gắn vào chunk), test `test_big_gem.gd` | Level Designer: VS-23 |
+ | **VS-14** | Shop (GDD 3.8, D-20, D-26, D-27). Tự chốt món bán, giá và đơn vị giá (gộp VS-06) | Level Designer: VS-23 |
+ | **VS-13** | Đã code 13 món (9 của GDD 3.9 và 4 món thêm). Còn lại: chốt bộ cuối cùng cho biome 1 sau khi chơi thử, ghi 4 món thêm và các số "đề xuất" vào GDD 3.9 và decision log (`prototype_parameters.md` mục 1.8 đang ghi chúng là "cần Lead duyệt", từ 16-12-2026 Systems Programmer tự chốt) | Lead (icon) |
+ | **VS-33** | Âm thanh (chuyển từ Lead sang): SFX cho các hành động ở GDD 2.7 trước, rồi nhạc biome 1 và `MusicPlayer` nếu còn thời gian. Theo quy tắc license và credits ở mục 1 | Buổi chơi thử cuối |
+diff --git a/docs/technical_design.md b/docs/technical_design.md
+index fe2ad06..5fbc120 100644
+--- a/docs/technical_design.md
++++ b/docs/technical_design.md
+@@ -259,6 +259,7 @@ Movement behaviour (tracking, horizontal patrol, wall crawling) is a separate sc
+ * **Collision:** layer `breakable`, mask none (5.3). The player's mask already has `breakable`, so the cat stands on it. Player bullets also mask it and call `take_hit(damage)` on the body (the `PlayerBullet` contract).
+ * **Components:** `Health` (`HealthComponent`, 1 hit) and `GemDropper` (`count` 2, a proposal for the Lead to tune). The block frees itself on `Health.died`. Nothing calls `queue_free()` to break it directly.
+ * **Chain break (VS-13):** every `Breakable` joins the group `breakable_blocks` (used only between blocks, not a container). With the Chain break upgrade, `Breakable._on_died()` asks the touching blocks to `chain_break()`: after `chain_delay` (0.08 s) each one is killed through `Health.kill()`, so its gems drop and its own neighbours follow. A block already waiting is not asked twice, so the chain cannot loop. A block killed by a chain frees itself deferred, so the `GemDropper` call queued before it still runs.
++* **Huge gem vein (VS-16, D-28):** `scenes/breakables/big_gem.tscn` uses the same `Breakable` script and the same layer as a block, so shots, Chain break and Drill stomp work on it unchanged. 32×32 px (two tiles, a proposal), `Health` 30 (three basic shots), `GemDropper` `count` 30, which equals the Frenzy threshold of `StreakTuning` (test `test_big_gem.gd` fails if the threshold goes above 30). The node sits at the centre of the vein, so the Level Designer places it at the marker `BigGem` (`level_metrics.md` 6.6) and removes the marker. Two things to know: Chain break only spreads between blocks one tile apart, so it does not reach the vein, and Drill stomp breaks it in one landing.
+ * **Placing:** level designers put instances straight under a chunk's `Breakables` node, at the centre of a tile, in place of the `breakable_marker` tile (`level_metrics.md` 6.4).
+ * **Two kinds (GDD 3.5):** `breakable_block.tscn` is the block with gems (orange, a cyan `GemMark` diamond, `GemDropper` with `count` 2). `breakable_block_plain.tscn` is the block without gems (dull brown, no mark, no `GemDropper`; same script, layer and 10 health). Same size and collision, so the level builder chooses by scene alone. The mark means the kinds differ by shape and not by colour alone. When a plain block breaks nothing is dropped, so it needs no `pickups` container. Tests: `test_breakable.gd`.
+ 
+@@ -518,3 +519,4 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
+ | v0.41 | 16-12-2026 | Extra upgrade Drill stomp (not in GDD 3.9, proposed); `Player._drill_stomp()`, `RunState.drill_stomp_damage` (6.1, 8). |
+ | v0.32 | 16-12-2026 | 5.5: second kind of breakable block without gems (`breakable_block_plain.tscn`), `GemMark` on the gem block. |
+ | v0.42 | 17-12-2026 | VS-05: gem streak, streak timer and Frenzy on the HUD (4.2). |
++| v0.43 | 17-12-2026 | VS-16: `big_gem.tscn`, the huge gem vein (5.5). |
+diff --git a/scenes/breakables/big_gem.tscn b/scenes/breakables/big_gem.tscn
+new file mode 100644
+index 0000000..560db04
+--- /dev/null
++++ b/scenes/breakables/big_gem.tscn
+@@ -0,0 +1,39 @@
++[gd_scene format=3]
++
++[ext_resource type="Script" path="res://scripts/breakables/breakable.gd" id="1_breakable"]
++[ext_resource type="Script" path="res://scripts/components/health_component.gd" id="2_health"]
++[ext_resource type="Script" path="res://scripts/components/gem_dropper.gd" id="3_dropper"]
++
++[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
++size = Vector2(32, 32)
++
++[node name="BigGem" type="StaticBody2D"]
++collision_layer = 128
++collision_mask = 0
++script = ExtResource("1_breakable")
++
++[node name="Placeholder" type="Polygon2D" parent="."]
++color = Color(0.2, 0.75, 0.9, 1)
++polygon = PackedVector2Array(-8, -16, 8, -16, 16, -8, 16, 8, 8, 16, -8, 16, -16, 8, -16, -8)
++
++[node name="Facet" type="Polygon2D" parent="."]
++color = Color(0.75, 0.97, 1, 1)
++polygon = PackedVector2Array(-9, -9, -2, -13, 2, -6, -5, -1)
++
++[node name="Cracks" type="Line2D" parent="."]
++points = PackedVector2Array(-14, 4, -6, 2, -3, 9, 6, 7, 10, 14)
++width = 1.0
++default_color = Color(0.05, 0.3, 0.4, 1)
++
++[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
++shape = SubResource("RectangleShape2D_body")
++
++[node name="Health" type="Node" parent="."]
++script = ExtResource("2_health")
++max_health = 30
++invulnerable_time = 0.0
++
++[node name="GemDropper" type="Node2D" parent="." node_paths=PackedStringArray("health")]
++script = ExtResource("3_dropper")
++health = NodePath("../Health")
++count = 30
+diff --git a/tests/unit/test_big_gem.gd b/tests/unit/test_big_gem.gd
+new file mode 100644
+index 0000000..e203a01
+--- /dev/null
++++ b/tests/unit/test_big_gem.gd
+@@ -0,0 +1,99 @@
++extends TestCase
++## VS-16: the huge gem vein (GDD 3.5, D-28). A breakable with 30 health that drops 30 gems,
++## enough to start Frenzy (D-09) when they are all collected in time.
++
++const BIG_GEM_SCENE: PackedScene = preload("res://scenes/breakables/big_gem.tscn")
++const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
++const BASIC_WEAPON: WeaponData = preload("res://resources/weapons/basic_blaster.tres")
++## Layers from TDD 2.3.
++const LAYER_BREAKABLE: int = 128
++
++var pickups: Node2D
++
++
++func _ready() -> void:
++	pickups = add_container(Groups.PICKUPS)
++
++
++func _exit_tree() -> void:
++	RunState.reset()
++
++
++func _frames(count: int) -> void:
++	for i: int in count:
++		await get_tree().physics_frame
++
++
++func _spawn() -> Breakable:
++	var vein: Breakable = BIG_GEM_SCENE.instantiate() as Breakable
++	add_child(vein)
++	return vein
++
++
++func _gems() -> int:
++	var gems: int = 0
++	for child: Node in pickups.get_children():
++		if child is Gem:
++			gems += 1
++	return gems
++
++
++func test_it_is_a_breakable_on_the_breakable_layer() -> void:
++	var vein: Breakable = _spawn()
++	check_eq(vein.collision_layer, LAYER_BREAKABLE, "layer breakable (TDD 5.3)")
++	check_eq(vein.collision_mask, 0, "mask none")
++	check(vein.is_in_group(Breakable.GROUP), "it joins the breakable blocks like any block")
++
++
++func test_it_has_thirty_health_and_drops_thirty_gems() -> void:
++	var vein: Breakable = _spawn()
++	check_eq((vein.get_node("Health") as HealthComponent).max_health, 30, "30 health (D-28)")
++	check_eq((vein.get_node("GemDropper") as GemDropper).count, 30, "30 gems (D-28)")
++
++
++func test_it_drops_enough_gems_to_start_frenzy() -> void:
++	var vein: Breakable = _spawn()
++	var count: int = (vein.get_node("GemDropper") as GemDropper).count
++	check(count >= RunState.streak_tuning.frenzy_threshold, "30 gems reach the Frenzy threshold (D-09)")
++
++
++func test_three_basic_shots_break_it() -> void:
++	var vein: Breakable = _spawn()
++	vein.take_hit(BASIC_WEAPON.damage)
++	vein.take_hit(BASIC_WEAPON.damage)
++	check(not vein.is_queued_for_deletion(), "two shots are not enough")
++	vein.take_hit(BASIC_WEAPON.damage)
++	check(vein.is_queued_for_deletion(), "the third breaks it (D-28)")
++
++
++func test_breaking_it_drops_the_gems_once() -> void:
++	var vein: Breakable = _spawn()
++	for i: int in 3:
++		vein.take_hit(BASIC_WEAPON.damage)
++	vein.take_hit(BASIC_WEAPON.damage)
++	await _frames(3)
++	check_eq(_gems(), 30, "30 gems in the pickups container, no more")
++
++
++func test_collecting_all_the_gems_starts_frenzy() -> void:
++	RunState.reset()
++	for i: int in 30:
++		Events.gem_collected.emit(1)
++	check(RunState.is_frenzy, "30 gems in a row start Frenzy")
++	RunState.reset()
++
++
++func test_its_body_is_two_tiles_wide_and_tall() -> void:
++	var vein: Breakable = _spawn()
++	var shape: RectangleShape2D = (vein.get_node("CollisionShape2D") as CollisionShape2D).shape as RectangleShape2D
++	check_eq(shape.size, Vector2(32, 32), "32x32 px, centred on the node")
++
++
++func test_a_player_can_stand_on_it() -> void:
++	var vein: Breakable = _spawn()
++	var player: Player = PLAYER_SCENE.instantiate() as Player
++	player.position = Vector2(0, -60)
++	add_child(player)
++	await _frames(60)
++	check(player.is_on_floor(), "the cat lands and stands on the vein")
++	check(is_instance_valid(vein) and not vein.is_queued_for_deletion(), "standing does not break it")

@@ -626,6 +626,25 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
 * **Member card (GDD 3.9 row 12):** `MemberCardUpgrade` sets `RunState.shop_price_scale` to 0.9; `price_at()` multiplies it with the biome `price_scale` and rounds as before (60 becomes 50, 100 becomes 90, 180 becomes 160). Test: `test_upgrade_member_card.gd`.
 * **Art (VS-31b):** the child `Sprite` is a `Sprite2D` showing `assets/sprites/rooms/shop_keeper.png` (24×30 px, one frame): an old cat in a purple hooded cloak with glasses and a cane, drawn by the Lead with colours outside the biome palette. Its bottom sits 8 px below the node, where the old 16×16 box ended, so a shop at a `Shop` marker stands on the same floor. No text prompt, like the power-up station. A spent shop tints her with `spent_color`. No shop sign (Lead, 18-12-2026).
 * **Tests:** `tests/unit/test_shop.gd`.
+
+### 5.9 Character classes (proposal, not in the GDD yet)
+
+Four classes, each one a `CharacterClass` resource (`scripts/classes/character_class.gd`, files in `resources/classes/`): `max_health`, `damage_scale`, `kill_heal_chance` and `kill_heal_amount`, `gem_drop_scale`, `room_chance_scale`. Names and numbers are proposals for the Lead; there is no class screen yet.
+
+| Class | Health | Damage | Other |
+| :-- | :-- | :-- | :-- |
+| `balanced` | 3 | 10 (Frenzy 15) | none |
+| `sturdy` | 5 | 5 (Frenzy 8) | none |
+| `lucky` | 2 | normal | a kill gives back 1 health with a 10% chance |
+| `prospector` | 3 | normal | 1.5x gems from every dropper; power-up rooms and shops half as likely |
+
+* **Choice:** `RunState.selected_class` (never null, default `balanced`). It is not run data, so `reset()` keeps it and a restart plays the same class, and `game.gd` may read it in `_ready()` (the level needs it before `run_started`). Until a class screen exists it is set from code.
+* **At the start of a run:** `RunState.reset()` copies the class's numbers (`max_health`, `gem_drop_scale`, `kill_heal_chance`, `kill_heal_amount`) and scales `damage` and `frenzy_damage` of the run's weapon copy, so no `.tres` changes. `game.gd` then calls `HealthComponent.start_run(RunState.max_health)`.
+* **Heal on a kill:** `game.gd` calls `RunState.roll_kill_heal()` on `Events.enemy_killed` and heals the cat through `HealthComponent.heal()`. Only enemies count, not blocks.
+* **Gems:** `GemDropper.drop_count()` is `count` times `RunState.gem_drop_scale`, rounded. It also scales big gem veins (30 become 45) and blocks. `RunState.gems_collected` and the streak count the extra gems like any other.
+* **Rooms:** `ChunkLoader.build_sequence()` and `populate_stack()` take `room_chance_scale` and multiply the chance of the power-up rooms and the shop (the second power-up room too). Big gem rooms are not scaled. At 0.5 about half of the levels have no shop.
+* **Not in this task:** the class screen, saving the choice, art, and gem shot damage (it does not follow `damage_scale`).
+* **Tests:** `tests/unit/test_character_classes.gd`, `start_run` in `test_health_component.gd`.
 | v0.46 | 17-12-2026 | Removed the extra upgrades Heavy rounds and Big magazine: GDD 3.9 forbids upgrades that add damage or max ammo (D-19, D-20), shops sell max ammo. |
 | v0.47 | 17-12-2026 | Upgrade Member card (GDD 3.9 row 12): `RunState.shop_price_scale`, `ShopStation.price_at()` (5.8). |
 | v0.48 | 17-12-2026 | VS-31b: art of the huge gem vein, `GemVeinSprite` (5.5). |

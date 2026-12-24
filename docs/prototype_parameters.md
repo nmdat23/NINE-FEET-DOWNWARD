@@ -130,6 +130,9 @@ Số khởi điểm theo GDD 3.9 và 3.8. Các dòng "đề xuất" do Systems P
 | `DrillStompUpgrade.damage` | 100 (đề xuất) | Drill stomp (upgrade thêm): đáp xuống khối phá được thì khối vỡ, bất kể khối dày bao nhiêu (khối hiện có 10 máu). Mèo vẫn đáp bình thường rồi rơi qua lỗ, nạp lại đạn như mọi lần đáp. Cần Lead duyệt, nhất là việc đáp phá được khối ngay cả khi không muốn |
 | `MemberCardUpgrade.price_scale` | 0,9 (GDD 3.9 dòng 12) | Member card: mọi giá shop nhân 0,9 rồi làm tròn tới bội số 10 (đề xuất cách làm tròn): 60 thành 50, 100 thành 90, 180 thành 160. Nhân thêm với `ShopStation.price_scale` của biome |
 | `ShopStock.gems_per_unit` | 60 gem (đề xuất, GDD 3.8) | 1× giá shop. Small Fish 1× = 60, Cat Bowl 1,7× = 100, Extra Magazine 1× = 60, Onigiri 3× = 180 (tên trong game; GDD 3.8 gọi là Repair Kit, Large Repair Kit, Extra Magazine, Armour Plate) |
+| `CharacterClass` `sturdy` | 5 máu, damage ×0,5 (đề xuất) | Damage 10 thành 5, Frenzy 15 thành 8. Quái thường (15 máu) cần 3 phát, khối phá được (10 máu) cần 2 phát |
+| `CharacterClass` `lucky` | 2 máu, hồi 1 máu với xác suất 10% mỗi quái giết (đề xuất) | Chỉ tính quái, không tính khối |
+| `CharacterClass` `prospector` | 3 máu, gem ×1,5, `room_chance_scale` 0,5 (đề xuất) | Quái 3 gem thành 5 (làm tròn), gem lớn 30 thành 45. Phòng upgrade và shop (kể cả phòng upgrade thứ hai) xuất hiện với xác suất bằng nửa. Phòng gem lớn không đổi |
 | `ShopStock.round_to` | 10 (đề xuất) | Giá làm tròn tới bội số này |
 | `ShopStation.choice_count` | 3 | Số món mỗi shop (không tính ô Leave) |
 | `ShopStation.price_scale` | 1,0 | Hệ số giá theo biome ("biome sau giá cao hơn"). Chưa chốt giá trị cho biome sau |

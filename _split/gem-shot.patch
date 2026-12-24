@@ -1,0 +1,296 @@
+diff --git a/docs/production_plan.md b/docs/production_plan.md
+index 5d3f420..3e84615 100644
+--- a/docs/production_plan.md
++++ b/docs/production_plan.md
+@@ -291,7 +291,7 @@ Gem lớn (0–3) và phòng power-up thứ hai (tùy run) cũng đặt ở ranh
+ | **VS-10** | Gem streak và Frenzy | D-09: streak 30 gem, timer 5 s, mỗi gem reset timer. `WeaponData` thêm damage khi Frenzy (súng thường 15). Đạn to và sáng hơn khi Frenzy, hitbox không đổi. Phát `Events.frenzy_started` và `frenzy_ended`. Timer streak phải tạm dừng được, cho VS-12 và VS-14 (D-26). **Code xong 15-12-2026, chờ review:** `StreakTuning` (30 gem, 5 s), streak nằm trong `RunState`, `Events.frenzy_started/ended`, `WeaponData.frenzy_damage`, đạn Frenzy to và sáng hơn (TDD 2.4, 6.2) |
+ | **VS-11** | Kiến trúc upgrade | Theo mục 4.2 và TDD 8: bản sao tuning (`game.gd` đưa xuống cho player và súng), `UpgradeData`, `RunState.add_upgrade()` và `has_upgrade()`, contract test. **Code xong 15-12-2026, chờ review:** `game.gd` gọi `RunState.set_bases()` rồi đưa bản sao xuống `Player.use_run_data()` (TDD 8) |
+ | **VS-12** | Phòng power-up | Chọn 1 trong 3, miễn phí, mỗi món một lần mỗi run (D-20). Làm bảng chọn dùng chung với shop (D-26). Cần VS-11. **Code xong 15-12-2026, chờ review:** `ChoicePanel` (đã thêm vào `game.tscn`), `PowerUpStation`, `Player.interact_requested` (TDD 4.4, 5.7). **Chưa đặt vào chunk:** VS-23 đặt `power_up_station.tscn` vào chỗ marker `PowerUp` của `power_1.tscn`, `power_2.tscn` |
+-| **VS-13** | 9 upgrade cho vertical slice | Các món đánh dấu VS ở GDD 3.9, mỗi món một `.tres` trong `resources/upgrades/`, mỗi món có test. Chặng 1 làm 4 món: Blast stomp, Spring legs, Gem reload, Jet brake. Chặng 2 làm 5 món còn lại, từng món một (Extra choice, Piercing rounds, Chain break, Gem shot, Slow moment). Cần VS-11. **4 món chặng 1 xong và đã merge. Extra choice, Piercing rounds, Chain break xong 16-12-2026, chờ review** (`resources/upgrades/`, TDD 8). Tới khi có đủ 9 món, phòng power-up thứ hai chỉ còn ít món để chọn |
++| **VS-13** | 9 upgrade cho vertical slice | Các món đánh dấu VS ở GDD 3.9, mỗi món một `.tres` trong `resources/upgrades/`, mỗi món có test. Chặng 1 làm 4 món: Blast stomp, Spring legs, Gem reload, Jet brake. Chặng 2 làm 5 món còn lại, từng món một (Extra choice, Piercing rounds, Chain break, Gem shot, Slow moment). Cần VS-11. **4 món chặng 1 xong và đã merge. Extra choice, Piercing rounds, Chain break, Gem shot xong 16-12-2026, chờ review** (`resources/upgrades/`, TDD 8). Tới khi có đủ 9 món, phòng power-up thứ hai chỉ còn ít món để chọn |
+ | **VS-14** | Shop | GDD 3.8: 4 món tiêu hao, hiện 3 món ngẫu nhiên, ô 1 là món rẻ (là +1 máu khi còn ≤ 1 máu). Giá tạm 1× = 60 gem cho tới VS-06, để trong `.tres`. Dùng lại bảng chọn của VS-12. Tách gem đang có và gem đã nhặt trong `RunState`, `SaveData` (D-27). Cần VS-12 |
+ | **VS-16** | Gem lớn | D-28: scene đồ vật phá được, 30 máu, vỡ ra 30 gem, dùng `HealthComponent` và `GemDropper`. Ghi kích thước vào `level_metrics.md` mục 5. Không phụ thuộc task nào |
+ 
+diff --git a/docs/prototype_parameters.md b/docs/prototype_parameters.md
+index b0c4447..bcf1c36 100644
+--- a/docs/prototype_parameters.md
++++ b/docs/prototype_parameters.md
+@@ -119,6 +119,7 @@ Số khởi điểm theo GDD 3.9 và 3.8. Các dòng "đề xuất" do Systems P
+ | `GemReloadUpgrade.ammo_per_gem` | 0,5 | Gem reload: 2 gem hoàn 1 phát. Phần lẻ được cộng dồn, nên 3 gem của một quái thường cho 1 hoặc 2 phát. Đạn đầy thì không tích |
+ | `PiercingRoundsUpgrade.pierce_count` | 1 (đề xuất) | Piercing rounds: đạn xuyên qua 1 quái rồi mới hết. Khối phá được và tường vẫn chặn đạn. Mỗi upgrade chỉ lấy một lần mỗi run nên không cộng dồn. Đạn xuyên vẫn gây đủ damage cho mỗi quái |
+ | `Breakable.chain_delay` | 0,08 s | Chain break: khối vỡ thì 4 khối kề (trên, dưới, trái, phải) vỡ sau 0,08 s, rồi lan tiếp (GDD 3.9). Không lan chéo. Mỗi khối vẫn rơi gem của nó |
++| `GemShotUpgrade.shot_damage` | 10 | Gem shot: mỗi gem nhặt được bắn thêm 1 viên đạn thẳng xuống, 10 damage (GDD 3.9), không tốn đạn và không giật. Đạn bay với `projectile_speed` (600 px/s, nhanh hơn tốc độ rơi tối đa 480). Một quái thường rơi 3 gem nên cho 3 viên (đề xuất: chưa có giới hạn, cần playtest) |
+ | `ExtraChoiceUpgrade.extra_slots` | 1 | Extra choice: mỗi phòng power-up hiện thêm 1 món (4 thay vì 3). Không cộng dồn vì mỗi upgrade chỉ lấy một lần mỗi run (D-20). Bảng 4 ô vẫn vừa màn 640 px (`slot_width` 140) |
+ | `PlayerTuning.jet_brake_decel` | 1500 px/s² (đề xuất) | Jet brake: hết đạn, giữ nút thì đẩy lên mỗi giây chừng này. Lớn hơn trọng lực (980) nên hãm được: từ tốc độ rơi tối đa 480 dừng lại sau khoảng 0,9 s |
+ | `PlayerTuning.jet_brake_max_rise` | 0 px/s (đề xuất) | Jet brake chỉ giúp lơ lửng, không bay lên. Cần playtest: nếu giữ nút lơ lửng mãi quá mạnh thì giảm `jet_brake_decel` xuống sát trọng lực |
+diff --git a/docs/technical_design.md b/docs/technical_design.md
+index 468153a..bbabf01 100644
+--- a/docs/technical_design.md
++++ b/docs/technical_design.md
+@@ -385,9 +385,10 @@ class_name WeaponData extends Resource
+ | `jet_brake` | `jet_brake.tres` (`UpgradeData`) | behaviour | See 6.1 | `Player` asks `has_upgrade` |
+ | `piercing_rounds` | `piercing_rounds.tres` (`PiercingRoundsUpgrade`) | stat | `WeaponData.pierce` goes up by `pierce_count` (1): a bullet passes through one enemy before it is spent. Only enemies (`Hurtbox`, an `Area2D`) can be passed through; breakable blocks and walls are bodies and always stop the bullet | `WeaponMount._spawn_bullet()` copies `pierce` to the bullet; `PlayerBullet._on_hit()` counts it down |
+ | `chain_break` | `chain_break.tres` (`UpgradeData`) | behaviour | A block that breaks also breaks the blocks touching it (up, down, left, right), one after another every `Breakable.chain_delay` (0.08 s). Every kind of block chains, and each one drops its own gems | `Breakable._on_died()` asks `has_upgrade`; blocks find each other through the group `breakable_blocks` |
++| `gem_shot` | `gem_shot.tres` (`GemShotUpgrade`) | stat | `WeaponData.gem_shot_damage` becomes 10: every gem collected fires one extra bullet straight down from the cat (`amount` bullets for a pickup worth more than 1), using no ammo and no recoil. They are normal `PlayerBullet`s, so Piercing rounds applies to them; they never get the Frenzy look | `WeaponMount` listens to `Events.gem_collected` and fires deferred (gems are collected inside a physics callback) |
+ | `extra_choice` | `extra_choice.tres` (`ExtraChoiceUpgrade`) | stat | Power-up rooms offer one more upgrade (4 instead of 3). `apply()` adds `extra_slots` (1) to `RunState.extra_choices`, which `reset()` clears; the number lives in RunState because it belongs to neither the player nor the weapon | `PowerUpStation.open_panel()` adds `RunState.extra_choices` to `choice_count` |
+ 
+-  Numbers are in `docs/prototype_parameters.md` 1.8. All of them are in `resources/upgrades/upgrade_pool.tres`. Tests: `test_upgrade_blast_stomp.gd`, `test_upgrade_spring_legs.gd`, `test_upgrade_gem_reload.gd`, `test_upgrade_jet_brake.gd`, `test_upgrade_extra_choice.gd`, `test_upgrade_piercing_rounds.gd`, `test_upgrade_chain_break.gd`, `test_upgrade_files.gd`.
++  Numbers are in `docs/prototype_parameters.md` 1.8. All of them are in `resources/upgrades/upgrade_pool.tres`. Tests: `test_upgrade_blast_stomp.gd`, `test_upgrade_spring_legs.gd`, `test_upgrade_gem_reload.gd`, `test_upgrade_jet_brake.gd`, `test_upgrade_extra_choice.gd`, `test_upgrade_piercing_rounds.gd`, `test_upgrade_chain_break.gd`, `test_upgrade_gem_shot.gd`, `test_upgrade_files.gd`.
+ * **Contract tests:** `test_run_state_upgrades.gd` (after a run with a stat upgrade and a new `run_started`, the `.tres` values are unchanged and the new run has fresh copies) and `test_game.gd` (the player and the weapon of a real `game.tscn` use the copies, not the files).
+ 
+ ---
+@@ -502,3 +503,4 @@ With no ammo (`WeaponMount.is_empty()`), the same held button calls `_try_dry_br
+ | v0.33 | 16-12-2026 | VS-13: Extra choice upgrade; `RunState.extra_choices` (8), `PowerUpStation` offers `choice_count + extra_choices` (5.7). |
+ | v0.34 | 16-12-2026 | VS-13: Piercing rounds upgrade; `WeaponData.pierce` and `PlayerBullet.pierce` (8). |
+ | v0.35 | 16-12-2026 | VS-13: Chain break upgrade; `Breakable` joins group `breakable_blocks` and gets `chain_delay`, `chain_break()` (5.5, 8). |
++| v0.36 | 16-12-2026 | VS-13: Gem shot upgrade; `WeaponData.gem_shot_damage`, `WeaponMount._fire_gem_shots()` (8). |
+diff --git a/resources/upgrades/gem_shot.tres b/resources/upgrades/gem_shot.tres
+new file mode 100644
+index 0000000..4be73c1
+--- /dev/null
++++ b/resources/upgrades/gem_shot.tres
+@@ -0,0 +1,11 @@
++[gd_resource type="Resource" script_class="GemShotUpgrade" format=3]
++
++[ext_resource type="Script" path="res://scripts/upgrades/gem_shot_upgrade.gd" id="1_upgrade"]
++
++[resource]
++script = ExtResource("1_upgrade")
++id = &"gem_shot"
++category = 1
++display_name = "Gem Shot"
++description = "Every gem you collect fires an extra bullet downward. It uses no ammo."
++shot_damage = 10
+diff --git a/resources/upgrades/upgrade_pool.tres b/resources/upgrades/upgrade_pool.tres
+index 9aceb00..79ada03 100644
+--- a/resources/upgrades/upgrade_pool.tres
++++ b/resources/upgrades/upgrade_pool.tres
+@@ -9,7 +9,8 @@
+ [ext_resource type="Resource" path="res://resources/upgrades/extra_choice.tres" id="7_extra"]
+ [ext_resource type="Resource" path="res://resources/upgrades/piercing_rounds.tres" id="8_pierce"]
+ [ext_resource type="Resource" path="res://resources/upgrades/chain_break.tres" id="9_chain"]
++[ext_resource type="Resource" path="res://resources/upgrades/gem_shot.tres" id="10_shot"]
+ 
+ [resource]
+ script = ExtResource("1_pool")
+-upgrades = Array[ExtResource("2_data")]([ExtResource("3_blast"), ExtResource("4_spring"), ExtResource("5_reload"), ExtResource("6_jet"), ExtResource("7_extra"), ExtResource("8_pierce"), ExtResource("9_chain")])
++upgrades = Array[ExtResource("2_data")]([ExtResource("3_blast"), ExtResource("4_spring"), ExtResource("5_reload"), ExtResource("6_jet"), ExtResource("7_extra"), ExtResource("8_pierce"), ExtResource("9_chain"), ExtResource("10_shot")])
+diff --git a/scripts/upgrades/gem_shot_upgrade.gd b/scripts/upgrades/gem_shot_upgrade.gd
+new file mode 100644
+index 0000000..43297fb
+--- /dev/null
++++ b/scripts/upgrades/gem_shot_upgrade.gd
+@@ -0,0 +1,16 @@
++class_name GemShotUpgrade
++extends UpgradeData
++## Gem shot (GDD 3.9, #4): each gem collected fires one extra bullet downward, using no ammo.
++##
++## A stat upgrade: it sets `gem_shot_damage` on the run's copy of WeaponData. WeaponMount fires the
++## bullets when it hears `Events.gem_collected`.
++
++## Damage of each extra bullet (GDD 3.9: 10).
++@export var shot_damage: int = 10
++
++
++func apply(run_state: Node) -> void:
++	var weapon: WeaponData = run_state.get("weapon") as WeaponData
++	if weapon == null:
++		return
++	weapon.gem_shot_damage = maxi(weapon.gem_shot_damage, shot_damage)
+diff --git a/scripts/weapons/weapon_data.gd b/scripts/weapons/weapon_data.gd
+index c794e83..534f30e 100644
+--- a/scripts/weapons/weapon_data.gd
++++ b/scripts/weapons/weapon_data.gd
+@@ -25,6 +25,11 @@ extends Resource
+ ## (GDD 3.9) adds 1. Blocks and walls still stop the bullet.
+ @export var pierce: int = 0
+ 
++@export_group("Gem shot")
++## Damage of the extra bullet each gem collected fires downward. 0 = gems fire nothing. The Gem
++## shot upgrade (GDD 3.9) sets it to 10. These bullets use no ammo.
++@export var gem_shot_damage: int = 0
++
+ @export_group("Gem reload")
+ ## Ammo refilled per gem collected. 0 = gems do not refill ammo. The Gem reload upgrade (GDD 3.9)
+ ## sets it to 0.5, so 2 gems give back 1 shot.
+diff --git a/scripts/weapons/weapon_mount.gd b/scripts/weapons/weapon_mount.gd
+index efeb4e2..7c753bd 100644
+--- a/scripts/weapons/weapon_mount.gd
++++ b/scripts/weapons/weapon_mount.gd
+@@ -89,10 +89,28 @@ func _on_frenzy_ended() -> void:
+ 	_frenzy = false
+ 
+ 
++## Gem shot upgrade (GDD 3.9): each gem fires one extra bullet downward, using no ammo. Deferred,
++## because gems are collected inside a physics callback, where nodes cannot be added.
++func _fire_gem_shots(count: int) -> void:
++	var container: Node = get_tree().get_first_node_in_group(Groups.PROJECTILES)
++	if container == null:
++		push_error("WeaponMount: no node in group 'projectiles' (TDD 4.1)")
++		return
++	for i: int in count:
++		var bullet: PlayerBullet = data.projectile_scene.instantiate() as PlayerBullet
++		bullet.speed = data.projectile_speed
++		bullet.damage = data.gem_shot_damage
++		bullet.pierce = data.pierce
++		container.add_child(bullet)
++		bullet.global_position = global_position
++
++
+ ## Gem reload upgrade (GDD 3.9): gems refill ammo by `gem_reload_ratio` shots each. Parts of a shot
+ ## are carried over, so 3 gems at 0.5 give 1 shot and then 2 on the next 3. A full magazine
+ ## banks nothing.
+ func _on_gem_collected(amount: int) -> void:
++	if data.gem_shot_damage > 0 and amount > 0:
++		_fire_gem_shots.call_deferred(amount)
+ 	if data.gem_reload_ratio <= 0.0 or amount <= 0:
+ 		return
+ 	if ammo >= data.max_ammo:
+diff --git a/tests/unit/test_upgrade_files.gd b/tests/unit/test_upgrade_files.gd
+index b3e41bd..004fa95 100644
+--- a/tests/unit/test_upgrade_files.gd
++++ b/tests/unit/test_upgrade_files.gd
+@@ -11,6 +11,7 @@ const UPGRADES: Dictionary[StringName, int] = {
+ 	&"extra_choice": UpgradeData.Category.UTILITY,
+ 	&"piercing_rounds": UpgradeData.Category.PROJECTILE,
+ 	&"chain_break": UpgradeData.Category.OFFENSIVE,
++	&"gem_shot": UpgradeData.Category.PROJECTILE,
+ }
+ const POOL_PATH: String = "res://resources/upgrades/upgrade_pool.tres"
+ 
+@@ -65,6 +66,7 @@ func test_taking_each_upgrade_leaves_the_resource_files_alone() -> void:
+ 	var bounce: float = tuning.bounce_scale
+ 	var ratio: float = weapon.gem_reload_ratio
+ 	var pierce: int = weapon.pierce
++	var shot: int = weapon.gem_shot_damage
+ 	RunState.set_bases(tuning, weapon)
+ 	RunState.reset()
+ 	for id: StringName in UPGRADES:
+@@ -73,4 +75,5 @@ func test_taking_each_upgrade_leaves_the_resource_files_alone() -> void:
+ 	check_eq(tuning.bounce_scale, bounce, "bounce scale untouched")
+ 	check_eq(weapon.gem_reload_ratio, ratio, "basic_blaster.tres untouched")
+ 	check_eq(weapon.pierce, pierce, "pierce in basic_blaster.tres untouched")
++	check_eq(weapon.gem_shot_damage, shot, "gem shot in basic_blaster.tres untouched")
+ 	RunState.reset()
+diff --git a/tests/unit/test_upgrade_gem_shot.gd b/tests/unit/test_upgrade_gem_shot.gd
+new file mode 100644
+index 0000000..fa97557
+--- /dev/null
++++ b/tests/unit/test_upgrade_gem_shot.gd
+@@ -0,0 +1,116 @@
++extends TestCase
++## VS-13, Gem shot (GDD 3.9 #4): each gem collected fires one extra bullet downward (10 damage),
++## using no ammo.
++
++const GEM_SHOT: UpgradeData = preload("res://resources/upgrades/gem_shot.tres")
++const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
++
++var container: Node2D
++var weapon: WeaponMount
++
++
++func _ready() -> void:
++	var base: WeaponData = load("res://resources/weapons/basic_blaster.tres") as WeaponData
++	RunState.set_bases(load("res://resources/player/player_tuning.tres") as PlayerTuning, base)
++	RunState.reset()
++	container = add_container(Groups.PROJECTILES)
++	var player: Player = PLAYER_SCENE.instantiate() as Player
++	add_child(player)
++	player.use_run_data(RunState.player_tuning, RunState.weapon)
++	weapon = player.get_node("WeaponMount") as WeaponMount
++
++
++func _exit_tree() -> void:
++	RunState.reset()
++
++
++func _frames(count: int) -> void:
++	for i: int in count:
++		await get_tree().physics_frame
++
++
++func _bullets() -> Array[PlayerBullet]:
++	var found: Array[PlayerBullet] = []
++	for child: Node in container.get_children():
++		if child is PlayerBullet:
++			found.append(child as PlayerBullet)
++	return found
++
++
++func test_without_the_upgrade_gems_fire_nothing() -> void:
++	Events.gem_collected.emit(1)
++	await _frames(2)
++	check_eq(_bullets().size(), 0, "no bullet without the upgrade")
++	check_eq(weapon.data.gem_shot_damage, 0, "damage is 0 by default")
++
++
++func test_a_gem_fires_one_bullet_of_ten_damage() -> void:
++	RunState.add_upgrade(GEM_SHOT)
++	Events.gem_collected.emit(1)
++	await _frames(2)
++	var bullets: Array[PlayerBullet] = _bullets()
++	check_eq(bullets.size(), 1, "one gem, one bullet")
++	if bullets.size() == 1:
++		check_eq(bullets[0].damage, 10, "the bullet deals 10 damage")
++		check(bullets[0].speed > 0.0, "it flies downward")
++		check(bullets[0].global_position.distance_to(weapon.global_position) < 40.0, "it starts at the cat")
++
++
++func test_a_bigger_pickup_fires_one_bullet_per_gem() -> void:
++	RunState.add_upgrade(GEM_SHOT)
++	Events.gem_collected.emit(3)
++	await _frames(2)
++	check_eq(_bullets().size(), 3, "three gems, three bullets")
++
++
++func test_it_uses_no_ammo() -> void:
++	RunState.add_upgrade(GEM_SHOT)
++	var before: int = weapon.ammo
++	Events.gem_collected.emit(2)
++	await _frames(2)
++	check_eq(weapon.ammo, before, "ammo is unchanged")
++
++
++func test_it_works_with_an_empty_gun() -> void:
++	RunState.add_upgrade(GEM_SHOT)
++	weapon.ammo = 0
++	Events.gem_collected.emit(1)
++	await _frames(2)
++	check_eq(_bullets().size(), 1, "an empty gun still gets the gem shot")
++
++
++func test_a_zero_or_negative_amount_fires_nothing() -> void:
++	RunState.add_upgrade(GEM_SHOT)
++	Events.gem_collected.emit(0)
++	Events.gem_collected.emit(-2)
++	await _frames(2)
++	check_eq(_bullets().size(), 0, "nothing for a pickup worth nothing")
++
++
++func test_piercing_rounds_applies_to_the_gem_bullets() -> void:
++	RunState.add_upgrade(GEM_SHOT)
++	RunState.add_upgrade(load("res://resources/upgrades/piercing_rounds.tres") as UpgradeData)
++	Events.gem_collected.emit(1)
++	await _frames(2)
++	var bullets: Array[PlayerBullet] = _bullets()
++	check_eq(bullets.size(), 1, "one bullet")
++	if bullets.size() == 1:
++		check_eq(bullets[0].pierce, 1, "it can pass through one enemy")
++
++
++func test_without_a_container_it_logs_an_error_and_fires_nothing() -> void:
++	RunState.add_upgrade(GEM_SHOT)
++	container.remove_from_group(Groups.PROJECTILES)
++	expect_error("no node in group 'projectiles'")
++	Events.gem_collected.emit(1)
++	await _frames(2)
++	check_eq(_bullets().size(), 0, "nothing was fired")
++
++
++func test_taking_it_twice_does_not_stack_and_the_next_run_starts_without_it() -> void:
++	RunState.add_upgrade(GEM_SHOT)
++	check_eq(RunState.weapon.gem_shot_damage, 10, "10 damage")
++	RunState.reset()
++	check_eq(RunState.weapon.gem_shot_damage, 0, "a fresh copy next run")
++	var file: WeaponData = load("res://resources/weapons/basic_blaster.tres") as WeaponData
++	check_eq(file.gem_shot_damage, 0, "basic_blaster.tres untouched")

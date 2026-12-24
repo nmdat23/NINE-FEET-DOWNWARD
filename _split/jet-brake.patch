@@ -1,0 +1,246 @@
+diff --git a/docs/prototype_parameters.md b/docs/prototype_parameters.md
+index 5dc9838..46046e0 100644
+--- a/docs/prototype_parameters.md
++++ b/docs/prototype_parameters.md
+@@ -117,8 +117,9 @@ Số khởi điểm theo GDD 3.9 và 3.8. Các dòng "đề xuất" do Systems P
+ | `StompRules.blast_radius`, `blast_damage` | 24 px, 15 | Blast stomp: nổ quanh quái bị dẫm, 15 damage giết một quái thường (GDD 3.9, D-19) |
+ | `SpringLegsUpgrade.height_scale` | 1,15 | Spring legs: nhảy và nảy cao hơn 15%. Tốc độ bật nhân √1,15 ≈ 1,072, vì độ cao tỉ lệ với bình phương tốc độ. Nhảy giữ nút từ khoảng 58 px lên khoảng 67 px |
+ | `GemReloadUpgrade.ammo_per_gem` | 0,5 | Gem reload: 2 gem hoàn 1 phát. Phần lẻ được cộng dồn, nên 3 gem của một quái thường cho 1 hoặc 2 phát. Đạn đầy thì không tích |
+-| `PlayerTuning.jet_brake_decel` | 1500 px/s² (đề xuất) | Jet brake: hết đạn, giữ nút thì đẩy lên mỗi giây chừng này. Lớn hơn trọng lực (980) nên hãm được: từ tốc độ rơi tối đa 480 dừng lại sau khoảng 0,9 s |
+-| `PlayerTuning.jet_brake_max_rise` | 0 px/s (đề xuất) | Jet brake chỉ giúp lơ lửng, không bay lên. Cần playtest: nếu giữ nút lơ lửng mãi quá mạnh thì giảm `jet_brake_decel` xuống sát trọng lực |
++| `PlayerTuning.jet_brake_decel` | 1500 px/s² (đề xuất) | Jet brake: hết đạn, giữ nút thì giảm tốc độ rơi chừng này mỗi giây. Lớn hơn trọng lực (980) nên thắng được trọng lực: từ tốc độ rơi tối đa 480 xuống tốc độ rơi chậm sau khoảng 0,25 s |
++| `PlayerTuning.jet_brake_lift_speed` | 200 px/s (đề xuất) | Jet brake: lần giữ nút đầu tiên trong một pha rơi đẩy mèo lên với tốc độ này rồi trọng lực kéo xuống, bay lên khoảng 20 px. Mỗi pha rơi chỉ một lần, chạm đất hoặc nảy từ quái thì có lại, để bấm liên tục không bay lên mãi. Cần playtest: tăng nếu muốn bay cao hơn |
++| `PlayerTuning.jet_brake_fall_speed` | 120 px/s (đề xuất) | Jet brake chỉ làm rơi chậm tới tốc độ này (bằng một phần tư tốc độ rơi tối đa), không làm mèo đứng yên hay bay lên. Mèo đang bay lên thì không bị ảnh hưởng. Cần playtest: tăng nếu rơi chậm quá mạnh, giảm nếu chưa đủ cứu được pha rơi dài |
+ 
+ ---
+ 
+@@ -171,4 +172,4 @@ Số khởi điểm theo GDD 3.9 và 3.8. Các dòng "đề xuất" do Systems P
+ | 15-12-2026 | `hit_flash_color`, `death_flash_color` của quái tuần tra | trắng → vàng `Color(1, 0.88, 0.3)` | Quái tuần tra giờ là rùa trắng (VS-31), nháy trắng sẽ không thấy (style guide mục 6) |
+ | 14-12-2026 | Hitbox của player | 10×16 → 10×14 | Lead: mèo vẽ lại thấp hơn 1 tile như Downwell, hitbox không được cao hơn hình. Giữ nguyên đáy nên chân, súng và tiếp đất không đổi |
+ | 15-12-2026 | `frenzy_damage`, `frenzy_threshold`, `streak_time` | mới, 15, 30, 5 s | VS-10: số khởi điểm theo GDD 3.8 (D-09). `frenzy_scale` 1,6 và `frenzy_color` do Systems Programmer đề xuất |
+-| 15-12-2026 | `interact_max_speed`, `confirm_lock`, vùng 64×32, `jet_brake_decel`, `jet_brake_max_rise` | mới, 10 px/s, 0,25 s, 64×32 px, 1500, 0 | VS-12, VS-13: số khởi điểm do Systems Programmer đề xuất, chưa chơi thử |
++| 15-12-2026 | `interact_max_speed`, `confirm_lock`, vùng 64×32, `jet_brake_decel`, `jet_brake_fall_speed`, `jet_brake_lift_speed` | mới, 10 px/s, 0,25 s, 64×32 px, 1500, 120, 200 | VS-12, VS-13: số khởi điểm do Systems Programmer đề xuất, chưa chơi thử |
+diff --git a/docs/technical_design.md b/docs/technical_design.md
+index 92ae25b..9b35494 100644
+--- a/docs/technical_design.md
++++ b/docs/technical_design.md
+@@ -297,7 +297,7 @@ Jetpack                            ← escape sequence only (GDD 4.4)
+ * **Escape sequence (GDD 4.4)** inverts the rules (thrust up, camera scrolls up). It is a separate `Jetpack` state, not `if is_escaping` checks scattered through the code.
+ 
+ * **Interaction (VS-12, D-26):** the one button opens a room or shop panel instead of jumping when `can_interact()` is true (5.7). Elsewhere it works as before. In the air nothing changes.
+-* **Jet brake (VS-13):** with no ammo, if `RunState.has_upgrade(&"jet_brake")`, a held button (after a press in the air, like firing) calls `apply_recoil(jet_brake_decel * delta, jet_brake_max_rise)` every tick instead of the small dry brake (D-16).
++* **Jet brake (VS-13):** with no ammo, if `RunState.has_upgrade(&"jet_brake")`, a held button (after a press in the air, like firing) works like a jetpack instead of the small dry brake (D-16). The first press in a fall kicks the cat up at `jet_brake_lift_speed` (a short rise, about 20 px; a faster rise is not cut). After that every tick slows the fall by `jet_brake_decel * delta`, down to `jet_brake_fall_speed` and no further, so the cat floats down slowly. It never hovers. The kick is used up for the rest of the fall; landing, `bounce()` and `hurt_bounce()` give it back, so tapping the button cannot climb forever.
+ 
+ ### 6.2 Weapon
+ 
+diff --git a/resources/upgrades/jet_brake.tres b/resources/upgrades/jet_brake.tres
+index 966dab3..519872f 100644
+--- a/resources/upgrades/jet_brake.tres
++++ b/resources/upgrades/jet_brake.tres
+@@ -7,4 +7,4 @@ script = ExtResource("1_upgrade")
+ id = &"jet_brake"
+ category = 3
+ display_name = "Jet Brake"
+-description = "With an empty gun, hold the button to brake your fall like a jetpack."
++description = "With an empty gun, hold the button to hop up a little and float down slowly."
+diff --git a/scripts/player/player.gd b/scripts/player/player.gd
+index 9c1dcec..3d42bfe 100644
+--- a/scripts/player/player.gd
++++ b/scripts/player/player.gd
+@@ -41,6 +41,9 @@ var _fire_armed: bool = false
+ var _jump_cuttable: bool = false
+ ## Seconds until the next dry brake is allowed (D-16).
+ var _dry_brake_cooldown_left: float = 0.0
++## True once the jet brake has kicked the cat up in this fall. Landing and bounces give it back,
++## so tapping the button cannot climb forever (GDD 3.9, proposed).
++var _jet_kick_used: bool = false
+ ## How many rooms or shops the cat is next to. While above 0, the button can open a panel (D-26).
+ var _interact_zones: int = 0
+ 
+@@ -86,6 +89,7 @@ func _physics_process(delta: float) -> void:
+ 		_fire_armed = false
+ 		_jump_cuttable = false
+ 		_dry_brake_cooldown_left = 0.0
++		_jet_kick_used = false
+ 		landed.emit(last_fall_speed)
+ 		_weapon.refill()
+ 	_visual.update_pose(is_on_floor())
+@@ -117,6 +121,7 @@ func bounce(force: float) -> void:
+ 	velocity.y = -force * tuning.bounce_scale
+ 	_jump_cuttable = true
+ 	_fire_armed = false
++	_jet_kick_used = false
+ 
+ 
+ ## Knocks the player up after landing on spikes (D-17). Unlike bounce(),
+@@ -127,6 +132,7 @@ func hurt_bounce(force: float) -> void:
+ 	velocity.y = -force
+ 	_jump_cuttable = false
+ 	_fire_armed = false
++	_jet_kick_used = false
+ 
+ 
+ ## A power-up room or shop calls this when the cat steps next to it, and exit_interact_zone()
+@@ -231,10 +237,20 @@ func _try_dry_brake() -> void:
+ 	dry_braked.emit()
+ 
+ 
+-## Jet brake upgrade: with no ammo the held button brakes the fall every tick, like a jetpack,
+-## instead of the small repeated dry brake. Same cap logic as recoil (GDD 3.9, D-16).
++## Jet brake upgrade: with no ammo the held button works like a jetpack, instead of the small
++## repeated dry brake (GDD 3.9, D-16). The first time in a fall it kicks the cat up a short way
++## (`jet_brake_lift_speed`). After that it slows the fall down to `jet_brake_fall_speed` and the cat
++## floats down at that speed: it never hovers, and it does not rise again until it lands or bounces.
+ func _jet_brake(delta: float) -> void:
+-	apply_recoil(tuning.jet_brake_decel * delta, tuning.jet_brake_max_rise)
++	if not _jet_kick_used:
++		_jet_kick_used = true
++		velocity.y = minf(velocity.y, -tuning.jet_brake_lift_speed)
++		_jump_cuttable = false
++		return
++	if velocity.y <= tuning.jet_brake_fall_speed:
++		return
++	velocity.y = maxf(velocity.y - tuning.jet_brake_decel * delta, tuning.jet_brake_fall_speed)
++	_jump_cuttable = false
+ 
+ 
+ func _apply_horizontal(delta: float, on_floor: bool) -> void:
+diff --git a/scripts/player/player_tuning.gd b/scripts/player/player_tuning.gd
+index 84316da..522c55c 100644
+--- a/scripts/player/player_tuning.gd
++++ b/scripts/player/player_tuning.gd
+@@ -39,9 +39,12 @@ extends Resource
+ @export var interact_max_speed: float = 10.0
+ 
+ @export_group("Jet brake")
+-## Jet brake upgrade (GDD 3.9): with no ammo, the held button pushes the cat up by this much
+-## every second, px/s². Above `gravity` (980) it brakes the fall; the cat never rises faster than
+-## `jet_brake_max_rise`. Proposed 1500: stops a full-speed fall in about 0.9 s.
++## Jet brake upgrade (GDD 3.9): with no ammo, the held button slows a fall by this much every
++## second, px/s². Above `gravity` (980), so it wins against gravity while it brakes. Proposed 1500.
+ @export var jet_brake_decel: float = 1500.0
+-## The jet brake never pushes the cat upward faster than this, px/s. 0 = it can hover but not climb.
+-@export var jet_brake_max_rise: float = 0.0
++## The jet brake slows the fall down to this speed and no further, px/s: the cat keeps falling,
++## it does not hover. Proposed 120 (a quarter of `max_fall_speed`). A cat that is rising is not touched.
++@export var jet_brake_fall_speed: float = 120.0
++## The first jet brake in a fall kicks the cat up at this speed, px/s, before it floats down. Gravity
++## then takes the cat over the top: 200 rises about 20 px. Proposed. A faster rise is not cut.
++@export var jet_brake_lift_speed: float = 200.0
+diff --git a/tests/unit/test_upgrade_jet_brake.gd b/tests/unit/test_upgrade_jet_brake.gd
+index 215a673..0b1c07c 100644
+--- a/tests/unit/test_upgrade_jet_brake.gd
++++ b/tests/unit/test_upgrade_jet_brake.gd
+@@ -1,6 +1,7 @@
+ extends TestCase
+ ## VS-13, Jet brake (GDD 3.9 #9): with no ammo, holding the button brakes the fall continuously,
+-## like a jetpack, instead of the small repeated dry brake (D-16).
++## like a jetpack, instead of the small repeated dry brake (D-16). The first press in a fall kicks the
++## cat up a short way, then it floats down slowly: it does not hover.
+ 
+ const JET_BRAKE: UpgradeData = preload("res://resources/upgrades/jet_brake.tres")
+ const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
+@@ -45,28 +46,85 @@ func test_defaults() -> void:
+ 	_spawn(true)
+ 	check_eq(player.tuning.jet_brake_decel, 1500.0, "proposed decel")
+ 	check(player.tuning.jet_brake_decel > player.tuning.gravity, "stronger than gravity, so it can brake")
+-	check_eq(player.tuning.jet_brake_max_rise, 0.0, "it hovers but does not climb")
++	check_eq(player.tuning.jet_brake_fall_speed, 120.0, "proposed slow fall speed")
++	check(player.tuning.jet_brake_fall_speed > 0.0, "the cat keeps falling, it does not hover")
++	check(player.tuning.jet_brake_fall_speed < player.tuning.max_fall_speed, "slower than a normal fall")
++	check_eq(player.tuning.jet_brake_lift_speed, 200.0, "proposed lift speed")
+ 
+ 
+-func test_holding_the_button_slows_a_fall_every_tick() -> void:
++func test_holding_the_button_kicks_the_cat_up_at_once() -> void:
+ 	_spawn(true)
+ 	RunState.add_upgrade(JET_BRAKE)
+ 	player.velocity.y = 400.0
+ 	# The first awaited frame returns before the player's own tick has run, so wait for two.
+ 	await _hold(2)
+-	var after_one: float = player.velocity.y
+-	await _frames(10)
+-	check(after_one < 400.0, "braking started at the first tick, vy = %f" % after_one)
+-	check(player.velocity.y < after_one, "and kept braking while held, vy = %f" % player.velocity.y)
++	check(player.velocity.y < 0.0, "a fast fall turns into a rise, vy = %f" % player.velocity.y)
+ 
+ 
+-func test_holding_long_enough_hovers_the_cat() -> void:
++func test_the_rise_is_short() -> void:
++	_spawn(true)
++	RunState.add_upgrade(JET_BRAKE)
++	player.velocity.y = 400.0
++	await _hold(2)
++	var start_y: float = player.global_position.y
++	var highest: float = start_y
++	for i: int in 40:
++		await get_tree().physics_frame
++		highest = minf(highest, player.global_position.y)
++	var rise: float = start_y - highest
++	check(rise > 5.0, "the cat rose a little, %f px" % rise)
++	check(rise < 40.0, "but only a short way, %f px" % rise)
++
++
++func test_after_the_rise_the_cat_floats_down_slowly() -> void:
+ 	_spawn(true)
+ 	RunState.add_upgrade(JET_BRAKE)
+ 	player.velocity.y = 400.0
+ 	await _hold(90)
+-	check(absf(player.velocity.y) < 20.0, "the fall stopped, vy = %f" % player.velocity.y)
+-	check(player.velocity.y > -player.tuning.jet_brake_max_rise - 1.0, "and it did not climb")
++	var slow: float = player.tuning.jet_brake_fall_speed
++	check(absf(player.velocity.y - slow) < 20.0, "it fell at the brake speed, vy = %f" % player.velocity.y)
++	check(player.velocity.y > 0.0, "and it is still falling, vy = %f" % player.velocity.y)
++
++
++func test_the_cat_keeps_sinking_while_it_floats() -> void:
++	_spawn(true)
++	RunState.add_upgrade(JET_BRAKE)
++	player.velocity.y = 400.0
++	await _hold(60)
++	var y_before: float = player.global_position.y
++	await _frames(30)
++	check(player.global_position.y > y_before + 30.0, "it moved down, not hovering: y %f -> %f" % [y_before, player.global_position.y])
++
++
++func test_the_kick_happens_once_per_fall() -> void:
++	_spawn(true)
++	RunState.add_upgrade(JET_BRAKE)
++	player.velocity.y = 400.0
++	await _hold(60)
++	Input.action_release("jump")
++	await _frames(3)
++	await _hold(2)
++	check(player.velocity.y > 0.0, "a second press in the same fall does not lift again, vy = %f" % player.velocity.y)
++
++
++func test_a_bounce_gives_the_kick_back() -> void:
++	_spawn(true)
++	RunState.add_upgrade(JET_BRAKE)
++	player.velocity.y = 400.0
++	await _hold(30)
++	Input.action_release("jump")
++	await _frames(3)
++	player.bounce(50.0)
++	await _hold(2)
++	check(player.velocity.y < -100.0, "kicked up again after a bounce, vy = %f" % player.velocity.y)
++
++
++func test_a_faster_rise_is_not_cut() -> void:
++	_spawn(true)
++	RunState.add_upgrade(JET_BRAKE)
++	player.velocity.y = -300.0
++	await _hold(3)
++	check(player.velocity.y < -200.0, "still rising fast, vy = %f" % player.velocity.y)
+ 
+ 
+ func test_it_does_not_use_the_dry_brake() -> void:
+@@ -84,7 +142,7 @@ func test_releasing_the_button_lets_the_cat_fall_again() -> void:
+ 	await _hold(60)
+ 	Input.action_release("jump")
+ 	await _frames(20)
+-	check(player.velocity.y > 100.0, "falling again after letting go, vy = %f" % player.velocity.y)
++	check(player.velocity.y > player.tuning.jet_brake_fall_speed + 100.0, "falling fast again after letting go, vy = %f" % player.velocity.y)
+ 
+ 
+ func test_without_the_upgrade_the_dry_brake_is_unchanged() -> void:
