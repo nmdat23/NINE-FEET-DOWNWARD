@@ -160,6 +160,38 @@ func test_the_pull_starts_slow_and_speeds_up() -> void:
 		check(speeds[1] > speeds[0], "then speeds up, %f -> %f" % [speeds[0], speeds[1]])
 
 
+func test_a_cat_falling_past_during_the_delay_is_still_chased() -> void:
+	# A cat falling at full speed crosses the magnet area in less than magnet_delay, and passes
+	# beside the gem without touching it. The gem must remember it, chase it and catch it.
+	Events.gem_collected.connect(_on_gem_collected)
+	var player: Player = PLAYER_SCENE.instantiate() as Player
+	add_child(player)
+	player.velocity.y = 480.0
+	var gem: Gem = _add_gem(Vector2(24, 40))
+	gem.toss(0.0)
+	await _frames(150)
+	check_eq(collected.size(), 1, "the gem caught the falling cat")
+	Events.gem_collected.disconnect(_on_gem_collected)
+
+
+func test_a_flying_gem_keeps_its_speed_when_the_player_comes_back_in_range() -> void:
+	# A cat falling faster than the gem's start speed leaves the magnet area and comes back in
+	# while the gem chases it. That must not restart the flight at the slow start speed.
+	_add_ground()
+	var player: Player = _add_player(0.0)
+	var gem: Gem = _add_gem(Vector2(44, 94))
+	var waited: int = 0
+	while gem.velocity.length() < gem.tuning.magnet_start_speed + 50.0 and waited < 60:
+		await get_tree().physics_frame
+		waited += 1
+	var speed: float = gem.velocity.length()
+	check(speed > gem.tuning.magnet_start_speed, "the gem has sped up, got %f" % speed)
+	gem._on_magnet_body_entered(player)
+	await get_tree().physics_frame
+	if is_instance_valid(gem) and not gem.is_queued_for_deletion():
+		check(gem.velocity.length() >= speed, "still at least %f after the player re-entered, got %f" % [speed, gem.velocity.length()])
+
+
 func test_gem_collected_emits_amount_once() -> void:
 	Events.gem_collected.connect(_on_gem_collected)
 	var gem: Gem = _add_gem(Vector2.ZERO)

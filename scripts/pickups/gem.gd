@@ -3,8 +3,8 @@ extends CharacterBody2D
 ## A gem pickup (FP-10, D-07). Spawned by GemDropper (FP-11) into the node in group `pickups`.
 ##
 ## After spawning, call toss() to pop it out. It falls, rests on the ground, and once the
-## player is within `magnet_radius` and `magnet_delay` has passed, it flies to the player until
-## picked up. The flight starts slow and speeds up to `magnet_speed`. It never
+## player has come within `magnet_radius` and `magnet_delay` has passed, it flies to the player
+## until picked up. The flight starts slow and speeds up to `magnet_speed`. It never
 ## disappears by itself (D-07). Picking it up emits `Events.gem_collected` exactly once.
 ## It does not count gems: RunState does (FP-13). Where it is picked up it leaves `collect_effect`
 ## (TDD 5.9).
@@ -18,7 +18,8 @@ extends CharacterBody2D
 var _collected: bool = false
 ## The player this gem is flying to. Set once the player is in the magnet area after the delay.
 var _target: Player = null
-## The player inside the magnet area, waiting for `magnet_delay` to pass.
+## The player who came into the magnet area during `magnet_delay`. Remembered even if they leave,
+## so a cat falling past the gem during the delay is still chased.
 var _nearby: Player = null
 ## Seconds since the gem spawned.
 var _age: float = 0.0
@@ -37,7 +38,6 @@ func _ready() -> void:
 	# Gem magnet (extra upgrade): gems already lying around grow their radius when it is taken.
 	RunState.upgrades_changed.connect(_refresh_magnet_radius)
 	_magnet_area.body_entered.connect(_on_magnet_body_entered)
-	_magnet_area.body_exited.connect(_on_magnet_body_exited)
 	_pickup_area.body_entered.connect(_on_pickup_body_entered)
 
 
@@ -102,7 +102,8 @@ static func fall_speed(current: float, gravity: float, max_speed: float, delta: 
 
 
 func _start_flight(player: Player) -> void:
-	if not is_instance_valid(player) or player.is_dead:
+	# A gem already flying keeps its speed: the player stepping back into range must not slow it.
+	if _target != null or not is_instance_valid(player) or player.is_dead:
 		return
 	_target = player
 	_flight_speed = tuning.magnet_start_speed
@@ -116,13 +117,6 @@ func _on_magnet_body_entered(body: Node2D) -> void:
 		_start_flight(player)
 	else:
 		_nearby = player
-
-
-func _on_magnet_body_exited(body: Node2D) -> void:
-	# A gem already flying keeps flying (prototype_parameters 1.6). One still waiting forgets the
-	# player who left.
-	if body == _nearby:
-		_nearby = null
 
 
 func _on_pickup_body_entered(body: Node2D) -> void:

@@ -306,7 +306,7 @@ Movement behaviour (tracking, horizontal patrol, wall crawling) is a separate sc
 
 * **Body:** layer `pickup`, mask `player` + `world` (5.3), so it rests on the ground. Children `MagnetArea` and `PickupArea` (`Area2D`, no layer, mask `player`) find the player without any group or node path.
 * **Spawner contract (FP-11):** instantiate `gem.tscn`, add it to the node in group `pickups` (4.1), then call `gem.toss()`. The gem pops up and sideways, falls, and rests on the ground. It never disappears by itself (D-07).
-* **Magnet:** once a living player is within `magnet_radius` and the gem is at least `magnet_delay` old, the gem flies to the player until picked up. The flight starts at `magnet_start_speed` and speeds up by `magnet_acceleration` to `magnet_speed`. It does not let go if the player moves away, and falls again only if the player dies. Touching the gem (`PickupArea`) picks it up at once, even during the delay.
+* **Magnet:** once a living player has come within `magnet_radius` and the gem is at least `magnet_delay` old, the gem flies to the player until picked up. A player who came within range during the delay is remembered even after leaving it, so a cat falling past is still chased. A gem already flying never restarts its flight. The flight starts at `magnet_start_speed` and speeds up by `magnet_acceleration` to `magnet_speed`. It does not let go if the player moves away, and falls again only if the player dies. Touching the gem (`PickupArea`) picks it up at once, even during the delay.
 * **Pickup:** touching a living player emits `Events.gem_collected(amount)` once, then the gem frees itself. `gem.gd` is the only emitter. Counting is `RunState`'s job (FP-13).
 
 

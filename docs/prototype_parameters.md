@@ -82,7 +82,7 @@ Lead chốt ngày 29-11-2026. Chỉnh lại sau khi chơi thử.
 | :-- | :-- | :-- |
 | `amount` | 1 | Số gem mỗi viên cộng vào khi nhặt (`Events.gem_collected(amount)`) |
 | `magnet_radius` | 48 px (3 tile) | Player tới gần trong bán kính này thì gem tự bay về phía player |
-| `magnet_delay` | 0,25 s | Lead chốt 24-12-2026. Gem mới sinh ra chưa bị hút trong khoảng này, để người chơi thấy gem văng ra. Player đứng sẵn trong bán kính thì hết giờ chờ gem mới bay. Chạm vào gem vẫn nhặt được ngay |
+| `magnet_delay` | 0,25 s | Lead chốt 24-12-2026. Gem mới sinh ra chưa bị hút trong khoảng này, để người chơi thấy gem văng ra. Player đi vào bán kính trong lúc chờ thì gem nhớ player đó, hết giờ chờ là bay theo dù player đã ra khỏi bán kính (mèo rơi nhanh lướt qua gem vẫn được đuổi theo). Chạm vào gem vẫn nhặt được ngay |
 | `magnet_start_speed` / `magnet_acceleration` | 250 px/s / 800 px/s² | Lead chốt 24-12-2026. Gem bắt đầu bay về chậm rồi tăng tốc, sau khoảng 0,44 s thì đạt `magnet_speed` |
 | `magnet_speed` | 600 px/s (đề xuất) | Tốc độ bay về tối đa. Cao hơn `max_fall_speed` của player (480) để gem đuổi kịp player đang rơi. Gem đã bị hút thì bay tới khi được nhặt, không nhả ra nếu player rời khỏi bán kính |
 | `toss_speed` / `toss_spread` | 140 px/s (đề xuất) / 100 px/s | Văng lên 140 px/s (cao khoảng 39 px, lên trong khoảng 0,56 s) và lệch ngẫu nhiên tối đa 100 px/s sang hai bên. `toss_spread` Lead chốt 24-12-2026 |
