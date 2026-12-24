@@ -39,6 +39,12 @@ const DEBRIS: PackedScene = preload("res://scenes/fx/debris.tscn")
 ## Pieces of rubble one break throws out.
 @export var debris_count: int = 4
 
+## Sounds (TDD 2.5). Null = silent. A hit that does not break the block, the break of a block with
+## no gems, and the break of a block that drops gems (also the huge gem vein).
+@export var hit_sound: AudioStream = preload("res://assets/audio/sfx/block-hit.mp3")
+@export var break_sound: AudioStream = preload("res://assets/audio/sfx/block-break.mp3")
+@export var gem_break_sound: AudioStream = preload("res://assets/audio/sfx/block-gem-break.mp3")
+
 var _chain_pending: bool = false
 
 @onready var _health: HealthComponent = $Health
@@ -70,7 +76,9 @@ func remove_gems() -> void:
 
 ## Called by a player bullet. Damage goes through HealthComponent, never straight to queue_free().
 func take_hit(damage: int) -> void:
-	_health.take_damage(damage)
+	# A hit that breaks the block makes the break sound (in _on_died), not the hit sound as well.
+	if _health.take_damage(damage) and not _health.is_dead():
+		OneShotSfx.play(get_tree(), hit_sound)
 
 
 ## Chain break: breaks this block after `chain_delay` seconds. The break goes through Health.kill(),
@@ -83,6 +91,9 @@ func chain_break() -> void:
 
 
 func _on_died() -> void:
+	# The block is freed at once, so the sound is played by a node of its own (OneShotSfx).
+	var drops_gems: bool = get_node_or_null("GemDropper") != null
+	OneShotSfx.play(get_tree(), gem_break_sound if drops_gems else break_sound)
 	for effect: PackedScene in break_effects:
 		Effects.spawn(self, effect, global_position)
 	for i: int in debris_count:

@@ -111,6 +111,8 @@ Code must only use these action names — never raw key codes or `ui_*` actions 
 
 **Defeat sound.** `Game.enemy_defeat_sound` (default `assets/audio/sfx/enemy-defeat.mp3`) plays on `Events.enemy_killed`, for a shot and for a stomp alike. `Game` owns its own `AudioStreamPlayer` on the `SFX` bus (up to 4 overlapping plays), because the enemy is freed at once. The pitch changes by up to `defeat_pitch_range` (0.05) either way so repeated kills do not sound identical. It is separate from `Player.play_sfx()` on purpose: changing the stream of one player cuts its other sounds. A stomp kill plays both the stomp and the defeat sound. A sound for a hit that does not kill is not made yet. Test: `tests/unit/test_game.gd`.
 
+**Block sounds.** `Breakable` has `hit_sound` (a hit that does not break it, `block-hit.mp3`), `break_sound` (a block with no gems, `block-break.mp3`) and `gem_break_sound` (a block that drops gems, and the huge gem vein, `block-gem-break.mp3`), set as defaults in the script so no scene changes. A hit that breaks the block plays only the break sound. Every break plays it, also a chain break and a Drill stomp. The block is freed at once, so `OneShotSfx.play()` (`scripts/audio/one_shot_sfx.gd`) makes the sound with its own `AudioStreamPlayer` on the `SFX` bus, adds it under the tree's root, and it frees itself when it ends. Pitch changes by up to 5%. It needs no container, so it never logs an error and does not touch the `pickups` container. Test: `tests/unit/test_breakable_sfx.gd`.
+
 ---
 
 ## 3. Architecture Principles (Proposed)
@@ -663,5 +665,6 @@ Four classes, each one a `CharacterClass` resource (`scripts/classes/character_c
 | v0.55 | 24-12-2026 | First sound effect: `WeaponData.shot_sound`, `WeaponMount` plays it on the `SFX` bus (2.5). |
 | v0.56 | 24-12-2026 | Stomp sound: `StompRules.sound`, `Player.play_sfx()` (2.5). |
 | v0.57 | 24-12-2026 | Defeat sound: `Game.enemy_defeat_sound`, `defeat_pitch_range` (2.5). |
+| v0.58 | 24-12-2026 | Block sounds: `Breakable.hit_sound`, `break_sound`, `gem_break_sound`, `OneShotSfx` (2.5). |
 | v0.56 | 24-12-2026 | VS-35, VS-08: the `effects` container and its no-error exception (4.1); `Hurtbox.bullet_proof`, the turtle is bullet-proof (5.1, 5.2); 5.9 Effects (flash, smoke, debris, bullet impact, shell spark, gem pickup, the turtle's shell). |
 | v0.57 | 24-12-2026 | Gem magnet waits `magnet_delay` and speeds up from `magnet_start_speed` (5.4). |
