@@ -105,6 +105,8 @@ Code must only use these action names — never raw key codes or `ui_*` actions 
 
 `Master` → `Music`, `SFX`, defined in `default_bus_layout.tres`. Every `AudioStreamPlayer` must set its `bus` to `Music` or `SFX` so the volume settings (GDD 8.6) work.
 
+**Shot sound (a first sound effect).** `WeaponData.shot_sound` holds the sound of the weapon; `basic_blaster.tres` uses `assets/audio/sfx/soundreality-sci-fi-gun-shot-312659.mp3`. `WeaponMount` makes one `AudioStreamPlayer` on the `SFX` bus (up to 4 overlapping plays) and plays it in `try_fire()` after the bullet is spawned. A weapon with no `shot_sound` is silent. Gem shot bullets and Frenzy bullets use the same sound for now (Frenzy bullets are not different yet). The source and licence of the file must be written down before release. Test: `tests/unit/test_weapon_mount.gd`.
+
 ---
 
 ## 3. Architecture Principles (Proposed)
@@ -631,3 +633,4 @@ Four classes, each one a `CharacterClass` resource (`scripts/classes/character_c
 | v0.52 | 19-12-2026 | VS-04: title screen, pause menu and settings (4.6, 9). `main.tscn`, `FullscreenToggle`, F4 and F11 are gone; R works only in the sandbox scenes (2.2, 2.4, 4). The debug overlay starts hidden (4.2). |
 | v0.53 | 19-12-2026 | VS-32: HUD widgets with sprites, the streak meter inside the well (4.2), Run Results sequence (4.3), choice band and `ChoiceEntry.too_expensive` (4.4, 5.8), `CursorButton` replaces `SelectedPanel` (4.5). |
 | v0.54 | 24-12-2026 | Character classes (proposal): `CharacterClass`, `RunState.selected_class`, `HealthComponent.start_run()`, `GemDropper.drop_count()`, `room_chance_scale` of `ChunkLoader` (5.9). |
+| v0.55 | 24-12-2026 | First sound effect: `WeaponData.shot_sound`, `WeaponMount` plays it on the `SFX` bus (2.5). |
