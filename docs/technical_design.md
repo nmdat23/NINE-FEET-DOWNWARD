@@ -109,6 +109,8 @@ Code must only use these action names — never raw key codes or `ui_*` actions 
 
 **Stomp sound.** `StompRules.sound` (`resources/enemies/stomp_rules.tres` uses `assets/audio/sfx/stomp.mp3`) plays when the cat stomps an enemy. `StompBox.apply_stomp()` plays it through `Player.play_sfx()`, which has its own `AudioStreamPlayer` on the `SFX` bus (up to 4 overlapping plays), because the enemy dies in the same frame and would cut a sound of its own. `play_sfx()` is meant for the cat's other sounds too (hurt, landing). Spikes under the cat and the Drill stomp make no sound. Test: `tests/unit/test_stomp_box.gd`.
 
+**Defeat sound.** `Game.enemy_defeat_sound` (default `assets/audio/sfx/enemy-defeat.mp3`) plays on `Events.enemy_killed`, for a shot and for a stomp alike. `Game` owns its own `AudioStreamPlayer` on the `SFX` bus (up to 4 overlapping plays), because the enemy is freed at once. The pitch changes by up to `defeat_pitch_range` (0.05) either way so repeated kills do not sound identical. It is separate from `Player.play_sfx()` on purpose: changing the stream of one player cuts its other sounds. A stomp kill plays both the stomp and the defeat sound. A sound for a hit that does not kill is not made yet. Test: `tests/unit/test_game.gd`.
+
 ---
 
 ## 3. Architecture Principles (Proposed)
@@ -637,3 +639,4 @@ Four classes, each one a `CharacterClass` resource (`scripts/classes/character_c
 | v0.54 | 24-12-2026 | Character classes (proposal): `CharacterClass`, `RunState.selected_class`, `HealthComponent.start_run()`, `GemDropper.drop_count()`, `room_chance_scale` of `ChunkLoader` (5.9). |
 | v0.55 | 24-12-2026 | First sound effect: `WeaponData.shot_sound`, `WeaponMount` plays it on the `SFX` bus (2.5). |
 | v0.56 | 24-12-2026 | Stomp sound: `StompRules.sound`, `Player.play_sfx()` (2.5). |
+| v0.57 | 24-12-2026 | Defeat sound: `Game.enemy_defeat_sound`, `defeat_pitch_range` (2.5). |
