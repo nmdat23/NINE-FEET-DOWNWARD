@@ -10,3 +10,6 @@ const PROJECTILES: StringName = &"projectiles"
 const PICKUPS: StringName = &"pickups"
 ## The one choice panel (`ChoicePanel` in game.tscn, TDD 4.4). Power-up rooms and shops open it.
 const CHOICE_PANEL: StringName = &"choice_panel"
+## Container for visual effects: flashes, smoke, debris, sparks, the turtle's shell
+## (`World/Effects` in game.tscn, TDD 4.1, 5.9).
+const EFFECTS: StringName = &"effects"

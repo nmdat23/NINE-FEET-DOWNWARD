@@ -1,7 +1,7 @@
 # Nine Feet Downward — Technical Design Document
 
 Document version: v0.27 — Draft
-Last updated: 15-12-2026
+Last updated: 24-12-2026
 Companion to: [Game Design Document v1.0](Nine_Feet_Downward_GDD_v1.0.md)
 
 This document describes **how** the game is built: engine setup, project conventions and the planned code architecture. **What** the game is (rules, content, story) lives in the GDD. Section numbers like "GDD 3.6" refer to the GDD.
@@ -156,13 +156,15 @@ Nodes spawned during play (bullets, gems) are added to a container node, never t
 |---|---|---|---|
 | `projectiles` | `World/Projectiles` | `WeaponMount` (player bullets) | FP-04a / FP-04 |
 | `pickups` | `World/Pickups` | `GemDropper` (gems) | FP-04 (used by FP-11) |
+| `effects` | `World/Effects` | `Effects.spawn()` (flashes, smoke, debris, sparks, the turtle's shell, 5.9) | VS-35 (Lead, 24-12-2026) |
 
 Rules:
 
-* The group names are `StringName` constants in one place, `scripts/game/groups.gd` (`class_name Groups`: `Groups.PROJECTILES`, `Groups.PICKUPS`), created in FP-04a. Code never types the string itself.
+* The group names are `StringName` constants in one place, `scripts/game/groups.gd` (`class_name Groups`: `Groups.PROJECTILES`, `Groups.PICKUPS`, `Groups.EFFECTS`), created in FP-04a. Code never types the string itself.
 * A running scene has **exactly one** node in each group. The container gets the group in its `.tscn` (Node → Groups), not in code.
 * The spawner looks the container up when it spawns: `get_tree().get_first_node_in_group(Groups.PICKUPS)`.
 * **No container found:** the spawner calls `push_error()` and spawns nothing. It never falls back to `current_scene`. `WeaponMount.try_fire()` then does nothing at all: no ammo spent, no cooldown, no signals, returns `false`. The test runner fails a test on any engine error, so a test or sandbox that spawns things must provide the container itself.
+* **Exception, `effects`:** effects only show what happened and no rule depends on them, so `Effects.spawn()` without a container spawns nothing and logs **no** error. Tests that do not look at effects need no `effects` container. The contract tests below still check that `game.tscn` and `test_level.tscn` have one.
 * Every scene that can spawn things provides the containers: `game.tscn` and `test_level.tscn`. Unit tests call `add_container(Groups.PROJECTILES)` (`TestCase`), which adds a bare `Node2D` in the group under the test. A test of the error path calls `expect_error("<part of the message>")` first: the runner does not count that error as a failure, and fails the test if the error never comes.
 * Contract tests: `test_game.gd` checks that `game.tscn` has exactly one node in each group, at the paths above; `test_level_containers.gd` checks the `test_level.tscn` sandbox. FP-11 adds a test that a dying enemy's gems appear under the node in group `pickups`.
 * Enemies placed in chunks need no container. A `World/Enemies` group is added only when something spawns enemies at runtime (Phase 2).
@@ -267,7 +269,7 @@ Rules:
 |---|---|---|
 | `HealthComponent` | Node | Holds HP. Emits `damaged(amount)` and `died`. `kill()` drops HP to 0 ignoring invulnerability (stomp kills), so every death emits `died`. |
 | `Hitbox` | Area2D | **Deals** damage (bullets, spikes, enemy bodies). Calls `take_damage(damage, global_position)` on the body, so the player is pushed away from it (GDD D-33). |
-| `Hurtbox` | Area2D | **Receives** damage and forwards it to `HealthComponent`. |
+| `Hurtbox` | Area2D | **Receives** damage and forwards it to `HealthComponent`. With `bullet_proof` (the turtle, GDD D-29) `take_hit()` does nothing, and a player bullet that touches it breaks with a spark, even a piercing one. |
 | `StompBox` | Area2D on top of an enemy | Detects the player landing on it from above. |
 | `SpikeTop` | Area2D on top of an enemy | Detects the player landing on it from above, then costs 1 health and knocks the cat up (`damage`, `bounce_force`). Used by the spiked enemy (D-17) and by `TerrainSpikes` (5.6). |
 | `GemDropper` | Node2D | Spawns `count` gems at its own position when its `HealthComponent` (set through `@export health`) emits `died`. Gems go into the group `pickups` container, never under the dying node. Spawning is deferred one frame. Without a container it calls `push_error()` and drops nothing (4.1). |
@@ -279,7 +281,7 @@ Rules:
 | Enemy (GDD 6.3) | Hurtbox takes bullets? | StompBox? | Hitbox on top? |
 |---|---|---|---|
 | Bat, Alien Jelly, Flying Eyeball, UFO, Mini UFO, Robot Soldier | ✅ | ✅ | ❌ |
-| Turtle (stomp only) | ❌ | ✅ | ❌ |
+| Turtle (stomp only) | ❌ (a `Hurtbox` with `bullet_proof`: bullets break on it, VS-08) | ✅ | ❌ |
 | Crawler, Giant Spiked Snail (shoot only) | ✅ | ❌ | ✅ — stomping hurts the player |
 | Spiked Platform | ❌ | ❌ | ✅ |
 | Turret | TBD (GDD 6.3) | TBD | TBD |
@@ -306,7 +308,7 @@ Movement behaviour (tracking, horizontal patrol, wall crawling) is a separate sc
 
 * **Body:** layer `pickup`, mask `player` + `world` (5.3), so it rests on the ground. Children `MagnetArea` and `PickupArea` (`Area2D`, no layer, mask `player`) find the player without any group or node path.
 * **Spawner contract (FP-11):** instantiate `gem.tscn`, add it to the node in group `pickups` (4.1), then call `gem.toss()`. The gem pops up and sideways, falls, and rests on the ground. It never disappears by itself (D-07).
-* **Magnet:** once a living player enters `magnet_radius` the gem flies to the player until picked up. It does not let go if the player moves away, and falls again only if the player dies.
+* **Magnet:** once a living player has come within `magnet_radius` and the gem is at least `magnet_delay` old, the gem flies to the player until picked up. A player who came within range during the delay is remembered even after leaving it, so a cat falling past is still chased. A gem already flying never restarts its flight. The flight starts at `magnet_start_speed` and speeds up by `magnet_acceleration` to `magnet_speed`. It does not let go if the player moves away, and falls again only if the player dies. Touching the gem (`PickupArea`) picks it up at once, even during the delay.
 * **Pickup:** touching a living player emits `Events.gem_collected(amount)` once, then the gem frees itself. `gem.gd` is the only emitter. Counting is `RunState`'s job (FP-13).
 
 
@@ -345,6 +347,27 @@ Movement behaviour (tracking, horizontal patrol, wall crawling) is a separate sc
 * **Placing it:** instance the scene at the `PowerUp` marker of a power-up chunk (VS-23, `level_metrics.md` 6.6). The cat needs floor to stand on next to it. Nothing places it automatically yet.
 * **Art (VS-31b):** the child `Sprite` is an `AnimatedSprite2D` with frames in `resources/rooms/power_up_station_frames.tres` from `assets/sprites/rooms/power_up_station.png` (five 32×32 frames). It is 32×32 px with its bottom 8 px below the node, where the old 16×16 box ended, so a station at a `PowerUp` marker stands on the same floor. `idle` is a gem floating in a bubble. Taking an upgrade plays `pop` (the bubble flashes three times, then bursts, about 0.6 s), and when it ends the sprite rests on `spent`, the empty base. Its speed follows `RunState.world_speed`.
 * **Tests:** `test_power_up_station.gd`, `test_player_interact.gd`, `test_upgrade_pool.gd`.
+
+### 5.9 Effects (VS-35, VS-08, GDD D-29, D-34)
+
+Short pictures that show what happened. No rule depends on them: the gems, damage and deaths happen the same without them. Scenes in `scenes/fx/`, scripts in `scripts/fx/`, art in `assets/sprites/fx/` (the shell: `assets/sprites/enemies/patrol_shell.png`).
+
+* **Spawning:** `Effects.spawn(source, scene, at)` (`class_name Effects`, static) instantiates `scene` into the `effects` container (4.1) at the global point `at`. It returns null and spawns nothing, with no error, when the scene is null, `source` is outside the tree or there is no container.
+* **One-shot effects:** `OneShotEffect` (an `AnimatedSprite2D`) plays its `default` animation once and frees itself. Its SpriteFrames (`resources/fx/*_frames.tres`) must not loop.
+
+| Scene | Frames | When | Spawned by |
+|---|---|---|---|
+| `death_flash.tscn` | 3 × 32×32, 50 ms | An enemy dies or a block breaks | `PatrolEnemy.death_effects`, `Breakable.break_effects` |
+| `death_smoke.tscn` | 8 × 24×24, 60 ms | Same | Same |
+| `bullet_impact.tscn` | 6 × 24×24, 30 ms; `offset` (0, −8) puts the foot of the splash on the surface | A player bullet breaks on the terrain (a body without `take_hit()`); spawned on the surface the bullet crossed (a ray along its last step), not where it ended up inside the ground | `PlayerBullet.impact_effect` |
+| `shell_spark.tscn` | 5 × 16×16, 50 ms | A player bullet breaks on a `bullet_proof` Hurtbox (D-29) | `PlayerBullet.spark_effect` |
+| `gem_get.tscn` | 4 × 48×16, 20 ms | A gem is picked up, where the gem was | `Gem.collect_effect` |
+
+* **Debris:** `debris.tscn`, a `DebrisPiece` (`Sprite2D`, 4 frames of 8×8 that are the piece at different angles). `Breakable` throws `debris_count` (4) pieces up and out; each falls (`gravity`), turns and frees itself after `lifetime` (0.6 s). No collision.
+* **The turtle's shell (D-34):** `turtle_shell.tscn`, a `FadingCorpse` (`Sprite2D`, 24×24; the turtle's walk frames are 24×16, its feet on the bottom row, `z_index = -1` so it is under the cat and the enemies). `PatrolEnemy.corpse_scene` spawns it where the enemy died, facing the way the enemy faced, and hides the enemy for the rest of its death flash. It stays `hold_time` (1 s), fades out over `fade_time` (1 s) and frees itself, or frees itself sooner if it leaves the screen. Only a picture: no collision, it gives nothing; the gems drop at once through `GemDropper` as before. Only the turtle sets `corpse_scene`.
+* **Draw order:** `World/Effects` comes after the player, the enemies and the gems, so flashes and smoke draw over them; the shell uses its negative `z_index` to go under.
+* **Art:** every PNG is the Lead's to draw (VS-35). Until then they are blank sheets of the right size, so the code runs and nothing shows. A sheet with a different frame count needs its `*_frames.tres` (or `hframes`) updated.
+* **Tests:** `test_effects.gd`, `test_player_bullet.gd`, and effect tests in `test_patrol_enemy.gd`, `test_spiked_enemy.gd`, `test_breakable.gd`, `test_gem.gd`. The containers: `test_game.gd`, `test_level_containers.gd`.
 
 ---
 
@@ -637,3 +660,5 @@ Four classes, each one a `CharacterClass` resource (`scripts/classes/character_c
 | v0.54 | 24-12-2026 | Character classes (proposal): `CharacterClass`, `RunState.selected_class`, `HealthComponent.start_run()`, `GemDropper.drop_count()`, `room_chance_scale` of `ChunkLoader` (5.9). |
 | v0.55 | 24-12-2026 | First sound effect: `WeaponData.shot_sound`, `WeaponMount` plays it on the `SFX` bus (2.5). |
 | v0.56 | 24-12-2026 | Stomp sound: `StompRules.sound`, `Player.play_sfx()` (2.5). |
+| v0.56 | 24-12-2026 | VS-35, VS-08: the `effects` container and its no-error exception (4.1); `Hurtbox.bullet_proof`, the turtle is bullet-proof (5.1, 5.2); 5.9 Effects (flash, smoke, debris, bullet impact, shell spark, gem pickup, the turtle's shell). |
+| v0.57 | 24-12-2026 | Gem magnet waits `magnet_delay` and speeds up from `magnet_start_speed` (5.4). |
