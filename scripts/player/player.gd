@@ -255,12 +255,14 @@ func _apply_action_button(on_floor: bool, delta: float) -> void:
 	var held: bool = Input.is_action_pressed("jump")
 	if on_floor:
 		_fire_armed = false
-		if pressed and can_interact():
-			interact_requested.emit()
-			return
-		if pressed:
-			velocity.y = -tuning.jump_velocity
-			_jump_cuttable = true
+		# ChoicePanel.close() calls Input.action_release(&"jump"), which clears `held`
+		# immediately but leaves is_action_just_pressed() true for the rest of this physics frame.
+		if pressed and held:
+			if can_interact():
+				interact_requested.emit()
+			else:
+				velocity.y = -tuning.jump_velocity
+				_jump_cuttable = true
 		return
 	if pressed:
 		_fire_armed = true
