@@ -30,6 +30,7 @@ Cập nhật: 13-12-2026. Đây là nơi duy nhất ghi giá trị thông số c
 | Thông số | Giá trị | Ý nghĩa |
 | :-- | :-- | :-- |
 | `frenzy_damage` | 15 | Sát thương mỗi viên khi đang Frenzy (D-09). Đủ giết quái thường 15 máu bằng một phát |
+| `frenzy_bullet_scale` | 1,5 | Đạn Frenzy to gấp 1,5 lần, cả hình lẫn vùng trúng: 4×8 thành 6×12 px (D-35). Vùng trúng không được rộng hơn thân mèo (10 px) |
 | `damage` | 10 | Sát thương mỗi viên. Thang damage theo D-19: quái thường 15 máu (2 phát), khối 10 máu (1 phát) |
 | `fire_rate` | 8 | Phát mỗi giây |
 | `projectile_speed` | 600 | Tốc độ đạn cơ bản (px/s), cộng thêm tốc độ rơi lúc bắn |
@@ -85,7 +86,7 @@ Lead chốt ngày 29-11-2026. Chỉnh lại sau khi chơi thử.
 | `magnet_speed` | 600 px/s (đề xuất) | Tốc độ bay về player. Cao hơn `max_fall_speed` của player (480) để gem đuổi kịp player đang rơi. Gem đã bị hút thì bay tới khi được nhặt, không nhả ra nếu player rời khỏi bán kính |
 | `collect_sound_interval` | 0,04 s (đề xuất) | Hai gem nhặt cách nhau ít hơn mức này thì gem sau không phát tiếng riêng, tránh 30 tiếng cùng lúc khi phá gem lớn |
 | `collect_pitch_step` | 0,015 (đề xuất) | Mỗi gem trong streak làm tiếng nhặt cao thêm 1,5% so với bản gốc, tối đa tới `collect_pitch_max_streak` |
-| `collect_pitch_max_streak` | 30 (đề xuất) | Bằng ngưỡng Frenzy. Sau mức này cao độ không tăng nữa, tối đa khoảng 1,45 lần |
+| `collect_pitch_max_streak` | 30 (đề xuất) | Sau mức này cao độ không tăng nữa, tối đa khoảng 1,45 lần |
 | `toss_speed` / `toss_spread` | 140 / 50 px/s (đề xuất) | Văng lên 140 px/s (cao khoảng 16 px) và lệch ngẫu nhiên tối đa 50 px/s sang hai bên |
 | `gravity` / `max_fall_speed` | 600 / 360 px/s² và px/s (đề xuất) | Gem rơi nhẹ hơn player |
 | `magnet_delay` | 0,25 s | Lead chốt 24-12-2026. Gem mới sinh ra chưa bị hút trong khoảng này, để người chơi thấy gem văng ra. Player đi vào bán kính trong lúc chờ thì gem nhớ player đó, hết giờ chờ là bay theo dù player đã ra khỏi bán kính (mèo rơi nhanh lướt qua gem vẫn được đuổi theo). Chạm vào gem vẫn nhặt được ngay |
@@ -111,9 +112,9 @@ Số khởi điểm theo GDD 3.8 (D-09), chỉnh sau playtest.
 
 | Thông số | Giá trị | Ý nghĩa |
 | :-- | :-- | :-- |
-| `frenzy_threshold` | 30 gem | Nhặt đủ chừng này gem liên tiếp thì Frenzy tự bật (khoảng 10 quái giết liền) |
-| `streak_time` | 5 s | Mỗi gem nhặt reset đồng hồ về giá trị này. Hết giờ thì streak về 0 và Frenzy tắt |
-| `PlayerVisual.frenzy_flash_color` | `Color(1, 0.35, 0.25)` | Lửa đầu nòng nhuộm màu này khi Frenzy: vàng thành cam đỏ. Đạn Frenzy giữ nguyên hình và cỡ (D-30, Lead, 17-12-2026) |
+| `frenzy_threshold` | 50 gem | Nhặt đủ chừng này gem liên tiếp thì Frenzy tự bật (D-35) |
+| `streak_time` | 4 s | Mỗi gem nhặt reset đồng hồ về giá trị này (D-35). Đồng hồ dừng khi chuyển zone. Hết giờ thì streak về 0 và Frenzy tắt |
+| `PlayerVisual.frenzy_flash_color` | `Color(1, 0.35, 0.25)` | Lửa đầu nòng nhuộm màu này khi Frenzy: vàng thành cam đỏ. Đạn Frenzy cũng to gấp 1,5 lần (D-35) |
 
 Các dòng "đề xuất" do Systems Programmer đặt trong PR VS-10, chờ Lead duyệt. Tốc độ bắn và recoil không đổi trong Frenzy (D-03).
 
@@ -208,3 +209,4 @@ Số khởi điểm theo GDD 3.9 và 3.8. Các dòng "đề xuất" do Systems P
 | 23-12-2026 | Nhấp nháy khi bất tử, `hurt_knockback`, `hurt_hop` | 10 → 20 lần/s; mới 120, 200 px/s | D-33 (Lead, VS-35): mèo lộn nhào khi trúng đòn, chạm thân quái thì bị đẩy ra và hất lên để lộn trên không |
 | 24-12-2026 | `hold_time`, `fade_time` của mai rùa, `debris_count`, thông số của `DebrisPiece` | mới: 1,0 s, 1,0 s, 4, 60–140 px/s, 500 px/s², 0,6 s, 12 khung/s | D-34 (Lead, VS-35): số khởi điểm, chưa chơi thử. Hình hiệu ứng chưa vẽ |
 | 24-12-2026 | Gem: `magnet_delay`, `magnet_start_speed`, `magnet_acceleration`, `gravity`, `toss_spread` | mới 0,25 s, 250 px/s, 800 px/s²; 600 → 250 px/s²; 50 → 100 px/s | Lead: gem bị hút quá nhanh. Trước đây gem rơi gần mèo bị hút ngay frame đầu với 600 px/s nên người chơi không thấy gem văng ra. Giờ gem văng nhẹ, bung rộng, chờ 0,25 s rồi mới bay về, chậm lúc đầu rồi tăng tốc |
+| 25-12-2026 | `frenzy_threshold`, `streak_time`, `frenzy_bullet_scale`, `StreakMeter.blink_below` | 30 → 50 gem; 5 → 4 s; mới 1,5; 1,5 → 1,0 s | D-35 (Lead): Frenzy khó đạt hơn nhưng mạnh hơn, chưa chơi thử. HUD nhấp nháy ngắn lại theo đồng hồ mới |

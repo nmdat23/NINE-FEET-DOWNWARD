@@ -16,7 +16,8 @@ extends Node
 ## values again. game.gd gives the copies to the player and the weapon after `run_started`.
 ##
 ## The streak timer counts in `_process(delta)`, so it stops while the tree is paused
-## (choice panels, D-26) and while HitStop freezes the game (time scale 0).
+## (choice panels, D-26) and while HitStop freezes the game (time scale 0). game.gd also holds it
+## between zones (`hold_timers`, D-35).
 
 ## Emitted after every change of `gems`, including the reset to 0.
 signal gems_changed(total: int)
@@ -82,6 +83,8 @@ var _base_weapon: WeaponData
 var _base_tuning: PlayerTuning
 ## Seconds of Slow moment left. Counts in `_process`, so it waits out pauses and HitStop.
 var _slow_left: float = 0.0
+## True while the timers stand still between zones. See `hold_timers()`.
+var _timers_held: bool = false
 
 
 func _ready() -> void:
@@ -90,8 +93,17 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if _timers_held:
+		return
 	advance_streak(delta)
 	advance_slow_moment(delta)
+
+
+## Stops the streak and Slow moment timers (true) or lets them run again (false). game.gd holds them
+## while the cat falls between zones, where no gem can be collected (GDD D-35). `reset()` does not
+## change it: game.gd releases it, also when the game scene is freed.
+func hold_timers(held: bool) -> void:
+	_timers_held = held
 
 
 ## Clears all run-only state. Called on `Events.run_started` (new run, including after R or death).

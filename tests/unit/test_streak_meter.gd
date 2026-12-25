@@ -52,7 +52,7 @@ func test_it_blinks_when_time_is_short() -> void:
 		meter.set_frenzy(frenzy)
 		meter.set_time_left(1.0, 5.0)
 		check(not meter.is_blinking(), "calm with time left")
-		meter.set_time_left(0.2, 1.0)
+		meter.set_time_left(0.2, meter.blink_below * 0.5)
 		check(meter.is_blinking(), "blinks below %f s" % meter.blink_below)
 		meter._process(1.0 / meter.blink_rate)
 		check_eq(meter.modulate.a, 0.0, "off half of the time")

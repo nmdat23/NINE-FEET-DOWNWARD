@@ -69,7 +69,12 @@ var _run_over: bool = false
 var _in_run: bool = false
 ## Rolls the class's chance of healing on a kill (RunState.roll_kill_heal).
 var _heal_rng: RandomNumberGenerator = RandomNumberGenerator.new()
-var _transitioning_zone: bool = false
+## True from landing at the bottom until the next zone is playable. The streak waits for as long
+## (GDD D-35), so the two can never go out of step.
+var _transitioning_zone: bool = false:
+	set(value):
+		_transitioning_zone = value
+		RunState.hold_timers(value)
 var _last_chunk: PackedScene = null
 var _spawned_mid_power_up: bool = false
 ## Plays the defeat sound on the `SFX` bus. Owned by the game, not by the enemy: the enemy is
@@ -142,6 +147,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _exit_tree() -> void:
 	HitStop.reset()
+	# RunState outlives this scene: a restart must not start with its timers held.
+	RunState.hold_timers(false)
 
 
 ## Loads a single biome zone (1..ChunkLoader.ZONE_COUNT) without resetting RunState.

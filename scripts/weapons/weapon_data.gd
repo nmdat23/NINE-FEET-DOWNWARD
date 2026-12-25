@@ -5,6 +5,9 @@ extends Resource
 @export var damage: int = 1
 ## Damage per bullet during Frenzy (GDD 3.8, D-09). Each weapon declares its own.
 @export var frenzy_damage: int = 1
+## Size of a Frenzy bullet, picture and hitbox together (D-35). 1 = same as a normal bullet. Keep
+## the hitbox no wider than the cat (10 px), or bullets break on the wall she slides along.
+@export var frenzy_bullet_scale: float = 1.0
 ## Shots per second. The cooldown between shots is 1 / fire_rate.
 @export var fire_rate: float = 8.0
 ## Base bullet speed in px/s. The shooter's falling speed is added on top.
