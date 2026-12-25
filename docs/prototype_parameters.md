@@ -30,7 +30,7 @@ Cập nhật: 13-12-2026. Đây là nơi duy nhất ghi giá trị thông số c
 | Thông số | Giá trị | Ý nghĩa |
 | :-- | :-- | :-- |
 | `frenzy_damage` | 15 | Sát thương mỗi viên khi đang Frenzy (D-09). Đủ giết quái thường 15 máu bằng một phát |
-| `frenzy_bullet_scale` | 2 | Đạn Frenzy to gấp đôi, cả hình lẫn vùng trúng: 4×8 thành 8×16 px (D-35). Vùng trúng không được rộng hơn thân mèo (10 px) |
+| `frenzy_bullet_scale` | 1,5 | Đạn Frenzy to gấp 1,5 lần, cả hình lẫn vùng trúng: 4×8 thành 6×12 px (D-35). Vùng trúng không được rộng hơn thân mèo (10 px) |
 | `damage` | 10 | Sát thương mỗi viên. Thang damage theo D-19: quái thường 15 máu (2 phát), khối 10 máu (1 phát) |
 | `fire_rate` | 8 | Phát mỗi giây |
 | `projectile_speed` | 600 | Tốc độ đạn cơ bản (px/s), cộng thêm tốc độ rơi lúc bắn |
@@ -113,8 +113,8 @@ Số khởi điểm theo GDD 3.8 (D-09), chỉnh sau playtest.
 | Thông số | Giá trị | Ý nghĩa |
 | :-- | :-- | :-- |
 | `frenzy_threshold` | 50 gem | Nhặt đủ chừng này gem liên tiếp thì Frenzy tự bật (D-35) |
-| `streak_time` | 3 s | Mỗi gem nhặt reset đồng hồ về giá trị này (D-35). Đồng hồ dừng khi chuyển zone. Hết giờ thì streak về 0 và Frenzy tắt |
-| `PlayerVisual.frenzy_flash_color` | `Color(1, 0.35, 0.25)` | Lửa đầu nòng nhuộm màu này khi Frenzy: vàng thành cam đỏ. Đạn Frenzy cũng to gấp đôi (D-35) |
+| `streak_time` | 4 s | Mỗi gem nhặt reset đồng hồ về giá trị này (D-35). Đồng hồ dừng khi chuyển zone. Hết giờ thì streak về 0 và Frenzy tắt |
+| `PlayerVisual.frenzy_flash_color` | `Color(1, 0.35, 0.25)` | Lửa đầu nòng nhuộm màu này khi Frenzy: vàng thành cam đỏ. Đạn Frenzy cũng to gấp 1,5 lần (D-35) |
 
 Các dòng "đề xuất" do Systems Programmer đặt trong PR VS-10, chờ Lead duyệt. Tốc độ bắn và recoil không đổi trong Frenzy (D-03).
 
@@ -209,4 +209,4 @@ Số khởi điểm theo GDD 3.9 và 3.8. Các dòng "đề xuất" do Systems P
 | 23-12-2026 | Nhấp nháy khi bất tử, `hurt_knockback`, `hurt_hop` | 10 → 20 lần/s; mới 120, 200 px/s | D-33 (Lead, VS-35): mèo lộn nhào khi trúng đòn, chạm thân quái thì bị đẩy ra và hất lên để lộn trên không |
 | 24-12-2026 | `hold_time`, `fade_time` của mai rùa, `debris_count`, thông số của `DebrisPiece` | mới: 1,0 s, 1,0 s, 4, 60–140 px/s, 500 px/s², 0,6 s, 12 khung/s | D-34 (Lead, VS-35): số khởi điểm, chưa chơi thử. Hình hiệu ứng chưa vẽ |
 | 24-12-2026 | Gem: `magnet_delay`, `magnet_start_speed`, `magnet_acceleration`, `gravity`, `toss_spread` | mới 0,25 s, 250 px/s, 800 px/s²; 600 → 250 px/s²; 50 → 100 px/s | Lead: gem bị hút quá nhanh. Trước đây gem rơi gần mèo bị hút ngay frame đầu với 600 px/s nên người chơi không thấy gem văng ra. Giờ gem văng nhẹ, bung rộng, chờ 0,25 s rồi mới bay về, chậm lúc đầu rồi tăng tốc |
-| 25-12-2026 | `frenzy_threshold`, `streak_time`, `frenzy_bullet_scale`, `StreakMeter.blink_below` | 30 → 50 gem; 5 → 3 s; mới 2; 1,5 → 1,0 s | D-35 (Lead): Frenzy khó đạt hơn nhưng mạnh hơn, chưa chơi thử. HUD nhấp nháy ngắn lại theo đồng hồ mới |
+| 25-12-2026 | `frenzy_threshold`, `streak_time`, `frenzy_bullet_scale`, `StreakMeter.blink_below` | 30 → 50 gem; 5 → 4 s; mới 1,5; 1,5 → 1,0 s | D-35 (Lead): Frenzy khó đạt hơn nhưng mạnh hơn, chưa chơi thử. HUD nhấp nháy ngắn lại theo đồng hồ mới |

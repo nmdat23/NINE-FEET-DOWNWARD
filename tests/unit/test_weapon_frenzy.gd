@@ -105,7 +105,7 @@ func test_the_frenzy_hitbox_grows_with_the_picture() -> void:
 	Events.frenzy_started.emit()
 	var frenzy: PlayerBullet = await _shoot()
 	check_eq(_hitbox(normal), Vector2(4, 8), "normal hitbox")
-	check_eq(_hitbox(frenzy), Vector2(8, 16), "twice the hitbox in Frenzy (D-35)")
+	check_eq(_hitbox(frenzy), Vector2(6, 12), "1.5 times the hitbox in Frenzy (D-35)")
 	Events.frenzy_ended.emit()
 	check_eq(_hitbox(await _shoot()), Vector2(4, 8), "the shared shape was not changed")
 
@@ -118,7 +118,7 @@ func test_a_frenzy_bullet_is_not_wider_than_the_cat() -> void:
 	check(_hitbox(bullet).x <= body.shape.get_rect().size.x, "fits inside the cat's width")
 
 
-## Fires at an enemy hurtbox 5 px to the side of the bullet's path. Returns true if it was hit.
+## Fires at an enemy hurtbox 4.5 px to the side of the bullet's path. Returns true if it was hit.
 func _hits_beside_the_path() -> bool:
 	var target: SideTarget = SideTarget.new()
 	target.collision_layer = 4
@@ -131,7 +131,7 @@ func _hits_beside_the_path() -> bool:
 	add_child(target)
 	var bullet: PlayerBullet = await _shoot()
 	bullet.global_position = Vector2(1000, 0)
-	target.global_position = Vector2(1005, 60)
+	target.global_position = Vector2(1004.5, 60)
 	for i: int in 12:
 		await get_tree().physics_frame
 	var hit: bool = target.hits > 0

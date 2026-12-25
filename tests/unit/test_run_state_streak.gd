@@ -35,7 +35,7 @@ func _exit_tree() -> void:
 
 func test_default_numbers_follow_the_gdd() -> void:
 	check_eq(RunState.streak_tuning.frenzy_threshold, 50, "50 gems start Frenzy (D-35)")
-	check_eq(RunState.streak_tuning.streak_time, 3.0, "3 s streak timer (D-35)")
+	check_eq(RunState.streak_tuning.streak_time, 4.0, "4 s streak timer (D-35)")
 
 
 func test_a_new_run_has_no_streak() -> void:
@@ -47,11 +47,11 @@ func test_a_new_run_has_no_streak() -> void:
 func test_gems_add_to_the_streak_and_restart_the_timer() -> void:
 	Events.gem_collected.emit(2)
 	check_eq(RunState.streak, 2, "streak counts the gems")
-	check_eq(RunState.streak_time_left, 3.0, "timer starts full")
-	RunState.advance_streak(2.0)
+	check_eq(RunState.streak_time_left, 4.0, "timer starts full")
+	RunState.advance_streak(3.0)
 	Events.gem_collected.emit(1)
 	check_eq(RunState.streak, 3, "streak keeps adding")
-	check_eq(RunState.streak_time_left, 3.0, "each gem restarts the timer")
+	check_eq(RunState.streak_time_left, 4.0, "each gem restarts the timer")
 	check_eq(streaks, [2, 3] as Array[int], "streak_changed carries the running streak")
 
 
@@ -74,10 +74,10 @@ func test_a_big_pickup_can_cross_the_threshold() -> void:
 
 func test_streak_drops_to_zero_when_the_timer_runs_out() -> void:
 	Events.gem_collected.emit(4)
-	RunState.advance_streak(2.9)
-	check_eq(RunState.streak, 4, "still alive just before 3 s")
+	RunState.advance_streak(3.9)
+	check_eq(RunState.streak, 4, "still alive just before 4 s")
 	RunState.advance_streak(0.2)
-	check_eq(RunState.streak, 0, "dropped after 3 s with no gem")
+	check_eq(RunState.streak, 0, "dropped after 4 s with no gem")
 	check_eq(RunState.streak_time_left, 0.0, "no timer without a streak")
 	check_eq(streaks.back(), 0, "streak_changed(0) announced the drop")
 	check_eq(ended, 0, "no frenzy_ended: Frenzy never started")
@@ -85,10 +85,10 @@ func test_streak_drops_to_zero_when_the_timer_runs_out() -> void:
 
 func test_frenzy_ends_with_the_streak() -> void:
 	Events.gem_collected.emit(50)
-	RunState.advance_streak(2.0)
+	RunState.advance_streak(3.0)
 	check(RunState.is_frenzy, "Frenzy lasts while gems keep the timer alive")
 	Events.gem_collected.emit(1)
-	RunState.advance_streak(2.0)
+	RunState.advance_streak(3.0)
 	check(RunState.is_frenzy, "a gem restarted the timer")
 	RunState.advance_streak(1.5)
 	check(not RunState.is_frenzy, "Frenzy ends when the timer runs out")
@@ -131,14 +131,14 @@ func test_a_paused_game_does_not_run_the_streak_timer() -> void:
 		await get_tree().process_frame
 	var left: float = RunState.streak_time_left
 	get_tree().paused = false
-	check_eq(left, 3.0, "the timer stood still while the tree was paused (D-26)")
+	check_eq(left, 4.0, "the timer stood still while the tree was paused (D-26)")
 
 
 func test_the_timer_runs_when_the_game_is_not_paused() -> void:
 	Events.gem_collected.emit(3)
 	for i: int in 5:
 		await get_tree().process_frame
-	check(RunState.streak_time_left < 3.0, "the timer runs in normal play")
+	check(RunState.streak_time_left < 4.0, "the timer runs in normal play")
 
 
 func test_ignored_amounts_leave_the_streak_alone() -> void:
@@ -152,8 +152,8 @@ func test_held_timers_stand_still_and_go_on_after() -> void:
 	RunState.hold_timers(true)
 	for i: int in 5:
 		await get_tree().process_frame
-	check_eq(RunState.streak_time_left, 3.0, "held: the streak timer stands still")
+	check_eq(RunState.streak_time_left, 4.0, "held: the streak timer stands still")
 	RunState.hold_timers(false)
 	for i: int in 5:
 		await get_tree().process_frame
-	check(RunState.streak_time_left < 3.0, "released: it runs again")
+	check(RunState.streak_time_left < 4.0, "released: it runs again")
