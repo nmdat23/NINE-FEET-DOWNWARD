@@ -151,7 +151,7 @@ Số khởi điểm theo GDD 3.9 và 3.8. Các dòng "đề xuất" do Systems P
 | `PlayerTuning.jet_brake_max_rise` | 0 px/s (đề xuất) | Jet brake chỉ giúp lơ lửng, không bay lên. Cần playtest: nếu giữ nút lơ lửng mãi quá mạnh thì giảm `jet_brake_decel` xuống sát trọng lực |
 | `PlayerTuning.jet_brake_decel` | 1500 px/s² (đề xuất) | Jet brake: hết đạn, giữ nút thì giảm tốc độ rơi chừng này mỗi giây. Lớn hơn trọng lực (980) nên thắng được trọng lực: từ tốc độ rơi tối đa 480 xuống tốc độ rơi chậm sau khoảng 0,25 s |
 | `PlayerTuning.jet_brake_lift_speed` | 200 px/s (đề xuất) | Jet brake: lần giữ nút đầu tiên trong một pha rơi đẩy mèo lên với tốc độ này rồi trọng lực kéo xuống, bay lên khoảng 20 px. Mỗi pha rơi chỉ một lần, chạm đất hoặc nảy từ quái thì có lại, để bấm liên tục không bay lên mãi. Cần playtest: tăng nếu muốn bay cao hơn |
-| `PlayerTuning.jet_brake_fall_speed` | 120 px/s (đề xuất) | Jet brake chỉ làm rơi chậm tới tốc độ này (bằng một phần tư tốc độ rơi tối đa), không làm mèo đứng yên hay bay lên. Mèo đang bay lên thì không bị ảnh hưởng. Cần playtest: tăng nếu rơi chậm quá mạnh, giảm nếu chưa đủ cứu được pha rơi dài |
+| `PlayerTuning.jet_brake_fall_speed` | 60 px/s (đề xuất) | Jet brake chỉ làm rơi chậm tới tốc độ này (bằng một phần tám tốc độ rơi tối đa), không làm mèo đứng yên hay bay lên. Mèo đang bay lên thì không bị ảnh hưởng. Cần playtest: tăng nếu rơi chậm quá mạnh, giảm nếu chưa đủ cứu được pha rơi dài |
 
 ---
 
@@ -210,3 +210,4 @@ Số khởi điểm theo GDD 3.9 và 3.8. Các dòng "đề xuất" do Systems P
 | 24-12-2026 | `hold_time`, `fade_time` của mai rùa, `debris_count`, thông số của `DebrisPiece` | mới: 1,0 s, 1,0 s, 4, 60–140 px/s, 500 px/s², 0,6 s, 12 khung/s | D-34 (Lead, VS-35): số khởi điểm, chưa chơi thử. Hình hiệu ứng chưa vẽ |
 | 24-12-2026 | Gem: `magnet_delay`, `magnet_start_speed`, `magnet_acceleration`, `gravity`, `toss_spread` | mới 0,25 s, 250 px/s, 800 px/s²; 600 → 250 px/s²; 50 → 100 px/s | Lead: gem bị hút quá nhanh. Trước đây gem rơi gần mèo bị hút ngay frame đầu với 600 px/s nên người chơi không thấy gem văng ra. Giờ gem văng nhẹ, bung rộng, chờ 0,25 s rồi mới bay về, chậm lúc đầu rồi tăng tốc |
 | 25-12-2026 | `frenzy_threshold`, `streak_time`, `frenzy_bullet_scale`, `StreakMeter.blink_below` | 30 → 50 gem; 5 → 4 s; mới 1,5; 1,5 → 1,0 s | D-35 (Lead): Frenzy khó đạt hơn nhưng mạnh hơn, chưa chơi thử. HUD nhấp nháy ngắn lại theo đồng hồ mới |
+| 25-12-2026 | `jet_brake_fall_speed` | 120 → 60 px/s | Người chơi: rơi với Jet brake vẫn nhanh quá. Đề xuất, cần playtest: tăng lại nếu lơ lửng quá lâu |

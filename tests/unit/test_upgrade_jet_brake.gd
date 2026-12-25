@@ -46,7 +46,7 @@ func test_defaults() -> void:
 	_spawn(true)
 	check_eq(player.tuning.jet_brake_decel, 1500.0, "proposed decel")
 	check(player.tuning.jet_brake_decel > player.tuning.gravity, "stronger than gravity, so it can brake")
-	check_eq(player.tuning.jet_brake_fall_speed, 120.0, "proposed slow fall speed")
+	check_eq(player.tuning.jet_brake_fall_speed, 60.0, "proposed slow fall speed")
 	check(player.tuning.jet_brake_fall_speed > 0.0, "the cat keeps falling, it does not hover")
 	check(player.tuning.jet_brake_fall_speed < player.tuning.max_fall_speed, "slower than a normal fall")
 	check_eq(player.tuning.jet_brake_lift_speed, 200.0, "proposed lift speed")
@@ -93,7 +93,8 @@ func test_the_cat_keeps_sinking_while_it_floats() -> void:
 	await _hold(60)
 	var y_before: float = player.global_position.y
 	await _frames(30)
-	check(player.global_position.y > y_before + 30.0, "it moved down, not hovering: y %f -> %f" % [y_before, player.global_position.y])
+	# 30 ticks at 60 px/s is about 30 px, so ask for half of that.
+	check(player.global_position.y > y_before + 15.0, "it moved down, not hovering: y %f -> %f" % [y_before, player.global_position.y])
 
 
 func test_the_kick_happens_once_per_fall() -> void:

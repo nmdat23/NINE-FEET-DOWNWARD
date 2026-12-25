@@ -51,8 +51,9 @@ extends Resource
 ## second, px/s². Above `gravity` (980), so it wins against gravity while it brakes. Proposed 1500.
 @export var jet_brake_decel: float = 1500.0
 ## The jet brake slows the fall down to this speed and no further, px/s: the cat keeps falling,
-## it does not hover. Proposed 120 (a quarter of `max_fall_speed`). A cat that is rising is not touched.
-@export var jet_brake_fall_speed: float = 120.0
+## it does not hover. Proposed 60 (an eighth of `max_fall_speed`; it was 120 and felt too fast). A cat
+## that is rising is not touched.
+@export var jet_brake_fall_speed: float = 60.0
 ## The first jet brake in a fall kicks the cat up at this speed, px/s, before it floats down. Gravity
 ## then takes the cat over the top: 200 rises about 20 px. Proposed. A faster rise is not cut.
 @export var jet_brake_lift_speed: float = 200.0
