@@ -5,6 +5,7 @@
 [ext_resource type="Resource" uid="uid://beny5v4xrom60" path="res://resources/biomes/upper_caverns.tres" id="3_biome"]
 [ext_resource type="PackedScene" uid="uid://c4kmmwersfjmv" path="res://scenes/levels/special_screen/main_menu.tscn" id="3_otnwt"]
 [ext_resource type="PackedScene" uid="uid://dta53lvb8vcwq" path="res://scenes/levels/special_screen/tutorial.tscn" id="4_3xj4h"]
+[ext_resource type="PackedScene" uid="uid://b2405g3hlm48g" path="res://scenes/game/zone_transition.tscn" id="4_5v6r0"]
 [ext_resource type="PackedScene" uid="uid://cq6pl34c0auo3" path="res://scenes/player/player.tscn" id="6_player"]
 [ext_resource type="PackedScene" path="res://scenes/camera/descent_camera.tscn" id="7_camera"]
 [ext_resource type="PackedScene" uid="uid://bnc2fto2tc065" path="res://scenes/ui/well_frame.tscn" id="8_frame"]
@@ -22,6 +23,7 @@
 script = ExtResource("1_game")
 main_menu_scene = ExtResource("3_otnwt")
 tutorial_scene = ExtResource("4_3xj4h")
+zone_transition_scene = ExtResource("4_5v6r0")
 biome = ExtResource("3_biome")
 
 [node name="World" type="Node2D" parent="." unique_id=1722233793]
@@ -49,7 +51,7 @@ position = Vector2(56, 104)
 
 [node name="Pickups" type="Node2D" parent="World" unique_id=2054624176 groups=["pickups"]]
 
-[node name="Effects" type="Node2D" parent="World" groups=["effects"]]
+[node name="Effects" type="Node2D" parent="World" unique_id=1119794459 groups=["effects"]]
 
 [node name="DescentCamera" parent="." unique_id=83496208 node_paths=PackedStringArray("target") instance=ExtResource("7_camera")]
 limit_left = -208

@@ -26,8 +26,13 @@ enum FlowState {
 @export var tutorial_scene: PackedScene
 ## Fallback spawn if `tutorial_scene` has no `Markers/PlayerSpawn` node, px.
 @export var tutorial_spawn_position: Vector2 = Vector2(56.0, 104.0)
-## Fade duration for menu/tutorial transitions, s (0 disables fading).
+## Fade duration for menu/tutorial/zone transitions, s (0 disables fading).
 @export var transition_duration: float = 0.25
+
+## Optional free-fall zone transition cutscene with power-up selection.
+@export var zone_transition_scene: PackedScene
+## Whether the zone transition offers a power-up choice between zones.
+@export var offer_power_up_on_zone_transition: bool = true
 
 ## Biome whose chunks make up the level, in a new random order each run.
 @export var biome: BiomeData
@@ -58,11 +63,14 @@ var current_zone: int = 1
 
 var _state: FlowState = FlowState.PLAYING
 var _active_menu: Node2D = null
+var _active_zone_transition: ZoneTransition = null
 var _run_over: bool = false
 var _in_run: bool = false
 ## Rolls the class's chance of healing on a kill (RunState.roll_kill_heal).
 var _heal_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _transitioning_zone: bool = false
+var _last_chunk: PackedScene = null
+var _spawned_mid_power_up: bool = false
 ## Plays the defeat sound on the `SFX` bus. Owned by the game, not by the enemy: the enemy is
 ## freed at once and would cut it.
 var _defeat_player: AudioStreamPlayer
@@ -146,13 +154,31 @@ func load_zone(zone_index: int, reposition_player: bool = true) -> void:
 	if zone_index < 1 or zone_index > ChunkLoader.ZONE_COUNT:
 		push_error("Game: invalid zone_index %d" % zone_index)
 		return
+	if zone_index == 1:
+		_last_chunk = null
+		_spawned_mid_power_up = false
 	current_zone = zone_index
 	_transitioning_zone = false
 	_clear_children(_projectiles)
 	_clear_children(_pickups)
 	# The class is not run data, so it is safe to read before run_started (TDD 5.9).
 	var room_scale: float = RunState.selected_class.room_chance_scale if RunState.selected_class != null else 1.0
-	ChunkLoader.populate_zone(_level_chunks, biome, current_zone, null, null, false, room_scale)
+	ChunkLoader.populate_zone(
+		_level_chunks,
+		biome,
+		current_zone,
+		null,
+		_last_chunk,
+		_spawned_mid_power_up,
+		room_scale
+	)
+	if biome != null and not _level_chunks.chunks.is_empty():
+		_last_chunk = _level_chunks.chunks[-1]
+	if biome != null and not _spawned_mid_power_up:
+		for scene: PackedScene in _level_chunks.chunks:
+			if biome.power_up_chunks.has(scene):
+				_spawned_mid_power_up = true
+				break
 	_place_level_floor()
 	if _surface_title != null:
 		var use_legacy_surface: bool = (main_menu_scene == null and tutorial_scene == null)
@@ -192,13 +218,6 @@ func _show_main_menu() -> void:
 		_active_menu.connect(&"well_entered", _on_main_menu_well_entered)
 	else:
 		push_error("Game: main_menu_scene is missing signal 'well_entered'")
-
-
-func _on_main_menu_well_entered() -> void:
-	if _transitioning_zone or _state != FlowState.MAIN_MENU:
-		return
-	_transitioning_zone = true
-	_enter_from_menu.call_deferred()
 
 
 func _enter_from_menu() -> void:
@@ -301,6 +320,7 @@ func _fade_to(target_alpha: float) -> void:
 			_fade_rect.modulate.a = target_alpha
 		return
 	var tween: Tween = create_tween()
+	tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	tween.tween_property(_fade_rect, "modulate:a", target_alpha, transition_duration)
 	await tween.finished
 
@@ -337,9 +357,67 @@ func _complete_zone(finished_zone: int) -> void:
 	if _run_over:
 		return
 	zone_completed.emit(finished_zone)
-	# Check _transitioning_zone so a listener calling advance_to_next_zone() does not skip a zone.
-	if auto_advance_zone and _transitioning_zone:
+	# Abort if a listener already called advance_to_next_zone() synchronously.
+	if not _transitioning_zone:
+		return
+	if zone_transition_scene != null:
+		_run_zone_transition.call_deferred(finished_zone)
+		return
+	if auto_advance_zone:
 		advance_to_next_zone()
+
+
+func _run_zone_transition(finished_zone: int) -> void:
+	await _fade_to(1.0)
+	if not is_inside_tree() or _run_over:
+		return
+
+	var instance: Node = zone_transition_scene.instantiate()
+	var transition: ZoneTransition = instance as ZoneTransition
+	if transition == null:
+		push_error("Game: zone_transition_scene root is not a ZoneTransition")
+		instance.queue_free()
+		advance_to_next_zone()
+		_transitioning_zone = true
+		await _fade_to(0.0)
+		_transitioning_zone = false
+		return
+
+	_active_zone_transition = transition
+	add_child(_active_zone_transition)
+	var atlas: Texture2D = biome.tileset_atlas if biome != null else null
+	_active_zone_transition.setup(finished_zone + 1, atlas)
+
+	await _fade_to(0.0)
+	if not is_inside_tree() or _run_over:
+		_free_active_zone_transition()
+		return
+
+	var finished_signal: Signal = _active_zone_transition.transition_finished
+	_active_zone_transition.play(offer_power_up_on_zone_transition)
+	await finished_signal
+	if not is_inside_tree() or _run_over:
+		_free_active_zone_transition()
+		return
+
+	await _fade_to(1.0)
+	if not is_inside_tree() or _run_over:
+		_free_active_zone_transition()
+		return
+	_free_active_zone_transition()
+	advance_to_next_zone()
+	_transitioning_zone = true
+	await _fade_to(0.0)
+	_transitioning_zone = false
+
+
+func _free_active_zone_transition() -> void:
+	if _active_zone_transition == null:
+		return
+	var transition: ZoneTransition = _active_zone_transition
+	_active_zone_transition = null
+	remove_child(transition)
+	transition.queue_free()
 
 
 ## SaveData banks the gems on every run_ended, so a second one would count them twice.
@@ -353,6 +431,21 @@ func _end_run(cause: StringName) -> void:
 		_music.play_state(MusicPlayer.State.NONE)
 	else:
 		_music.play_state(MusicPlayer.State.GAME_OVER, 0.2)
+
+
+func _play_defeat_sound() -> void:
+	if enemy_defeat_sound == null:
+		return
+	_defeat_player.stream = enemy_defeat_sound
+	_defeat_player.pitch_scale = 1.0 + _heal_rng.randf_range(-defeat_pitch_range, defeat_pitch_range)
+	_defeat_player.play()
+
+
+func _on_main_menu_well_entered() -> void:
+	if _transitioning_zone or _state != FlowState.MAIN_MENU:
+		return
+	_transitioning_zone = true
+	_enter_from_menu.call_deferred()
 
 
 func _on_player_damaged(_amount: int) -> void:
@@ -370,14 +463,6 @@ func _on_enemy_killed(_position: Vector2) -> void:
 	var healed: int = RunState.roll_kill_heal(_heal_rng)
 	if healed > 0:
 		_player.health.heal(healed)
-
-
-func _play_defeat_sound() -> void:
-	if enemy_defeat_sound == null:
-		return
-	_defeat_player.stream = enemy_defeat_sound
-	_defeat_player.pitch_scale = 1.0 + _heal_rng.randf_range(-defeat_pitch_range, defeat_pitch_range)
-	_defeat_player.play()
 
 
 func _on_player_died(cause: StringName) -> void:
