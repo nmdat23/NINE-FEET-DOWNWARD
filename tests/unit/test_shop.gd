@@ -6,6 +6,7 @@ const STATION_SCENE: PackedScene = preload("res://scenes/rooms/shop_station.tscn
 const PANEL_SCENE: PackedScene = preload("res://scenes/ui/choice_panel.tscn")
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
 const STOCK: ShopStock = preload("res://resources/shop/shop_stock.tres")
+const SHOP: AudioStream = preload("res://assets/audio/sfx/shop.mp3")
 
 var station: ShopStation
 var panel: ChoicePanel
@@ -13,6 +14,7 @@ var player: Player
 
 
 func _exit_tree() -> void:
+	_clear_sounds()
 	get_tree().paused = false
 	Input.action_release("jump")
 	RunState.reset()
@@ -291,3 +293,57 @@ func test_it_shows_the_keeper_standing_on_the_floor_below_its_centre() -> void:
 		# The Shop marker is the centre of the old 16 px body, 8 px above the floor (level_metrics.md 5).
 		check_eq(bottom, 8.0, "the keeper stands on the floor 8 px below the centre")
 	fresh.queue_free()
+
+func _clear_sounds() -> void:
+	for node: Node in get_tree().get_nodes_in_group(OneShotSfx.GROUP):
+		node.free()
+
+
+## The one-shot sounds that play `stream` now.
+func _sounds_of(stream: AudioStream) -> Array[Node]:
+	var found: Array[Node] = []
+	for node: Node in get_tree().get_nodes_in_group(OneShotSfx.GROUP):
+		if (node as AudioStreamPlayer).stream == stream:
+			found.append(node)
+	return found
+
+
+func test_a_purchase_plays_the_shop_sound_on_the_sfx_bus() -> void:
+	await _setup()
+	_clear_sounds()
+	check(station.buy_sound == SHOP, "the shop has the shop sound")
+	station._offer = [_item("repair_kit")]
+	station._sold = [false]
+	Events.gem_collected.emit(200)
+	player.health.take_damage(2)
+	check(station.buy(0), "bought")
+	await get_tree().process_frame
+	var sounds: Array[Node] = _sounds_of(SHOP)
+	check_eq(sounds.size(), 1, "one sound for one purchase")
+	if not sounds.is_empty():
+		check_eq((sounds[0] as AudioStreamPlayer).bus, &"SFX", "on the SFX bus")
+
+
+func test_a_refused_purchase_is_silent() -> void:
+	await _setup()
+	_clear_sounds()
+	station._offer = [_item("repair_kit")]
+	station._sold = [false]
+	Events.gem_collected.emit(200)
+	check(not station.buy(0), "full health: refused")
+	Events.gem_collected.emit(0)
+	await get_tree().process_frame
+	check_eq(_sounds_of(SHOP).size(), 0, "no sound for a purchase that did not happen")
+
+
+func test_a_shop_without_a_sound_buys_in_silence() -> void:
+	await _setup()
+	_clear_sounds()
+	station.buy_sound = null
+	station._offer = [_item("repair_kit")]
+	station._sold = [false]
+	Events.gem_collected.emit(200)
+	player.health.take_damage(2)
+	check(station.buy(0), "still bought")
+	await get_tree().process_frame
+	check_eq(_sounds_of(SHOP).size(), 0, "silent")

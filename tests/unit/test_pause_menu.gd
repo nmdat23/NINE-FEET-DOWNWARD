@@ -2,6 +2,7 @@ extends TestCase
 ## VS-04: pause menu with its settings and the Restart and Quit questions (TDD 4.6).
 
 const MENU_SCENE: PackedScene = preload("res://scenes/ui/pause_menu.tscn")
+const MOVE: AudioStream = preload("res://assets/audio/sfx/menu-select.mp3")
 
 var menu: PauseMenu
 var restarts: int = 0
@@ -11,6 +12,7 @@ var paused_at_signal: bool = false
 
 
 func _ready() -> void:
+	_clear_sounds()
 	SaveData.reset_settings()
 	menu = MENU_SCENE.instantiate() as PauseMenu
 	add_child(menu)
@@ -19,6 +21,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	_clear_sounds()
 	get_tree().paused = false
 	Input.action_release("jump")
 	SaveData.reset_settings()
@@ -230,3 +233,33 @@ func test_freeing_the_open_menu_resumes_the_game() -> void:
 	menu.open(true)
 	menu.free()
 	check(not get_tree().paused, "a scene reload must not start paused")
+
+func _clear_sounds() -> void:
+	for node: Node in get_tree().get_nodes_in_group(OneShotSfx.GROUP):
+		node.free()
+
+
+## The one-shot sounds that play `stream` now.
+func _sounds_of(stream: AudioStream) -> Array[Node]:
+	var found: Array[Node] = []
+	for node: Node in get_tree().get_nodes_in_group(OneShotSfx.GROUP):
+		if (node as AudioStreamPlayer).stream == stream:
+			found.append(node)
+	return found
+
+
+func test_moving_the_cursor_plays_the_move_sound() -> void:
+	menu.open(true)
+	check(menu.move_sound == MOVE, "the menu has the menu-select sound")
+	menu.move_selection(1)
+	await get_tree().process_frame
+	check_eq(_sounds_of(MOVE).size(), 1, "one sound for one move")
+	menu.move_selection(-1)
+	await get_tree().process_frame
+	check_eq(_sounds_of(MOVE).size(), 2, "and one for the next")
+
+
+func test_a_closed_menu_makes_no_move_sound() -> void:
+	menu.move_selection(1)
+	await get_tree().process_frame
+	check_eq(_sounds_of(MOVE).size(), 0, "a closed menu does not move")

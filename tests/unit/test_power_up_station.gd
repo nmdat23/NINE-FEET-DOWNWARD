@@ -5,6 +5,7 @@ extends TestCase
 const STATION_SCENE: PackedScene = preload("res://scenes/rooms/power_up_station.tscn")
 const PANEL_SCENE: PackedScene = preload("res://scenes/ui/choice_panel.tscn")
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
+const UPGRADE: AudioStream = preload("res://assets/audio/sfx/upgrade.mp3")
 
 var station: PowerUpStation
 var panel: ChoicePanel
@@ -21,6 +22,7 @@ class Counted:
 
 
 func _exit_tree() -> void:
+	_clear_sounds()
 	get_tree().paused = false
 	Input.action_release("jump")
 	RunState.reset()
@@ -190,3 +192,40 @@ func test_after_the_pop_only_the_base_is_left() -> void:
 			break
 		await get_tree().process_frame
 	check_eq(sprite.animation, &"spent", "a spent station shows the empty base")
+
+func _clear_sounds() -> void:
+	for node: Node in get_tree().get_nodes_in_group(OneShotSfx.GROUP):
+		node.free()
+
+
+## The one-shot sounds that play `stream` now.
+func _sounds_of(stream: AudioStream) -> Array[Node]:
+	var found: Array[Node] = []
+	for node: Node in get_tree().get_nodes_in_group(OneShotSfx.GROUP):
+		if (node as AudioStreamPlayer).stream == stream:
+			found.append(node)
+	return found
+
+
+func test_taking_an_upgrade_plays_the_upgrade_sound() -> void:
+	await _setup()
+	_clear_sounds()
+	check(station.take_sound == UPGRADE, "the room has the upgrade sound")
+	await _press_and_wait()
+	panel.confirm()
+	await get_tree().process_frame
+	var sounds: Array[Node] = _sounds_of(UPGRADE)
+	check_eq(sounds.size(), 1, "one sound for one upgrade")
+	if not sounds.is_empty():
+		check_eq((sounds[0] as AudioStreamPlayer).bus, &"SFX", "on the SFX bus")
+
+
+func test_an_upgrade_the_run_cannot_take_is_silent() -> void:
+	await _setup()
+	_clear_sounds()
+	await _press_and_wait()
+	var offered: Array[UpgradeData] = station._offered.duplicate()
+	RunState.add_upgrade(offered[0])
+	panel.confirm()
+	await get_tree().process_frame
+	check_eq(_sounds_of(UPGRADE).size(), 0, "the run already had it: no sound")

@@ -19,6 +19,8 @@ extends Area2D
 ## Slots on the panel. 3 in the GDD. The Extra choice upgrade adds `RunState.extra_choices` to it (4).
 @export var choice_count: int = 3
 @export var panel_title: String = "Choose an upgrade"
+## Sound of taking an upgrade (TDD 2.5). Null = silent.
+@export var take_sound: AudioStream = preload("res://assets/audio/sfx/upgrade.mp3")
 
 ## True once the player took an upgrade here. Read only from outside.
 var is_spent: bool = false
@@ -60,7 +62,8 @@ func open_panel() -> void:
 
 
 func _on_panel_chosen(index: int) -> void:
-	RunState.add_upgrade(_offered[index])
+	if RunState.add_upgrade(_offered[index]):
+		OneShotSfx.play(get_tree(), take_sound, 0.03)
 	_spend()
 
 

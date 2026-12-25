@@ -47,6 +47,8 @@ const DESCRIPTION_Y_WITH_COST: float = 90.0
 ## The text starts this far to the side after the selection moves, px, and takes this long to arrive, s.
 @export var slide_distance: float = 6.0
 @export var slide_time: float = 0.1
+## Sound of moving the selection from one slot to the next (TDD 2.5). Null = silent.
+@export var move_sound: AudioStream = preload("res://assets/audio/sfx/menu-select.mp3")
 
 ## True while the panel is shown. Read only from outside.
 var is_open: bool = false
@@ -141,9 +143,12 @@ func is_exit_selected() -> bool:
 func move_selection(step: int) -> void:
 	if not is_open:
 		return
+	var before: int = _selected
 	_selected = posmod(_selected + step, slot_count())
 	_refresh_slots()
 	_slide_info(signf(step))
+	if _selected != before:
+		OneShotSfx.play(get_tree(), move_sound, 0.03)
 
 
 ## Takes the selected slot: closes the panel, then emits `chosen` or `exited`. Does nothing during

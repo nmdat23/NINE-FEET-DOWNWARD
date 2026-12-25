@@ -3,6 +3,7 @@ extends TestCase
 ## Opening pauses the whole game, left and right move the selection, the button takes a slot.
 
 const PANEL_SCENE: PackedScene = preload("res://scenes/ui/choice_panel.tscn")
+const MOVE: AudioStream = preload("res://assets/audio/sfx/menu-select.mp3")
 
 var panel: ChoicePanel
 var taken: Array[int] = []
@@ -10,6 +11,7 @@ var exits: int = 0
 
 
 func _ready() -> void:
+	_clear_sounds()
 	panel = PANEL_SCENE.instantiate() as ChoicePanel
 	panel.confirm_lock = 0.0
 	add_child(panel)
@@ -18,6 +20,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	_clear_sounds()
 	get_tree().paused = false
 	Input.action_release("jump")
 
@@ -226,3 +229,62 @@ func test_the_text_slides_back_into_place_while_the_game_is_paused() -> void:
 	check(info.position.x > ChoicePanel.BAND_POSITION.x, "the text starts to the side")
 	await get_tree().create_timer(panel.slide_time + 0.1).timeout
 	check_eq(info.position.x, ChoicePanel.BAND_POSITION.x, "and arrives although the game is paused")
+
+func _clear_sounds() -> void:
+	for node: Node in get_tree().get_nodes_in_group(OneShotSfx.GROUP):
+		node.free()
+
+
+## The one-shot sounds that play `stream` now.
+func _sounds_of(stream: AudioStream) -> Array[Node]:
+	var found: Array[Node] = []
+	for node: Node in get_tree().get_nodes_in_group(OneShotSfx.GROUP):
+		if (node as AudioStreamPlayer).stream == stream:
+			found.append(node)
+	return found
+
+
+func test_moving_the_selection_plays_the_move_sound() -> void:
+	panel.open("Choose", _entries(3))
+	check(panel.move_sound == MOVE, "the panel has the menu-select sound")
+	panel.move_selection(1)
+	await get_tree().process_frame
+	var sounds: Array[Node] = _sounds_of(MOVE)
+	check_eq(sounds.size(), 1, "one sound for one move")
+	if not sounds.is_empty():
+		check_eq((sounds[0] as AudioStreamPlayer).bus, &"SFX", "on the SFX bus, so the volume setting works")
+
+
+func test_the_move_sound_is_heard_while_the_game_is_paused() -> void:
+	panel.open("Choose", _entries(3))
+	check(get_tree().paused, "the panel pauses the game")
+	panel.move_selection(1)
+	await get_tree().process_frame
+	var sounds: Array[Node] = _sounds_of(MOVE)
+	check_eq(sounds.size(), 1, "the sound was made")
+	if not sounds.is_empty():
+		check(sounds[0].can_process(), "and its player keeps running under the pause")
+
+
+func test_a_move_that_goes_nowhere_is_silent() -> void:
+	panel.open("Choose", _entries(1))
+	panel.move_selection(1)
+	await get_tree().process_frame
+	check_eq(_sounds_of(MOVE).size(), 0, "one slot: the selection stays, no sound")
+
+
+func test_a_closed_panel_and_a_confirm_make_no_move_sound() -> void:
+	panel.move_selection(1)
+	panel.open("Choose", _entries(3))
+	panel.confirm()
+	await get_tree().process_frame
+	check_eq(_sounds_of(MOVE).size(), 0, "no move, no move sound")
+
+
+func test_a_panel_without_a_sound_is_silent_and_still_moves() -> void:
+	panel.move_sound = null
+	panel.open("Choose", _entries(3))
+	panel.move_selection(1)
+	await get_tree().process_frame
+	check_eq(panel.selected_index(), 1, "it moved")
+	check_eq(_sounds_of(MOVE).size(), 0, "silent")
