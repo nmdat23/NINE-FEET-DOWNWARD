@@ -1,0 +1,47 @@
+[gd_scene format=3 uid="uid://b2405g3hlm48g"]
+
+[ext_resource type="Script" uid="uid://d0fplu23v8k15" path="res://scripts/game/zone_transition.gd" id="1_o5dty"]
+[ext_resource type="SpriteFrames" uid="uid://dxfeu3rvxbmye" path="res://resources/player/player_frames.tres" id="1_uc1bp"]
+[ext_resource type="Texture2D" uid="uid://b5erpdy0ru0fr" path="res://assets/tilesets/upper_caverns.png" id="2_wsosl"]
+[ext_resource type="Resource" path="res://resources/upgrades/upgrade_pool.tres" id="3_n73ux"]
+
+[node name="ZoneTransition" type="CanvasLayer" unique_id=1445842439]
+process_mode = 3
+layer = 8
+script = ExtResource("1_o5dty")
+tileset_atlas = ExtResource("2_wsosl")
+upgrade_pool = ExtResource("3_n73ux")
+
+[node name="WellClip" type="Control" parent="." unique_id=92771015]
+clip_contents = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 208.0
+offset_right = -208.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="ColorRect" type="ColorRect" parent="WellClip" unique_id=1392573932]
+layout_mode = 0
+offset_right = 224.0
+offset_bottom = 360.0
+mouse_filter = 2
+color = Color(0.050980393, 0.043137256, 0.078431375, 1)
+
+[node name="ShaftLayer" type="Node2D" parent="WellClip" unique_id=2103710875]
+
+[node name="PlayerSprite" type="AnimatedSprite2D" parent="WellClip" unique_id=1588571612]
+position = Vector2(112, 136)
+sprite_frames = ExtResource("1_uc1bp")
+animation = &"fall"
+
+[node name="ZoneLabel" type="Label" parent="WellClip" unique_id=1276066298]
+layout_mode = 0
+offset_top = 40.0
+offset_right = 224.0
+offset_bottom = 64.0
+text = "ZONE COMPLETED"
+horizontal_alignment = 1

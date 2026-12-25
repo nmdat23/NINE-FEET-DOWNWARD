@@ -3,6 +3,9 @@
 [ext_resource type="Script" uid="uid://ccnqevarns01a" path="res://scripts/game/game.gd" id="1_game"]
 [ext_resource type="Script" uid="uid://vubjsenvo3dx" path="res://scripts/levels/chunk_stack.gd" id="2_chunk_stack"]
 [ext_resource type="Resource" uid="uid://beny5v4xrom60" path="res://resources/biomes/upper_caverns.tres" id="3_biome"]
+[ext_resource type="PackedScene" uid="uid://c4kmmwersfjmv" path="res://scenes/levels/special_screen/main_menu.tscn" id="3_otnwt"]
+[ext_resource type="PackedScene" uid="uid://dta53lvb8vcwq" path="res://scenes/levels/special_screen/tutorial.tscn" id="4_3xj4h"]
+[ext_resource type="PackedScene" uid="uid://b2405g3hlm48g" path="res://scenes/game/zone_transition.tscn" id="4_5v6r0"]
 [ext_resource type="PackedScene" uid="uid://cq6pl34c0auo3" path="res://scenes/player/player.tscn" id="6_player"]
 [ext_resource type="PackedScene" path="res://scenes/camera/descent_camera.tscn" id="7_camera"]
 [ext_resource type="PackedScene" uid="uid://bnc2fto2tc065" path="res://scenes/ui/well_frame.tscn" id="8_frame"]
@@ -18,6 +21,9 @@
 
 [node name="Game" type="Node2D" unique_id=616336324]
 script = ExtResource("1_game")
+main_menu_scene = ExtResource("3_otnwt")
+tutorial_scene = ExtResource("4_3xj4h")
+zone_transition_scene = ExtResource("4_5v6r0")
 biome = ExtResource("3_biome")
 
 [node name="World" type="Node2D" parent="." unique_id=1722233793]
@@ -32,7 +38,8 @@ collision_mask = 0
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/LevelFloor" unique_id=793658593]
 shape = SubResource("RectangleShape2D_floor")
 
-[node name="SurfaceTitle" parent="World" instance=ExtResource("15_title")]
+[node name="SurfaceTitle" parent="World" unique_id=227665923 instance=ExtResource("15_title")]
+visible = false
 position = Vector2(112, 26)
 
 [node name="Player" parent="World" unique_id=984482268 instance=ExtResource("6_player")]
@@ -44,7 +51,7 @@ position = Vector2(56, 104)
 
 [node name="Pickups" type="Node2D" parent="World" unique_id=2054624176 groups=["pickups"]]
 
-[node name="Effects" type="Node2D" parent="World" groups=["effects"]]
+[node name="Effects" type="Node2D" parent="World" unique_id=1119794459 groups=["effects"]]
 
 [node name="DescentCamera" parent="." unique_id=83496208 node_paths=PackedStringArray("target") instance=ExtResource("7_camera")]
 limit_left = -208
@@ -60,10 +67,23 @@ visible = false
 player = NodePath("../World/Player")
 stomp_rules = ExtResource("10_stomp_rules")
 
+[node name="TransitionLayer" type="CanvasLayer" parent="." unique_id=1131320355]
+layer = 14
+
+[node name="FadeRect" type="ColorRect" parent="TransitionLayer" unique_id=630511483]
+modulate = Color(1, 1, 1, 0)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.050980393, 0.043137256, 0.078431375, 1)
+
 [node name="HUD" parent="." unique_id=1872442307 instance=ExtResource("11_hud")]
 
 [node name="RunResults" parent="." unique_id=426989870 instance=ExtResource("12_results")]
 
 [node name="ChoicePanel" parent="." unique_id=231710530 instance=ExtResource("14_choice_panel")]
 
-[node name="PauseMenu" parent="." instance=ExtResource("16_pause")]
+[node name="PauseMenu" parent="." unique_id=598390546 instance=ExtResource("16_pause")]

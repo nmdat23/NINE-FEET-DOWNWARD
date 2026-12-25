@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://ubrrnsjqr8em"]
 
 [ext_resource type="Texture2D" uid="uid://b3a6p36e8iqa3" path="res://assets/sprites/fx/land_dust.png" id="1_dust"]
 

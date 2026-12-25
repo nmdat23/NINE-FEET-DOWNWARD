@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://cvt2w304tpsmv" path="res://scripts/levels/level_chunk.gd" id="1_iwib0"]
 [ext_resource type="TileSet" uid="uid://kuuq35btviis" path="res://resources/tilesets/grey_box.tres" id="2_kkjjk"]
 [ext_resource type="PackedScene" path="res://scenes/breakables/breakable_block.tscn" id="3_twflo"]
+[ext_resource type="PackedScene" path="res://scenes/breakables/big_gem.tscn" id="4_ty8na"]
 
 [node name="ChunkTemplate" type="Node2D" unique_id=1350652943]
 script = ExtResource("1_iwib0")
@@ -59,8 +60,5 @@ position = Vector2(56, 120)
 
 [node name="Markers" type="Node2D" parent="." unique_id=2072381763]
 
-[node name="BigGem1" type="Marker2D" parent="Markers" unique_id=16769463]
-position = Vector2(96, 232)
-
-[node name="BigGem2" type="Marker2D" parent="Markers" unique_id=817555640]
-position = Vector2(128, 232)
+[node name="BigGem" parent="Markers" unique_id=980689265 instance=ExtResource("4_ty8na")]
+position = Vector2(112, 224)

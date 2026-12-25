@@ -1,6 +1,6 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://dskpbk6bbyfrs"]
 
-[ext_resource type="Texture2D" path="res://assets/sprites/fx/shell_spark.png" id="1_sheet"]
+[ext_resource type="Texture2D" uid="uid://8yd7yld15dpq" path="res://assets/sprites/fx/shell_spark.png" id="1_sheet"]
 
 [sub_resource type="AtlasTexture" id="frame_0"]
 atlas = ExtResource("1_sheet")
@@ -40,7 +40,7 @@ animations = [{
 "duration": 5.0,
 "texture": SubResource("frame_4")
 }],
-"loop": false,
+"loop": 0,
 "name": &"default",
 "speed": 100.0
 }]

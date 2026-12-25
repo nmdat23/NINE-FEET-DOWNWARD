@@ -1,6 +1,6 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://5x6xhyaokyi7"]
 
-[ext_resource type="Texture2D" path="res://assets/sprites/fx/death_smoke.png" id="1_sheet"]
+[ext_resource type="Texture2D" uid="uid://b5jg2hkcfvelt" path="res://assets/sprites/fx/death_smoke.png" id="1_sheet"]
 
 [sub_resource type="AtlasTexture" id="frame_0"]
 atlas = ExtResource("1_sheet")
@@ -61,7 +61,7 @@ animations = [{
 "duration": 6.0,
 "texture": SubResource("frame_7")
 }],
-"loop": false,
+"loop": 0,
 "name": &"default",
 "speed": 100.0
 }]

@@ -29,6 +29,8 @@ const LANDING_MERGE_FRAMES: int = 1
 @export var tuning: PlayerTuning
 ## Blinks per second while invulnerable after a hit (readable damage reaction, GDD 3.6, D-33).
 @export var hurt_blink_hz: float = 20.0
+## When false, disables in-air firing, dry brake, and jet brake (e.g. on the main menu).
+@export var can_fire: bool = true
 ## Sound when the cat loses health, also for the hit that kills (TDD 2.5). Null = silent.
 @export var hurt_sound: AudioStream = preload("res://assets/audio/sfx/hurt.mp3")
 
@@ -253,12 +255,14 @@ func _apply_action_button(on_floor: bool, delta: float) -> void:
 	var held: bool = Input.is_action_pressed("jump")
 	if on_floor:
 		_fire_armed = false
-		if pressed and can_interact():
-			interact_requested.emit()
-			return
-		if pressed:
-			velocity.y = -tuning.jump_velocity
-			_jump_cuttable = true
+		# ChoicePanel.close() calls Input.action_release(&"jump"), which clears `held`
+		# immediately but leaves is_action_just_pressed() true for the rest of this physics frame.
+		if pressed and held:
+			if can_interact():
+				interact_requested.emit()
+			else:
+				velocity.y = -tuning.jump_velocity
+				_jump_cuttable = true
 		return
 	if pressed:
 		_fire_armed = true
@@ -270,6 +274,9 @@ func _apply_action_button(on_floor: bool, delta: float) -> void:
 		elif not held:
 			velocity.y *= tuning.jump_cut
 			_jump_cuttable = false
+	if not can_fire:
+		_fire_armed = false
+		return
 	if _fire_armed and (held or pressed):
 		if _weapon.is_empty():
 			if RunState.has_upgrade(&"jet_brake"):
