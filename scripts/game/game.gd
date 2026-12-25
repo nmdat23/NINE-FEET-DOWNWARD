@@ -28,11 +28,12 @@ enum FlowState {
 @export var tutorial_spawn_position: Vector2 = Vector2(56.0, 104.0)
 ## Fade duration for menu/tutorial/zone transitions, s (0 disables fading).
 @export var transition_duration: float = 0.25
-
-## Optional free-fall zone transition cutscene with power-up selection.
+## Optional free-fall transition scene played between zones (and after the tutorial).
 @export var zone_transition_scene: PackedScene
-## Whether the zone transition offers a power-up choice between zones.
+## Whether zone-to-zone transitions offer a power-up choice during the fall.
 @export var offer_power_up_on_zone_transition: bool = true
+## Whether leaving the tutorial offers a power-up choice while falling into Zone 1-1.
+@export var offer_power_up_after_tutorial: bool = false
 
 ## Biome whose chunks make up the level, in a new random order each run.
 @export var biome: BiomeData
@@ -49,17 +50,17 @@ enum FlowState {
 @export_range(0.0, 0.3, 0.01) var defeat_pitch_range: float = 0.05
 ## Legacy threshold kept for runs launched with neither menu nor tutorial assigned, px (TDD 4.6).
 @export var surface_depth: float = 192.0
-## Advances straight to the next zone when no cutscene listener is wired yet.
+## Advances straight to the next zone when no cutscene listener or transition scene is wired.
 @export var auto_advance_zone: bool = true
 ## Player spawn inside the safe top rows (0..3) when entering Zones 1..3 after intro, px.
 @export var zone_spawn_position: Vector2 = Vector2(112.0, 32.0)
 
-## Survives reload_current_scene() so Retry/Restart skips straight to Zone 1.
-static var _skip_menu_once: bool = false
-static var _skip_tutorial_once: bool = false
-
 ## Active zone index (0 during tutorial, 1..ChunkLoader.ZONE_COUNT during gameplay). Read only.
 var current_zone: int = 1
+
+## Survives reload_current_scene() so Retry/Restart skips straight to Zone 1 for this session.
+static var _skip_menu_once: bool = false
+static var _skip_tutorial_once: bool = false
 
 var _state: FlowState = FlowState.PLAYING
 var _active_menu: Node2D = null
@@ -90,12 +91,6 @@ var _music: MusicPlayer
 @onready var _run_results: RunResults = $RunResults
 @onready var _camera: DescentCamera = $DescentCamera
 @onready var _pause_menu: PauseMenu = $PauseMenu
-
-
-## Resets static launch flags (used by tests that instantiate Game more than once).
-static func reset_intro_flags() -> void:
-	_skip_menu_once = false
-	_skip_tutorial_once = false
 
 
 func _ready() -> void:
@@ -150,15 +145,16 @@ func _exit_tree() -> void:
 
 
 ## Loads a single biome zone (1..ChunkLoader.ZONE_COUNT) without resetting RunState.
-func load_zone(zone_index: int, reposition_player: bool = true) -> void:
+## Pass `start_active = false` when a caller keeps the world frozen until a fade-in lifts.
+func load_zone(zone_index: int, reposition_player: bool = true, start_active: bool = true) -> void:
 	if zone_index < 1 or zone_index > ChunkLoader.ZONE_COUNT:
 		push_error("Game: invalid zone_index %d" % zone_index)
 		return
+	current_zone = zone_index
+	_transitioning_zone = not start_active
 	if zone_index == 1:
 		_last_chunk = null
 		_spawned_mid_power_up = false
-	current_zone = zone_index
-	_transitioning_zone = false
 	_clear_children(_projectiles)
 	_clear_children(_pickups)
 	# The class is not run data, so it is safe to read before run_started (TDD 5.9).
@@ -172,9 +168,9 @@ func load_zone(zone_index: int, reposition_player: bool = true) -> void:
 		_spawned_mid_power_up,
 		room_scale
 	)
-	if biome != null and not _level_chunks.chunks.is_empty():
+	if not _level_chunks.chunks.is_empty():
 		_last_chunk = _level_chunks.chunks[-1]
-	if biome != null and not _spawned_mid_power_up:
+	if not _spawned_mid_power_up and biome != null:
 		for scene: PackedScene in _level_chunks.chunks:
 			if biome.power_up_chunks.has(scene):
 				_spawned_mid_power_up = true
@@ -187,20 +183,26 @@ func load_zone(zone_index: int, reposition_player: bool = true) -> void:
 		_player.position = zone_spawn_position
 		_player.velocity = Vector2.ZERO
 		_camera.snap_to_target()
-	_world.process_mode = Node.PROCESS_MODE_INHERIT
+	_world.process_mode = Node.PROCESS_MODE_INHERIT if start_active else Node.PROCESS_MODE_DISABLED
 	zone_loaded.emit(current_zone)
 
 
 ## Advances to the next zone after a transition cutscene or choice panel finishes.
-func advance_to_next_zone() -> void:
+func advance_to_next_zone(start_active: bool = true) -> void:
 	if _run_over or _state != FlowState.PLAYING or current_zone >= ChunkLoader.ZONE_COUNT:
 		return
-	load_zone(current_zone + 1, true)
+	load_zone(current_zone + 1, true, start_active)
 
 
 ## True while a defeat sound is still playing.
 func is_defeat_sound_playing() -> bool:
 	return _defeat_player != null and _defeat_player.playing
+
+
+## Resets static launch flags (used by tests that instantiate Game more than once).
+static func reset_intro_flags() -> void:
+	_skip_menu_once = false
+	_skip_tutorial_once = false
 
 
 func _show_main_menu() -> void:
@@ -227,12 +229,13 @@ func _enter_from_menu() -> void:
 	_skip_menu_once = true
 	_free_active_menu()
 	if tutorial_scene != null:
-		_start_tutorial()
+		_start_tutorial(false)
 	else:
-		_start_run(true)
-	_transitioning_zone = true
+		_start_run(true, false)
 	await _fade_to(0.0)
-	_transitioning_zone = false
+	if not is_inside_tree():
+		return
+	_finish_fade_in()
 
 
 func _free_active_menu() -> void:
@@ -241,11 +244,12 @@ func _free_active_menu() -> void:
 	var menu: Node2D = _active_menu
 	_active_menu = null
 	# Remove immediately so SurfaceCamera exits the tree before DescentCamera becomes current.
-	remove_child(menu)
+	if menu.get_parent() == self:
+		remove_child(menu)
 	menu.queue_free()
 
 
-func _start_tutorial() -> void:
+func _start_tutorial(start_active: bool = true) -> void:
 	_state = FlowState.TUTORIAL
 	current_zone = 0
 	_in_run = false
@@ -255,7 +259,9 @@ func _start_tutorial() -> void:
 	if _surface_title != null:
 		_surface_title.visible = false
 
+	# Keep tutorial breakable blocks deterministic (no random gem replacement).
 	var prev_gem_chance: float = _level_chunks.gem_block_chance
+	_level_chunks.gem_block_chance = 0.0
 	_level_chunks.chunks = [tutorial_scene]
 	_level_chunks.tileset_atlas = biome.tileset_atlas if biome != null else null
 	_level_chunks.build()
@@ -264,7 +270,8 @@ func _start_tutorial() -> void:
 
 	_player.position = _find_tutorial_spawn()
 	_player.velocity = Vector2.ZERO
-	_world.process_mode = Node.PROCESS_MODE_INHERIT
+	_transitioning_zone = not start_active
+	_world.process_mode = Node.PROCESS_MODE_INHERIT if start_active else Node.PROCESS_MODE_DISABLED
 	_camera.snap_to_target()
 	# Change to MusicPlayer.State.ZONE if the tutorial should play descent music.
 	_music.play_state(MusicPlayer.State.START)
@@ -275,18 +282,46 @@ func _finish_tutorial() -> void:
 	if not is_inside_tree():
 		return
 	_skip_tutorial_once = true
-	_start_run(true)
-	_transitioning_zone = true
+	if zone_transition_scene == null:
+		_start_run(true, false)
+		await _fade_to(0.0)
+		if not is_inside_tree():
+			return
+		_finish_fade_in()
+		return
+
+	# Clear early so stray tutorial bullets/pickups cannot show around the transition layer.
+	_clear_children(_projectiles)
+	_clear_children(_pickups)
+	_state = FlowState.PLAYING
+	_run_over = false
+	_in_run = true
+	current_zone = 1
+	_set_well_presentation(true)
+	# Reset RunState, HP, and music before ZoneTransition so any upgrade picked here
+	# is not wiped out when Zone 1-1 loads, and the side HUD resets cleanly right away.
+	_init_run_state()
+
+	var completed: bool = await _play_zone_transition(1, offer_power_up_after_tutorial)
+	if not completed or not is_inside_tree() or _run_over:
+		return
+	load_zone(1, true, false)
 	await _fade_to(0.0)
-	_transitioning_zone = false
+	if not is_inside_tree():
+		return
+	_finish_fade_in()
 
 
-func _start_run(reposition_player: bool) -> void:
+func _start_run(reposition_player: bool, start_active: bool = true) -> void:
 	_state = FlowState.PLAYING
 	_run_over = false
 	_in_run = (main_menu_scene != null or tutorial_scene != null)
 	_set_well_presentation(true)
-	load_zone(1, reposition_player)
+	load_zone(1, reposition_player, start_active)
+	_init_run_state()
+
+
+func _init_run_state() -> void:
 	# RunState copies the player's resources on run_started; the player and the weapon then use
 	# the copies, so upgrades never change the .tres files (TDD 8).
 	RunState.set_bases(_player.tuning, _player.weapon_data())
@@ -294,6 +329,72 @@ func _start_run(reposition_player: bool) -> void:
 	_player.use_run_data(RunState.player_tuning, RunState.weapon)
 	_player.health.start_run(RunState.max_health)
 	_music.play_state(MusicPlayer.State.ZONE if _in_run else MusicPlayer.State.START)
+
+
+func _run_zone_transition(finished_zone: int) -> void:
+	await _fade_to(1.0)
+	if not is_inside_tree() or _run_over:
+		return
+
+	var completed: bool = await _play_zone_transition(finished_zone + 1, offer_power_up_on_zone_transition)
+	if not completed or not is_inside_tree() or _run_over:
+		return
+	advance_to_next_zone(false)
+	await _fade_to(0.0)
+	if not is_inside_tree():
+		return
+	_finish_fade_in()
+
+
+## Runs ZoneTransition under an already-opaque fade, then fades back to black.
+## Returns false if the scene tree exited or the run ended mid-transition.
+func _play_zone_transition(next_zone: int, offer_power_up: bool) -> bool:
+	var instance: Node = zone_transition_scene.instantiate()
+	_active_zone_transition = instance as ZoneTransition
+	if _active_zone_transition == null:
+		if instance != null:
+			instance.queue_free()
+		push_error("Game: zone_transition_scene root is not a ZoneTransition")
+		return true
+
+	add_child(_active_zone_transition)
+	var atlas: Texture2D = biome.tileset_atlas if biome != null else null
+	_active_zone_transition.setup(next_zone, atlas)
+
+	await _fade_to(0.0)
+	if not is_inside_tree() or _run_over:
+		_free_active_zone_transition()
+		return false
+
+	var finished_signal: Signal = _active_zone_transition.transition_finished
+	_active_zone_transition.play(offer_power_up)
+	await finished_signal
+	if not is_inside_tree() or _run_over:
+		_free_active_zone_transition()
+		return false
+
+	await _fade_to(1.0)
+	if not is_inside_tree() or _run_over:
+		_free_active_zone_transition()
+		return false
+	_free_active_zone_transition()
+	return true
+
+
+func _free_active_zone_transition() -> void:
+	if _active_zone_transition == null:
+		return
+	var transition: ZoneTransition = _active_zone_transition
+	_active_zone_transition = null
+	if transition.get_parent() == self:
+		remove_child(transition)
+	transition.queue_free()
+
+
+func _finish_fade_in() -> void:
+	if not _run_over:
+		_world.process_mode = Node.PROCESS_MODE_INHERIT
+	_transitioning_zone = false
 
 
 func _set_well_presentation(active: bool) -> void:
@@ -320,7 +421,9 @@ func _fade_to(target_alpha: float) -> void:
 			_fade_rect.modulate.a = target_alpha
 		return
 	var tween: Tween = create_tween()
+	# Keep fading even when ChoicePanel pauses the tree or HitStop slows time_scale (TDD 2.5).
 	tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tween.set_ignore_time_scale(true)
 	tween.tween_property(_fade_rect, "modulate:a", target_alpha, transition_duration)
 	await tween.finished
 
@@ -340,7 +443,7 @@ func _quit() -> void:
 func _place_level_floor() -> void:
 	var width: float = float(LevelChunk.COLUMNS * LevelChunk.TILE)
 	var thickness: float = float(LevelChunk.TILE)
-	var shape: RectangleShape2D = ($World/LevelFloor/CollisionShape2D as CollisionShape2D).shape as RectangleShape2D
+	var shape: RectangleShape2D = (_level_floor.get_node("CollisionShape2D") as CollisionShape2D).shape as RectangleShape2D
 	shape.size = Vector2(width, thickness)
 	_level_floor.position = Vector2(width / 2.0, float(_level_chunks.bottom_y()) + thickness / 2.0)
 
@@ -357,67 +460,13 @@ func _complete_zone(finished_zone: int) -> void:
 	if _run_over:
 		return
 	zone_completed.emit(finished_zone)
-	# Abort if a listener already called advance_to_next_zone() synchronously.
+	# Check _transitioning_zone so a listener calling advance_to_next_zone() does not skip a zone.
 	if not _transitioning_zone:
 		return
 	if zone_transition_scene != null:
-		_run_zone_transition.call_deferred(finished_zone)
-		return
-	if auto_advance_zone:
+		_run_zone_transition(finished_zone)
+	elif auto_advance_zone:
 		advance_to_next_zone()
-
-
-func _run_zone_transition(finished_zone: int) -> void:
-	await _fade_to(1.0)
-	if not is_inside_tree() or _run_over:
-		return
-
-	var instance: Node = zone_transition_scene.instantiate()
-	var transition: ZoneTransition = instance as ZoneTransition
-	if transition == null:
-		push_error("Game: zone_transition_scene root is not a ZoneTransition")
-		instance.queue_free()
-		advance_to_next_zone()
-		_transitioning_zone = true
-		await _fade_to(0.0)
-		_transitioning_zone = false
-		return
-
-	_active_zone_transition = transition
-	add_child(_active_zone_transition)
-	var atlas: Texture2D = biome.tileset_atlas if biome != null else null
-	_active_zone_transition.setup(finished_zone + 1, atlas)
-
-	await _fade_to(0.0)
-	if not is_inside_tree() or _run_over:
-		_free_active_zone_transition()
-		return
-
-	var finished_signal: Signal = _active_zone_transition.transition_finished
-	_active_zone_transition.play(offer_power_up_on_zone_transition)
-	await finished_signal
-	if not is_inside_tree() or _run_over:
-		_free_active_zone_transition()
-		return
-
-	await _fade_to(1.0)
-	if not is_inside_tree() or _run_over:
-		_free_active_zone_transition()
-		return
-	_free_active_zone_transition()
-	advance_to_next_zone()
-	_transitioning_zone = true
-	await _fade_to(0.0)
-	_transitioning_zone = false
-
-
-func _free_active_zone_transition() -> void:
-	if _active_zone_transition == null:
-		return
-	var transition: ZoneTransition = _active_zone_transition
-	_active_zone_transition = null
-	remove_child(transition)
-	transition.queue_free()
 
 
 ## SaveData banks the gems on every run_ended, so a second one would count them twice.
