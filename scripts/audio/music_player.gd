@@ -10,7 +10,7 @@ extends Node
 ## An autoload (as TDD 6 planned) needs `project.godot`, which only the Lead edits, so for now the
 ## game owns it. The music restarts with every new run.
 
-enum State { NONE, START, ZONE, GAME_OVER }
+enum State { NONE, START, ZONE, GAME_OVER, BIOME_CLEAR }
 
 ## Mouth of the well, before the cat has gone down. Loops.
 @export var start_track: AudioStream = preload("res://assets/audio/music/start-ost.mp3")
@@ -18,6 +18,8 @@ enum State { NONE, START, ZONE, GAME_OVER }
 @export var zone_track: AudioStream = preload("res://assets/audio/music/zone-ost.mp3")
 ## After the cat has died. Plays once.
 @export var game_over_track: AudioStream = preload("res://assets/audio/music/gameover-ost.mp3")
+## After the cat has landed at the bottom of the last zone. Plays once.
+@export var biome_clear_track: AudioStream = preload("res://assets/audio/music/biome-clear.mp3")
 ## Seconds one track takes to fade out while the next fades in. 0 = switch at once.
 @export var crossfade_time: float = 1.0
 ## Loudness of a playing track, dB. Below 0 so the sound effects stay clear (proposal).
@@ -86,6 +88,9 @@ func _stream_for(wanted: State) -> AudioStream:
 			stream = zone_track
 		State.GAME_OVER:
 			stream = game_over_track
+			loops = false
+		State.BIOME_CLEAR:
+			stream = biome_clear_track
 			loops = false
 	_set_loop(stream, loops)
 	return stream
