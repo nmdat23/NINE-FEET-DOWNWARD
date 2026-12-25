@@ -4,6 +4,7 @@ extends TestCase
 const START: AudioStream = preload("res://assets/audio/music/start-ost.mp3")
 const ZONE: AudioStream = preload("res://assets/audio/music/zone-ost.mp3")
 const GAME_OVER: AudioStream = preload("res://assets/audio/music/gameover-ost.mp3")
+const BIOME_CLEAR: AudioStream = preload("res://assets/audio/music/biome-clear.mp3")
 const GAME_PATH: String = "res://scenes/game/game.tscn"
 
 
@@ -124,6 +125,9 @@ func test_the_start_and_zone_tracks_loop_and_game_over_does_not() -> void:
 	check((ZONE as AudioStreamMP3).loop, "the zone track loops")
 	music.play_state(MusicPlayer.State.GAME_OVER)
 	check(not (GAME_OVER as AudioStreamMP3).loop, "game over plays once")
+	music.play_state(MusicPlayer.State.BIOME_CLEAR)
+	check(music.current_stream() == BIOME_CLEAR, "a cleared biome: its own track")
+	check(not (BIOME_CLEAR as AudioStreamMP3).loop, "the biome clear track plays once")
 
 
 func test_the_music_goes_on_while_the_game_is_paused() -> void:
@@ -161,7 +165,7 @@ func test_going_below_the_surface_switches_to_the_descent_music() -> void:
 	game.free()
 
 
-func test_dying_plays_game_over_and_clearing_the_biome_fades_out() -> void:
+func test_dying_plays_game_over_and_clearing_the_biome_plays_its_jingle() -> void:
 	var game: Game = _game()
 	var music: MusicPlayer = _music_of(game)
 	game._end_run(&"health")
@@ -170,5 +174,5 @@ func test_dying_plays_game_over_and_clearing_the_biome_fades_out() -> void:
 	var winner: Game = _game()
 	var winner_music: MusicPlayer = _music_of(winner)
 	winner._end_run(&"biome_cleared")
-	check_eq(winner_music.state, MusicPlayer.State.NONE, "a cleared biome: the music fades out")
+	check_eq(winner_music.state, MusicPlayer.State.BIOME_CLEAR, "a cleared biome: its own track")
 	winner.free()

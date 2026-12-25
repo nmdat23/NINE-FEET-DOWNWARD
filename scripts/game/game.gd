@@ -482,9 +482,9 @@ func _end_run(cause: StringName) -> void:
 		return
 	_run_over = true
 	Events.run_ended.emit(cause)
-	# Game over starts almost at once; a cleared biome lets the music fade out.
+	# Both jingles start almost at once, over the zone music.
 	if cause == &"biome_cleared":
-		_music.play_state(MusicPlayer.State.NONE)
+		_music.play_state(MusicPlayer.State.BIOME_CLEAR, 0.2)
 	else:
 		_music.play_state(MusicPlayer.State.GAME_OVER, 0.2)
 
