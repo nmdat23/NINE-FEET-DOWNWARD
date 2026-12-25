@@ -66,10 +66,10 @@ position = Vector2(88, 120)
 position = Vector2(72, 136)
 
 [node name="BreakableBlock10" parent="Breakables" unique_id=302502429 instance=ExtResource("3_p2qqu")]
-position = Vector2(104, 224)
+position = Vector2(120, 224)
 
 [node name="BreakableBlock11" parent="Breakables" unique_id=619745977 instance=ExtResource("3_p2qqu")]
-position = Vector2(96, 208)
+position = Vector2(120, 240)
 
 [node name="BreakableBlock12" parent="Breakables" unique_id=1309084395 instance=ExtResource("3_p2qqu")]
 position = Vector2(112, 208)

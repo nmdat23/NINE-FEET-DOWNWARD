@@ -61,7 +61,7 @@ position = Vector2(24, 344)
 [node name="Markers" type="Node2D" parent="." unique_id=794939423]
 
 [node name="BigGem1" parent="Markers" unique_id=220466660 instance=ExtResource("4_t5m04")]
-position = Vector2(184, 208)
+position = Vector2(176, 208)
 
 [node name="BigGem2" parent="Markers" unique_id=2017060839 instance=ExtResource("4_t5m04")]
 position = Vector2(120, 224)

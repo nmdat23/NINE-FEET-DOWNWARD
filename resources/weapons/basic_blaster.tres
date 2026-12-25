@@ -1,18 +1,14 @@
-[gd_resource type="Resource" script_class="WeaponData" format=3]
+[gd_resource type="Resource" script_class="WeaponData" format=3 uid="uid://bjkvwdl86a4lg"]
 
-[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1_weapon"]
+[ext_resource type="Script" uid="uid://brdhf5c61oyvr" path="res://scripts/weapons/weapon_data.gd" id="1_weapon"]
 [ext_resource type="PackedScene" path="res://scenes/projectiles/player_bullet.tscn" id="2_bullet"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/soundreality-sci-fi-gun-shot-312659.mp3" id="3_shot"]
+[ext_resource type="AudioStream" uid="uid://xe0x4fg5nod" path="res://assets/audio/sfx/soundreality-sci-fi-gun-shot-312659.mp3" id="3_shot"]
 
 [resource]
 script = ExtResource("1_weapon")
 damage = 10
 frenzy_damage = 15
 frenzy_bullet_scale = 1.5
-fire_rate = 8.0
-projectile_speed = 600.0
 projectile_scene = ExtResource("2_bullet")
 shot_sound = ExtResource("3_shot")
-recoil = 1000.0
 max_recoil_rise = 35.0
-max_ammo = 8
