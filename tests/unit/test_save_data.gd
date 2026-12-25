@@ -23,6 +23,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	Game.reset_intro_flags()
 	_delete_file()
 	SaveData.save_path = _saved_path
 	SaveData.total_gems = _saved_total
@@ -113,6 +114,9 @@ func test_total_is_banked_before_the_results_screen_reads_it() -> void:
 
 
 func test_dying_in_the_game_banks_the_run() -> void:
+	# Straight into zone 1, as Retry does: the main menu would not start a run.
+	Game._skip_menu_once = true
+	Game._skip_tutorial_once = true
 	var game: Game = (load(GAME_PATH) as PackedScene).instantiate() as Game
 	add_child(game)
 	Events.gem_collected.emit(3)
