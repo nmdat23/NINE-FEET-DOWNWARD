@@ -25,6 +25,8 @@ const CHEAP_UNITS: float = 1.0
 @export var panel_title: String = "Shop"
 ## Look of a shop with nothing left to sell.
 @export var spent_color: Color = Color(0.35, 0.35, 0.4, 1.0)
+## Sound of a purchase (TDD 2.5). Null = silent.
+@export var buy_sound: AudioStream = preload("res://assets/audio/sfx/shop.mp3")
 
 ## True once every offered item is sold. Read only from outside.
 var is_spent: bool = false
@@ -155,6 +157,7 @@ func buy(index: int) -> bool:
 	if item.max_ammo > 0:
 		RunState.add_max_ammo(item.max_ammo)
 	_sold[index] = true
+	OneShotSfx.play(get_tree(), buy_sound, 0.03)
 	if not _sold.has(false):
 		_spend()
 	return true

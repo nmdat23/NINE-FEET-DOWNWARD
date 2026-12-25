@@ -56,6 +56,9 @@ const CURSOR_COLOR: Color = Color("ffe14d")
 ## Width of the column that holds the cursor, px.
 const CURSOR_WIDTH: float = 14.0
 
+## Sound of moving the cursor from one item to the next (TDD 2.5). Null = silent.
+@export var move_sound: AudioStream = preload("res://assets/audio/sfx/menu-select.mp3")
+
 ## True while the menu is shown. Read only from outside.
 var is_open: bool = false
 
@@ -121,8 +124,11 @@ func selected_id() -> StringName:
 func move_selection(step: int) -> void:
 	if not is_open:
 		return
+	var before: int = _selected
 	_selected = posmod(_selected + step, _items.size())
 	_refresh_items()
+	if _selected != before:
+		OneShotSfx.play(get_tree(), move_sound, 0.03)
 
 
 ## Takes the item the cursor is on.

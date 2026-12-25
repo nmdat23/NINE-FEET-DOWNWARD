@@ -21,6 +21,8 @@ static func play(tree: SceneTree, stream: AudioStream, pitch_range: float = 0.05
 		return null
 	var player: AudioStreamPlayer = AudioStreamPlayer.new()
 	player.add_to_group(GROUP)
+	# A menu or a choice panel pauses the game: its sounds must still be heard.
+	player.process_mode = Node.PROCESS_MODE_ALWAYS
 	player.stream = stream
 	player.bus = &"SFX"
 	player.volume_db = volume_db
