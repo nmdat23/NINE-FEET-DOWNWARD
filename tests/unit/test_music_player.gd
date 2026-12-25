@@ -8,6 +8,7 @@ const GAME_PATH: String = "res://scenes/game/game.tscn"
 
 
 func _exit_tree() -> void:
+	Game.reset_intro_flags()
 	get_tree().paused = false
 	HitStop.reset()
 
@@ -23,8 +24,29 @@ func _players_of(music: MusicPlayer) -> Array[Node]:
 	return music.find_children("*", "AudioStreamPlayer", false, false)
 
 
+## The game as it opens: the main menu first.
 func _game() -> Game:
+	Game.reset_intro_flags()
 	var game: Game = (load(GAME_PATH) as PackedScene).instantiate() as Game
+	add_child(game)
+	return game
+
+
+## A game that starts straight in zone 1, without the main menu and the tutorial (as Retry does).
+func _zone_one_game() -> Game:
+	Game._skip_menu_once = true
+	Game._skip_tutorial_once = true
+	var game: Game = (load(GAME_PATH) as PackedScene).instantiate() as Game
+	add_child(game)
+	return game
+
+
+## A game with no menu and no tutorial: the run begins when the cat falls below `surface_depth`.
+func _surface_game() -> Game:
+	Game.reset_intro_flags()
+	var game: Game = (load(GAME_PATH) as PackedScene).instantiate() as Game
+	game.main_menu_scene = null
+	game.tutorial_scene = null
 	add_child(game)
 	return game
 
@@ -114,16 +136,24 @@ func test_the_music_goes_on_while_the_game_is_paused() -> void:
 	get_tree().paused = false
 
 
-func test_the_game_starts_with_the_mouth_of_the_well_music() -> void:
+func test_the_game_starts_with_the_start_music_on_the_main_menu() -> void:
 	var game: Game = _game()
 	var music: MusicPlayer = _music_of(game)
-	check_eq(music.state, MusicPlayer.State.START, "start track at the mouth of the well")
+	check_eq(music.state, MusicPlayer.State.START, "start track on the main menu")
+	game.free()
+
+
+func test_a_run_that_skips_the_menu_starts_with_the_descent_music() -> void:
+	var game: Game = _zone_one_game()
+	var music: MusicPlayer = _music_of(game)
+	check_eq(music.state, MusicPlayer.State.ZONE, "Retry goes straight to zone 1 and its music")
 	game.free()
 
 
 func test_going_below_the_surface_switches_to_the_descent_music() -> void:
-	var game: Game = _game()
+	var game: Game = _surface_game()
 	var music: MusicPlayer = _music_of(game)
+	check_eq(music.state, MusicPlayer.State.START, "start track above the surface")
 	(game.get_node("World/Player") as Player).global_position.y = game.surface_depth + 40.0
 	await get_tree().physics_frame
 	await get_tree().physics_frame

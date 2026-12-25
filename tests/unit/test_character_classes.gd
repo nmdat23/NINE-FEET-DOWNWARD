@@ -17,6 +17,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	Game.reset_intro_flags()
 	RunState.selected_class = BALANCED
 	RunState.reset()
 
@@ -24,6 +25,16 @@ func _exit_tree() -> void:
 func _start(chosen: CharacterClass) -> void:
 	RunState.selected_class = chosen
 	RunState.reset()
+
+
+## A game that starts straight in zone 1, without the main menu and the tutorial (as Retry does).
+## Only then does it start the run, give the cat its class and react to kills.
+func _zone_one_game() -> Game:
+	Game._skip_menu_once = true
+	Game._skip_tutorial_once = true
+	var game: Game = (load(GAME_PATH) as PackedScene).instantiate() as Game
+	add_child(game)
+	return game
 
 
 func test_the_four_classes_follow_the_proposal() -> void:
@@ -98,8 +109,7 @@ func test_a_certain_heal_always_happens() -> void:
 
 func test_a_kill_in_the_game_heals_the_lucky_cat() -> void:
 	_start(LUCKY)
-	var game: Game = (load(GAME_PATH) as PackedScene).instantiate() as Game
-	add_child(game)
+	var game: Game = _zone_one_game()
 	# The game's run_started reset the numbers: make the heal certain only now.
 	RunState.kill_heal_chance = 1.0
 	var player: Player = game.get_node("World/Player") as Player
@@ -115,8 +125,7 @@ func test_a_kill_in_the_game_heals_the_lucky_cat() -> void:
 
 func test_the_game_starts_with_the_classes_health() -> void:
 	_start(STURDY)
-	var game: Game = (load(GAME_PATH) as PackedScene).instantiate() as Game
-	add_child(game)
+	var game: Game = _zone_one_game()
 	var player: Player = game.get_node("World/Player") as Player
 	check_eq(player.health.max_health, 5, "5 health")
 	check_eq(player.health.current, 5, "starts full")
@@ -159,10 +168,21 @@ func _biome() -> BiomeData:
 	biome.power_up_chunks = [_chunk()] as Array[PackedScene]
 	biome.big_gem_chunks = [_chunk()] as Array[PackedScene]
 	biome.zone_height_units = 3
+	# Every room is certain at full scale, so the scale is the only dice: one shop, one power-up
+	# room and one big gem room in each of the 3 zones. No minimum, so nothing is forced back in.
+	biome.min_special_rooms_per_zone = 0
+	biome.max_special_rooms_per_zone = 4
+	biome.max_big_gems_per_zone = 1
+	biome.shop_chance = 1.0
+	biome.big_gem_chance = 1.0
+	biome.z1_power_up_chance = 1.0
+	biome.z2_power_up_chance_missed = 1.0
+	biome.z3_power_up_chance_missed = 1.0
+	biome.power_up_chance_cooldown = 1.0
 	return biome
 
 
-## How many shop and power-up rooms 200 levels hold with this scale.
+## How many shop, power-up and big gem rooms 200 levels hold with this scale (3 zones each).
 func _rooms(biome: BiomeData, scale: float) -> Dictionary:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = 99
@@ -180,25 +200,25 @@ func _rooms(biome: BiomeData, scale: float) -> Dictionary:
 	return {"shops": shops, "power_ups": power_ups, "big_gems": big_gems}
 
 
-func test_the_default_scale_keeps_the_gdd_rooms() -> void:
+func test_the_default_scale_keeps_every_room() -> void:
 	var rooms: Dictionary = _rooms(_biome(), 1.0)
-	check_eq(rooms["shops"], 200, "one shop in every level")
-	check(rooms["power_ups"] >= 200 and rooms["power_ups"] <= 400, "one or two power-up rooms")
+	check_eq(rooms["shops"], 600, "a shop in every zone")
+	check_eq(rooms["power_ups"], 600, "a power-up room in every zone")
+	check_eq(rooms["big_gems"], 600, "a big gem room in every zone")
 
 
 func test_half_the_scale_makes_rooms_and_shops_rarer() -> void:
 	var biome: BiomeData = _biome()
 	var rooms: Dictionary = _rooms(biome, 0.5)
-	check(rooms["shops"] > 60 and rooms["shops"] < 140, "about half the levels have a shop, got %d" % rooms["shops"])
-	check(rooms["power_ups"] > 60 and rooms["power_ups"] < 180, "far fewer power-up rooms, got %d" % rooms["power_ups"])
+	check(rooms["shops"] > 240 and rooms["shops"] < 360, "about half the zones have a shop, got %d" % rooms["shops"])
+	check(rooms["power_ups"] > 240 and rooms["power_ups"] < 360, "about half the power-up rooms, got %d" % rooms["power_ups"])
 
 
 func test_big_gem_rooms_are_not_scaled() -> void:
 	var biome: BiomeData = _biome()
 	var full: Dictionary = _rooms(biome, 1.0)
 	var rare: Dictionary = _rooms(biome, 0.5)
-	check(rare["big_gems"] > full["big_gems"] * 0.7, "about as many big gem rooms")
-	check(rare["big_gems"] < full["big_gems"] * 1.3, "about as many big gem rooms")
+	check_eq(rare["big_gems"], full["big_gems"], "as many big gem rooms")
 
 
 func test_a_scale_of_zero_leaves_no_room_or_shop() -> void:
@@ -214,11 +234,10 @@ func test_the_game_asks_for_the_classes_room_scale() -> void:
 	var biome: BiomeData = first.biome
 	first.free()
 	for i: int in 40:
-		var game: Game = (load(GAME_PATH) as PackedScene).instantiate() as Game
-		add_child(game)
+		var game: Game = _zone_one_game()
 		for scene: PackedScene in (game.get_node("World/LevelChunks") as ChunkStack).chunks:
 			if biome.shop_chunks.has(scene):
 				shops += 1
 		game.free()
-	check(shops < 40, "with half the chance, some of 40 levels have no shop, got %d" % shops)
+	check(shops < 40, "with half the chance, some of 40 zones have no shop, got %d" % shops)
 	check(shops > 0, "and some still have one")
