@@ -4,5 +4,5 @@
 
 [resource]
 script = ExtResource("1_streak")
-frenzy_threshold = 30
-streak_time = 5.0
+frenzy_threshold = 50
+streak_time = 3.0

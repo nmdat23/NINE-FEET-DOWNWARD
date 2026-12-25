@@ -12,7 +12,8 @@ signal ammo_changed(current: int, maximum: int)
 
 var ammo: int = 0
 var _cooldown: float = 0.0
-## True from `Events.frenzy_started` to `Events.frenzy_ended` (D-09). Bullets fired now hit harder.
+## True from `Events.frenzy_started` to `Events.frenzy_ended` (D-09). Bullets fired now hit harder
+## and are bigger (D-35).
 var _frenzy: bool = false
 ## Part of a refilled shot carried over between gems (Gem reload, GDD 3.9).
 var _gem_ammo: float = 0.0
@@ -98,9 +99,10 @@ func _spawn_bullet(container: Node, shooter_vy: float) -> void:
 	var bullet: PlayerBullet = data.projectile_scene.instantiate() as PlayerBullet
 	# Inherit the fall speed so bullets stay ahead of a fast-falling player.
 	bullet.speed = data.projectile_speed + maxf(shooter_vy, 0.0)
-	# Frenzy changes damage and looks only: fire rate and recoil stay the same (D-09, D-03).
+	# Frenzy changes damage and bullet size only: fire rate and recoil stay the same (D-09, D-03).
 	bullet.damage = data.frenzy_damage if _frenzy else data.damage
 	bullet.frenzy = _frenzy
+	bullet.size_scale = data.frenzy_bullet_scale if _frenzy else 1.0
 	bullet.pierce = data.pierce
 	# Bullets live in the world container, not under the player (TDD 4.1).
 	container.add_child(bullet)

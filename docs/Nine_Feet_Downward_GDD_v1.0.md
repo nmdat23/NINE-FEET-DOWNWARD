@@ -3,9 +3,9 @@
 **GAME DESIGN DOCUMENT**
 
 Prepared by: Wawa Cat  
-Document version: v1.14  
-Last updated: 24-12-2026  
-Status: Final design, with decisions D-01 to D-12 from the post-v1.0 review, D-13 to D-17 from the mechanics prototype D-18 from First Playable D-19 to D-21 from the economy design (FP-07) D-22 from the upgrade list (FP-07c) D-23 to D-25 from the vertical slice plan and D-26 to D-28 from the shop and gem vein decisions D-29 from the enemy roster review, D-30 from the Frenzy look, D-31 from the menus, D-32 from the HUD look, D-33 from the hit reaction and D-34 from the death effects merged in (see 15.4). Open questions are tracked in 15.1.
+Document version: v1.15  
+Last updated: 25-12-2026  
+Status: Final design, with decisions D-01 to D-12 from the post-v1.0 review, D-13 to D-17 from the mechanics prototype D-18 from First Playable D-19 to D-21 from the economy design (FP-07) D-22 from the upgrade list (FP-07c) D-23 to D-25 from the vertical slice plan and D-26 to D-28 from the shop and gem vein decisions D-29 from the enemy roster review, D-30 from the Frenzy look, D-31 from the menus, D-32 from the HUD look, D-33 from the hit reaction, D-34 from the death effects and D-35 from the Frenzy rework merged in (see 15.4). Open questions are tracked in 15.1.
 
 Document Control & Purpose
 
@@ -263,7 +263,7 @@ Each system has one job, so players can tell them apart (12.5): **shops sell rec
 
 * Every biome has exactly **1 shop**, placed in the second half of the biome.  
 * Every biome has **1–2 power-up rooms**, spaced apart, so no biome leaves the player without an upgrade.  
-* A huge gem vein has 30 health and drops 30 gems when broken (D-28), enough to start Frenzy if all are collected in time. A biome has 0–3 of them, spaced apart.  
+* A huge gem vein has 30 health and drops 30 gems when broken (D-28), more than half of the streak Frenzy needs (D-35). A biome has 0–3 of them, spaced apart.  
 * Special rooms sit only between zones, in fixed positions; the chances of the optional ones are tuned in playtests (`level_metrics.md` 6.7).
 
 **Unlocks (D-21)**
@@ -277,10 +277,11 @@ Each system has one job, so players can tell them apart (12.5): **shops sell rec
 
 * Purpose: keep the combat tempo up and reward continuous play.  
 * The Gem High meter is a **gem streak**. Each gem collected adds to it and restarts a short timer. When the timer runs out, the streak drops to 0.  
+* The timer stands still while a choice panel is open (D-26) and during the fall between two zones, where no gem can be collected (D-35).  
 * When the streak reaches the threshold, Frenzy starts **automatically**, with no input. Frenzy ends when the timer runs out. Taking damage or landing does not end it.  
-* Starting values (tuned in playtests): threshold **30 gems** (about 10 kills in a row), timer **5 s**.  
+* Starting values (tuned in playtests): threshold **50 gems**, timer **3 s** (D-35).  
 * Effect: the weapon deals more damage (basic weapon: 10 → 15, D-19). Fire rate and recoil do not change, so braking feels the same (D-03). A common enemy (15 health) then dies to one shot instead of two, so the cat spends less ammo and less time hovering per kill and keeps falling.  
-* Frenzy shows on the muzzle flash, which turns from yellow to orange-red. The bullets keep their look and size, because a bigger bullet over the same hitbox would make the player think it reaches wider (D-30).  
+* Frenzy shows on the muzzle flash, which turns from yellow to orange-red (D-30), and on the bullets, which are **twice as big**. Their hitbox grows by the same amount, so they reach wider and the picture stays honest (D-35). A bullet is never wider than the cat, or it would break on the wall she slides along.  
 * Frenzy bullets also fly faster (D-30). The multiplier is still open: at the cat's top fall speed a faster bullet can skip a thin enemy between two physics ticks, so the value waits for that check.  
 * Each weapon declares its own Frenzy damage.  
 * The HUD shows both the streak and the time left (8.1).
@@ -306,7 +307,7 @@ A run has at most 8 power-up rooms (4 biomes × 2), so the pool needs at least 1
 | 8 | Mobility | Spring legs | Jumps and stomp bounces are about 15% higher. | Yes |
 | 9 | Mobility | Jet brake | With no ammo, holding the button brakes the fall continuously, like a jetpack, instead of the small repeated dry brake (D-16). | Yes |
 | 10 | Utility | Gem reload | Collecting gems refills ammo by half the gems collected (a common enemy's 3 gems give back 1–2 shots). | Yes |
-| 11 | Utility | Long streak | The gem streak timer lasts 8 s instead of 5 s, so Frenzy is easier to reach and keep. | Later (needs Frenzy) |
+| 11 | Utility | Long streak | The gem streak timer lasts longer than the normal 3 s (length open since D-35), so Frenzy is easier to reach and keep. | Later (needs Frenzy) |
 | 12 | Utility | Member card | Shop prices are 10% lower. | Later (needs shops) |
 | 13 | Utility | Extra choice | Power-up rooms offer 4 upgrades instead of 3. | Yes |
 
@@ -743,6 +744,7 @@ Shooting downward to brake, the one-button jump and fire, and refilling ammo by 
 | **v1.12** | 19 December 2026 | HUD look (D-32): the streak meter sits at the top of the well, choices are one row of icons, the results show step by step (8.1, 8.2, D-15). |
 | **v1.13** | 23 December 2026 | Hit reaction (D-33): flash, shards, a tumble and a knockback away from an enemy's body; a stomp also tumbles the cat (2.7). |
 | **v1.14** | 24 December 2026 | Death effects (D-34): a flash and smoke where an enemy dies or a block breaks, rubble from blocks, a flash where a gem is picked up, a dead turtle leaves a shell that fades out; the gems still drop at once (2.7). |
+| **v1.15** | 25 December 2026 | Frenzy rework (D-35): 50 gems, 3 s timer, bullets twice as big with a hitbox to match, the timer waits between zones (3.8). |
 
 ## **15.4 Decision log (v1.11)**
 
@@ -777,10 +779,11 @@ Code and other documents refer to these IDs.
 | **D-25** | Language | All in-game text is in English; team documents stay in Vietnamese (Lead, 10 December 2026). | Established | 8.7 |
 | **D-26** | Choice panel | At a shop or power-up room, standing still on the ground turns the one button into "open the panel"; left/right select, the button confirms. The shop has an exit slot, the power-up room does not. The whole game pauses while the panel is open, including the gem streak timer (Lead, 13 and 14 December 2026). | Established | 3.8 |
 | **D-27** | Spent gems and unlocks | The run keeps two counts: gems held (spent in shops) and gems collected. Only gems collected are added to the lifetime total, so buying never slows unlocks (Lead, 13 December 2026). | Established | 3.8 |
-| **D-28** | Huge gem vein | 30 health (three basic shots), drops 30 gems, the Frenzy threshold (D-09). Starting values, tuned in playtests (Lead, 13 December 2026). | Established | 3.8 |
+| **D-28** | Huge gem vein | 30 health (three basic shots), drops 30 gems (the Frenzy threshold until D-35). Starting values, tuned in playtests (Lead, 13 December 2026). | Established | 3.8 |
 | **D-29** | Enemy roster | The turtle (the patrol enemy) can only be stomped: a bullet breaks on its shell with a spark and a clang and deals no damage, so Frenzy does not help against it. The spiked enemy (D-17) is the crawler of 6.3; in the vertical slice it stays on its platform, wall crawling comes later. The vertical slice has these two enemies only; the bat, the alien jelly and the giant spiked snail come in content production. The tutorial teaches stomping on the turtle and shooting on the crawler (Lead, 15 December 2026). | Established | 3.4, 4.2, 6.3, 12.3 |
-| **D-30** | Frenzy look | Frenzy bullets keep the weapon's normal bullet art and size, so the picture never suggests a wider hitbox; this replaces "bullets look bigger" in D-09. Frenzy shows on the muzzle flash, which turns from yellow to orange-red, and every weapon gets this for free. Frenzy bullets also fly faster, each weapon declaring its own speed; the multiplier is open until a fast bullet is sure to hit the thinnest enemy (Lead, 17 December 2026, VS-31a). | Established | 3.8 |
+| **D-30** | Frenzy look | (Bullet size replaced by D-35.) Frenzy bullets keep the weapon's normal bullet art and size, so the picture never suggests a wider hitbox; this replaces "bullets look bigger" in D-09. Frenzy shows on the muzzle flash, which turns from yellow to orange-red, and every weapon gets this for free. Frenzy bullets also fly faster, each weapon declaring its own speed; the multiplier is open until a fast bullet is sure to hit the thinnest enemy (Lead, 17 December 2026, VS-31a). | Established | 3.8 |
 | **D-31** | Title screen and pause | The mouth of the well is the title screen: the cat can be controlled at once and falling in starts the run, so there is no separate main menu and no "return to menu". Esc opens the pause menu. Restart and Quit during a run ask first, with the cursor on Yes, and the gems of that run are lost; only death or a win banks gems. Settings: screen shake, sound volume, full screen, all saved (Lead, 19 December 2026, VS-04). | Established | 2.5, 8.2, 8.6 |
 | **D-32** | HUD look | Health bar in the left strip; gem counter and an ammo column in the right strip, next to the well. The gem streak meter is the one HUD part inside the well, at its top centre, above the cat, so it hides no danger below: it grows towards the threshold, turns into "GEM FRENZY", shrinks with the time left and blinks when the streak is about to end. Choices show as one row of icons where only the selected one has a name, price and description (Lead, 19 December 2026, VS-32). | Established | 3.8, 8.1, 8.2 |
 | **D-33** | Hit reaction | A hit that does not kill shows a one-frame white flash and a burst of white and red shards where the cat was hit, drawn under the cat and the enemies. The cat tumbles once in the air (about 0.43 s, rolling the way it is knocked) and blinks 20 times a second while invulnerable. Touching an enemy's body pushes the cat away from it (120 px/s) and knocks it up (200 px/s), so the tumble plays in the air; spikes keep their own bounce (D-17, D-23). A stomp also tumbles the cat, rolling the way it moves, without the flash. Landing or firing ends the tumble at once, so it never takes away control (Lead, 23 December 2026, VS-35). | Established | 2.7, 3.6 |
 | **D-34** | Death effects | Where an enemy dies or a block breaks, a short flash and a puff of smoke show it; a block also throws a few pieces of rubble, and a bullet that breaks on the terrain leaves a small impact, and a gem leaves a short flash where it is picked up. A dead turtle leaves its shell in its place: only a picture, drawn under the cat, that stays for a moment and fades out. The shell gives nothing and hurts no one: the turtle's gems drop the moment it is stomped, as before. This replaces the idea of a shell that held the gems until touched or shot (Lead, 24 December 2026, VS-35). | Established | 2.7 |
+| **D-35** | Frenzy rework | Frenzy is harder to reach and stronger. The streak needs 50 gems (was 30) and each gem keeps it for 3 s (was 5 s). Frenzy bullets are twice as big, picture and hitbox together (4×8 → 8×16 px), so they hit enemies a normal bullet misses; this replaces "normal art and size" in D-30, whose reason (the picture must not lie about the hitbox) still holds. A Frenzy bullet stays narrower than the cat. The streak timer stands still during the fall between two zones. A huge gem vein still drops 30 gems (D-28), so it no longer starts Frenzy alone (Lead, 25 December 2026). | Established | 3.8 |

@@ -1,9 +1,19 @@
 extends TestCase
-## VS-10: in Frenzy the weapon deals its Frenzy damage with bigger, brighter bullets (D-09).
-## Fire rate, recoil and the hitbox do not change.
+## VS-10: in Frenzy the weapon deals its Frenzy damage (D-09) with bigger bullets that
+## also reach wider (D-35). Fire rate and recoil do not change.
 
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
 const BASIC_WEAPON: WeaponData = preload("res://resources/weapons/basic_blaster.tres")
+
+
+## Stands in for an enemy hurtbox and counts its hits.
+class SideTarget:
+	extends Area2D
+	var hits: int = 0
+
+	func take_hit(_damage: int) -> void:
+		hits += 1
+
 
 var container: Node2D
 var weapon: WeaponMount
@@ -64,15 +74,14 @@ func test_damage_goes_back_when_frenzy_ends() -> void:
 	check_eq(bullet.damage, 10, "normal damage after Frenzy")
 
 
-func test_frenzy_bullets_look_like_normal_bullets() -> void:
-	# A bigger picture over the same hitbox would make players think Frenzy shots reach wider.
-	# Frenzy shows on the muzzle flash instead (PlayerVisual).
+func test_frenzy_bullets_are_drawn_bigger() -> void:
 	var normal: PlayerBullet = await _shoot()
 	Events.frenzy_started.emit()
 	var frenzy: PlayerBullet = await _shoot()
 	var normal_look: Sprite2D = normal.get_node("Sprite") as Sprite2D
 	var frenzy_look: Sprite2D = frenzy.get_node("Sprite") as Sprite2D
-	check_eq(frenzy_look.scale, normal_look.scale, "same size")
+	check_eq(normal_look.scale, Vector2.ONE, "a normal bullet keeps its size")
+	check_eq(frenzy_look.scale, Vector2.ONE * BASIC_WEAPON.frenzy_bullet_scale, "a Frenzy bullet is bigger (D-35)")
 	check_eq(frenzy_look.modulate, normal_look.modulate, "same white")
 
 
@@ -87,14 +96,53 @@ func test_bullet_art_fits_the_hitbox() -> void:
 	check_eq(sprite.texture.get_size(), Vector2(8, 16), "an 8x16 frame around the 4x8 body")
 
 
-func test_frenzy_bullets_keep_the_same_hitbox() -> void:
+func _hitbox(bullet: PlayerBullet) -> Vector2:
+	return ((bullet.get_node("CollisionShape2D") as CollisionShape2D).shape as RectangleShape2D).size
+
+
+func test_the_frenzy_hitbox_grows_with_the_picture() -> void:
 	var normal: PlayerBullet = await _shoot()
 	Events.frenzy_started.emit()
 	var frenzy: PlayerBullet = await _shoot()
-	var normal_shape: RectangleShape2D = (normal.get_node("CollisionShape2D") as CollisionShape2D).shape as RectangleShape2D
-	var frenzy_shape: RectangleShape2D = (frenzy.get_node("CollisionShape2D") as CollisionShape2D).shape as RectangleShape2D
-	check_eq(frenzy_shape.size, normal_shape.size, "the hitbox does not grow in Frenzy (D-09)")
-	check_eq((frenzy.get_node("CollisionShape2D") as CollisionShape2D).scale, Vector2.ONE, "the collision shape is not scaled")
+	check_eq(_hitbox(normal), Vector2(4, 8), "normal hitbox")
+	check_eq(_hitbox(frenzy), Vector2(8, 16), "twice the hitbox in Frenzy (D-35)")
+	Events.frenzy_ended.emit()
+	check_eq(_hitbox(await _shoot()), Vector2(4, 8), "the shared shape was not changed")
+
+
+func test_a_frenzy_bullet_is_not_wider_than_the_cat() -> void:
+	# Wider than the cat, it would break on the wall she is sliding along.
+	Events.frenzy_started.emit()
+	var bullet: PlayerBullet = await _shoot()
+	var body: CollisionShape2D = weapon.get_parent().get_node("CollisionShape2D") as CollisionShape2D
+	check(_hitbox(bullet).x <= body.shape.get_rect().size.x, "fits inside the cat's width")
+
+
+## Fires at an enemy hurtbox 5 px to the side of the bullet's path. Returns true if it was hit.
+func _hits_beside_the_path() -> bool:
+	var target: SideTarget = SideTarget.new()
+	target.collision_layer = 4
+	target.collision_mask = 0
+	var shape: CollisionShape2D = CollisionShape2D.new()
+	var box: RectangleShape2D = RectangleShape2D.new()
+	box.size = Vector2(4, 16)
+	shape.shape = box
+	target.add_child(shape)
+	add_child(target)
+	var bullet: PlayerBullet = await _shoot()
+	bullet.global_position = Vector2(1000, 0)
+	target.global_position = Vector2(1005, 60)
+	for i: int in 12:
+		await get_tree().physics_frame
+	var hit: bool = target.hits > 0
+	target.free()
+	return hit
+
+
+func test_a_frenzy_bullet_reaches_an_enemy_a_normal_one_misses() -> void:
+	check(not await _hits_beside_the_path(), "a normal bullet passes by")
+	Events.frenzy_started.emit()
+	check(await _hits_beside_the_path(), "a Frenzy bullet hits")
 
 
 func test_frenzy_does_not_change_recoil_or_fire_rate() -> void:

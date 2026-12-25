@@ -14,10 +14,11 @@ extends Area2D
 
 var speed: float = 600.0
 var damage: int = 1
-## Set by the weapon before the bullet enters the tree. True for a Frenzy bullet. A Frenzy bullet
-## looks like a normal one: Frenzy shows on the muzzle flash (PlayerVisual), so the player never
-## reads a bigger picture as a wider hitbox.
+## Set by the weapon before the bullet enters the tree. True for a Frenzy bullet.
 var frenzy: bool = false
+## Set by the weapon before the bullet enters the tree. Size of the picture and the hitbox, always
+## together, so a bigger picture never lies about the reach (D-35).
+var size_scale: float = 1.0
 ## Set by the weapon before the bullet enters the tree. How many enemies the bullet can pass
 ## through before it is spent (Piercing rounds, GDD 3.9). 0 = the bullet stops at the first thing.
 var pierce: int = 0
@@ -32,9 +33,21 @@ var pierce: int = 0
 
 
 func _ready() -> void:
+	if not is_equal_approx(size_scale, 1.0):
+		_apply_size_scale()
 	body_entered.connect(_on_hit)
 	area_entered.connect(_on_hit)
 	_notifier.screen_exited.connect(queue_free)
+
+
+## Makes the picture, the hitbox and the on-screen area bigger. The shape is shared by every bullet
+## of the scene, so this bullet gets its own copy.
+func _apply_size_scale() -> void:
+	(get_node("Sprite") as Sprite2D).scale *= size_scale
+	var box: RectangleShape2D = _shape.shape.duplicate() as RectangleShape2D
+	box.size *= size_scale
+	_shape.shape = box
+	_notifier.rect = Rect2(_notifier.rect.position * size_scale, _notifier.rect.size * size_scale)
 
 
 func _physics_process(delta: float) -> void:

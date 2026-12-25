@@ -1,6 +1,6 @@
 extends TestCase
 ## VS-16: the huge gem vein (GDD 3.5, D-28). A breakable with 30 health that drops 30 gems,
-## enough to start Frenzy (D-09) when they are all collected in time.
+## more than half of the streak Frenzy needs (D-35).
 
 const BIG_GEM_SCENE: PackedScene = preload("res://scenes/breakables/big_gem.tscn")
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
@@ -51,12 +51,6 @@ func test_it_has_thirty_health_and_drops_thirty_gems() -> void:
 	check_eq((vein.get_node("GemDropper") as GemDropper).count, 30, "30 gems (D-28)")
 
 
-func test_it_drops_enough_gems_to_start_frenzy() -> void:
-	var vein: Breakable = _spawn()
-	var count: int = (vein.get_node("GemDropper") as GemDropper).count
-	check(count >= RunState.streak_tuning.frenzy_threshold, "30 gems reach the Frenzy threshold (D-09)")
-
-
 func test_three_basic_shots_break_it() -> void:
 	var vein: Breakable = _spawn()
 	vein.take_hit(BASIC_WEAPON.damage)
@@ -75,11 +69,12 @@ func test_breaking_it_drops_the_gems_once() -> void:
 	check_eq(_gems(), 30, "30 gems in the pickups container, no more")
 
 
-func test_collecting_all_the_gems_starts_frenzy() -> void:
+func test_the_gems_fill_most_of_the_streak_but_do_not_start_frenzy_alone() -> void:
 	RunState.reset()
 	for i: int in 30:
 		Events.gem_collected.emit(1)
-	check(RunState.is_frenzy, "30 gems in a row start Frenzy")
+	check(not RunState.is_frenzy, "30 of the 50 gems are not enough alone (D-35)")
+	check(RunState.streak * 2 > RunState.streak_tuning.frenzy_threshold, "but more than half of the way")
 	RunState.reset()
 
 

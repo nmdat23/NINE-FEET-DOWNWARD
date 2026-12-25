@@ -182,7 +182,7 @@ Các quyết định này vẫn giữ. Phần thuộc mảng của ai thì chủ
 
 - **Chọn upgrade và mua đồ bằng một nút (D-26):** đứng yên trên đất cạnh phòng power-up hoặc shop thì nút nhảy thành nút mở bảng chọn. Trái/phải để chọn, bấm nút để lấy hoặc mua. Shop có ô thoát, power-up thì không. Hai phòng dùng chung một bảng chọn. **Cả game dừng** khi bảng chọn đang mở.
 - **Gem đã tiêu vẫn tính vào tổng tích lũy (D-27):** `RunState` giữ hai số, gem đang có (để mua) và gem đã nhặt trong run. `SaveData` và Run Results dùng số đã nhặt (TDD 2.4, 9).
-- **Gem lớn (D-28):** 30 máu, vỡ ra 30 gem, đủ để bật Frenzy nếu nhặt hết kịp giờ.
+- **Gem lớn (D-28):** 30 máu, vỡ ra 30 gem, hơn nửa ngưỡng Frenzy (50 gem, D-35).
 - **Giá tạm của shop:** 1× = 60 gem, tức 60 / 100 / 60 / 180 cho bốn món ở GDD 3.8. Từ 16-12-2026 Systems Programmer tự chốt giá bản cuối (VS-14).
 - **Luật lối ra của chunk đã bỏ**, Level Designer tự quyết (`level_metrics.md` 6.3).
 - **Zone và phòng đặc biệt:** mỗi zone cao khoảng 5 đơn vị, phòng đặc biệt có chỗ cố định ở ranh giới zone (`level_metrics.md` 6.7).

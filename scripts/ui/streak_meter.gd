@@ -31,7 +31,7 @@ const COUNT_MARGIN: int = 2
 const MIN_LENGTH: float = 5.0
 
 ## Time left below which the meter blinks, s.
-@export var blink_below: float = 1.5
+@export var blink_below: float = 1.0
 ## How often it goes on or off while blinking, times per second.
 @export var blink_rate: float = 8.0
 ## Speed of the waving Frenzy text and of the glitter on its bar, frames per second.
