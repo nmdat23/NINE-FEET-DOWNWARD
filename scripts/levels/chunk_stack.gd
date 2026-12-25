@@ -64,7 +64,7 @@ func build() -> void:
 
 
 ## Each gem block with `random_gems` keeps its gems with chance `gem_block_chance`, otherwise it
-## becomes a block without gems. A chunk with a `BigGem` marker is a reward room and keeps all of its blocks.
+## becomes a block without gems. A chunk with a big gem marker is a reward room and keeps all of its blocks.
 func _roll_gem_blocks(loaded: Array[LevelChunk]) -> void:
 	if gem_block_chance >= 1.0:
 		return
@@ -74,12 +74,24 @@ func _roll_gem_blocks(loaded: Array[LevelChunk]) -> void:
 		dice.randomize()
 	for chunk: LevelChunk in loaded:
 		var holder: Node = chunk.get_node_or_null("Breakables")
-		if holder == null or chunk.get_node_or_null("Markers/BigGem") != null:
+		if holder == null or is_reward_room(chunk):
 			continue
 		for child: Node in holder.get_children():
 			var block: Breakable = child as Breakable
 			if block != null and block.random_gems and dice.randf() >= gem_block_chance:
 				block.remove_gems()
+
+
+## True if the chunk has a big gem marker: a child of `Markers` whose name starts with `BigGem`
+## (`BigGem`, `BigGem1`, `BigGem2` for a room with two veins).
+static func is_reward_room(chunk: LevelChunk) -> bool:
+	var markers: Node = chunk.get_node_or_null("Markers")
+	if markers == null:
+		return false
+	for marker: Node in markers.get_children():
+		if String(marker.name).begins_with("BigGem"):
+			return true
+	return false
 
 
 ## Bottom edge of the last chunk in px, 0 when there are no chunks.

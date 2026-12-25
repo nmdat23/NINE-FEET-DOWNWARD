@@ -98,6 +98,17 @@ func test_the_same_seed_gives_the_same_level() -> void:
 	check_eq(first, second, "same seed, same blocks")
 
 
+func test_every_big_gem_room_is_a_reward_room() -> void:
+	# big_gem_1 has two veins (BigGem1, BigGem2): the marker must be found whatever its number.
+	for path: String in ["big_gem_1", "big_gem_2"]:
+		var chunk: LevelChunk = (load("res://scenes/levels/upper_caverns/%s.tscn" % path) as PackedScene).instantiate() as LevelChunk
+		check(ChunkStack.is_reward_room(chunk), "%s is a reward room" % path)
+		chunk.free()
+	var plain: LevelChunk = NORMAL_CHUNK.instantiate() as LevelChunk
+	check(not ChunkStack.is_reward_room(plain), "a normal chunk is not")
+	plain.free()
+
+
 func test_a_reward_room_keeps_all_its_blocks() -> void:
 	var pattern: Array[bool] = _gem_pattern(_stack(BIG_GEM_CHUNK, 0.0))
 	check(pattern.size() > 0, "the chunk has blocks")
