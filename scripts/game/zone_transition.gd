@@ -52,6 +52,8 @@ const STREAK_COLOR: Color = Color("6e6a7c", 0.45)
 @export var streak_speed_multiplier: float = 1.9
 ## Fallback delay when previewing standalone (F6) before reloading, s.
 @export var standalone_reload_delay: float = 0.4
+## Sound of taking an upgrade, the same as in a power-up room (TDD 2.5). Null = silent.
+@export var take_sound: AudioStream = preload("res://assets/audio/sfx/upgrade.mp3")
 
 var _active_atlas: Texture2D = null
 var _scroll_y: float = 0.0
@@ -199,8 +201,15 @@ func _run_power_up_choice() -> void:
 	if not is_inside_tree():
 		return
 
+	_take_chosen_upgrade()
+
+
+## Gives the run the upgrade the player chose and plays its sound. A panel that closed with no
+## choice, or an upgrade the run already has, makes no sound. Forgets the offer either way.
+func _take_chosen_upgrade() -> void:
 	if _chosen_index >= 0 and _chosen_index < _offered_upgrades.size():
-		RunState.add_upgrade(_offered_upgrades[_chosen_index])
+		if RunState.add_upgrade(_offered_upgrades[_chosen_index]):
+			OneShotSfx.play(get_tree(), take_sound, 0.03)
 	_offered_upgrades.clear()
 
 
