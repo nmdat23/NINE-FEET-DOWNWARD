@@ -4,9 +4,7 @@ extends TestCase
 
 const GAME_PATH: String = "res://scenes/game/game.tscn"
 const CHUNK_DIR: String = "res://scenes/levels/upper_caverns/"
-const INTRO_PATH: String = "res://scenes/levels/upper_caverns/intro.tscn"
 const BIOME_PATH: String = "res://resources/biomes/upper_caverns.tres"
-const TERRAIN_PATH: String = "Terrain"
 
 
 ## Counts instead of reloading or quitting: the current scene here is the test runner itself.
@@ -25,6 +23,7 @@ var _run_ended: Array[StringName] = []
 
 
 func _exit_tree() -> void:
+	Game.reset_intro_flags()
 	if Events.run_started.is_connected(_on_run_started):
 		Events.run_started.disconnect(_on_run_started)
 	if Events.run_ended.is_connected(_on_run_ended):
@@ -35,16 +34,34 @@ func _exit_tree() -> void:
 	Input.action_release("jump")
 
 
+## A game that starts straight in zone 1, without the main menu and the tutorial, as Retry does.
+## Opened as it is, game.tscn shows the main menu first and starts no run.
 func _spawn() -> Game:
 	Events.run_started.connect(_on_run_started)
 	Events.run_ended.connect(_on_run_ended)
+	Game._skip_menu_once = true
+	Game._skip_tutorial_once = true
 	var game: Game = (load(GAME_PATH) as PackedScene).instantiate() as Game
+	add_child(game)
+	return game
+
+
+## A game with no menu and no tutorial: the run begins when the cat falls below `surface_depth`.
+func _spawn_at_the_surface() -> Game:
+	Events.run_started.connect(_on_run_started)
+	Events.run_ended.connect(_on_run_ended)
+	Game.reset_intro_flags()
+	var game: Game = (load(GAME_PATH) as PackedScene).instantiate() as Game
+	game.main_menu_scene = null
+	game.tutorial_scene = null
 	add_child(game)
 	return game
 
 
 ## Chunk list of one fresh game.tscn, freed again at once.
 func _level_of_a_new_run() -> Array[PackedScene]:
+	Game._skip_menu_once = true
+	Game._skip_tutorial_once = true
 	var game: Game = (load(GAME_PATH) as PackedScene).instantiate() as Game
 	add_child(game)
 	var chunks: Array[PackedScene] = (game.get_node("World/LevelChunks") as ChunkStack).chunks.duplicate()
@@ -52,10 +69,12 @@ func _level_of_a_new_run() -> Array[PackedScene]:
 	return chunks
 
 
-## A game with the player just above LevelFloor. The chunks are removed, so the test does
-## not depend on how the last one is drawn.
+## A game in the last zone with the player just above LevelFloor. The chunks are removed, so the
+## test does not depend on how the last one is drawn. Only the last zone ends the run: a landing in
+## an earlier zone starts the next one.
 func _spawn_above_the_bottom() -> Game:
 	var game: Game = _spawn()
+	game.load_zone(ChunkLoader.ZONE_COUNT, false)
 	for chunk: Node in game.get_node("World/LevelChunks").get_children():
 		chunk.free()
 	(game.get_node("World/Player") as Player).position = Vector2(112, _bottom_of(game) - 60.0)
@@ -81,16 +100,17 @@ func test_has_the_tdd_scene_tree() -> void:
 		check(game.has_node(path), "game.tscn has %s" % path)
 
 
-func test_level_is_a_chunk_stack_that_starts_with_the_intro() -> void:
+func test_level_is_a_chunk_stack_that_starts_with_the_zone_begin_chunk() -> void:
 	var game: Game = _spawn()
 	var stack: ChunkStack = game.get_node("World/LevelChunks") as ChunkStack
 	check(stack != null, "World/LevelChunks uses ChunkStack (TDD 7)")
 	if stack == null:
 		return
-	check(stack.chunks.size() >= 2, "the level has the intro and at least one more chunk")
+	check_eq(game.current_zone, 1, "a run starts in zone 1")
+	check(stack.chunks.size() >= 3, "the zone has its begin chunk, at least one more and its end chunk")
 	if stack.chunks.is_empty():
 		return
-	check_eq(stack.chunks[0].resource_path, INTRO_PATH, "intro.tscn is the first chunk (FP-21)")
+	check_eq(stack.chunks[0], ChunkLoader.begin_chunk_for_zone(game.biome, 1), "the zone begin chunk is first")
 	for scene: PackedScene in stack.chunks:
 		check(scene.resource_path.begins_with(CHUNK_DIR), "%s is an upper_caverns chunk" % scene.resource_path)
 	for child: Node in stack.get_children():
@@ -105,9 +125,9 @@ func test_level_is_generated_from_the_upper_caverns_biome() -> void:
 		return
 	check_eq(game.biome.resource_path, BIOME_PATH, "the biome is Upper Caverns")
 	var stack: ChunkStack = game.get_node("World/LevelChunks") as ChunkStack
-	check(stack.chunks.size() >= 7, "begin, 3 zones, required boundary rooms and transition")
-	check_eq(stack.chunks[0], game.biome.begin_chunk, "the first chunk is the biome's begin chunk")
-	check_eq(stack.chunks[-1], game.biome.transition_chunk, "the last chunk is the biome's transition chunk")
+	check(stack.chunks.size() >= 3, "begin chunk, regular chunks and end chunk")
+	check_eq(stack.chunks[0], ChunkLoader.begin_chunk_for_zone(game.biome, 1), "the first chunk is the zone's begin chunk")
+	check_eq(stack.chunks[-1], ChunkLoader.end_chunk_for_zone(game.biome, 1), "the last chunk is the zone's end chunk")
 
 
 func test_runs_get_different_levels() -> void:
@@ -155,14 +175,15 @@ func test_floor_closes_the_bottom_of_the_last_chunk() -> void:
 	check(size.y > 0.0, "the floor has a thickness")
 
 
-func test_player_starts_inside_the_intro() -> void:
+func test_player_starts_inside_the_first_chunk() -> void:
 	var game: Game = _spawn()
+	var stack: ChunkStack = game.get_node("World/LevelChunks") as ChunkStack
 	var player: Player = game.get_node("World/Player") as Player
-	var intro: LevelChunk = (load(INTRO_PATH) as PackedScene).instantiate() as LevelChunk
-	var height: int = intro.height_px()
-	intro.free()
+	var first: LevelChunk = stack.chunks[0].instantiate() as LevelChunk
+	var height: int = first.height_px()
+	first.free()
 	check(player.position.y > 0.0 and player.position.y < float(height),
-			"player starts inside the intro, y = %f" % player.position.y)
+			"player starts inside the first chunk, y = %f" % player.position.y)
 	check(player.position.x > 16.0 and player.position.x < 208.0,
 			"player starts between the well walls, x = %f" % player.position.x)
 
@@ -442,7 +463,8 @@ func test_esc_does_nothing_after_the_run_has_ended() -> void:
 
 
 func test_the_run_begins_below_the_mouth_of_the_well() -> void:
-	var game: Game = _spawn()
+	# Only a game with no menu and no tutorial waits for the cat to fall below surface_depth.
+	var game: Game = _spawn_at_the_surface()
 	var menu: PauseMenu = _menu_of(game)
 	var player: Player = game.get_node("World/Player") as Player
 	var start: Vector2 = player.position
@@ -493,30 +515,3 @@ func test_the_debug_overlay_starts_hidden() -> void:
 	check(not overlay.visible, "players do not see debug text")
 	_key(KEY_F3)
 	check(overlay.visible, "F3 still shows it")
-
-
-func test_the_title_covers_no_terrain() -> void:
-	# Contract with intro.tscn: the mouth of the well leaves room for the game title (TDD 4.6).
-	var game: Game = _spawn()
-	var title: Node = game.get_node_or_null("World/SurfaceTitle")
-	check(title != null, "game.tscn has World/SurfaceTitle")
-	if title == null:
-		return
-	var terrain: TileMapLayer = game.get_node("World/LevelChunks").get_child(0).get_node(TERRAIN_PATH) as TileMapLayer
-	var tile: float = float(LevelChunk.TILE)
-	for label: Node in title.get_children():
-		var area: Rect2 = (label as Label).get_global_rect()
-		check(area.size.x > 0.0 and area.position.y >= 0.0, "%s is inside the level" % label.name)
-		for x: int in range(floori(area.position.x / tile), ceili(area.end.x / tile)):
-			for y: int in range(floori(area.position.y / tile), ceili(area.end.y / tile)):
-				check_eq(terrain.get_cell_source_id(Vector2i(x, y)), -1, "%s covers the terrain at %d, %d" % [label.name, x, y])
-
-
-func test_the_cat_starts_above_the_surface_depth() -> void:
-	# Contract with intro.tscn: the cat rests at the mouth of the well before the run begins.
-	var game: Game = _spawn()
-	var player: Player = game.get_node("World/Player") as Player
-	for frame: int in 60:
-		await get_tree().physics_frame
-	check(player.is_on_floor(), "the cat stands on the first ledge")
-	check(player.global_position.y < game.surface_depth, "above surface_depth, y = %f" % player.global_position.y)
